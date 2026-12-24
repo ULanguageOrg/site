@@ -1,0 +1,148 @@
+// ═══════════════════════════════════════════════════════════════════════
+// U compile-time reflection — DESIGN
+//
+// THE CENTRAL CLAIM: `z` is a DOMAIN MODIFIER for time-of-existence, exactly
+// as +R is for memory residence and +A is for readiness.
+//
+//     +A   the value exists LATER   (pending at runtime)
+//     z    the value exists EARLIER (compile time; erased before runtime)
+//
+// So reflection is not a new sub-language bolted onto U. It is U's existing
+// modifier idea applied to one more axis. Everything below is ordinary `d`
+// classes traversed by ordinary `.map` / `.filter` / `.on` — there is no macro
+// DSL to learn, and no second evaluator to specify.
+//
+// The compiler already knows all of this (class_fields, class_field_order,
+// class_methods, class_type_params, expr_types, type_aliases). Reflection
+// EXPOSES that table; it does not compute anything new.
+// ═══════════════════════════════════════════════════════════════════════
+
+
+// ── The reflected world ───────────────────────────────────────────────
+// Plain classes. This is the whole point: you walk a Type with the same
+// collection pipeline you would use on any other list.
+
+d Type
+	name: S                    // "Point", "I", "[S]"
+	mods: [S] +R               // ["+R", "-M"] — the modifier list, verbatim
+	fields: [Field] +R
+	methods: [Method] +R
+	parents: [Type] +R         // the type hierarchy, walked not guessed
+	typeParams: [Type] +R      // for Box[I], the [I]
+	isClass: L
+	isScalar: L
+	isList: L
+	elem: Type +N              // element type when isList, else null
+
+d Field
+	name: S
+	type: Type +R
+	index: I                   // declaration order — the spec guarantees it
+	hasDefault: L
+
+d Method
+	name: S
+	params: [Field] +R
+	returns: Type +R
+	isAbstract: L
+	throws: [Type] +R
+
+// A diagnostic is what a compile-time check PRODUCES. The spec drafts called
+// this `L` in one place and `[Diagnostic]` in another; `[Diagnostic]` says what
+// it is, so that is the spelling to keep.
+d Diagnostic
+	severity: S                // "error" | "warning" | "note"
+	message: S
+	slot: I                    // which interpolation site, -1 for the template
+	hint: S
+
+// Where an interpolation sits inside a template. This is what lets the HTML
+// adapter say "href gets a URL, style gets CSS, onclick is forbidden".
+d Position
+	tag: S
+	attr: S
+	index: I
+	raw: S
+
+
+// ── The compile-time domain ───────────────────────────────────────────
+// `z f` is a function evaluated by the compiler. The staging rules are the
+// same shape as the residence rules, which is why they need no new vocabulary:
+//
+//   1. A z f may read z values and Types. Both are compile-time data.
+//   2. Runtime code may NOT read a z value — it does not exist at runtime.
+//      This is the same error class as using a +R(GPU) buffer from host code
+//      without the explicit copy.
+//   3. A z f may RETURN a Type. The compiler then uses that Type as the static
+//      type of the call site. That is how `sql"..."` gets typed rows.
+//   4. A z f is pure and must terminate. It runs under a step budget, so a
+//      runaway compile-time loop is a compile error, not a hung build.
+//      The single sanctioned exception is __schema__, which deliberately reads
+//      an external schema at build time.
+
+// Introspection entry points — the compiler's symbol table, as values.
+z f typeOf(value: T) -> Type +R
+z f typeNamed(name: S) -> Type +N
+z f allTypes() -> [Type] +R
+z f fieldsOf(tt: Type +R) -> [Field] +R
+
+// Emitting a diagnostic from compile-time code.
+z f err(message: S) -> Diagnostic +R
+z f warn(message: S) -> Diagnostic +R
+
+
+// ── The adapter contract, restated ────────────────────────────────────
+// The spec gives this twice, with small differences. Reconciled:
+//   * one spelling: `z f`, not `fz f`
+//   * diagnostics: `[Diagnostic]`, not `L`
+//   * `Type` is the reflected value; a z f that returns Type SETS the call
+//     site's static type. No separate `Type[T]` form is needed.
+
+d Adapter!
+	// Validate one interpolation site. Returns the type REQUIRED at that slot,
+	// so the caller's expression is checked against it.
+	z f __check__(pos: Position +R, given: Type +R) -> Type +R
+
+	// Validate the assembled template as a whole (structure, not slots).
+	z f __validate__(template: S) -> [Diagnostic] +R
+
+	// The static type of the whole expression — e.g. [Row] for a SELECT.
+	z f __output__(slots: [Type] +R) -> Type +R
+
+	// Load an external schema at build time. The sanctioned compile-time I/O.
+	z f __schema__() -> Type +R
+
+	// The only runtime hook: translate, call, translate back. Async, so it
+	// rides the fiber scheduler like every other wait.
+	f __execute__(compiled: S, params: [B] +R) -> [B] +R +A
+
+
+// ── What it buys, concretely ──────────────────────────────────────────
+// 1. Auto-derived serialization. The spec already promises the compiler
+//    derives __pack__/__unpack__ "from field metadata" — that IS reflection,
+//    and with the above it is ordinary U rather than a compiler special case.
+
+z f derivePack(tt: Type +R) -> [S] +R
+	r => tt.fields.map(ff => ff.name)
+
+// 2. Schema-checked SQL. `__schema__` loads the real table definitions at
+//    build time, `__check__` verifies each interpolation against the real
+//    column type, and `__output__` hands back a typed row shape. A misspelled
+//    column stops the build instead of paging someone at 3am.
+
+// 3. Adapter-agnostic call sites. Because __output__ computes the type, the
+//    SAME query text types correctly whether the connection is MySQL or
+//    Postgres — the dialect differences live in __check__/__execute__.
+
+
+// ── Open questions this design does not settle ────────────────────────
+// (a) Union types. The spec's HTML example returns `Templates.HTML | S | I | N`
+//     from __check__. That needs either real union types or a Type value that
+//     can represent an alternation. The latter is cheaper: add `alternatives:
+//     [Type] +R` to Type and leave U's surface syntax alone.
+// (b) Evaluation order. A z f that returns a Type makes type-checking and
+//     compile-time evaluation mutually recursive. Cycles must be detected and
+//     reported, not hung on.
+// (c) How much of U runs at compile time. Smallest useful subset first:
+//     literals, arithmetic, comparisons, field access, and the collection
+//     pipeline over reflected data. No allocation-heavy or effectful code.

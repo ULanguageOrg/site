@@ -1,0 +1,156 @@
+// ═══════════════════════════════════════════════════════════════════════
+// Database — U's relational layer, at parity with Qbix's Db
+//
+// The engine-agnostic half (Row, generated Base classes) is deliberately
+// unparameterised by dialect, exactly as Qbix keeps it: a User is a User
+// whether it came from MySQL or Postgres. Only the INTERFACE to the engine
+// knows the dialect, and it learns it at COMPILE time from a type argument.
+//
+// What U adds over the PHP original is not new capability — it is MOVING
+// EXISTING CAPABILITY EARLIER. Qbix computes the join order, checks index
+// coverage, and discovers a missing root table at RUNTIME, per query. Every
+// input to those computations is static, so U does them once, at build time,
+// and turns the exceptions into compile errors.
+// ═══════════════════════════════════════════════════════════════════════
+
+
+// ── Connections: the only place a dialect appears ─────────────────────
+
+d Database.Connection
+	engine: S
+	database: S
+	host: S
+	port: I = 3306
+	user: S
+	password: S
+
+d Database.Connection.MySQL : Database.Connection
+d Database.Connection.Postgres : Database.Connection
+d Database.Connection.SQLite : Database.Connection
+
+
+// ── Range: a structured interval, not a string ────────────────────────
+// Qbix's Db_Range. Kept structured so the compiler can check that the
+// endpoints match the column's type — a range over a text column with
+// integer bounds is a mistake worth catching before it reaches the server.
+
+d Database.Range
+	min: S +N
+	max: S +N
+	includeMin: L = false
+	includeMax: L = false
+
+// The prefix trick from Db_Range: passing `true` for max means "the same
+// string with its last character incremented", which is how a LIKE-free
+// prefix search is expressed. Only meaningful on a string column, and that
+// is checkable at compile time.
+z f prefixRange(pre: S) -> Database.Range +R
+
+
+// ── Relations: the foreign-key graph ──────────────────────────────────
+// This is the piece worth moving to compile time. A relation is a set of
+// edges; Qbix's compile() finds the root, rejects multiple roots and cycles,
+// and BFS-levels the graph so the levels ARE the join order. All static.
+
+d Database.Edge
+	fromStore: S              // the table the foreign key lives on
+	fromField: S
+	toStore: S                // the table it points at
+	toField: S
+	joinType: S = "LEFT"
+
+d Database.Relation
+	edges: [Database.Edge] +R
+
+	// The unique store that no edge points OUT of. Qbix throws at runtime when
+	// there is more than one, or none (a cycle); both are compile errors here.
+	z f rootStore(rel: Database.Relation +R) -> S
+
+	// Edges grouped by distance from the root. Level k joins to level k-1, so
+	// this ordering IS the JOIN order — derived from the keys, never written.
+	z f levels(rel: Database.Relation +R) -> [[Database.Edge]] +R
+
+	// Runs the two structural checks. Reported at build time, naming the
+	// tables involved, rather than surfacing as an exception on a live query.
+	z f validate(rel: Database.Relation +R) -> [Diagnostic] +R
+
+
+// ── Rows: engine-agnostic, exactly as Qbix keeps them ─────────────────
+// A generated Base class extends this. It is NOT parameterised by connection
+// or dialect: that would make a MySQL User and a Postgres User different
+// types and destroy the portability the whole design is for.
+
+d Database.Row
+	store: S                  // table name
+	key: [S] +R               // primary key fields, in order
+	indexes: [S] +R           // leftmost-prefix index fields
+
+	f save() -> R +A
+	f remove() -> R +A
+	f retrieve() -> Database.Row +R +A
+
+// Declaring a relation from one row type to another. These are DECLARATIONS
+// that build the edge graph above, not runtime registrations — which is what
+// lets the graph be validated and levelled before the program runs.
+z f hasOne(name: S, fromField: S, toStore: S, toField: S) -> Database.Edge +R
+z f hasMany(name: S, fromField: S, toStore: S, toField: S) -> Database.Edge +R
+
+
+// ── Queries ───────────────────────────────────────────────────────────
+// Not parameterised by row type in this pass. The type argument is what
+// makes field-name and index checking possible, so it is coming — but the
+// relation and range work below does not need it, and adding it before
+// type-argument substitution is solid would be building on sand.
+
+d Database.Query
+	store: S
+	wheres: {S:S} +R
+	orders: [S] +R
+	joins: [Database.Edge] +R
+	limitCount: I = 0
+	offsetCount: I = 0
+
+	// `where` REPLACES rather than appends, so two wheres cannot silently
+	// stack into an unintended conjunction — the runtime builder already
+	// enforces this and the type surface keeps it.
+	f where(criteria: {S:S} +R) -> Database.Query +R
+	f orderBy(field: S, ascending: L) -> Database.Query +R
+	f limit(count: I, offset: I) -> Database.Query +R
+	f join(rel: Database.Relation +R) -> Database.Query +R
+
+	// Compiles to a statement plus its parameters. The dialect comes from the
+	// connection's TYPE, so the placeholders are decided here, at build time.
+	z f compile(qq: Database.Query +R, conn: Database.Connection +R) -> SQL
+
+	// Index coverage, using the row class's own `indexes`. Qbix signals a
+	// missing index AFTER running the query; this refuses to compile one that
+	// would table-scan.
+	z f indexCovered(qq: Database.Query +R, indexes: [S] +R) -> L
+
+
+// ── Sharding ──────────────────────────────────────────────────────────
+// Qbix maps a row to a shard by hashing named fields and looking the result
+// up in a partition table. Both the field list and the partition map are
+// static config, so a query whose predicate does not include the shard key
+// can be reported at build time as one that must fan out.
+
+d Database.Shard
+	fields: [S] +R            // which fields determine the shard
+	partition: {S:S} +R       // partition point -> shard name
+
+z f shardFor(sh: Database.Shard +R, values: {S:S} +R) -> S
+z f fansOut(sh: Database.Shard +R, qq: Database.Query +R) -> L
+
+
+// ── Where the model comes from ────────────────────────────────────────
+// A schema can be read from a live database, OR from SQL DDL checked into
+// the repo. The DDL form is preferable for a build: it is versioned, it
+// works with no database running, and it is the same artifact a migration
+// applies — so the generated classes and the migration cannot disagree.
+//
+//     u2c schema pull --from-sql schema/schema.sql
+//
+// CREATE TABLE gives the columns, their types, and NOT NULL. PRIMARY KEY
+// gives `key`. KEY/INDEX/UNIQUE give `indexes`. FOREIGN KEY gives the edges
+// of the relation graph above — which is the point: the join order a query
+// needs is already written in the DDL, and nobody has to restate it.

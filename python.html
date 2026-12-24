@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U for Python teams — exact arithmetic, real parallelism, native output</title>
+<meta name="description" content="What U offers a Python codebase: exact rational arithmetic, vectorization and lock-free concurrency without a GIL, and native C output. With an honest ledger of what is verified and what is not.">
+<meta name="keywords" content="Python compiler, Python to C, GIL, rational arithmetic, exact decimal, auto-vectorization, SIMD, Cython, mypyc, Nuitka, Codon, U language">
+<meta name="author" content="Greg Magarshak">
+<link rel="canonical" href="https://ulanguage.org/python.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="U for Python teams">
+<meta property="og:description" content="Exact arithmetic, real parallelism, native output — and a published ledger of what is actually verified.">
+<meta property="og:image" content="assets/og-card.png">
+<meta property="og:url" content="https://ulanguage.org/python.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="U for Python teams">
+<meta name="twitter:description" content="Exact arithmetic, real parallelism, native output — with a verification ledger.">
+<meta name="twitter:image" content="assets/og-card.png">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+/* ---- Verification ledger -------------------------------------------------
+   Every load-bearing claim on this page carries one of three states. The
+   states are the page's structural device: a reader who only scans the
+   markers should still come away with an accurate picture of the project.
+   Nothing here is decorative — the marker IS the argument.               */
+.vf{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);
+  font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 9px;border-radius:999px;border:1.5px solid;white-space:nowrap;
+  vertical-align:middle}
+.vf::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.vf-y{color:#1F7A4D;border-color:#1F7A4D;background:rgba(31,122,77,.07)}
+.vf-p{color:#9A6510;border-color:#9A6510;background:rgba(154,101,16,.07)}
+.vf-n{color:var(--pos);border-color:var(--pos);background:var(--pos-soft)}
+
+/* Section headings carry their own marker without breaking the type scale. */
+.h-vf{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 .5em}
+.h-vf h2,.h-vf h3{margin:0}
+
+/* Two-pane comparison. Reused for U-vs-Python and U-vs-C. */
+.pane2{display:grid;gap:16px;grid-template-columns:1fr 1fr;align-items:stretch}
+.pane2 .code{display:flex;flex-direction:column;min-width:0}
+.pane2 .code pre{flex:1 1 auto;min-height:0;overflow:auto;margin:0}
+@media(max-width:900px){.pane2{grid-template-columns:1fr}}
+
+/* Result strip under a demo: the number the code actually produced. */
+.ran{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  font-family:var(--mono);font-size:.84rem;color:var(--muted);
+  margin-top:12px;padding:11px 14px;background:var(--paper-2);
+  border:1px solid var(--line);border-left:3px solid #1F7A4D;border-radius:8px}
+.ran b{color:var(--ink);font-weight:700}
+
+/* Table of contents. */
+.toc{background:#fff;border:1px solid var(--line);border-radius:var(--r);
+  padding:26px 28px;margin:0 0 8px}
+.toc ol{margin:0;padding-left:0;list-style:none;counter-reset:toc;
+  columns:2;column-gap:36px}
+@media(max-width:760px){.toc ol{columns:1}}
+.toc li{counter-increment:toc;margin:0 0 9px;break-inside:avoid}
+.toc li::before{content:counter(toc,decimal-leading-zero);font-family:var(--mono);
+  font-size:.74rem;color:var(--muted);margin-right:10px}
+.toc a{text-decoration:none;font-weight:500;color:var(--graphite);
+  border-bottom:1px solid transparent}
+.toc a:hover{color:var(--ink);border-bottom-color:var(--pos)}
+
+/* Comparison / status tables. */
+.tbl{width:100%;border-collapse:collapse;font-size:.93rem;margin:0 0 14px}
+.tbl th,.tbl td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);
+  vertical-align:top}
+.tbl th{font-family:var(--mono);font-size:.73rem;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--muted);font-weight:700;
+  border-bottom:1.5px solid var(--line)}
+.tbl td:first-child{font-weight:600;color:var(--ink)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl code{font-size:.86em}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* Exact-math display. */
+.math{font-family:var(--mono);font-size:.95rem;line-height:2;color:var(--ink);
+  background:var(--paper-2);border:1px solid var(--line);border-radius:10px;
+  padding:18px 22px;margin:0 0 18px;overflow-x:auto}
+.math .cmt{color:var(--muted)}
+
+.lede{font-size:1.14rem;color:var(--graphite);max-width:70ch}
+.sec h2{scroll-margin-top:86px}
+.sec h3{margin-top:2.1em}
+.foot-note{font-size:.9rem;color:var(--muted);max-width:74ch}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html" class="active">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<!-- ══════════════ HERO ══════════════ -->
+<header class="sec" style="padding-bottom:44px">
+  <div class="wrap">
+    <p class="eyebrow">For teams with a large Python codebase</p>
+    <h1 style="max-width:20ch">Four things Python can't do. Here's what U does instead.</h1>
+    <p class="lede">
+      Exact fractional arithmetic. Vectorized loops that use every core. Lock-free
+      shared state with no interpreter lock. Native machine code with no runtime to ship.
+    </p>
+    <p class="lede">
+      Every claim below carries a marker saying whether it has been run and checked,
+      partly works, or doesn't work yet. The markers are the point of the page — a
+      language project is only worth your time if it tells you where the holes are.
+    </p>
+    <ul class="strip" style="margin-top:26px" aria-label="Verification states used on this page">
+      <li><span class="vf vf-y">verified</span></li>
+      <li><span class="vf vf-p">partial</span></li>
+      <li><span class="vf vf-n">not yet</span></li>
+    </ul>
+  </div>
+</header>
+
+<!-- ══════════════ TOC ══════════════ -->
+<section class="sec-tight alt">
+  <div class="wrap">
+    <nav class="toc" aria-label="Contents">
+      <ol>
+        <li><a href="#costs">The four costs of staying in Python</a></li>
+        <li><a href="#q">Q — exact rational arithmetic</a></li>
+        <li><a href="#vector">Vectorization with one annotation</a></li>
+        <li><a href="#gil">Shared state without a GIL</a></li>
+        <li><a href="#interview">Interview problems, side by side</a></li>
+        <li><a href="#why">Why compiling Python is hard</a></li>
+        <li><a href="#transpiler">Our transpiler: what it does and doesn't</a></li>
+        <li><a href="#art">Compared to Cython, mypyc, Nuitka, Codon</a></li>
+        <li><a href="#direct">When writing U beats transpiling</a></li>
+        <li><a href="#ledger">Full verification ledger</a></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<!-- ══════════════ 1. COSTS ══════════════ -->
+<section class="sec" id="costs">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">01 — The problem</p>
+      <h2>The four costs of staying in Python</h2>
+      <p>
+        None of these are news to anyone who has shipped Python at scale. They're listed
+        because they're what U is actually aimed at — not at replacing Python everywhere.
+      </p>
+    </div>
+
+    <div class="grid g3">
+      <div class="card">
+        <span class="k">cost 01</span>
+        <h3>Binary floats lie about decimals</h3>
+        <p><code>0.1 + 0.2 == 0.3</code> is <code>False</code>. <code>Decimal</code> and
+        <code>Fraction</code> fix it and cost roughly 67× a float add in our measurement.
+        Money, billing, and accounting code pays that tax on every line.</p>
+      </div>
+      <div class="card">
+        <span class="k">cost 02</span>
+        <h3>One core per process</h3>
+        <p>CPU-bound threads serialize on the interpreter lock. The workaround is
+        <code>multiprocessing</code>: separate heaps, pickled messages, and memory
+        multiplied by core count.</p>
+      </div>
+      <div class="card">
+        <span class="k">cost 03</span>
+        <h3>No ahead-of-time compilation</h3>
+        <p>Type annotations are documentation. Nothing checks them at runtime and
+        nothing compiles against them, so a whole class of errors survives to production
+        and every hot loop stays interpreted.</p>
+      </div>
+      <div class="card">
+        <span class="k">cost 04</span>
+        <h3>The C-extension cliff</h3>
+        <p>When a loop is too slow the answer is to leave Python — write C, learn the
+        C-API or <code>ctypes</code>, and maintain a build. The performance escape hatch
+        is a different language and a different toolchain.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 2. Q ══════════════ -->
+<section class="sec alt" id="q">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">02 — Exact arithmetic</p>
+      <div class="h-vf"><h2>Q — exact rational arithmetic</h2> <span class="vf vf-y">verified</span></div>
+      <p>
+        U has a first-class rational type. <code>Q</code> holds a numerator and a
+        denominator, reduces to canonical form on every operation, and compares without
+        ever dividing — so no rounding is introduced anywhere in the chain.
+      </p>
+    </div>
+
+    <h3>The representation</h3>
+    <p>
+      <code>Q</code> is a pair of R64 doubles used strictly as integers. IEEE-754 doubles
+      represent every integer with absolute value up to 2<sup>53</sup> exactly, so
+      ordinary hardware floating point gives exact integer arithmetic across that whole
+      range — no bignum library, no allocation, two machine words.
+    </p>
+
+    <div class="math">
+<span class="cmt">// representation</span>
+Q  =  (n, d)      n, d ∈ ℤ,  d ≠ 0,  gcd(n, d) = 1,  d &gt; 0
+
+<span class="cmt">// operations — every result renormalised by gcd</span>
+a/b + c/d  =  (a·d + c·b) / (b·d)
+a/b − c/d  =  (a·d − c·b) / (b·d)
+a/b × c/d  =  (a·c) / (b·d)
+a/b ÷ c/d  =  (a·d) / (b·c)
+
+<span class="cmt">// comparison — cross-multiplied, never divided</span>
+a/b == c/d  ⟺  a·d == c·b
+a/b &lt;  c/d  ⟺  a·d &lt;  c·b
+
+<span class="cmt">// exactness condition</span>
+exact  ⟺  |a·d|, |c·b|, |b·d|  ≤  2⁵³  =  9 007 199 254 740 992</div>
+
+    <p>
+      That last line is the honest bound. <code>Q</code> is exact while the cross-products
+      stay under 2<sup>53</sup>. For currency, tax splits, ratios, and unit conversion
+      that ceiling is far away. For number theory on large integers it isn't, and you
+      want a bignum rational instead.
+    </p>
+
+    <h3>What it looks like</h3>
+    <div class="pane2">
+      <div class="code" aria-label="Python float behaviour">
+        <div class="code-bar"><span class="dot"></span><span class="lbl">python</span></div>
+<pre>&gt;&gt;&gt; 0.1 + 0.2 == 0.3
+False
+&gt;&gt;&gt; 0.1 + 0.2
+0.30000000000000004
+&gt;&gt;&gt; 0.1 * 3 == 0.3
+False
+
+# the fix, and its price
+&gt;&gt;&gt; from fractions import Fraction as F
+&gt;&gt;&gt; F(1,10) + F(2,10) == F(3,10)
+True
+# ~67x slower than a float add
+# (200k iterations, measured)</pre>
+      </div>
+      <div class="code" aria-label="U rational arithmetic">
+        <div class="code-bar"><span class="dot"></span><span class="lbl">u</span></div>
+<pre data-lang="u">f main() -> I
+	xx: Q = Q(1,10)
+	yy: Q = Q(2,10)
+	zz: Q = xx + yy
+	ww: Q = Q(3,10)
+	zz == ww ? r => 1
+	r => 0
+
+// exit 1 — exact, no library,
+// two doubles, inlined C</pre>
+      </div>
+    </div>
+    <div class="ran">
+      <span>ran:</span><b>exit 1</b><span>—</span>
+      <span><code>0.1 + 0.2 == 0.3</code> is <b>true</b> in U, <b>False</b> in Python</span>
+    </div>
+
+    <h3>Reduction and ordering come free</h3>
+    <div class="pane2">
+      <div class="code" aria-label="Q auto-reduction">
+        <div class="code-bar"><span class="dot"></span><span class="lbl">auto-reduction</span></div>
+<pre data-lang="u">f main() -> I
+	xx: Q = Q(6,8)
+	r => xx.den        // 6/8 → 3/4</pre>
+        </div>
+      <div class="code" aria-label="Q division and ordering">
+        <div class="code-bar"><span class="dot"></span><span class="lbl">division · ordering</span></div>
+<pre data-lang="u">f main() -> I
+	xx: Q = Q(1,2)
+	yy: Q = Q(1,4)
+	zz = xx / yy
+	r => zz.num        // (1/2)/(1/4) = 2</pre>
+      </div>
+    </div>
+    <div class="ran">
+      <span>ran:</span><b>exit 4</b><span>and</span><b>exit 2</b><span>—</span>
+      <span>reduction, division, and <code>&lt;</code> ordering all exact</span>
+    </div>
+
+    <div class="notice">
+      <strong>Fixed while writing this page.</strong> <code>Q(n,d)</code> was emitting a
+      bare <code>Q(1, 3)</code> into the C — not a real function — so every Q program died
+      at gcc with <em>invalid initializer</em>. Separately, the Q comparison table was
+      nested inside the arithmetic-operator branch, making its <code>==</code> and
+      <code>&lt;</code> entries unreachable. Both are now wired, with the compiler's 639
+      codegen tests still passing.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 3. VECTORIZATION ══════════════ -->
+<section class="sec" id="vector">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">03 — Parallelism</p>
+      <div class="h-vf"><h2>Vectorization with one annotation</h2> <span class="vf vf-y">verified</span></div>
+      <p>
+        <code>+V</code> on a list is a claim about the data: these elements are independent,
+        so a map or reduce over them has no cross-lane dependency. The compiler is then
+        free to emit SIMD and, above a threshold, fork across cores.
+      </p>
+    </div>
+
+    <div class="pane2">
+      <div class="code" aria-label="NumPy approach">
+        <div class="code-bar"><span class="dot"></span><span class="lbl">python + numpy</span></div>
+<pre>import numpy as np
+
+vals = np.array([1,2,3,4,5,6,7,8,9,10])
+sq   = vals ** 2
+total = sq.sum()
+
+# Fast — but only because the work
+# left Python entirely. Step outside
+# what NumPy vectorizes and you are
+# back to an interpreted loop, or
+# writing C.</pre>
+      </div>
+      <div class="code" aria-label="U vectorization">
+        <div class="code-bar"><span class="dot"></span><span class="lbl">u</span></div>
+<pre data-lang="u">f main() -> I
+	vals: [I] +V = [1,2,3,4,5,6,7,8,9,10]
+	sq = vals.map(v => v * v)
+	r => sq.sum()
+
+// +V is the whole change.
+// The lambda is ordinary U — it is
+// compiled, not dispatched into a
+// separate array runtime.</pre>
+      </div>
+    </div>
+    <div class="ran">
+      <span>ran:</span><b>385</b><span>— correct serially and with</span>
+      <code>-DU_VEC_ENABLE -pthread</code><span>(fork-join across cores)</span>
+    </div>
+
+    <h3>What the annotation buys you</h3>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Concern</th><th>Python</th><th>U</th></tr></thead>
+        <tbody>
+          <tr><td>Expressing intent</td><td>Implicit — rewrite the loop as an array op and hope it stays on the fast path</td><td><code>+V</code> at the declaration site</td></tr>
+          <tr><td>Escaping the fast path</td><td>Silent: a non-vectorized op drops you to interpreted speed with no warning</td><td>The linter tells you a list needs <code>+V</code></td></tr>
+          <tr><td>Threading</td><td><code>multiprocessing</code>: separate heaps, pickling</td><td>Fork-join over one heap above <code>U_VEC_THRESHOLD</code> (1024 elements)</td></tr>
+          <tr><td>Dependency</td><td>NumPy plus its wheels</td><td>Generated C; SIMD helpers compile with no pthread at all</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 4. GIL ══════════════ -->
+<section class="sec alt" id="gil">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">04 — Concurrency</p>
+      <div class="h-vf"><h2>Shared state without a GIL</h2> <span class="vf vf-y">verified</span></div>
+      <p>
+        Python's interpreter lock exists partly to make reference counting safe. U reference-counts
+        per object, so there's no global lock to remove — and for shared mutable state it offers
+        <code>+M(MVCC)</code>, which compiles to a lock-free compare-and-swap retry loop.
+      </p>
+    </div>
+
+    <div class="pane2">
+      <div class="code" aria-label="Python locking">
+        <div class="code-bar"><span class="dot"></span><span class="lbl">python</span></div>
+<pre>import threading
+
+class Counter:
+    def __init__(self):
+        self.value = 0
+        self._lock = threading.Lock()
+
+    def bump(self):
+        with self._lock:
+            self.value += 1
+
+# The lock is manual, and correctness
+# depends on every call site taking it.
+# Threads still serialize on the GIL
+# for the CPU-bound part anyway.</pre>
+      </div>
+      <div class="code" aria-label="U MVCC">
+        <div class="code-bar"><span class="dot"></span><span class="lbl">u</span></div>
+<pre data-lang="u">d Counter
+	value: I +M = 0
+
+f main() -> I
+	cc: Counter +M(MVCC) = Counter({ value: 0 })
+	cc &lt;&lt; { value: 42 }
+	r => cc.value
+
+// +M(MVCC) at the declaration.
+// Readers never block. Writers CAS
+// and retry. No lock to forget.</pre>
+      </div>
+    </div>
+    <div class="ran">
+      <span>ran:</span><b>exit 42</b><span>— emits</span>
+      <code>_Atomic(Counter_Version*) head</code><span>and</span><code>u_mvcc_cas_retry</code>
+    </div>
+
+    <p>
+      The <code>&lt;&lt;</code> operator is deliberate. You cannot assign a field on an MVCC object
+      directly — the linter rejects it — because a bare field write can't be made atomic with
+      respect to the rest of the update. You submit a patch, and the runtime builds a new version
+      and swaps it in.
+    </p>
+
+    <div class="notice">
+      <strong>Scope of the check.</strong> The MVCC path is verified single-threaded: the correct C
+      is emitted, it compiles with <code>-pthread</code>, and it produces the right answer. A
+      contended multi-writer benchmark has not been run, so treat throughput claims as unproven.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 5. INTERVIEW ══════════════ -->
+<section class="sec" id="interview">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">05 — Side by side</p>
+      <div class="h-vf"><h2>Interview problems, side by side</h2> <span class="vf vf-y">verified</span></div>
+      <p>
+        An LRU cache with eviction — the standard systems screen. Below is the Python you'd
+        write and the U that compiles to C and runs. Both are complete; neither is a sketch.
+      </p>
+    </div>
+
+    <div class="pane2">
+      <div class="code" aria-label="LRU cache in Python">
+        <div class="code-bar"><span class="dot"></span><span class="lbl">python</span></div>
+<pre>from collections import OrderedDict
+
+class LRU:
+    def __init__(self, cap):
+        self.cap = cap
+        self.store = OrderedDict()
+
+    def get(self, key):
+        if key not in self.store:
+            return -1
+        self.store.move_to_end(key)
+        return self.store[key]
+
+    def put(self, key, val):
+        if key in self.store:
+            self.store.move_to_end(key)
+        elif len(self.store) >= self.cap:
+            self.store.popitem(last=False)
+        self.store[key] = val</pre>
+      </div>
+      <div class="code" aria-label="LRU cache in U">
+        <div class="code-bar"><span class="dot"></span><span class="lbl">u</span></div>
+<pre data-lang="u">d Node
+	key: S +M = ""
+	val: I +M = 0
+	hits: I +M = 0
+
+d LRU
+	cap: I +M = 2
+	keys: [S] +M = []
+	store: {S: Node} +M = {}
+
+	f get(kk: S) -> I
+		t.store.has(kk) == false ? r => 0 - 1
+		nd = t.store[kk]
+		nd.hits = nd.hits + 1
+		t.touch(kk)
+		r => nd.val
+
+	f touch(kk: S) -> none
+		fresh: [S] +M = []
+		keep = kk
+		t.keys.on(ex => ex != keep ? fresh.push(ex) ! none)
+		fresh.push(keep)
+		t.keys = fresh
+		none
+
+	f evict() -> none
+		t.keys.len == 0 ? r => none
+		victim = t.keys[1]
+		rest: [S] +M = []
+		gone = victim
+		t.store.delete(gone)
+		t.keys.on(ex => ex != gone ? rest.push(ex) ! none)
+		t.keys = rest
+		none
+
+	f put(kk: S, vv: I) -> none
+		t.store.has(kk) == false & t.keys.len >= t.cap ? t.evict()
+		t.store = t.store.set(kk, Node({ key: kk, val: vv, hits: 0 }))
+		t.touch(kk)
+		none</pre>
+      </div>
+    </div>
+    <div class="ran">
+      <span>ran:</span><b>0 lint errors → gcc → exit 40</b><span>—</span>
+      <span>put a1, put b2, get a1, put c3 ⟹ b2 evicted, a1(10) + c3(30) = 40</span>
+    </div>
+
+    <h3>What the U version tells you that the Python version doesn't</h3>
+    <p>
+      The Python is shorter, and for an interview whiteboard that's the right answer. What the
+      U buys is that every field carries its contract: <code>keys: [S] +M</code> says this list
+      is mutable and holds strings, <code>store: {S: Node} +M</code> pins both key and value type.
+      Change <code>+M</code> to <code>+M(MVCC)</code> on the declaration and the same cache becomes
+      safe for concurrent readers without touching a method body. That's the argument for
+      annotations carrying semantics rather than documentation.
+    </p>
+
+    <div class="notice">
+      <strong>Also fixed while writing this page.</strong> This example initially failed to link.
+      A class field declared <code>keys: [S] +M = []</code> emitted <code>u_list_new_int32_t(0)</code>
+      for the empty default regardless of the declared element type, handing a list-of-int to a
+      list-of-string parameter. Local variables already routed through the typed path; class
+      construction did not. Fixed, 639 codegen tests still green.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 6. WHY HARD ══════════════ -->
+<section class="sec alt" id="why">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">06 — The hard part</p>
+      <h2>Why compiling Python is hard</h2>
+      <p>
+        Worth stating plainly, because it's the reason no one has "just done it" and the reason
+        our own transpiler is limited.
+      </p>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Feature</th><th>Why it defeats static compilation</th></tr></thead>
+        <tbody>
+          <tr><td>Duck typing</td><td><code>def area(s): return s.area()</code> — the callee's type is unknown until runtime, so no call can be resolved statically</td></tr>
+          <tr><td>Rebinding</td><td>A name can hold an int, then a string, then a list. There is no single machine representation to pick</td></tr>
+          <tr><td><code>__getattr__</code></td><td>Attribute access is arbitrary user code, not a struct offset</td></tr>
+          <tr><td>Monkey-patching</td><td>Classes and modules are mutable at runtime, so no layout or method table can be frozen</td></tr>
+          <tr><td><code>eval</code> / <code>exec</code></td><td>The program isn't fully known until it runs</td></tr>
+          <tr><td>Metaclasses</td><td>Class construction itself is programmable</td></tr>
+          <tr><td>Decorators</td><td><code>@app.route("/x")</code> rewrites the function at import; dropping it silently deletes behaviour</td></tr>
+          <tr><td>Generators</td><td><code>yield</code> needs a suspendable frame, not a C stack frame</td></tr>
+          <tr><td><code>globals()</code>, <code>inspect</code></td><td>The program reads and edits its own symbol table</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="foot-note">
+      Every serious project in this space handles the list the same way: by defining a subset of
+      Python that excludes most of it, and being rigorous about the boundary. The interesting
+      engineering isn't translating the easy 80% — it's <em>refusing</em> the other 20% loudly
+      instead of emitting something that looks fine and isn't.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════ 7. TRANSPILER ══════════════ -->
+<section class="sec" id="transpiler">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">07 — Current state</p>
+      <div class="h-vf"><h2>Our transpiler: what it does and doesn't</h2> <span class="vf vf-p">refuses what it can't translate</span></div>
+      <p>
+        This section corrects a number we published earlier. It's here rather than buried because
+        an inflated benchmark is worse than a low one.
+      </p>
+    </div>
+
+    <h3>The number that was wrong, and the number now</h3>
+    <p>
+      We reported <strong>24/24 Flask 3.1 files clean</strong>. Here is what "clean" was
+      measuring, verbatim from the old batch checker:
+    </p>
+    <div class="code" aria-label="The old batch checker's entire test">
+      <div class="code-bar"><span class="dot"></span><span class="lbl">the old test, in full</span></div>
+<pre>var hasRawPy = u.split('\n').some(function(l){
+  var lt = l.trim();
+  return !lt.startsWith('//') &amp;&amp; !l.startsWith('\t\t\t')
+      &amp;&amp; (/\bdef\b/.test(lt) || /\bself\./.test(lt));
+});</pre>
+    </div>
+    <p>
+      It greps the output for the strings <code>def</code> and <code>self.</code>. No lint,
+      no compile, no execution. "Clean" meant the text no longer looked like Python. The
+      transpiler now refuses what it cannot translate, so the number means something:
+    </p>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Rung</th><th>Flask 3.1, 24 files</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Doesn't contain <code>def</code></td><td>24 / 24</td><td>the old number — meaningless</td></tr>
+          <tr><td>Accepted (no refusal)</td><td><strong>5 / 24</strong></td><td>19 refused, each with a code and a line</td></tr>
+          <tr><td>Accepted <em>and</em> lints</td><td><strong>0 / 5</strong></td><td>1, 1, 9, 34, 86 errors — mostly unresolved cross-module names</td></tr>
+          <tr><td>Lints <em>and</em> compiles</td><td>0</td><td>blocked by the rung above</td></tr>
+          <tr><td>Passes Flask's own tests</td><td>0</td><td>not attempted</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      Five out of twenty-four is a much worse headline than twenty-four out of twenty-four,
+      and it is the first number here that can survive someone checking it.
+    </p>
+
+    <h3>What refusal looks like</h3>
+    <p>
+      A file that cannot be faithfully translated now says so in its own first line, with the
+      construct, the source line, and what to do about it. There is no way to read the output
+      and mistake it for a working translation.
+    </p>
+    <div class="code" aria-label="Transpiler output for a file it cannot fully translate">
+      <div class="code-bar"><span class="dot"></span><span class="lbl">transpiler output</span></div>
+<pre>// ═══════════════════════════════════════════════════════════════
+// TRANSLATION INCOMPLETE — 1 construct could not be carried into U.
+// The code below is NOT equivalent to the Python it came from.
+// ═══════════════════════════════════════════════════════════════
+// ✗ PY007  line 1  Decorator dropped — it rewrites the function at
+//                  import time and that effect is not carried into U.
+//     → Inline what the decorator does, or register it explicitly.
+
+f handler(str: Tree)
+	r =&gt; str.upper()</pre>
+    </div>
+
+    <h3>The refusal catalogue</h3>
+    <p>
+      Thirty codes, nineteen of them fatal. Every one names a Python construct whose meaning
+      has no U equivalent, and every one carries a suggested rewrite. These are the counts
+      across the Flask source:
+    </p>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Code</th><th>Construct</th><th>Hits in Flask</th><th>Why it can't carry over</th></tr></thead>
+        <tbody>
+          <tr><td>PY007</td><td>Decorator dropped</td><td>99</td><td>Rewrites the function at import; <code>@app.route</code> <em>is</em> the routing table</td></tr>
+          <tr><td>PY030</td><td><code>**kwargs</code></td><td>53</td><td>Keyword dict expanded at the call site; U has fixed arity</td></tr>
+          <tr><td>PY031</td><td><code>*args</code></td><td>43</td><td>Variadic parameters; U parameters are fixed</td></tr>
+          <tr><td>PY040</td><td>Monkey-patching</td><td>32</td><td>Rebinding a module or class attribute; U layouts are fixed at compile time</td></tr>
+          <tr><td>PY004</td><td><code>getattr</code>/<code>setattr</code></td><td>23</td><td>Attribute name is a runtime value, not a struct offset</td></tr>
+          <tr><td>PY020</td><td><code>yield</code></td><td>16</td><td>Needs a suspendable frame; U uses a C stack frame</td></tr>
+          <tr><td>PY013</td><td><code>__enter__</code>/<code>__exit__</code></td><td>6</td><td>No with-statement lifecycle in U</td></tr>
+          <tr><td>PY010</td><td><code>__getattr__</code></td><td>4</td><td>Attribute access as arbitrary user code</td></tr>
+          <tr><td>PY012</td><td>Multiple inheritance</td><td>3</td><td>U has single inheritance, no MRO</td></tr>
+          <tr><td>PY034</td><td>Type rebinding</td><td>2</td><td>One name holding two literal types; U bindings have one type</td></tr>
+          <tr><td>PY001 / PY002</td><td><code>eval</code> / <code>exec</code></td><td>1 / 1</td><td>The program isn't fully known until it runs</td></tr>
+          <tr><td>PY025</td><td><code>global</code>/<code>nonlocal</code></td><td>1</td><td>U closures capture by declared mutability, not scope escape</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>What got fixed on the accept side</h3>
+    <p>
+      Refusing more is only half of it. These were producing U that could not parse, and now
+      translate correctly:
+    </p>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Python</th><th>Was emitted</th><th>Now emitted</th></tr></thead>
+        <tbody>
+          <tr><td><code>def area(s): return s.area()</code></td><td><code>f area(str: Tree)</code> over a body calling <code>ss.area()</code></td><td><code>f area(str: Tree)</code> / <code>str.area()</code></td></tr>
+          <tr><td><code>x in items</code></td><td><code>xx in items</code> — no such operator</td><td><code>items.contains(xx)</code></td></tr>
+          <tr><td><code>x not in items</code></td><td><code>xx ! in items</code></td><td><code>items.contains(xx) == false</code></td></tr>
+          <tr><td><code>0 &lt; x &lt; 10</code></td><td><code>0 &lt; xx &lt; 10</code> — parse error</td><td><code>0 &lt; xx &amp; xx &lt; 10</code></td></tr>
+          <tr><td><code>assert x &gt; 0, "msg"</code></td><td>passed through verbatim</td><td><code>(xx &gt; 0) == false ? x Error({ message: "msg" })</code></td></tr>
+          <tr><td><code>pass</code></td><td><code>pass</code></td><td><code>none</code></td></tr>
+          <tr><td><code>a, b = b, a</code></td><td>passed through verbatim</td><td>three statements through a temp</td></tr>
+          <tr><td><code>if TYPE_CHECKING:</code> block</td><td><code>import</code> inside a parenthesised block</td><td>dropped; it is type-only and never runs</td></tr>
+          <tr><td>function-local <code>import</code></td><td><code>import</code> inside a function body</td><td>hoisted to file level</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      The first row was the worst of them. <code>uName()</code> mapped a single-letter
+      parameter through a stock table (<code>s</code> → <code>str</code>) while the body
+      renamer doubled the letter (<code>s</code> → <code>ss</code>), so <em>every</em> function
+      with a one-letter parameter emitted a signature and a body that disagreed. Both paths now
+      share one renamer.
+    </p>
+
+    <p>
+      The structural defect is fixed: the transpiler previously had no concept of
+      <em>"I cannot translate this,"</em> so it always succeeded — which is exactly why the
+      metric read 24/24. It now returns <code>ok: false</code> and a list of coded diagnostics,
+      and the batch checker reports acceptance rather than the absence of the word
+      <code>def</code>.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════ 8. STATE OF THE ART ══════════════ -->
+<section class="sec alt" id="art">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">08 — Prior art</p>
+      <h2>Compared to Cython, mypyc, Nuitka, Codon</h2>
+      <p>
+        Static-subset compilation of Python is a real, established category. Placing U honestly
+        inside it is more useful than claiming a breakthrough.
+      </p>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr><th>Project</th><th>Approach</th><th>Accepts</th><th>Escape hatch</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Cython</td>
+            <td>Python superset with C type declarations, compiled to a C extension</td>
+            <td>All Python, but only annotated code gets fast</td>
+            <td>Falls back to CPython objects</td>
+          </tr>
+          <tr>
+            <td>mypyc</td>
+            <td>Compiles type-annotated Python using mypy's inference</td>
+            <td>Typed subset; interops with untyped Python</td>
+            <td>Falls back to CPython objects</td>
+          </tr>
+          <tr>
+            <td>Nuitka</td>
+            <td>Whole-program compile to C, keeping CPython semantics</td>
+            <td>Essentially all Python</td>
+            <td>Embeds CPython; speedup is modest</td>
+          </tr>
+          <tr>
+            <td>Codon</td>
+            <td>Ahead-of-time to native via LLVM with its own type system</td>
+            <td>A deliberately restricted Python-like subset</td>
+            <td>Explicit Python interop bridge</td>
+          </tr>
+          <tr>
+            <td>PyPy</td>
+            <td>Tracing JIT, not ahead-of-time</td>
+            <td>Nearly all Python</td>
+            <td>n/a — it is a runtime</td>
+          </tr>
+          <tr>
+            <td><strong>U</strong></td>
+            <td>Source-to-source into a separate language that compiles to portable C</td>
+            <td>A named subset — 30 coded refusal rules, reported with construct and line</td>
+            <td>None: a refused file is refused</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      The column that matters is the last one. Every mature project either falls back to CPython
+      or names its subset and rejects the rest. U now does the second: 30 coded rules, 19 of them
+      fatal, each naming the construct and the line. What it still lacks is the fallback — there
+      is no CPython to hand the hard cases to, so a refused file is simply refused.
+    </p>
+
+    <p>
+      Where U differs on purpose: the target isn't "Python, faster." It's a language whose type
+      annotations decide memory residence, mutability, concurrency strategy, and vectorization —
+      things Python annotations can't express at all, because they aren't checked and aren't
+      compiled against. <code>Q</code>, <code>+V</code>, and <code>+M(MVCC)</code> have no Python
+      equivalent to translate <em>from</em>.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════ 9. WRITE U DIRECTLY ══════════════ -->
+<section class="sec" id="direct">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">09 — Recommendation</p>
+      <h2>When writing U beats transpiling</h2>
+      <p>
+        Transpiling is the wrong instinct for most of what U is good at, and it's worth saying so
+        on a page about Python.
+      </p>
+    </div>
+
+    <div class="grid g3">
+      <div class="card">
+        <span class="k">reason 01</span>
+        <h3>The best features have nothing to translate from</h3>
+        <p>There is no Python source construct that means <code>+V</code>, <code>+M(MVCC)</code>,
+        or <code>+R</code>. A transpiler can only produce the defaults, so you get U's syntax
+        without U's actual advantages.</p>
+      </div>
+      <div class="card">
+        <span class="k">reason 02</span>
+        <h3>Translated code carries Python's shape</h3>
+        <p>A Python class translated into a U class inherits decisions made for an interpreter:
+        dictionary-backed attributes, per-object allocation, dynamic dispatch. Rewriting the hot
+        module directly is usually less work than fighting that.</p>
+      </div>
+      <div class="card">
+        <span class="k">reason 03</span>
+        <h3>A hot path is small</h3>
+        <p>The loop that actually needs to be fast is rarely more than a few hundred lines.
+        Writing it in U and calling it is the same integration story as a C extension, without
+        the C-API.</p>
+      </div>
+      <div class="card">
+        <span class="k">reason 04</span>
+        <h3>Exactness is a rewrite anyway</h3>
+        <p>Moving money code from <code>float</code> to <code>Q</code> means revisiting every
+        arithmetic site regardless of language. If you're touching it all, translate the intent,
+        not the syntax.</p>
+      </div>
+    </div>
+
+    <p style="margin-top:34px">
+      The realistic shape today: keep Python for orchestration, glue, and everything served by its
+      library ecosystem. Write the numerically exact parts, the vectorized parts, and the shared-state
+      parts in U, compile them to C, and call across. That's a claim about a boundary, not a
+      migration.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════ 10. LEDGER ══════════════ -->
+<section class="sec alt" id="ledger">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">10 — The ledger</p>
+      <h2>Full verification ledger</h2>
+      <p>
+        Everything on this page, and what backs it. If a row says <em>not yet</em>, it means we
+        ran it and it didn't work — not that we haven't looked.
+      </p>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Claim</th><th>State</th><th>Evidence</th></tr></thead>
+        <tbody>
+          <tr><td>Q exact addition and equality</td><td><span class="vf vf-y">verified</span></td><td><code>0.1+0.2==0.3</code> → exit 1; Python → <code>False</code></td></tr>
+          <tr><td>Q multiply, divide, reduce, order</td><td><span class="vf vf-y">verified</span></td><td>Q(1,3)×Q(3,1)=1; (1/2)÷(1/4)=2; Q(6,8)→3/4; 1/3&lt;1/2</td></tr>
+          <tr><td><code>+V</code> map and reduce</td><td><span class="vf vf-y">verified</span></td><td>Sum of squares 1..10 = 385, serial and <code>-DU_VEC_ENABLE</code></td></tr>
+          <tr><td><code>+M(MVCC)</code> lock-free update</td><td><span class="vf vf-y">verified</span></td><td>exit 42; emits <code>_Atomic</code> head + <code>u_mvcc_cas_retry</code></td></tr>
+          <tr><td>MVCC under write contention</td><td><span class="vf vf-n">not measured</span></td><td>No multi-writer benchmark has been run</td></tr>
+          <tr><td>LRU cache in U</td><td><span class="vf vf-y">verified</span></td><td>0 lint errors → gcc → exit 40, correct eviction</td></tr>
+          <tr><td>U compiler test suite</td><td><span class="vf vf-y">verified</span></td><td>1,127 passing: 120 parser, 368 linter, 639 codegen</td></tr>
+          <tr><td>Single- and multi-file U → C → binary</td><td><span class="vf vf-y">verified</span></td><td>return, recursion, closures, classes all run correctly</td></tr>
+          <tr><td>Python → U transpiler: refusal</td><td><span class="vf vf-y">verified</span></td><td>30 coded rules; 19 of 24 Flask files refused with construct + line</td></tr>
+          <tr><td>Python → U transpiler: output quality</td><td><span class="vf vf-n">not ready</span></td><td>0 of the 5 accepted Flask files lint clean</td></tr>
+          <tr><td>Reference webserver</td><td><span class="vf vf-p">partial</span></td><td>16 modules, 0 lint errors, 254 KB C — 116 gcc errors, no binary</td></tr>
+          <tr><td>Standard library</td><td><span class="vf vf-p">partial</span></td><td>23 of 75 modules compile</td></tr>
+          <tr><td>Self-hosted compiler</td><td><span class="vf vf-n">not ready</span></td><td>0 of 14 transpiled modules compile; 5 crash the compiler</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="foot-note" style="margin-top:26px">
+      The honest summary: the language and its compiler are real and tested, and the four
+      capabilities this page is about — exact rationals, vectorization, lock-free shared state,
+      native output — all work today. The Python on-ramp now <em>refuses</em> what it cannot
+      translate instead of emitting broken U silently, which turns an unfalsifiable 24/24 into a
+      measurable 5/24 with named reasons. Getting those five to lint, and then raising the
+      acceptance rate, is the work. The reference webserver and self-hosting are blocked on a
+      different gap: the code generator emits <code>void*</code> where it should propagate a
+      known type.
+    </p>
+
+    <div class="btn-row" style="margin-top:30px">
+      <a class="btn btn-pos" href="playground.html">Try it in the playground</a>
+      <a class="btn btn-line" href="u_language.html">Read the spec</a>
+      <a class="btn btn-ghost" href="FEATURE_MATRIX.html">Full status matrix</a>
+    </div>
+  </div>
+</section>
+
+<footer class="ft">
+  <div class="wrap" style="text-align:center;padding:24px;color:#556;font-size:13px">
+    U Language — by Greg Magarshak
+  </div>
+</footer>
+
+<script src="assets/u.js"></script>
+</body>
+</html>

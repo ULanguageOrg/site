@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snippets — small U programs worth stealing</title>
+<meta name="description" content="A library of short U programs, one idea each: pipelines, vectorized maps, immutable config, GPU kernels, and function values. Copy any of them or open them in the playground.">
+<meta name="keywords" content="U snippets, U code examples, U language samples, SIMD example, WebGPU kernel, share code, copy paste U">
+<meta name="author" content="Greg Magarshak">
+<link rel="canonical" href="https://ulanguage.org/snippets.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="U Snippets — small programs worth stealing">
+<meta property="og:description" content="Short U programs, one idea each. Copy them or open them in the playground.">
+<meta property="og:image" content="assets/og-card.png">
+<meta property="og:url" content="https://ulanguage.org/snippets.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="U Snippets">
+<meta name="twitter:description" content="Short U programs, one idea each.">
+<meta name="twitter:image" content="assets/og-card.png">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+</head>
+<body>
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html" class="active">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+<section class="sec-tight">
+  <div class="wrap">
+    <p class="eyebrow">Snippets</p>
+    <h1 style="font-size:clamp(2rem,4vw,2.9rem)">Small programs worth stealing</h1>
+    <p style="max-width:62ch;color:var(--muted)">One idea each. Copy a snippet, open it
+    in the playground, or grab a share link that carries the code in the URL — no
+    account, no server.</p>
+  </div>
+</section>
+
+<section class="sec-tight">
+  <div class="wrap">
+    <div class="grid g2">
+      <article class="snip">
+        <div class="snip-h">
+          <h3>Word frequency</h3>
+          <p>Counts words with a map, then pulls the top entries.</p>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">text</span></div>
+          <pre id="s0" data-lang="u">f wordCount(words: [S] +R) -&gt; {S:I} +R
+	counts: {S:I} +R = {}
+	words.on(width =&gt; counts.set(width, counts.get(width) + 1))
+	r =&gt; counts</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s0">Copy</button>
+          <button class="mini" data-open="s0">Open in playground</button>
+          <button class="mini" data-link="s0">Copy share link</button>
+        </div>
+      </article>
+      <article class="snip">
+        <div class="snip-h">
+          <h3>Running total</h3>
+          <p>A fold over a heap list. No intermediate lists.</p>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">collections</span></div>
+          <pre id="s1" data-lang="u">f runningTotal(nums: [I] +R) -&gt; I
+	r =&gt; nums.reduce((acc, num) =&gt; acc + num)</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s1">Copy</button>
+          <button class="mini" data-open="s1">Open in playground</button>
+          <button class="mini" data-link="s1">Copy share link</button>
+        </div>
+      </article>
+      <article class="snip">
+        <div class="snip-h">
+          <h3>Vectorized scale</h3>
+          <p>+V on the element type turns the map into vector instructions.</p>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">simd</span></div>
+          <pre id="s2" data-lang="u">f scaleAll(arr: [I +V] +R) -&gt; [I +V] +R
+	r =&gt; arr.map(val =&gt; val * 3)</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s2">Copy</button>
+          <button class="mini" data-open="s2">Open in playground</button>
+          <button class="mini" data-link="s2">Copy share link</button>
+        </div>
+      </article>
+      <article class="snip">
+        <div class="snip-h">
+          <h3>Immutable config</h3>
+          <p>-M is a promise not to mutate, so this shares without a lock.</p>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">mutation</span></div>
+          <pre id="s3" data-lang="u">d Config
+	name: S
+	version: I
+
+f describe(cfg: Config) -&gt; S
+	r =&gt; "{{cfg.name}} v{{cfg.version}}"</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s3">Copy</button>
+          <button class="mini" data-open="s3">Open in playground</button>
+          <button class="mini" data-link="s3">Copy share link</button>
+        </div>
+      </article>
+      <article class="snip">
+        <div class="snip-h">
+          <h3>Distance between points</h3>
+          <p>A class becomes a plain C struct; the method takes a pointer.</p>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">classes</span></div>
+          <pre id="s4" data-lang="u">d Point
+	xPos: R
+	yPos: R
+
+f distance(first: Point +R, second: Point +R) -&gt; N
+	r =&gt; hypot(first.xPos - second.xPos, first.yPos - second.yPos)</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s4">Copy</button>
+          <button class="mini" data-open="s4">Open in playground</button>
+          <button class="mini" data-link="s4">Copy share link</button>
+        </div>
+      </article>
+      <article class="snip">
+        <div class="snip-h">
+          <h3>GPU brighten</h3>
+          <p>+R(GPU) puts pixels in device memory; the map becomes a WGSL shader.</p>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">gpu</span></div>
+          <pre id="s5" data-lang="u">f brighten(pixels: [I] +R(GPU)) -&gt; [I] +R(GPU)
+	r =&gt; pixels.map((px) =&gt; px * 3 + 1)</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s5">Copy</button>
+          <button class="mini" data-open="s5">Open in playground</button>
+          <button class="mini" data-link="s5">Copy share link</button>
+        </div>
+      </article>
+      <article class="snip">
+        <div class="snip-h">
+          <h3>Quadratic roots</h3>
+          <p>Math lowers to libm — identical natively and in WebAssembly.</p>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">math</span></div>
+          <pre id="s6" data-lang="u">f discriminant(first: R, second: R, config: R) -&gt; N
+	r =&gt; second * second - 4.0 * first * config
+
+f rootOne(first: R, second: R, config: R) -&gt; N
+	r =&gt; (0.0 - second + sqrt(discriminant(first, second, config))) / (2.0 * first)</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s6">Copy</button>
+          <button class="mini" data-open="s6">Open in playground</button>
+          <button class="mini" data-link="s6">Copy share link</button>
+        </div>
+      </article>
+      <article class="snip">
+        <div class="snip-h">
+          <h3>Filter then sum</h3>
+          <p>Three stages, one pass over the data.</p>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">collections</span></div>
+          <pre id="s7" data-lang="u">f evenSquares(nums: [I] +R) -&gt; I
+	r =&gt; nums.filter(num =&gt; num % 2 == 0).map(num =&gt; num * num).sum()</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s7">Copy</button>
+          <button class="mini" data-open="s7">Open in playground</button>
+          <button class="mini" data-link="s7">Copy share link</button>
+        </div>
+      </article>
+      <article class="snip">
+        <div class="snip-h">
+          <h3>Function as a value</h3>
+          <p>+F is a callable producing the base type — a real C function pointer.</p>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">functions</span></div>
+          <pre id="s8" data-lang="u">f double(xPos: I) -&gt; I
+	r =&gt; xPos * 2
+
+f applyTo(fn: I +F(I), val: I) -&gt; I
+	r =&gt; fn(val)</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s8">Copy</button>
+          <button class="mini" data-open="s8">Open in playground</button>
+          <button class="mini" data-link="s8">Copy share link</button>
+        </div>
+      </article>
+
+      <article class="snip">
+        <div class="snip-h">
+          <h3>Atomic counter</h3>
+          <p>A global counter — +G +M makes it MVCC-managed. All writes go through <code>&lt;&lt;</code>. CAS under the hood.</p>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">concurrency</span></div>
+          <pre id="s9" data-lang="u">d Metrics
+	requests: I +G +M = 0
+	errors:   I +G +M = 0
+
+f on_request() -&gt; none
+	Metrics &lt;&lt; { requests: Metrics.requests + 1 }
+
+f on_error() -&gt; none
+	Metrics &lt;&lt; { errors: Metrics.errors + 1 }
+
+f error_rate() -&gt; N
+	r =&gt; Metrics.errors / Metrics.requests</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s9">Copy</button>
+          <button class="mini" data-open="s9">Open in playground</button>
+          <button class="mini" data-link="s9">Copy share link</button>
+        </div>
+      </article>
+
+      <article class="snip">
+        <div class="snip-h">
+          <h3>Bank transfer — transaction</h3>
+          <p>Multi-object atomic commit. Only pure code inside — effects before and after. Retries on conflict automatically.</p>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">transactions</span></div>
+          <pre id="s10" data-lang="u">d Ledger
+	checking: Q +G +M = 0.0
+	savings:  Q +G +M = 0.0
+
+f move_to_savings(amount: Q) -&gt; none
+	amount &lt;= 0.0 ? r =&gt; none
+	&lt;&lt; (
+		Ledger.checking &lt; amount ? x Rollback("insufficient")
+		Ledger &lt;&lt; {
+			checking: Ledger.checking - amount,
+			savings: Ledger.savings + amount
+		}
+	)
+	log("moved " + amount.__string__())</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s10">Copy</button>
+          <button class="mini" data-open="s10">Open in playground</button>
+          <button class="mini" data-link="s10">Copy share link</button>
+        </div>
+      </article>
+
+      <article class="snip">
+        <div class="snip-h">
+          <h3>Rate limiter — sliding window</h3>
+          <p>Global constants (+G) need no annotation. The mutable window needs +G +M and <code>&lt;&lt;</code>. Two opt-ins, both visible.</p>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">concurrency</span></div>
+          <pre id="s11" data-lang="u">d RateLimit
+	max_per_sec: I +G = 100
+	window_ms:   I +G = 1000
+	count:       I +G +M = 0
+	window_start: I +G +M = 0
+
+f allow(now_ms: I) -&gt; L
+	now_ms - RateLimit.window_start &gt; RateLimit.window_ms ? RateLimit &lt;&lt; { count: 1, window_start: now_ms }
+	RateLimit.count &gt;= RateLimit.max_per_sec ? r =&gt; false
+	RateLimit &lt;&lt; { count: RateLimit.count + 1 }
+	r =&gt; true</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s11">Copy</button>
+          <button class="mini" data-open="s11">Open in playground</button>
+          <button class="mini" data-link="s11">Copy share link</button>
+        </div>
+      </article>
+
+      <article class="snip">
+        <div class="snip-h">
+          <h3>Vectorizable reduction</h3>
+          <p>Local +M accumulator in a loop — GCC/Clang auto-vectorizes this into SIMD. The -M default on locals forces the right shape.</p>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">performance</span></div>
+          <pre id="s12" data-lang="u">f dot_product(aa: [R], bb: [R]) -&gt; N
+	sum: R +M = 0.0
+	[1..aa.len].on(ii =&gt; (
+		sum = sum + aa[ii] * bb[ii]
+		none
+	))
+	r =&gt; sum</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s12">Copy</button>
+          <button class="mini" data-open="s12">Open in playground</button>
+          <button class="mini" data-link="s12">Copy share link</button>
+        </div>
+      </article>
+
+      <article class="snip">
+        <div class="snip-h">
+          <h3>Element +M hole-punch</h3>
+          <p>Container frozen (no push), elements writable. Fine-grained access control — one annotation, no runtime cost.</p>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">mutability</span></div>
+          <pre id="s13" data-lang="u">d Particle
+	xx: R +M = 0.0
+	yy: R +M = 0.0
+	vx: R +M = 0.0
+	vy: R +M = 0.0
+
+f step(parts: [Particle +M], dt: R) -&gt; none
+	[1..parts.len].on(ii =&gt; (
+		parts[ii].xx = parts[ii].xx + parts[ii].vx * dt
+		parts[ii].yy = parts[ii].yy + parts[ii].vy * dt
+		none
+	))</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s13">Copy</button>
+          <button class="mini" data-open="s13">Open in playground</button>
+          <button class="mini" data-link="s13">Copy share link</button>
+        </div>
+      </article>
+
+      <article class="snip" id="s14">
+        <div class="snip-h">
+          <h3>Ownership DAG — no GC</h3>
+          <span class="chip">memory</span>
+        </div>
+        <div class="code">
+          <div class="code-bar"><span class="dot"></span><span class="lbl">ownership</span></div>
+<pre data-lang="u" id="s14-code">// Compiler detects the cycle and requires +R(parent)
+d Document
+	root: Element +R +N
+
+d Element
+	children: [Element +R]
+	parent: Element +R(parent) +N   // weak — doesn't hold parent alive
+	tag: S
+
+f build(doc: Document +M) -&gt; none
+	header = Element({ tag: "h1", parent: none, children: [] })
+	body = Element({ tag: "div", parent: none, children: [] })
+	doc.root = Element({ tag: "html", parent: none, children: [] })
+	doc.root.children.push(header)
+	doc.root.children.push(body)
+	none
+// When doc dies → root dies → children die. Deterministic. No GC.</pre>
+        </div>
+        <div class="snip-f">
+          <button class="mini" data-copy="s14">Copy</button>
+          <button class="mini" data-open="s14">Open in playground</button>
+          <button class="mini" data-link="s14">Copy share link</button>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Share your own</h2>
+      <p>The playground encodes whatever you write into the link itself, so sharing a
+      snippet is just sending a URL. Nothing is uploaded anywhere.</p>
+    </div>
+    <a class="btn btn-pos" href="playground.html">Write one in the playground</a>
+  </div>
+</section>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+        <p style="font-size:.93rem;max-width:34ch">A language where the type
+        annotation decides the machinery. Compiles to portable C.</p>
+        <span class="status"><span class="d"></span>reference compiler, in development</span>
+      </div>
+      <div><h4>Start</h4>
+        <a href="learn.html">Learn U</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div><h4>Reference</h4>
+        <a href="u_language.html">Specification</a>
+        <a href="implementation.html">Implementation</a>
+        <a href="FEATURE_MATRIX.html">Feature status</a>
+      </div>
+      <div><h4>Project</h4>
+        <a href="web.html">U on the web</a>
+        <a href="README.md">Read me</a>
+        <a href="plan.md">Build log</a>
+      </div>
+    </div>
+    <div class="fine">
+      <span>U and the u2c compiler — Greg Magarshak</span>
+      <span>Emitted C is yours. No runtime to install.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/u.js"></script>
+<script>
+(function(){
+  function srcOf(id){ return document.getElementById(id).textContent; }
+  document.querySelectorAll("[data-copy]").forEach(function(b){
+    b.addEventListener("click", function(){ UCopy(srcOf(b.dataset.copy), "Snippet copied"); });
+  });
+  document.querySelectorAll("[data-open]").forEach(function(b){
+    b.addEventListener("click", function(){
+      location.href = "playground.html#code=" + UShare.encode(srcOf(b.dataset.open));
+    });
+  });
+  document.querySelectorAll("[data-link]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var u = location.origin + location.pathname.replace(/snippets\.html$/, "playground.html")
+            + "#code=" + UShare.encode(srcOf(b.dataset.link));
+      UCopy(u, "Share link copied");
+    });
+  });
+})();
+</script>
+</body>
+</html>

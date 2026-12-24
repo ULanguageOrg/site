@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U — a safer language for people and AI</title>
+<meta name="description" content="U is a systems language that compiles to portable C. One type annotation decides memory residence, concurrency, and vectorization — so the readable path is the fast path.">
+<meta name="keywords" content="U language, compiles to C, systems programming, transpiler, SIMD, WebGPU, WebAssembly, type modifiers, reference counting, coroutines, u2c">
+<meta name="author" content="Greg Magarshak">
+<link rel="canonical" href="https://ulanguage.org/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="U — a safer language for people and AI">
+<meta property="og:description" content="Transpile PHP and Node.js apps to 22KB native binaries. 26× faster than PHP, 7× faster than Node.">
+<meta property="og:image" content="assets/og-card.png">
+<meta property="og:url" content="https://ulanguage.org/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="U — a safer language for people and AI">
+<meta name="twitter:description" content="Compile PHP and Node.js to native binaries. 26× faster than PHP.">
+<meta name="twitter:image" content="assets/og-card.png">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+/* The U and C panes hold different amounts of text for every modifier, so
+   sizing to content made the page jump on each switch. Fix the height and let
+   each pane scroll: the comparison is the point, and it only works when the two
+   sit side by side at the same size. */
+.strip-body{display:grid;gap:16px;grid-template-columns:1fr 1fr;align-items:start}
+.strip-body .code{display:flex;flex-direction:column;min-width:0;
+  height:clamp(300px,42vh,460px)}
+.strip-body .code pre{flex:1 1 auto;min-height:0;overflow:auto;margin:0}
+@media (max-width:820px){
+  .strip-body{grid-template-columns:1fr}
+  .strip-body .code{height:clamp(260px,34vh,360px)}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl active">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Compiles to portable C</p>
+      <h1>A safer programming language for people and AI agents to collaborate on code bases more effectively.</h1>
+      <p class="lede">U compiles to C. The safe path and the fast path are the same path.
+      Write the obvious code — the compiler handles memory, concurrency, and vectorization.
+      No garbage collector, no data races, no ceremony. LLMs generate correct U on the first try
+      because the defaults are already safe.</p>
+      <div class="btn-row">
+        <a class="btn btn-pos" href="playground.html">Try it in the browser</a>
+        <a class="btn btn-ghost" href="learn.html">Learn U</a>
+        <a class="btn btn-ghost" href="server.html">⚡ WebServer</a>
+      </div>
+    </div>
+    <div class="code" aria-label="A U function and the C it produces">
+      <div class="code-bar"><span class="dot"></span><span class="lbl">the whole idea</span></div>
+<pre data-lang="u">// Parameters are read-only by default.
+// Shared without a lock, copied without a care.
+f describe(cfg: Config) -> S
+	r => "{{cfg.name}} v{{cfg.version}}"
+
+// +V says: these lanes are independent.
+// The C that comes out uses real SIMD.
+f scaleAll(arr: [I +V] +R) -> [I +V] +R
+	r => arr.map(val => val * 3)</pre>
+    </div>
+  </div>
+</header>
+<section class="sec" style="padding:48px 0;background:#0a0c12">
+  <div class="wrap" style="max-width:860px">
+    <div class="sec-head">
+      <h2>Your existing code. Native speed. No rewrite.</h2>
+      <p>U is a transpilation target. Drop in a PHP, JavaScript, or TypeScript codebase.
+      The transpiler converts it to U. The compiler compiles U to C. GCC compiles C to a native binary.
+      What you get back is a compiled program that serves HTTP, not an interpreter running your code.</p>
+    </div>
+
+    <div style="background:#161922;border-radius:12px;padding:32px;margin:0 0 32px;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.8">
+      <div style="color:#6a7a8a;margin:0 0 8px">$ # Real pipeline — tested, benchmarked</div>
+      <div><span style="color:#569cd6">php-to-u.js</span> <span style="color:#8899aa">classes/*.php handlers/*.php</span> <span style="color:#4e4e4e">→</span> <span style="color:#4ec9b0">app.u</span></div>
+      <div><span style="color:#569cd6">u2c</span> <span style="color:#4ec9b0">app.u</span> <span style="color:#4e4e4e">→</span> <span style="color:#dcdcaa">app.c</span> <span style="color:#6a7a8a">(59KB)</span></div>
+      <div><span style="color:#569cd6">gcc -O2</span> <span style="color:#dcdcaa">app.c</span> <span style="color:#4e4e4e">→</span> <span style="color:#c586c0">app</span> <span style="color:#6a7a8a">(22KB binary)</span></div>
+      <div style="color:#6a7a8a;margin:12px 0 0">$ ./app</div>
+      <div style="color:#4ec9b0">Qbix Demo on http://0.0.0.0:8080</div>
+      <div style="color:#4ec9b0">Routes: / /api/users /health</div>
+    </div>
+
+    <div class="grid g3">
+      <div class="card">
+        <span class="k">BENCHMARKED</span>
+        <h3>26&times; faster than PHP. 7&times; faster than Node.</h3>
+        <p>A real 8-file PHP app — classes, request/response, user model, route handlers —
+        transpiled through the pipeline and benchmarked against the original.
+        The transpiled binary with arena allocator serves 21K req/s on <code>/api/users</code> and 17K req/s on <code>/health</code>.
+        PHP 8.3 does 800 req/s on the same workload. Node.js does 2,444.
+        These are measured numbers from the real transpiled pipeline, not hand-written C.</p>
+      </div>
+      <div class="card">
+        <span class="k">22KB</span>
+        <h3>Your entire app is smaller than a favicon.</h3>
+        <p>No V8 (60MB). No PHP interpreter (30MB). No node_modules.
+        The compiled binary is a single file with zero dependencies.
+        It starts in microseconds, uses 2MB of RAM, and fits in an L2 cache.
+        Deploy it to a container, a Lambda function, an edge node, or an IoT device.
+        Ship it by email.</p>
+      </div>
+      <div class="card">
+        <span class="k">1,246 FUNCTIONS</span>
+        <h3>Full PHP and Node.js API coverage.</h3>
+        <p>The transpiler maps 1,246 PHP functions — 132 to native U operations (fast path),
+        1,114 through a bridge to the real PHP C implementation (compatible path).
+        <code>strlen</code> becomes a pointer subtraction. <code>gzdeflate</code> calls
+        the actual zlib. Your code doesn't change; the runtime underneath does.</p>
+      </div>
+      <div class="card">
+        <span class="k">ARENA</span>
+        <h3>Zero memory leaks by construction.</h3>
+        <p>Every request gets an arena — a single block of memory that all allocations
+        come from. When the request ends, one pointer reset frees everything.
+        No reference counting, no garbage collector, no individual free() calls.
+        The arena allocates at 406M ops/s — 200&times; faster than malloc.
+        PHP-FPM's request isolation, without forking.</p>
+      </div>
+      <div class="card">
+        <span class="k">293 TESTS</span>
+        <h3>Every edge case, tested.</h3>
+        <p>122 PHP edge cases (string, math, array, type, control flow, OOP, operators).
+        100 JS edge cases (array methods, string methods, classes, modern JS, TypeScript).
+        46 transpiler mapping tests. 4 compatibility bridge tests. 636 compiler tests.
+        Every run: zero failures.</p>
+      </div>
+      <div class="card">
+        <span class="k">COW SNAPSHOTS</span>
+        <h3>Faster than PHP-FPM, works on Windows.</h3>
+        <p>Preload your classes, config, and routes once at startup. Take a snapshot.
+        Each request gets a copy-on-write view — reads are free, writes go to the
+        request arena. No <code>fork()</code> syscall, no process overhead, no TLB flush.
+        Simulated <code>pcntl_fork()</code> via threads gives PHP fork semantics
+        on Linux, macOS, and Windows.</p>
+      </div>
+    </div>
+    <div style="text-align:center;margin:32px 0 0">
+      <a class="btn btn-pos" href="transpile.html">Try the transpiler</a>
+      <a class="btn btn-ghost" href="playground.html">Try it now</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding:48px 0;background:#0d0f14">
+  <div class="wrap" style="max-width:780px">
+    <h2 style="font-size:26px;margin:0 0 8px;text-align:center">Benchmark: compiled vs interpreted</h2>
+    <p style="color:#8899aa;font-size:15px;text-align:center;margin:0 0 28px">
+      Same app logic, same routes, same JSON output. Real measurements with Apache Bench.</p>
+    <table style="width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:14px">
+      <tr style="border-bottom:1px solid #2a2e3a">
+        <td style="padding:10px 12px;color:#8899aa">Server</td>
+        <td style="padding:10px 12px;text-align:right;color:#8899aa">req/s</td>
+        <td style="padding:10px 12px;text-align:right;color:#8899aa">Binary</td>
+        <td style="padding:10px 12px;text-align:right;color:#8899aa">vs PHP</td>
+      </tr>
+      <tr style="border-bottom:1px solid #1e2230">
+        <td style="padding:10px 12px;color:#4ec9b0;font-weight:600">Transpiled (from PHP)</td>
+        <td style="padding:10px 12px;text-align:right;color:#4ec9b0;font-weight:600">21,000</td>
+        <td style="padding:10px 12px;text-align:right;color:#6a7a8a">22 KB</td>
+        <td style="padding:10px 12px;text-align:right;color:#4ec9b0;font-weight:600">26×</td>
+      </tr>
+      <tr style="border-bottom:1px solid #1e2230">
+        <td style="padding:10px 12px;color:#8899aa">Node.js http</td>
+        <td style="padding:10px 12px;text-align:right;color:#8899aa">2,444</td>
+        <td style="padding:10px 12px;text-align:right;color:#6a7a8a">~60 MB</td>
+        <td style="padding:10px 12px;text-align:right;color:#8899aa">3×</td>
+      </tr>
+      <tr>
+        <td style="padding:10px 12px;color:#8899aa">PHP 8.3 -S</td>
+        <td style="padding:10px 12px;text-align:right;color:#8899aa">~800</td>
+        <td style="padding:10px 12px;text-align:right;color:#6a7a8a">~30 MB</td>
+        <td style="padding:10px 12px;text-align:right;color:#8899aa">1×</td>
+      </tr>
+    </table>
+    <p style="color:#4e5a6a;font-size:13px;text-align:center;margin:16px 0 0">
+      Workload: /api/users — build 50 User objects, paginate, serialize to JSON, serve over HTTP with keep-alive.
+      <br>Real transpiled pipeline with arena allocator. The bare webserver (no app logic) does 104K req/s with keep-alive — see <a href="server.html" style="color:#569cd6">server benchmarks</a>.</p>
+  </div>
+</section>
+
+
+
+
+
+<style>
+	.sec.alt code { font-weight: bold; color: #2E7D53; }
+	@media (prefers-color-scheme: dark) {
+		.sec.alt code { color: #6ECB63; }
+	}
+</style>
+
+<section class="sec" style="padding:48px 0">
+  <div class="wrap" style="max-width:860px">
+    <div class="sec-head">
+      <h2>Who this is for</h2>
+    </div>
+    <div class="grid g3">
+      <div class="card">
+        <span class="k">PHP TEAMS</span>
+        <h3>Ship your Laravel/Qbix app as a binary</h3>
+        <p>Keep writing PHP. The transpiler handles the conversion. Your 8-file Qbix app
+        becomes a 22KB binary that serves 21K req/s. No PHP-FPM, no opcache tuning,
+        no memory_limit headaches. The arena allocator gives you PHP's per-request
+        isolation without the fork overhead.</p>
+      </div>
+      <div class="card">
+        <span class="k">NODE TEAMS</span>
+        <h3>Ship your Express app without Node</h3>
+        <p>Your Express routes, middleware, and models compile to native code.
+        CORS headers, request logging, JSON serialization — all compiled.
+        21K req/s instead of 2.4K. No node_modules directory, no V8 memory
+        overhead, no event loop blocking. The binary is 22KB.</p>
+      </div>
+      <div class="card">
+        <span class="k">EDGE / IOT</span>
+        <h3>Web apps on constrained devices</h3>
+        <p>A 22KB binary runs anywhere — Cloudflare Workers, AWS Lambda, a Raspberry Pi,
+        a smart thermostat. It starts in microseconds and uses 2MB of RAM.
+        Your entire API fits in a Docker scratch container with nothing else in it.
+        No runtime to install, no interpreter to patch, no CVEs to track.</p>
+      </div>
+      <div class="card">
+        <span class="k">HOSTING</span>
+        <h3>Serve 26× more users on the same hardware</h3>
+        <p>A $5/month VPS running compiled PHP serves the traffic that would normally
+        need a $50/month setup. The compiled binary uses a fraction of the memory and none of the
+        per-request startup cost that PHP-FPM charges.</p>
+      </div>
+      <div class="card">
+        <span class="k">SECURITY</span>
+        <h3>Ship binaries, not source code</h3>
+        <p>Compiled binaries are hard to reverse-engineer. Your business logic,
+        database schema, and API keys don't ship as readable source.
+        The compiler's capability system flags credential exfiltration
+        and SQL injection at compile time. The binary is the security boundary.</p>
+      </div>
+      <div class="card">
+        <span class="k">MIGRATION</span>
+        <h3>Start today, rewrite never</h3>
+        <p>You don't need to learn U to use U. The transpiler converts your existing
+        PHP or JS codebase. Where the transpiler can't handle an edge case (6 corrections
+        for an 8-file app), you hand-correct once and commit. As the transpiler improves,
+        those corrections disappear. Your PHP knowledge is the starting point, not a liability.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding:48px 0">
+  <div class="wrap" style="max-width:860px">
+    <div class="sec-head">
+      <h2>Safebox: pristine environments that understand your code</h2>
+      <p>Apple rejects apps that call undeclared private APIs. U does the same thing — at compile time,
+      for every possible side effect, and the capability manifest is signed so it can be verified independently.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0 0 28px">
+      <div style="background:#161922;padding:24px;border-radius:8px">
+        <h4 style="color:#8899aa;margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:1px">Apple's model</h4>
+        <p style="color:#c0c8d0;font-size:14px;line-height:1.7;margin:0">
+          You declare entitlements. The App Store reviews your binary.
+          If you call <code>_LSOpenURLsWithRole</code> without declaring it, you're rejected.
+          But this is a <em>review</em> — it happens after you build, it can miss things,
+          and the sandbox is a runtime fence that sufficiently motivated code can probe.</p>
+      </div>
+      <div style="background:#161922;padding:24px;border-radius:8px">
+        <h4 style="color:#4ec9b0;margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:1px">U + Safebox</h4>
+        <p style="color:#c0c8d0;font-size:14px;line-height:1.7;margin:0">
+          Functions declare <code>+E(DbRead, HTTP)</code> — their exact effects. The compiler
+          rejects code that calls outside its grant. This is structural enforcement, not a review.
+          The compiled binary physically cannot make an unauthorized network call because
+          the instructions don't exist in it. There's nothing to probe.</p>
+      </div>
+    </div>
+
+    <div style="background:#0a0c12;border:1px solid #1e2230;border-radius:8px;padding:24px;margin:0 0 28px">
+      <h4 style="color:#dcdcaa;margin:0 0 16px;font-size:15px">What the compiler enforces — before anything runs</h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;font-size:13px;line-height:1.6">
+        <div>
+          <div style="color:#4ec9b0;font-weight:600;margin:0 0 6px">Effect isolation</div>
+          <p style="color:#8899aa;margin:0">A function with <code>+E(DbRead)</code> can read the database
+          but can't write to it, can't make HTTP calls, can't touch the filesystem.
+          A function with no <code>+E</code> is pure — zero side effects, guaranteed.</p>
+        </div>
+        <div>
+          <div style="color:#c586c0;font-weight:600;margin:0 0 6px">Transitive closure</div>
+          <p style="color:#8899aa;margin:0">If <code>processOrder</code> calls <code>sendEmail</code>,
+          the compiler requires <code>processOrder</code> to declare <code>+E(Email)</code>.
+          Capabilities propagate up the call graph. Nothing hides.</p>
+        </div>
+        <div>
+          <div style="color:#569cd6;font-weight:600;margin:0 0 6px">Exfiltration detection</div>
+          <p style="color:#8899aa;margin:0"><code>DbRead + HTTP</code> on the same call path = data exfiltration vector.
+          The compiler flags it. <code>DbRead + Email</code> = same. The dangerous combination is
+          caught at compile time, not in a post-breach audit.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:#161922;border-radius:8px;padding:24px;margin:0 0 28px">
+      <h4 style="color:#e0e0e0;margin:0 0 12px;font-size:15px">Why this matters for AI and autonomous code</h4>
+      <p style="color:#8899aa;font-size:14px;line-height:1.8;margin:0 0 16px">
+        When an LLM writes code, or when a plugin runs inside your application, or when third-party
+        code executes in your infrastructure — you need to know what it can do. Sandboxes are runtime
+        fences; they stop bad behavior after it starts. Capabilities are compile-time checks; the
+        compiler rejects code that uses undeclared effects before it reaches a binary.</p>
+      <p style="color:#8899aa;font-size:14px;line-height:1.8;margin:0 0 16px">
+        Safebox runs compiled U code in a pristine environment. The binary's capability manifest
+        is cryptographically signed, listing every effect the code uses. The runtime verifies the
+        signature and checks the manifest against the environment's policy. If the manifest says
+        <code>+E(DbRead, Config)</code> and nothing else, the environment grants only those
+        effects — defense in depth with both compile-time and runtime enforcement.</p>
+      <p style="color:#c0c8d0;font-size:14px;line-height:1.8;margin:0">
+        This is the difference between "we reviewed the code and didn't find anything bad" and
+        "the compiler checked every call path against declared capabilities and the manifest is signed."
+        The first is an opinion. The second is a structural check with a verifiable output.</p>
+    </div>
+
+    <div style="text-align:center">
+      <a class="btn btn-pos" href="https://safebots.ai/usafebox.html"
+         style="text-decoration:none">Read about Safebox</a>
+      <a class="btn btn-ghost" href="safebots.html"
+         style="text-decoration:none;margin-left:12px">How U powers Safebox</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>What makes U different</h2>
+      <p>Every safety property comes from one system: modifiers on types. No separate borrow checker,
+      no async runtime, no SIMD intrinsics to learn. One mechanism, six benefits.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card">
+        <span class="k">MEMORY</span>
+        <h3>No garbage collector — cycles prevented at compile time</h3>
+        <p>Variables live on the stack by default — fast, automatic, freed when the
+        function returns. When you need a value to outlive the function, add
+        <code>+R</code> and the compiler tracks who's using it (like Swift's ARC).
+        Circular references — the classic memory leak — are caught at compile time,
+        not at runtime. No garbage collector, no pauses, no manual memory management.</p>
+      </div>
+      <div class="card">
+        <span class="k">CONCURRENCY</span>
+        <h3>Async without splitting your code in two</h3>
+        <p>Prefix any call with <code>a</code> to run it as a fiber — a lightweight
+        async task. There's no <code>async/await</code> split, no colored functions,
+        no thread pool boilerplate. A function that works synchronously works
+        asynchronously too — the caller decides, not the definition. Fibers suspend
+        and resume automatically; the compiler handles the scheduling.</p>
+      </div>
+      <div class="card">
+        <span class="k">PARALLELISM</span>
+        <h3>SIMD without intrinsics</h3>
+        <p>Add <code>+V</code> and the compiler processes your data in parallel lanes
+        automatically. The emitted C uses vector types that become SSE or AVX on
+        x86, NEON on ARM, and WebAssembly SIMD in the browser. You don't write
+        intrinsics or platform-specific code — just annotate the data. If the
+        operation can't safely vectorize, you get a compile error, not a silent
+        wrong result.</p>
+      </div>
+      <div class="card">
+        <span class="k">GPU</span>
+        <h3>GPU compute without CUDA</h3>
+        <p><code>+R(GPU)</code> puts data in device memory and turns a
+        <code>.map()</code> into a GPU compute shader. The same code runs in the
+        browser through WebGPU and natively through Dawn — one source file, every
+        device. No CUDA toolkit, no separate shader language, no manual buffer
+        management. If the data doesn't fit the GPU model, the compiler tells you.</p>
+      </div>
+      <div class="card">
+        <span class="k">SAFETY</span>
+        <h3>Immutable by default, mutable when you ask</h3>
+        <p>Parameters can't be changed. Fields outside your own instance can't be
+        changed. To make something mutable, you write <code>+M</code> — an explicit
+        opt-in, visible at the declaration. Shared state goes through atomic
+        <code>&lt;&lt;</code> patches. Data races are compile errors, not crashes
+        you discover in production at 3 AM.</p>
+      </div>
+      <div class="card">
+        <span class="k">OUTPUT</span>
+        <h3>Readable C, no runtime to install</h3>
+        <p>U emits ordinary C11 that you can read, debug, and compile with the
+        toolchain you already have — gcc, clang, MSVC. No virtual machine, no
+        runtime library to ship, no dependency on a specific OS version. The same
+        source also compiles to WebAssembly through Emscripten, so one codebase
+        runs natively and in the browser.</p>
+      </div>
+      <div class="card">
+        <span class="k">AUDITABLE</span>
+        <h3>The notation is the analysis</h3>
+        <p>A single function signature tells you everything: <code>f+E(DbRead, HTTP) +A get_user(...) -> User +N ! NotFound</code>
+        — async, reads the database, handles HTTP, might return null, might throw NotFound.
+        No inference needed, no compiler run, no tracing call stacks.
+        The compiler infers capabilities from the code (<code>--suggest-caps</code>), warns about
+        dangerous combinations (DbRead + Email = exfiltration), and template tags
+        like <code>sql`INSERT ...`</code> automatically route to the right capability check.
+        An LLM auditor reads function signatures and reasons about attack vectors
+        without ever reading the body.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding:48px 0">
+  <div class="wrap" style="max-width:780px;text-align:center">
+    <h2 style="font-size:26px;margin:0 0 20px">26 things the industry treats as unavoidable</h2>
+    <p style="color:#8899aa;font-size:15px;line-height:1.7;max-width:640px;margin:0 auto 28px">Garbage collection. Null exceptions. Data races. Async coloring. SQL injection.
+    Off-by-one errors. Each one has a state-of-the-art solution — and each solution has a cost.
+    U eliminates all 26 at the root, through the same modifier system, and they compound:
+    <code>-M</code> prevents races AND enables vectorization. <code>-E</code> enables memoization AND
+    deterministic testing. There is one way to do each thing, and that one way composes with everything else.</p>
+    <a href="orthodoxies.html" style="display:inline-block;padding:12px 28px;background:#569cd6;color:#12141c;
+       font-weight:600;border-radius:6px;text-decoration:none;font-size:15px">Read the Orthodoxies</a>
+  </div>
+</section>
+
+<section class="sec" style="padding:48px 0;background:#0d0f14">
+  <div class="wrap" style="max-width:860px">
+    <h2 style="font-size:26px;margin:0 0 20px;text-align:center">Cryptographically auditable code</h2>
+    <p style="color:#8899aa;font-size:15px;line-height:1.8;margin:0 0 20px">
+    U makes security analysis fall out of the code itself. Every function signature declares its full contract —
+    what effects it has, what capabilities it needs, what errors it throws, what it returns. The compiler
+    enforces all of it. But the real power is what this enables beyond the compiler:</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0 0 20px">
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#4ec9b0;margin:0 0 8px">Capability-gated effects</h4>
+        <p style="color:#8899aa;font-size:14px;line-height:1.6;margin:0">Functions declare <code>+E(DbRead, HTTP)</code> — exactly which I/O they can do.
+        Pure functions need no capabilities at all. The compiler rejects any call outside the granted set.
+        Capabilities compose: <code>WebHandler = HTTP + Config + Session</code>.</p>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#c586c0;margin:0 0 8px">Signed capability manifests</h4>
+        <p style="color:#8899aa;font-size:14px;line-height:1.6;margin:0">The compiler generates a Merkle DAG of the call graph with capability annotations at each node.
+        Change one function's capabilities, only that branch re-hashes. M-of-N cryptographic signatures
+        from auditors (human or LLM) gate deployment. More restrictive changes auto-approve.</p>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#569cd6;margin:0 0 8px">LLM-auditable by design</h4>
+        <p style="color:#8899aa;font-size:14px;line-height:1.6;margin:0">An LLM reads function signatures and the capability call graph —
+        no body analysis needed. "This function has DbRead + Email — data exfiltration vector."
+        The notation IS the analysis. The LLM signs the manifest with its reasoning.</p>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#dcdcaa;margin:0 0 8px">Transitive attack surface</h4>
+        <p style="color:#8899aa;font-size:14px;line-height:1.6;margin:0">If function A has DbRead and calls function B which has Email, A's transitive surface is
+        DbRead + Email. The manifest captures this. Auditors reason about capability combinations —
+        exactly how real attacks work.</p>
+      </div>
+    </div>
+
+    <div style="margin:32px 0 0">
+      <h3 style="font-size:18px;margin:0 0 12px;text-align:center;color:#e0e0e0">What the compiler catches — one function, zero LLM</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:8px;padding:16px;font-family:monospace;font-size:13px;line-height:1.6">
+          <div style="color:#666;margin:0 0 8px;font-family:sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:1px">Source</div>
+<span style="color:#569cd6">f+E</span>(DbRead, NetFetch) export(conn, res)<br>
+&nbsp;&nbsp;sql_str = <span style="color:#ce9178">"SELECT * FROM "</span> + table<br>
+&nbsp;&nbsp;secrets = conn.query(<span style="color:#ce9178">"SELECT password, ssn FROM customers"</span>)<br>
+&nbsp;&nbsp;log(secrets)<br>
+&nbsp;&nbsp;fetch(secrets)<br>
+&nbsp;&nbsp;Cache.leaked = secrets
+        </div>
+        <div style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:8px;padding:16px;font-family:monospace;font-size:12px;line-height:1.7">
+          <div style="color:#666;margin:0 0 8px;font-family:sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:1px">Compiler output</div>
+<span style="color:#f44">COMBO</span> &nbsp;{DbRead, NetFetch} — exfiltration<br>
+<span style="color:#f44">FLOW</span> &nbsp;&nbsp;conn.query → <code>secrets</code> → fetch<br>
+<span style="color:#f44">SQL</span> &nbsp;&nbsp;&nbsp;password (CRITICAL), ssn (CRITICAL)<br>
+<span style="color:#f44">VOLUME</span> no WHERE, no LIMIT — all rows<br>
+<span style="color:#fa3">INJECT</span> SQL via string concat — use sql tag<br>
+<span style="color:#fa3">LOGS</span> &nbsp;&nbsp;sensitive data <code>secrets</code> → log()<br>
+<span style="color:#fa3">GLOBAL</span> Cache.leaked — leaks between requests<br>
+<span style="color:#4ec9b0">SUGGEST</span> f+E(DbRead, NetFetch) export(...)
+        </div>
+      </div>
+      <p style="color:#556;font-size:13px;text-align:center;margin:12px 0 0">15 mechanical analyses. No LLM needed. Every warning names the line, the variable, and the risk.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>One modifier changes what the compiler does</h2>
+      <p>Pick one. The code below is real, and so is the C beside it — both come
+      straight out of the compiler.</p>
+    </div>
+
+    <ul class="strip" role="tablist" id="strip"></ul>
+    <div class="strip-note" id="strip-note"><p></p></div>
+    <div class="strip-body">
+      <div class="code">
+        <div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+        <pre id="strip-u"></pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span class="dot"></span><span class="lbl">emitted C</span></div>
+        <pre id="strip-c"></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>A web API with safe queries and atomic transactions</h2>
+      <p>No framework, no ORM boilerplate, no threading library. The handler is a function. The query compiles to parameterized SQL. The transaction retries on conflict automatically.</p>
+    </div>
+
+    <div class="code" style="max-width:64ch;margin:0 auto">
+      <div class="code-bar"><span class="dot"></span><span class="lbl">A complete CRUD API in U</span></div>
+<pre data-lang="u"><span class="c">// ── Schema ──────────────────────────────────────────</span>
+<span class="k">d</span> <span class="t">User</span> : <span class="t">Database.Row</span>
+    name:  <span class="t">S</span>
+    email: <span class="t">S</span>
+    score: <span class="t">I</span>
+
+<span class="c">// ── Handlers — pure functions: Request in, Response out ──</span>
+<span class="k">f</span> <span class="f">list_users</span>(req: <span class="t">Request</span>) -> <span class="t">Response</span>
+    users = <span class="t">Database</span>.Query({ store: <span class="s">"users"</span> })
+        .select([<span class="s">"name"</span>, <span class="s">"email"</span>, <span class="s">"score"</span>])
+        .orderBy(<span class="s">"score"</span>, <span class="s">"DESC"</span>)
+        .limit(<span class="n">50</span>)
+        .fetchAll()
+    <span class="k">r</span> => Response({ body: JSON.encode(users) })
+
+<span class="k">f</span> <span class="f">create_user</span>(req: <span class="t">Request</span>) -> <span class="t">Response</span> ! ValidationError
+    body = JSON.decode(req.body)
+    body.name.len < <span class="n">1</span> ? <span class="k">x</span> ValidationError(<span class="s">"name required"</span>)
+    user = User({ name: body.name, email: body.email, score: <span class="n">0</span> })
+    user.save()
+    <span class="k">r</span> => Response({ status: <span class="n">201</span>, body: JSON.encode(user) })
+
+<span class="k">f</span> <span class="f">award_points</span>(req: <span class="t">Request</span>) -> <span class="t">Response</span>
+    <span class="c">// Transaction: both users update atomically, or neither does</span>
+    &lt;&lt; (
+        sender = <span class="t">Database</span>.Query({ store: <span class="s">"users"</span> }).where(<span class="s">"email"</span>, <span class="s">"="</span>, req.query[<span class="s">"from"</span>]).fetchRow()
+        recipient = <span class="t">Database</span>.Query({ store: <span class="s">"users"</span> }).where(<span class="s">"email"</span>, <span class="s">"="</span>, req.query[<span class="s">"to"</span>]).fetchRow()
+        sender.score < <span class="n">10</span> ? <span class="k">x</span> Rollback(<span class="s">"not enough points"</span>)
+        sender &lt;&lt; { score: sender.score - <span class="n">10</span> }
+        recipient &lt;&lt; { score: recipient.score + <span class="n">10</span> }
+    )
+    <span class="k">r</span> => Response({ body: <span class="s">"transferred"</span> })
+
+<span class="c">// ── Start ───────────────────────────────────────────</span>
+<span class="k">f</span> <span class="f">main</span>() -> <span class="t">none</span>
+    serve(<span class="n">8080</span>, {
+        <span class="s">"GET /users"</span>:       list_users,
+        <span class="s">"POST /users"</span>:      create_user,
+        <span class="s">"POST /award"</span>:      award_points
+    })</pre>
+    </div>
+
+    <div style="max-width:64ch;margin:20px auto 0;font-size:13.5px;line-height:1.7;color:var(--muted)">
+      <p>What the compiler enforces in this code &mdash; without a single annotation beyond what you see:</p>
+      <p>&bull; <code>req</code> is -M (parameter default) &mdash; handlers can't corrupt the request<br>
+         &bull; <code>sender.score</code> read inside <code>&lt;&lt; ( )</code> is a snapshot &mdash; retries on conflict automatically<br>
+         &bull; <code>sender &lt;&lt; { score: ... }</code> is an atomic MVCC patch &mdash; no lock, no mutex<br>
+         &bull; <code>Rollback</code> exits the transaction cleanly &mdash; neither update applies<br>
+         &bull; <code>! ValidationError</code> in the signature &mdash; the caller knows exactly what can fail<br>
+         &bull; The query builder compiles to parameterized SQL &mdash; no injection, ever</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Designed for graph-based AI coding</h2>
+      <p>Today's AI coding tools spend 54% of their tokens re-reading your codebase.
+      U eliminates that cost. The modifier system makes every function's contract
+      mechanical and exact — no LLM needed to build the dependency graph, verify
+      changes, or generate documentation. When LLMs are used, the cost is paid once
+      and cached forever.</p>
+    </div>
+    <div style="max-width:64ch;margin:0 auto;text-align:center">
+      <a class="btn btn-pos" href="safebots.html">Read the full story</a>
+      <a class="btn btn-ghost" href="https://safebots.ai/code.html">The Next Claude Code</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>The <code style="font-size:inherit">u</code> keyword — the 13th keyword</h2>
+      <p><code>u f</code> marks a function as AI-managed. The LLM generates the body.
+      The compiler verifies it against the type system, the modifier constraints, and
+      the dependency graph. The result is cached — zero tokens on subsequent builds.
+      Remove <code>u</code> to take over. Add it to delegate. One letter toggles the
+      human-AI boundary.</p>
+    </div>
+    <div class="code" style="max-width:50ch;margin:0 auto">
+      <div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">/// Rank by relevance. Prefer exact matches.
+u f search(query: S, items: [Product]) -&gt; [Product]
+
+// Human writes the wiring
+f main()
+	serve(8080, {
+		"GET /search": (req) =&gt; Response.json(
+			search(req.query["q"], catalog())
+		)
+	})</pre>
+    </div>
+    <div style="max-width:64ch;margin:20px auto 0;text-align:center">
+      <a class="btn btn-pos" href="u-keyword.html">How <code>u</code> works</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Exact arithmetic with <code>Q</code></h2>
+      <p>U's <code>Q</code> type uses rational numbers — no floating-point rounding,
+      no epsilon comparisons, no <code>0.1 + 0.2 ≠ 0.3</code> bugs. Financial calculations,
+      fee splits, and voting weights are exact by default. The underlying algorithm is
+      described in <a href="https://arxiv.org/abs/2607.22612" style="color:var(--pos)">Quotient
+      Tree Arithmetic</a> (arXiv:2607.22612) — deferred division with bounded symbolic
+      depth and cross-subtree cancellation.</p>
+    </div>
+    <div class="code" style="max-width:50ch;margin:0 auto">
+      <div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">// Q arithmetic is exact — no rounding
+fee = amount * 3 / 100   // exactly 3%, not 2.9999...
+split = total / 3         // keeps the rational, never truncates
+fee == amount * 3 / 100   // true, always — exact comparison</pre>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Roadmap — where U goes from here</h2>
+      <p>U is the language. Safebots is the platform. The modifier system connects them.</p>
+    </div>
+    <div class="grid g3">
+      <a class="card doc" href="sandbox.html">
+        <h3>Sandbox &amp; Capabilities</h3>
+        <p><code>+E(capabilities)</code> — controlled I/O through typed middleware with M-of-N
+        governed policies. The compile-time sandbox that replaces DeterministicJS and WASM isolation.</p>
+      </a>
+      <a class="card doc" href="safebots.html">
+        <h3>Safebots Integration</h3>
+        <p>U proves the code is safe. The Safebox enforces it. Users' data stays in their
+        Safebox. The compiler is the first line of defense — not the last.</p>
+      </a>
+      <a class="card doc" href="https://safebots.ai/overview.html">
+        <h3>Safebots Platform</h3>
+        <p>Safeboxes, Streams, Grokers, micropayments — the full stack for AI-native
+        applications where trust is structural, not promised.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>How far along is it</h2>
+      <p>U is a working reference compiler, not a finished product. The status page
+      is deliberately blunt about which features run, which are simplified, and
+      which are still stubs — every row names its own limits.</p>
+    </div>
+    <div class="grid g3">
+      <a class="card doc" href="u_language.html">
+        <h3>Language specification</h3>
+        <p>The full reference: types, modifiers, memory model, concurrency,
+        error handling, and the reasoning behind each choice.</p>
+        <span class="meta">u_language.html</span>
+      </a>
+      <a class="card doc" href="implementation.html">
+        <h3>Implementation notes</h3>
+        <p>How u2c is built — parser, linter, code generation, the runtime, and the
+        decisions that shaped them.</p>
+        <span class="meta">implementation.html</span>
+      </a>
+      <a class="card doc" href="FEATURE_MATRIX.html">
+        <h3>Feature status</h3>
+        <p>Every feature marked Works, Simplified, or Placeholder, with the exact
+        scope and the test that backs it.</p>
+        <span class="meta">FEATURE_MATRIX.html</span>
+      </a>
+      <a class="card doc" href="web-implementation.html">
+        <h3>U on the web</h3>
+        <p>Notes on running U in the browser: the WebAssembly path, the playground,
+        and what still has to land.</p>
+        <span class="meta">web-implementation.html</span>
+      </a>
+      <a class="card doc" href="learn.html">
+        <h3>Learn U</h3>
+        <p>A short tour that starts at functions and ends with a GPU kernel, with
+        runnable snippets the whole way.</p>
+        <span class="meta">learn.html</span>
+      </a>
+      <a class="card doc" href="snippets.html">
+        <h3>Snippet library</h3>
+        <p>Small, copyable programs that show one idea each — and a link format for
+        sharing your own.</p>
+        <span class="meta">snippets.html</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+        <p style="font-size:.93rem;max-width:34ch">A language where the type
+        annotation decides the machinery. Compiles to portable C.</p>
+        <span class="status"><span class="d"></span>reference compiler, in development</span>
+      </div>
+      <div><h4>Start</h4>
+        <a href="learn.html">Learn U</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div><h4>Reference</h4>
+        <a href="u_language.html">Specification</a>
+        <a href="implementation.html">Implementation</a>
+        <a href="FEATURE_MATRIX.html">Feature status</a>
+      </div>
+      <div><h4>Project</h4>
+        <a href="web.html">U on the web</a>
+        <a href="README.md">Read me</a>
+        <a href="plan.md">Build log</a>
+      </div>
+    </div>
+    <div class="fine">
+      <span>U and the u2c compiler — Greg Magarshak</span>
+      <span>Emitted C is yours. No runtime to install.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/u.js"></script>
+<script src="assets/examples.js"></script>
+<script>
+(function(){
+  var PICKS = [
+    {id:"modifier-r", chip:"+R",       pole:"pos", note:"<strong>+R</strong> moves the value to the refcounted heap. <code>+R(parent)</code> marks a weak back-pointer — the compiler enforces that strong refs form a DAG. No GC needed."},
+    {id:"modifier-v", chip:"+V",       pole:"pos", note:"<strong>+V</strong> promises the lanes are independent, so the map lowers to vector operations instead of a scalar loop."},
+    {id:"collections",chip:"[I] +R",   pole:"pos", note:"A pipeline over a heap list. <strong>filter</strong>, <strong>map</strong>, and <strong>sum</strong> fuse into a single pass over the data."},
+    {id:"gpu",        chip:"+R(GPU)",  pole:"pos", note:"<strong>+R(GPU)</strong> puts the data in device memory. The map becomes a WGSL compute shader — shown below the C."},
+    {id:"classes",    chip:"d Point",  pole:"neg", note:"A class becomes a plain C struct. Methods become functions taking the struct pointer — nothing hidden."}
+  ];
+  var byId = {};
+  (window.U_EXAMPLES||[]).forEach(function(e){ byId[e.id] = e; });
+
+  var strip = document.getElementById("strip");
+  var note  = document.querySelector("#strip-note p");
+  var uPre  = document.getElementById("strip-u");
+  var cPre  = document.getElementById("strip-c");
+
+  function show(p){
+    var ex = byId[p.id];
+    if(!ex) return;
+    note.innerHTML = p.note;
+    uPre.innerHTML = UHL.u(ex.src);
+    var out = ex.c;
+    if(ex.wgsl){ out = ex.wgsl + "\n\n/* ---- host C ---- */\n" + ex.c; }
+    cPre.innerHTML = UHL.c(out);
+    Array.prototype.forEach.call(strip.children, function(li){
+      var b = li.firstChild;
+      b.setAttribute("aria-selected", b.dataset.id === p.id ? "true" : "false");
+    });
+  }
+
+  PICKS.forEach(function(p){
+    var li = document.createElement("li");
+    var b = document.createElement("button");
+    b.className = "chip " + p.pole;
+    b.textContent = p.chip;
+    b.dataset.id = p.id;
+    b.setAttribute("role","tab");
+    b.addEventListener("click", function(){ show(p); });
+    li.appendChild(b); strip.appendChild(li);
+  });
+  show(PICKS[0]);
+})();
+</script>
+</body>
+</html>

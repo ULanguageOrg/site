@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn U — a ten minute tour</title>
+<meta name="description" content="A short tour of U: functions, types, collections, classes, and the modifiers (+R, -M, +V, +A, +R(GPU)) that decide memory, mutation, vectorization, and concurrency.">
+<meta name="keywords" content="learn U, U tutorial, U language guide, type modifiers, +R, +V, +A, -M, U syntax, getting started">
+<meta name="author" content="Greg Magarshak">
+<link rel="canonical" href="https://ulanguage.org/learn.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Learn U in ten minutes">
+<meta property="og:description" content="Functions, types, collections, and the modifiers that decide how your code actually runs.">
+<meta property="og:image" content="assets/og-card.png">
+<meta property="og:url" content="https://ulanguage.org/learn.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Learn U in ten minutes">
+<meta name="twitter:description" content="Functions, types, collections, and the modifiers that decide how your code actually runs.">
+<meta name="twitter:image" content="assets/og-card.png">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+</head>
+<body>
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html" class="active">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+<section class="sec-tight">
+  <div class="wrap">
+    <p class="eyebrow">Learn</p>
+    <h1 style="font-size:clamp(2rem,4vw,2.9rem)">Learn U</h1>
+    <p style="max-width:64ch;color:var(--muted)">From a function to a concurrent web server with database transactions.
+    Every snippet is valid U — paste any into the
+    <a href="playground.html" style="color:var(--pos)">playground</a> to see the C
+    it produces.</p>
+  </div>
+</section>
+
+<section class="sec-tight">
+  <div class="wrap two-col">
+    <nav class="toc" aria-label="Contents"><ol><li><a href="#functions">Functions</a></li>
+<li><a href="#types">Scalar types</a></li>
+<li><a href="#collections">Lists and maps</a></li>
+<li><a href="#classes">Classes</a></li>
+<li><a href="#enums">Enums — no enum keyword</a></li>
+<li><a href="#residence">+R — where the value lives</a></li>
+<li><a href="#cycles">+R(parent) — no GC needed</a></li>
+<li><a href="#mutation">±M — who can mutate what</a></li>
+<li><a href="#errors">x — errors with typed handlers</a></li>
+<li><a href="#globals">+G — static and global state</a></li>
+<li><a href="#mvcc">MVCC — the &lt;&lt; operator</a></li>
+<li><a href="#transactions">Transactions — &lt;&lt; ( ... )</a></li>
+<li><a href="#async">+A — async fibers</a></li>
+<li><a href="#events">Events — e(obj).on()</a></li>
+<li><a href="#http">HTTP server</a></li>
+<li><a href="#database">Database queries</a></li>
+<li><a href="#templates">Templates</a></li>
+<li><a href="#effects">±E ±D — effects and determinism</a></li>
+<li><a href="#generators">Generators and +W streams</a></li>
+<li><a href="#compiletime">z f — compile-time evaluation</a></li>
+<li><a href="#copy">c — explicit copies</a></li>
+<li><a href="#ai">u — AI-managed functions</a></li>
+<li><a href="#vector">+V — vector lanes</a></li>
+<li><a href="#gpu">+R(GPU) — device memory</a></li></ol></nav>
+    <div class="prose">
+      <h2 id="functions">Functions</h2>
+<p>A function is <code>f</code>, a name, typed parameters, and a return type.
+The body is indented with tabs, and <code>r =&gt;</code> returns. Return type is optional for void functions.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">f add(first: I, second: I) -&gt; I
+	r =&gt; first + second
+
+f greet(name: S) -&gt; S
+	r =&gt; "Hello, {{name}}!"
+
+f log_it(msg: S)
+	System.stderr(msg)</pre></div>
+
+<h2 id="types">Scalar types</h2>
+<p><code>I</code> integer, <code>R</code> float, <code>S</code> string, <code>L</code> boolean, <code>Q</code> rational, <code>D</code> date, <code>B</code> byte. Sized variants: <code>I8 I16 I32 I64 U8 U16 U32 U64 R32 R64</code>.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">f area(width: R, height: R) -&gt; N
+	r =&gt; width * height
+
+f is_even(num: I) -&gt; L
+	r =&gt; num % 2 == 0</pre></div>
+
+<h2 id="collections">Lists and maps</h2>
+<p><code>[T]</code> is a list, <code>{K: V}</code> is a map. Iteration uses <code>.on()</code> — no for loops.
+Pipelines chain, and the compiler fuses them into one pass.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">f even_squares(nums: [I]) -&gt; [I]
+	r =&gt; nums.filter(num =&gt; num % 2 == 0).map(num =&gt; num * nn)
+
+// Accumulator needs +M — locals are immutable by default
+f total(prices: [R]) -&gt; N
+	sum: R +M = 0.0
+	prices.on(price =&gt; (
+		sum = sum + price
+		none
+	))
+	r =&gt; sum</pre></div>
+
+<h2 id="classes">Classes</h2>
+<p><code>d</code> declares a type. Fields are <code>+M</code> by default — the class's own methods (<code>t</code>) can mutate them. Mark <code>-M</code> for frozen-after-construction fields.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">d Point
+	x: R             // +M by default — instance field
+	y: R
+	id: I -M          // frozen after construction
+
+	f move(dx: R, dy: R)
+		t.x = t.x + dx   // t = self
+		t.y = t.y + dy
+
+	f distance() -&gt; N
+		r =&gt; Math.sqrt(t.x * t.x + t.y * t.y)</pre></div>
+
+<h2 id="enums">Enums — there is no enum keyword</h2>
+<p>U has no <code>enum</code>, no <code>switch</code>, no <code>match</code>. Instead, variants
+are subtypes, and dispatch is <code>.on()</code> with typed handlers — the same
+<code>.on()</code> that iterates lists. One mechanism, two uses.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — define variants as subtypes</span></div>
+<pre data-lang="u">d Shape
+	color: S
+
+d Circle : Shape
+	radius: R
+
+d Rect : Shape
+	width: R
+	height: R
+
+d Triangle : Shape
+	base: R
+	height: N</pre></div>
+
+<p><code>Circle</code>, <code>Rect</code>, and <code>Triangle</code> are subtypes of <code>Shape</code>.
+They inherit <code>color</code> and add their own fields. This IS the enum — each
+subtype is a variant.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — dispatch with .on()</span></div>
+<pre data-lang="u">f area(shape: Shape) -&gt; N
+	shape.on(
+		(sh: Circle) =&gt; r =&gt; 3.14159 * sh.radius * sh.radius,
+		(sh: Rect) =&gt; r =&gt; sh.width * sh.height,
+		(sh: Triangle) =&gt; r =&gt; sh.base * sh.height / 2
+	)</pre></div>
+
+<p>The compiler checks <strong>exhaustiveness</strong>. If you add <code>d Pentagon : Shape</code>
+tomorrow, every <code>.on()</code> that dispatches on <code>Shape</code> will fail to compile
+until you add the <code>Pentagon</code> handler. This is the guarantee: add a variant,
+every handler site is flagged. No runtime surprise.</p>
+
+<p>Compare with other languages:</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">TypeScript — switch (fragile)</span></div>
+<pre>switch (shape.kind) {
+  case "circle": return Math.PI * shape.radius ** 2;
+  case "rect":   return shape.width * shape.height;
+  // forgot triangle — compiles fine, crashes at runtime
+}</pre></div>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — .on() (exhaustive)</span></div>
+<pre data-lang="u">// forgot Triangle — compile error:
+// "Triangle not handled in .on() dispatch on Shape"
+shape.on(
+	(sh: Circle) =&gt; r =&gt; 3.14159 * sh.radius * sh.radius,
+	(sh: Rect) =&gt; r =&gt; sh.width * sh.height
+)  // ✗ error</pre></div>
+
+<p><strong>Why arity, not keywords.</strong> The handler's parameter type IS the
+pattern. <code>(sh: Circle) =&gt;</code> matches when the value is a <code>Circle</code>.
+<code>(sh: Rect) =&gt;</code> matches when it's a <code>Rect</code>. No <code>case</code>,
+no <code>match</code>, no <code>is</code>. The function's arity — the number and types of
+its parameters — determines which handler fires. This is the same
+mechanism that <code>.on()</code> uses for iteration:</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — same .on(), two uses</span></div>
+<pre data-lang="u">// Iteration: .on() with one handler, one param
+items.on(item =&gt; process(item))
+
+// Dispatch: .on() with multiple handlers, typed params
+result.on(
+	(val: Success) =&gt; log(val.data),
+	(err: Failure) =&gt; log(err.message)
+)</pre></div>
+
+<p>Similarly, <code>?</code> replaces <code>if</code> and <code>!</code> (in the signature) replaces
+<code>throws</code>. U doesn't have control-flow keywords — it has operators
+that compose with the type system:</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — operators replace keywords</span></div>
+<pre data-lang="u">// ? replaces if:
+val &lt; 0 ? x NegativeError()    // guard: if val &lt; 0, throw
+val &lt; 0 ? r =&gt; 0               // guard: if val &lt; 0, return 0
+
+// The "else" is just the next line:
+f abs(val: I) -&gt; I
+	val &lt; 0 ? r =&gt; 0 - val     // if negative, return negated
+	r =&gt; val                    // otherwise, return as-is
+
+// ! in the signature replaces throws/try/catch:
+f parse(input: S) -&gt; Config ! ParseError ! IoError
+	// callers MUST handle both errors or declare them in their own !
+
+// :: replaces instanceof/is:
+val :: Circle ? log(val.radius)  // narrows type in scope</pre></div>
+
+<p>The pattern: where other languages add keywords (<code>enum</code>, <code>switch</code>,
+<code>match</code>, <code>if</code>, <code>else</code>, <code>instanceof</code>, <code>throws</code>),
+U uses operators (<code>.on()</code>, <code>?</code>, <code>!</code>, <code>::</code>) that compose
+with the type system. Fewer keywords, more safety — the compiler
+checks exhaustiveness, not the programmer's memory.</p>
+
+<h2 id="errors">x and ?? — errors and missing values</h2>
+
+<p>U has two operators for "this might not work": <code>x</code> for errors and <code>??</code> for none.
+They're different things and U keeps them separate.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — x for errors, ?? for none</span></div>
+<pre data-lang="u">// ?? is for missing values (map lookup, optional field)
+name = req.query.get("name") ?? "World"    // get() returns S +N
+port = config.get_int("port") ?? 8080
+
+// x is for operations that THROW on failure
+data = file.read("config.json") x "{}"     // file.read throws FileError
+
+// x chains right-to-left: try each, use first that succeeds
+config = file.read("a.json") x file.read("b.json") x "{}"
+
+// x.on() dispatches by error type — terminal (no x after it)
+user = fetch(id) x.on(
+    (err: Timeout) => cached_user,
+    (err: NotFound) => guest_user()
+)   // if AuthError thrown, it propagates up</pre></div>
+
+<p><code>??</code> handles <code>none</code> — something was simply absent.
+<code>x</code> handles errors — something tried and failed.
+<code>x</code> chains right-to-left. <code>x.on()</code> is terminal: if its handlers
+throw, the error propagates to the caller.</p>
+
+<h2 id="residence">+R — where the value lives</h2>
+<p>Without <code>+R</code>, values live on the stack. <code>+R</code> moves them to the refcounted heap — the compiler emits retain/release. No garbage collector, no manual free.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">d Session
+	token: S
+	user: S
+
+f open(tok: S, user: S) -&gt; Session +R
+	r =&gt; Session({ token: tok, user: user })</pre></div>
+
+<h2 id="cycles">+R(parent) — no garbage collector needed</h2>
+<p>Garbage collectors exist because reference cycles keep objects alive forever.
+U eliminates cycles at compile time: the compiler builds the type reference graph,
+detects potential cycles, and requires <code>+R(parent)</code> on back-edges.
+Strong <code>+R</code> references must form a DAG.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — the compiler catches this</span></div>
+<pre data-lang="u">d Element
+	children: [Element +R]    // strong — parent owns children
+	parent: Element +R +N     // ✗ compile error!
+	// "Element.parent is a back-pointer to Element.
+	//  Mark it +R(parent) to prevent cycles."</pre></div>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — the fix</span></div>
+<pre data-lang="u">d Element
+	children: [Element +R]              // strong — parent owns children
+	parent: Element +R(parent) +N       // weak — doesn't hold parent alive
+	tag: S</pre></div>
+
+<p><code>+R(parent)</code> is a weak reference — it doesn't increment the refcount.
+When the parent is freed, the weak ref becomes <code>none</code>. This is why
+<code>+R(parent)</code> implies <code>+N</code> (nullable).</p>
+
+<p>The compiler checks cross-type cycles too:</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — cross-type cycle</span></div>
+<pre data-lang="u">d Author
+	books: [Book +R]            // strong — author owns books
+
+d Book
+	author: Author +R           // ✗ error: Author → Book → Author cycle!
+	// Fix: author: Author +R(parent) +N</pre></div>
+
+<p>The full set of <code>+R</code> qualifiers:</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">Reference</span></div>
+<pre>+R              strong, downstream — slab-allocated, ARC
++R(parent)      weak, upstream — no retain, implies +N
++R(pool)        region/arena — bump-allocated, freed with pool
++R(GPU)         GPU device memory</pre></div>
+
+<p><strong>Why this eliminates GC.</strong> When the root reference dies, its children's
+refcount drops, their children's refcount drops — the tree is freed deterministically.
+<code>+R(parent)</code> weak refs can't prevent deallocation. The DAG guarantee means
+every object has a clear owner. This is the same principle that makes the DOM's
+<code>ownerDocument</code> work — U just enforces it at the type level.</p>
+
+<h2 id="mutation">±M — who can mutate what</h2>
+<p>The core safety rule: <strong>+M defaults to things owned by an instance. Everything else is -M.</strong>
+Parameters are -M — the callee borrows read-only. -M propagates inward through fields and elements.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">// -M parameter: can't modify the Point through it
+f describe(pt: Point) -&gt; S
+	// pt.x = 5.0  ← compile error: -M propagates
+	r =&gt; "(" + pt.x.__string__() + ", " + pt.y.__string__() + ")"
+
+// +M parameter: declares intent to modify
+f zero_out(pt: Point +M)
+	pt.x = 0.0
+	pt.y = 0.0
+
+// Element +M hole-punch: container frozen, elements writable
+f normalize(pts: [Point +M])
+	// pts.push(...)  ← compile error: container is -M
+	[1..pts.len].on(idx =&gt; (
+		pts[idx].x = pts[idx].x / 100.0  // ok — element is +M
+		pts[idx].y = pts[idx].y / 100.0
+		none
+	))</pre></div>
+
+<h2 id="errors">x — error handling without try/catch</h2>
+<p><code>x</code> works in three positions. Prefix: throw. Postfix: capture or provide fallback.
+Statement: register reusable policies. No try/catch. No catch(Throwable). No silent swallowing.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — throwing and declaring</span></div>
+<pre data-lang="u">d InsufficientFunds
+	required: Q -M
+	available: Q -M
+
+f withdraw(account: Account +R, amount: Q) -&gt; Q ! InsufficientFunds
+	account.balance &lt; amount ? x InsufficientFunds({
+		required: amount, available: account.balance
+	})
+	account &lt;&lt; { balance: account.balance - amount }
+	r =&gt; account.balance</pre></div>
+
+<p>The <code>!</code> in the signature is the contract. Callers must handle it.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — two ways to handle</span></div>
+<pre data-lang="u">// 1. Fallback value — catches any error, provides substitute
+balance = withdraw(acct, amount) x 0        // on error: balance = 0
+
+// 2. Typed dispatch — per-error fallback values
+balance = withdraw(acct, amount) x.on(
+	(err: InsufficientFunds) =&gt; err.available   // return what's left
+)
+// No "capture and check later" — handle it HERE or propagate it</pre></div>
+
+<p><strong>Reusable policies</strong> go at the top of a function. They're middleware: retry,
+log, observe. They return <code>L +N</code> (true=handled, none=propagate) and are generic —
+define once, use across many functions.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — policies + fallbacks together</span></div>
+<pre data-lang="u">f process(input: S) -&gt; Dashboard ! AuthError
+	x.on(retry_policy)                           // retry timeouts (reusable)
+	x.on(logging_policy)                         // log all errors (reusable)
+
+	// Happy path — clean
+	user = fetch_user(input) x guest_user()      // typed fallback
+	data = db.get(user.id) x default_data()      // typed fallback
+	r =&gt; Dashboard({ user: user, data: data })</pre></div>
+
+<p>Policies fire first (retry, log). If the error still reaches the expression,
+postfix <code>x</code> provides the fallback value. Two layers that compose.</p>
+
+<h2 id="globals">+G — static and global state</h2>
+<p><code>+G</code> fields belong to the class, not the instance. They are <code>-M</code> by default — global constants.
+Mutable globals need <code>+G +M</code> and all writes must use <code>&lt;&lt;</code>.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">d Config
+	MAX_RETRIES: I +G = 3        // global constant — no annotation needed
+	APP_NAME: S +G = "MyApp"     // global constant
+
+d Counter
+	val: I +G +M = 0             // global mutable — MVCC-managed
+
+	f+G increment()              // +G = static method (no t)
+		Counter &lt;&lt; { val: Counter.val + 1 }
+
+	// Counter.val = 5  ← compile error: use &lt;&lt; for +G +M</pre></div>
+
+<h2 id="mvcc">MVCC — the &lt;&lt; operator</h2>
+<p><code>&lt;&lt;</code> is the atomic write — patches one or more fields in a single operation. No lock, no mutex, automatic retry on conflict.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">d Metrics
+	requests: I +G +M = 0
+	errors: I +G +M = 0
+	last_path: S +G +M = ""
+
+f on_request(path: S)
+	// Patch two of three fields atomically
+	Metrics &lt;&lt; { requests: Metrics.requests + 1, last_path: path }
+
+f on_error(path: S)
+	Metrics &lt;&lt; { errors: Metrics.errors + 1, last_path: path }
+
+// Instance MVCC — t can use &lt;&lt; too
+d Account +R
+	balance: Q
+	holder: S
+	status: S
+
+	f deposit(amount: Q)
+		// Patch balance and status, leave holder unchanged
+		t &lt;&lt; { balance: t.balance + amount, status: "active" }</pre></div>
+
+<h2 id="transactions">Transactions — &lt;&lt; ( ... )</h2>
+<p>Multiple <code>&lt;&lt;</code> patches, one atomic commit. Only pure, deterministic code inside.
+Retries automatically on conflict. <code>x Rollback(...)</code> exits cleanly.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">d AccA
+	bal: Q +G +M = 0.0
+	name: S +G +M = ""
+	last_tx: I +G +M = 0
+d AccB
+	bal: Q +G +M = 0.0
+	name: S +G +M = ""
+	last_tx: I +G +M = 0
+
+f transfer(amount: Q, tx_id: I) ! InsufficientFunds
+	rate = get_rate()             // +D — before the block
+	&lt;&lt; (
+		fee = compute_fee(AccA.bal, rate)    // -E -D only ✓
+		AccA.bal &lt; amount + fee ? x Rollback("insufficient")
+		AccA &lt;&lt; { bal: AccA.bal - amount - fee, last_tx: tx_id }
+		AccB &lt;&lt; { bal: AccB.bal + amount, last_tx: tx_id }
+		// name is NOT patched — stays unchanged
+	)                             // all-or-nothing
+	log("transferred")            // +E — after the block</pre></div>
+
+<h2 id="async">+A — async fibers</h2>
+<p><code>a</code> before a call makes it async — a fiber. The scheduler handles concurrency
+on one thread with epoll. No <code>ThreadPoolExecutor</code>, no GIL.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">a f fetch(url: S) -&gt; S
+	resp = a HTTP.get(url)
+	r =&gt; resp.text()
+
+// Fan-out: fetch all URLs concurrently
+f fetch_all(urls: [S]) -&gt; [S]
+	tasks = urls.map(url =&gt; a fetch(url))
+	r =&gt; tasks</pre></div>
+
+<h2 id="events">Events — e(obj).on()</h2>
+<p><code>e(obj)</code> wraps an object as an event emitter. <code>.on()</code> subscribes.
+<code>owner</code> defaults to <code>t</code> inside methods — cleanup is automatic.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">d ClickEvent
+	x: I -M
+	y: I -M
+
+d Button +R
+	label: S
+	f click(x: I, y: I)
+		e(t).emit(ClickEvent({ x: x, y: y }))
+
+d Page +R(RAII)
+	f setup(btn: Button +R)
+		// owner defaults to t — auto-removed on Page cleanup
+		e(btn).on(click =&gt; Log.info("clicked"))
+
+		// need the source? second param is EventContext
+		e(btn).on((click, ctx) =&gt; (
+			Log.info(ctx.target.label + " at " + click.x.__string__())
+		))</pre></div>
+
+<h2 id="http">HTTP server</h2>
+<p>The handler is a pure function: <code>Request</code> in, <code>Response</code> out.
+The runtime handles TCP, epoll, fibers, keep-alive.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">f list_users(req: Request) -&gt; Response
+	users = Database.Query({ store: "users" })
+		.select(["name", "email"])
+		.orderBy("name", "ASC")
+		.limit(50)
+		.fetchAll()
+	r =&gt; Response.json(users)
+
+f main()
+	serve(8080, {
+		"GET /users": list_users,
+		"POST /users": create_user
+	})</pre></div>
+
+<h2 id="database">Database queries</h2>
+<p>The query builder produces parameterized SQL — dialect-aware (<code>$1</code> for Postgres, <code>?</code> for MySQL). No injection, ever.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">d User : Database.Row
+	name: S
+	email: S
+	score: I
+
+f top_users(min_score: I) -&gt; [User]
+	r =&gt; Database.Query({ store: "users" })
+		.where("score", "&gt;=", min_score)
+		.orderBy("score", "DESC")
+		.limit(10)
+		.fetchAll()
+
+// Transactions work with database rows too
+f award(from_id: I, to_id: I, points: I) ! NotEnough
+	&lt;&lt; (
+		sender = Database.Query({ store: "users" }).where("id", "=", from_id).fetchRow()
+		recipient = Database.Query({ store: "users" }).where("id", "=", to_id).fetchRow()
+		sender.score &lt; points ? x Rollback("not enough")
+		sender &lt;&lt; { score: sender.score - points }
+		recipient &lt;&lt; { score: recipient.score + points }
+	)</pre></div>
+
+<h2 id="templates">Templates</h2>
+<p>Template literals with compile-time validation. SQL templates lower to prepared statements automatically.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">// HTML template — injection-safe
+f page(title: S, body: S) -&gt; S
+	r =&gt; HTML`&lt;html&gt;&lt;head&gt;&lt;title&gt;{{title}}&lt;/title&gt;&lt;/head&gt;
+		&lt;body&gt;{{body}}&lt;/body&gt;&lt;/html&gt;`
+
+// SQL template — compiles to prepared statement
+f find_user(email: S) -&gt; Tree
+	r =&gt; SQL`SELECT * FROM users WHERE email = {{email}}`</pre></div>
+
+<h2 id="effects">±E ±D — effects and determinism</h2>
+<p>Two orthogonal axes that track what a function <em>does</em>:
+<code>+E</code> = has side effects (I/O, logging, network).
+<code>+D</code> = nondeterministic (random, clock, external input).
+The defaults are <code>-E -D</code> — pure and deterministic. This is what makes <code>&lt;&lt; ( )</code> transactions safe: the compiler only allows <code>-E -D</code> code inside.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">// Pure, deterministic — safe for transactions, memoization, vectorization
+f compute_fee(balance: Q, rate: Q) -&gt; Q
+	r =&gt; balance * rate * 0.01
+
+// Effectful — writes to the outside world
+f+E save_log(msg: S)
+	File.append("/var/log/app.log", msg)
+
+// Nondeterministic — reads from unpredictable source
+f+D roll_dice() -&gt; I
+	r =&gt; Random.int(1, 6)
+
+// Both — effectful AND nondeterministic
+f+E+D record_timestamp()
+	ts = Time.now()                  // +D: reads clock
+	File.append("log.txt", ts.__string__())  // +E: writes file
+
+// This is why transactions work:
+&lt;&lt; (
+	fee = compute_fee(bal, rate)    // -E -D ✓ — allowed
+	// save_log("hi")              // +E — compile error!
+	// dice = roll_dice()          // +D — compile error!
+	Account &lt;&lt; { balance: bal - fee }
+)</pre></div>
+
+<h2 id="generators">Generators and +W streams</h2>
+<p><code>e value</code> yields a value from a generator — the function suspends and resumes when the consumer pulls the next value. <code>+W</code> marks the return type as an infinite stream. <code>[1..w]</code> is a built-in infinite range.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">// Fibonacci generator — infinite stream
+f fib() -&gt; I +W
+	prev = 1
+	curr = 1
+	[1..w].on(idx =&gt; (
+		e curr                    // yield current value
+		next = prev + curr
+		prev = curr
+		curr = next
+		none
+	))
+
+// Consume: take first 10 Fibonacci numbers
+f first_ten() -&gt; [I]
+	r =&gt; fib().take(10)
+
+// Pipelines work on infinite streams
+f even_fibs() -&gt; [I]
+	r =&gt; fib().filter(num =&gt; num % 2 == 0).take(5)</pre></div>
+
+<h2 id="compiletime">z f — compile-time evaluation</h2>
+<p><code>z f</code> declares a function that runs at compile time. The compiler evaluates it, inlines the result, and emits no runtime call. Must be <code>-E -D</code> (pure, deterministic) — the compiler can't do I/O.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">// Computed at compile time — no runtime cost
+z f factorial(num: I) -&gt; I
+	num &lt;= 1 ? r =&gt; 1
+	r =&gt; num * factorial(num - 1)
+
+// The compiler evaluates this and emits: result = 120
+f main() -&gt; I
+	result = factorial(5)
+	r =&gt; result
+
+// z f __load__() runs at module load time
+z f __load__()
+	Config &lt;&lt; { root: load_config_tree() }
+	r =&gt; none</pre></div>
+
+<h2 id="copy">c — explicit copies</h2>
+<p><code>c expr</code> produces a deep copy. The compiler doesn't copy implicitly — when you want a snapshot of mutable data, you say so.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">d State +R
+	data: [I]
+
+f snapshot(state: State +R) -&gt; State +R
+	r =&gt; c state             // deep copy — independent of original
+
+// c+R promotes a stack value to the heap
+f make_heap(val: I) -&gt; [I] +R
+	local_list = [val, val * 2, val * 3]
+	r =&gt; c+R local_list      // copy to heap, return +R</pre></div>
+
+<h2 id="ai">u — AI-managed functions</h2>
+<p><code>u f</code> marks a function whose body is generated by an LLM. The compiler
+feeds the LLM the signature, modifiers, comments, and call sites across the project.
+The generated code is type-checked and modifier-checked like any other code.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">/// Rank products by relevance to the query.
+/// Prefer exact title matches. Boost recent listings.
+u f search(query: S, catalog: [Product]) -&gt; [Product]
+
+/// Detect fraudulent transactions from user history.
+/// False positive rate must stay under 1%.
+u f fraud_check(txn: Transaction, history: [Transaction]) -&gt; RiskScore
+
+// No comment needed — the signature says everything:
+f total(prices: [Q]) -&gt; Q
+	r =&gt; prices.reduce((acc, price) =&gt; acc + price, 0)
+
+// The human writes the wiring. The AI writes the logic.
+f main()
+	serve(8080, {
+		"GET /search": (req) =&gt; Response.json(
+			search(req.query["q"], load_catalog())
+		)
+	})</pre></div>
+<p>Add <code>u</code> — the AI takes over. Remove <code>u</code> — the generated body
+inlines into your source and you own it. One letter toggles the human-AI boundary.
+When an LLM generates a U file from scratch, every function is <code>u f</code> by
+default — honest about its provenance, ready for a human to claim.</p>
+
+<h2 id="vector">+V — vector lanes</h2>
+<p><code>+V</code> on data means vector-ready layout. On a function, it means vectorizable computation.
+The emitted C uses SIMD intrinsics — SSE/AVX on x86, NEON on ARM.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">f scale_all(arr: [I +V] +R) -&gt; [I +V] +R
+	r =&gt; arr.map(val =&gt; val * 3)
+
+f dot_product(values: [R], weights: [R]) -&gt; N
+	sum: R +M = 0.0
+	[1..values.len].on(idx =&gt; (
+		sum = sum + values[idx] * weights[idx]
+		none
+	))
+	r =&gt; sum
+	// -M default on sum forces local accumulator
+	// → GCC/Clang auto-vectorizes into SIMD</pre></div>
+
+<h2 id="gpu">+R(GPU) — device memory</h2>
+<p><code>+R(GPU)</code> places data in device memory. A <code>.map()</code> over it becomes a WGSL compute shader.</p>
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">f brighten(pixels: [I] +R(GPU)) -&gt; [I] +R(GPU)
+	r =&gt; pixels.map(px =&gt; px * 3 + 1)</pre></div>
+
+      <h2 id="next">Where to go next</h2>
+      <p>The <a href="u_language.html">specification</a> is the complete reference.
+      The <a href="interview.html">interview page</a> compares U to Python on five real
+      problems. The <a href="snippets.html">snippets</a> page has copy-paste examples.
+      The <a href="FEATURE_MATRIX.html">feature status</a> tells you honestly which of
+      it runs today.</p>
+    </div>
+  </div>
+</section>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+        <p style="font-size:.93rem;max-width:34ch">A language where the type
+        annotation decides the machinery. Compiles to portable C.</p>
+        <span class="status"><span class="d"></span>reference compiler, in development</span>
+      </div>
+      <div><h4>Start</h4>
+        <a href="learn.html">Learn U</a><a href="playground.html">Playground</a><a href="snippets.html">Snippets</a></div>
+      <div><h4>Reference</h4>
+        <a href="u_language.html">Specification</a><a href="implementation.html">Implementation</a><a href="FEATURE_MATRIX.html">Feature status</a></div>
+      <div><h4>Project</h4>
+        <a href="web.html">U on the web</a><a href="README.md">Read me</a><a href="plan.md">Build log</a></div>
+    </div>
+    <div class="fine">
+      <span>U and the u2c compiler &mdash; Greg Magarshak</span>
+      <span>Emitted C is yours. No runtime to install.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/u.js"></script>
+<script>
+(function(){
+  var links = [].slice.call(document.querySelectorAll(".toc a"));
+  var heads = links.map(function(a){ return document.querySelector(a.getAttribute("href")); });
+  function onScroll(){
+    var y = window.scrollY + 120, best = 0;
+    heads.forEach(function(h,i){ if(h && h.offsetTop <= y) best = i; });
+    links.forEach(function(a,i){ a.classList.toggle("on", i === best); });
+  }
+  window.addEventListener("scroll", onScroll, {passive:true}); onScroll();
+})();
+</script>
+</body>
+</html>

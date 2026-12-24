@@ -1,0 +1,189 @@
+// ═══════════════════════════════════════════════════════════════════════
+// U standard networking library — DESIGN
+//
+// Follows u_language.html §10.5: an adapter sits between U's type system and
+// an external system, translating typed inputs to that system's protocol and
+// typed outputs back into U types. Every adapter implements the same
+// compile-time hook interface, so `sql` over MySQL and `sql` over Postgres are
+// the SAME tag with a different connection — selected on the `o` line in
+// square brackets.
+//
+// Layering, bottom to top:
+//   transport   dns · tcp · udp        (u_net.h — built and running)
+//   security    tls                    (wraps a transport)
+//   protocol    http · mysql · pgsql   (adapters over transport+security)
+//   surface     fetch"…" · sql"…"      (template tags — the adapter face)
+// ═══════════════════════════════════════════════════════════════════════
+
+
+// ── Errors ────────────────────────────────────────────────────────────
+// The spec already names this hierarchy; the library fills it in. Typed
+// middleware over the tree beats a switch on an error code.
+
+d NetworkError.Transport : NetworkError
+d NetworkError.Transport.Refused : NetworkError.Transport
+d NetworkError.Transport.Timeout : NetworkError.Transport
+d NetworkError.Transport.Reset : NetworkError.Transport
+d NetworkError.Resolve : NetworkError
+d NetworkError.Protocol : NetworkError
+d NetworkError.Protocol.SSL : NetworkError.Protocol
+d NetworkError.Protocol.Handshake : NetworkError.Protocol
+d NetworkError.Protocol.Malformed : NetworkError.Protocol
+d NetworkError.Auth : NetworkError
+
+
+// ── Transport ─────────────────────────────────────────────────────────
+// Every call that waits returns +A. It is a pending value the fiber scheduler
+// drives through the epoll reactor — the process sleeps rather than spins.
+
+d Endpoint
+	host: S
+	port: I
+
+d Socket
+	fd: I
+	endpoint: Endpoint +R
+
+// Resolution is separate from connection so a caller can cache, pin, or
+// pre-resolve. Returns every address so the caller can implement happy-eyeballs.
+f resolve(host: S) -> [S] +R +A ! NetworkError.Resolve
+
+f tcp_connect(ep: Endpoint +R) -> Socket +R +A ! NetworkError.Transport
+f tcp_listen(port: I) -> Socket +R ! NetworkError.Transport
+f tcp_accept(server: Socket +R) -> Socket +R +A ! NetworkError.Transport
+
+// Reads and writes speak B — the spec's protocol boundary type. Bitwise only,
+// no arithmetic: bytes on the wire are never accidentally treated as numbers.
+f read(sock: Socket +R, limit: I) -> [B] +R +A ! NetworkError.Transport
+f write(sock: Socket +R, payload: [B] +R) -> I +A ! NetworkError.Transport
+f close(sock: Socket +R) -> R
+
+d Datagram
+	payload: [B] +R
+	from: Endpoint +R
+
+f udp_bind(port: I) -> Socket +R ! NetworkError.Transport
+f udp_send(sock: Socket +R, to: Endpoint +R, payload: [B] +R) -> I ! NetworkError.Transport
+f udp_receive(sock: Socket +R) -> Datagram +R +A ! NetworkError.Transport
+
+
+// ── Security ──────────────────────────────────────────────────────────
+// TLS wraps a transport rather than replacing it, so every protocol above
+// gets encryption without knowing anything about it.
+
+d TlsConfig
+	verifyPeer: L
+	alpn: [S] +R
+	caBundle: S
+
+f tls_wrap(sock: Socket +R, host: S, cfg: TlsConfig -M) -> Socket +R +A ! NetworkError.Protocol.SSL
+
+
+// ── The adapter contract ──────────────────────────────────────────────
+// §10.5: every template-tag adapter implements these compile-time hooks. They
+// run in the COMPILER, which is what turns "column does not exist" and "wrong
+// param type" from runtime failures into compile errors.
+//
+//   z f __check__(slot, type)   validate one interpolation site
+//   z f __validate__(template)  validate the assembled template
+//   z f __output__(...types)    decide the return type
+//   z f __schema__()            load the external schema at compile time
+//   f  __execute__(compiled)    translate → call → translate back, as +A
+
+
+// ── HTTP adapter — the `fetch` tag ────────────────────────────────────
+
+d HttpConnection
+	base: S
+	tls: TlsConfig -M
+	timeoutMs: I
+
+d Response
+	status: I
+	headers: {S:S} +R
+	body: [B] +R
+
+d Http
+	conn: HttpConnection +R
+
+	// Path variables are typed at the call site; a wrong type is a compile error.
+	z f __check__(slot: S, kind: Type +R) -> L
+		r => true
+
+	z f __validate__(template: S) -> L
+		r => true
+
+	f __execute__(request: S, conn: HttpConnection +R) -> Response +R +A ! NetworkError
+
+
+// ── Database adapters — one `sql` tag, several engines ────────────────
+// This is the point of the adapter design. `sql` does not mean MySQL or
+// Postgres; the CONNECTION decides. Swapping engines changes one `o` line,
+// not the queries.
+
+d DbConnection
+	host: S
+	port: I
+	database: S
+	user: S
+	tls: TlsConfig -M
+
+d DbConnection.MySQL : DbConnection
+d DbConnection.Postgres : DbConnection
+d DbConnection.SQLite : DbConnection
+d DbConnection.Replica : DbConnection
+
+d Row
+	columns: {S:S} +R
+
+// Each engine differs only in wire encoding and placeholder dialect. The
+// compile-time hooks are where the engines diverge — MySQL writes `?`,
+// Postgres writes `$1` — and the U source never sees that difference.
+
+d MySQL
+	z f __schema__(conn: DbConnection.MySQL +R) -> Schema +R
+		r => Schema({})
+
+	z f __check__(slot: S, kind: Type +R) -> L
+		r => true
+
+	f __execute__(compiled: S, params: [B] +R, conn: DbConnection.MySQL +R) -> [Row] +R +A ! NetworkError
+
+d Postgres
+	z f __schema__(conn: DbConnection.Postgres +R) -> Schema +R
+		r => Schema({})
+
+	z f __check__(slot: S, kind: Type +R) -> L
+		r => true
+
+	f __execute__(compiled: S, params: [B] +R, conn: DbConnection.Postgres +R) -> [Row] +R +A ! NetworkError
+
+
+// ── Capabilities: the connection rides the `o` line ───────────────────
+// Square brackets pick the adapter's connection; braces grant capabilities.
+// A module that only opens `{ get, find }` CANNOT call insert — the capability
+// is absent at compile time, not guarded at runtime.
+
+o Database { get, find, insert, update, delete }
+o Database[DbConnection.Replica] { get, find }
+o Database[DbConnection.Postgres] { get, find, insert, update, delete }
+o Network[HttpConnection] { fetch }
+
+
+// ── What using it looks like ──────────────────────────────────────────
+// The payoff: identical call sites across engines, typed rows out, and the
+// query parameterised — structural interpolation is already a compile error.
+
+f activeUsers(minAge: I) -> [Row] +R +A
+	r => sql"SELECT id, name FROM users WHERE age > {{minAge}} AND active = true"
+
+f fetchProfile(userId: I) -> Response +R +A
+	r => fetch"GET /users/{{userId}}/profile"
+
+// A pipeline that resolves, connects, upgrades to TLS, and speaks HTTP —
+// every await implicit, every failure typed.
+f secureGet(host: S, path: S) -> Response +R +A ! NetworkError
+	addresses: [S] +R = resolve(host)
+	sock: Socket +R = tcp_connect(Endpoint({host: addresses.first, port: 443}))
+	secure: Socket +R = tls_wrap(sock, host, TlsConfig({verifyPeer: true, alpn: ["h2"], caBundle: ""}))
+	r => Http.__execute__(path, HttpConnection({base: host, tls: TlsConfig({verifyPeer: true, alpn: ["h2"], caBundle: ""}), timeoutMs: 30000}))

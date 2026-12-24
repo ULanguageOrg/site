@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+<title>The U Language — Why a New Language Changes What's Possible in Software Analysis</title>
+<meta name="description" content="U is a capability-tracked programming language that serves as a universal analysis target. Transpile PHP, JavaScript, or Python into U and get a capability graph, security audit, and cross-language type check — with every finding on the original source line.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The U Language — Why a New Language Changes What's Possible in Software Analysis">
+<meta property="og:description" content="Transpile PHP, JavaScript, or Python into U. Get a capability graph, security audit, and cross-language type check — with every finding on the original source line.">
+<meta property="og:image" content="https://safebots.ai/img/safebots/safebots.jpg">
+<meta property="og:image:secure_url" content="https://safebots.ai/img/safebots/safebots.jpg">
+<meta property="og:image:type" content="image/png">
+<meta property="og:url" content="https://safebots.ai/ULanguage.html">
+<meta property="twitter:card" content="summary_large_image">
+<meta property="twitter:title" content="The U Language — Why a New Language Changes What's Possible in Software Analysis">
+<meta property="twitter:description" content="Transpile PHP, JavaScript, or Python into U. Get a capability graph, security audit, and cross-language type check.">
+<meta property="twitter:image" content="https://safebots.ai/img/safebots/safebots.jpg">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow-x:hidden;max-width:100vw}
+:root{
+  --bg:#0a0e1a;--bg2:#111827;--bg3:#1a2035;
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.12);
+  --text:#e0e4ef;--text-dim:#8b92a8;
+  --teal:#5eead4;--teal2:#2dd4bf;--teal-bg:rgba(94,234,212,.08);--teal-border:rgba(94,234,212,.2);
+  --purple:#a78bfa;--purple2:#7c3aed;
+  --green:#4ade80;--red:#f87171;--pink:#e879a0;--orange:#fb923c;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:400 1.06rem/1.78 var(--sans);max-width:860px;margin:0 auto;padding:2.5rem 1.5rem 5rem}
+a{color:var(--teal);text-decoration:none;transition:color .2s}
+a:hover{color:var(--teal2)}
+code{font-family:var(--mono);font-size:.82em;background:var(--teal-bg);padding:.12em .35em;border-radius:4px;color:var(--teal)}
+pre{background:var(--bg2);border:1px solid var(--line2);border-radius:.75rem;padding:1.3rem 1.5rem;margin:1.2rem 0;font:400 .82rem/1.65 var(--mono);color:var(--text-dim);overflow-x:auto;white-space:pre}
+pre em{font-style:normal;color:var(--teal)}
+pre strong{color:var(--green);font-weight:600}
+
+h1{font:700 clamp(2.2rem,5.5vw,3.2rem)/1.1 var(--sans);letter-spacing:-.03em;margin:2.5rem 0 1rem;color:#fff}
+h1 em{font-style:normal;background:linear-gradient(135deg,var(--teal),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+h2{font:700 1.5rem/1.2 var(--sans);letter-spacing:-.02em;margin:3.5rem 0 .6rem;color:#fff}
+h2 em{font-style:normal;color:var(--teal)}
+h3{font:600 1.1rem/1.35 var(--sans);margin:2rem 0 .4rem;color:#fff}
+p{margin:.8rem 0;max-width:62ch;color:var(--text-dim)}
+.lead{font-size:1.1rem;color:var(--text-dim);max-width:56ch;margin-bottom:1.5rem}
+.drop::first-letter{font-size:2.8rem;float:left;line-height:.85;margin:.05em .12em 0 0;font-weight:700;color:var(--teal)}
+strong{color:var(--text);font-weight:600}
+.takeaway{font-weight:600;color:#fff;font-size:1.02rem}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;font:500 .68rem/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--teal);background:var(--teal-bg);border:1px solid var(--teal-border);padding:.35rem .8rem;border-radius:9999px;margin-bottom:.4rem}
+blockquote{border-left:3px solid var(--teal-border);padding:.8rem 0 .8rem 1.4rem;margin:1.5rem 0;font-style:italic;color:var(--text-dim)}
+blockquote .attr{display:block;font:500 .72rem/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--teal);margin-top:.6rem;font-style:normal}
+
+table{width:100%;border-collapse:collapse;margin:1.2rem 0 2rem;font-size:.86rem}
+th{font:600 .64rem/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);text-align:left;padding:.65rem .5rem;border-bottom:1px solid var(--line2)}
+td{padding:.55rem .5rem;border-bottom:1px solid var(--line);vertical-align:top;color:var(--text-dim)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(94,234,212,.02)}
+td:first-child{font-weight:600;color:var(--text);font-family:var(--mono);font-size:.8rem;white-space:nowrap}
+.win{color:var(--green)}
+.miss{color:var(--red);opacity:.8}
+.neutral{color:var(--text-dim);opacity:.7}
+
+.panel{background:var(--bg2);border:1px solid var(--line2);border-radius:.75rem;padding:1.2rem 1.4rem;margin:1.5rem 0;position:relative;overflow:hidden}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--teal),var(--purple),var(--pink));opacity:.5}
+.panel h3{margin-top:0}
+.panel p{margin:.4rem 0}
+.num{font:700 .72rem/1 var(--mono);color:var(--teal);margin-right:.5rem;letter-spacing:.04em}
+.diagram{background:var(--bg2);border:1px solid var(--line2);border-radius:.75rem;padding:1.4rem;margin:1.5rem 0;font:400 .8rem/1.65 var(--mono);color:var(--text-dim);overflow-x:auto;white-space:pre}
+.diagram em{font-style:normal;color:var(--teal)}
+.diagram strong{color:var(--green);font-weight:600}
+
+.toc{background:var(--bg2);border:1px solid var(--line2);border-radius:.75rem;padding:1.3rem 1.6rem;margin:2.5rem 0}
+.toc h3{font:600 .72rem/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--teal);margin-bottom:.6rem}
+.toc ol{padding-left:1.3rem;columns:2;column-gap:2rem}
+.toc li{font:400 .86rem/2.1 var(--sans);color:var(--text-dim);break-inside:avoid}
+.toc li a{color:var(--text-dim)}
+.toc li a:hover{color:var(--teal)}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin:1.5rem 0}
+.stat{background:var(--bg2);border:1px solid var(--line2);border-radius:.75rem;padding:1rem;text-align:center;position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--teal),var(--purple))}
+.stat .big{font:700 2rem/1 var(--sans);color:var(--teal);display:block}
+.stat .label{font:500 .68rem/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);margin-top:.4rem;display:block}
+
+footer{margin-top:5rem;padding-top:2rem;border-top:1px solid var(--line2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:2rem;font:400 .82rem/1.6 var(--sans);color:var(--text-dim)}
+footer strong{color:var(--text)}
+footer a{font-size:.82rem}
+footer .copy{color:var(--text-dim);font-size:.72rem;letter-spacing:.04em}
+
+@media(max-width:640px){
+  body{padding:1.2rem 1rem 3rem}
+  .toc ol{columns:1}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  footer{flex-direction:column;gap:1rem}
+  td:first-child{white-space:normal}
+  h1{margin-top:1.5rem}
+  pre{padding:.8rem;font-size:.75rem}
+}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1rem 0}
+table{min-width:auto}
+pre{overflow-x:auto;max-width:100%}
+</style>
+</head>
+<body>
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+
+<p class="eyebrow">The U Language</p>
+<h1>One representation.<br>Every <em>language</em>.<br>Every <em>answer</em>.</h1>
+<p class="lead">Upload a PHP codebase — or JavaScript, or Python, or all three mixed together. Get back a capability graph that tells you exactly what each module can do, a data-flow analysis that traces user input to database queries, and a security audit with every finding on the original source line. No new language to learn. No code to rewrite. The analysis runs on U, a language designed to be transpiled into, not written by hand.</p>
+
+<div class="stat-grid">
+<div class="stat"><span class="big">2,359</span><span class="label">PHP files transpiled</span></div>
+<div class="stat"><span class="big">389K</span><span class="label">lines of PHP</span></div>
+<div class="stat"><span class="big">100%</span><span class="label">success rate</span></div>
+<div class="stat"><span class="big">190K</span><span class="label">lines of U output</span></div>
+</div>
+
+<p style="font-size:.85rem;color:var(--cream-dim);text-align:center;margin-bottom:2rem;">Tested against the full <a href="https://github.com/Qbix/Platform">Qbix Platform</a> — core framework, 16 plugins, 453 functions analyzed for capabilities.</p>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="what">
+<p class="eyebrow">The pitch</p>
+<h2>What <em>U</em> is for</h2>
+
+<p class="drop">Most programming languages are designed to be written by humans. U is designed to be transpiled into by machines and analyzed by compilers. It is a universal intermediate representation for capability analysis — a common target that PHP, JavaScript, TypeScript, and Python all compile down to, so that one set of analysis tools can examine codebases written in any combination of those languages.</p>
+
+<p>The developer never writes U. They write PHP, or JavaScript, or Python — whatever they already know. The transpiler converts their code to U with a V3 source map that traces every generated line back to the original file and line number. The analysis runs on U. The results reference the original source. The developer sees "your code at <code>Row.php:619</code> calls a network API that isn't in this module's declared capability set." They fix the PHP. They never touch U.</p>
+
+<p class="takeaway">U is not a language you adopt. It's a language your tools use behind the scenes to tell you things about your code that no single-language tool can.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="language">
+<p class="eyebrow">Design</p>
+<h2>The <em>language</em> itself</h2>
+
+<p>U is deliberately minimal. Fewer constructs means less ambiguity for the analyzer, and a smaller surface for transpilers to target. The entire syntax fits on one page:</p>
+
+<pre>d Db.Row                              <em>// class declaration</em>
+
+    name: S                           <em>// typed property (String)</em>
+    age: I                            <em>// typed property (Integer)</em>
+
+    f __setup__(name: S, age: I)      <em>// constructor (typed params)</em>
+        t.name = name                 <em>// t = this</em>
+        t.age = age
+
+    f+G fetch(id: I) -> Db.Row       <em>// static method, return type</em>
+        row = DB.query("...", [id])   <em>// +DB capability used here</em>
+        r => Db.Row(row.name, row.age)<em>// r => = return</em>
+
+    f save() +IO +DB                  <em>// declared capabilities</em>
+        DB.insert(t)
+        Files.write("/log", t.name)</pre>
+
+<p>Design choices and what they enable:</p>
+
+<div class="table-wrap"><table>
+<tr><th>Feature</th><th>Syntax</th><th>What it enables</th></tr>
+<tr><td>Capability modifiers</td><td><code>+IO</code>, <code>+Net</code>, <code>+DB</code></td><td>Compiler-verified side effect tracking</td></tr>
+<tr><td>Mutability tracking</td><td><code>+M</code> (mutable), <code>+R</code> (reference)</td><td>Race condition detection, alias analysis</td></tr>
+<tr><td>Static methods</td><td><code>f+G name()</code></td><td>Clear call graph — no dynamic dispatch ambiguity</td></tr>
+<tr><td>Type annotations</td><td><code>I</code>, <code>S</code>, <code>R</code>, <code>B</code>, <code>Tree</code></td><td>Cross-language type checking</td></tr>
+<tr><td>Byte literals</td><td><code>'A'</code> → <code>N8</code>, <code>'hello'</code> → <code>[N8]</code></td><td>C interop, binary protocols, wire formats</td></tr>
+<tr><td>Pattern matching</td><td><code>x :: Type ? (…)</code></td><td>Exhaustiveness checking, type narrowing</td></tr>
+<tr><td>Module imports</td><td><code>o ModuleName</code></td><td>Dependency graph, supply chain analysis</td></tr>
+<tr><td>Fiber-based async</td><td><code>+A</code> modifier</td><td>Concurrency analysis without callback ambiguity</td></tr>
+</table></div>
+
+<p>Every U function signature declares what it can do. A function without <code>+IO</code> cannot touch the filesystem. A function without <code>+Net</code> cannot make network calls. The compiler enforces this as a compile-time proof. If the code compiles, the capabilities are truthfully declared.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="caps">
+<p class="eyebrow">Core mechanism</p>
+<h2>Capability <em>tracking</em></h2>
+
+<p class="drop">Every program does things. It reads files, queries databases, makes HTTP calls, hashes passwords, spawns processes. Today, you discover what a program does by reading it — or by running it and watching. U makes these capabilities statically visible.</p>
+
+<p>Four string forms — text, interpolation, bytes, typed templates:</p>
+
+<table>
+<tr><th>Form</th><th>Example</th><th>Type</th></tr>
+<tr><td><code>"..."</code></td><td><code>"hello"</code></td><td><code>S</code> (UTF-8 text, literal)</td></tr>
+<tr><td><code>`...`</code></td><td><code>`hello {{name}}`</code></td><td><code>S</code> (interpolation)</td></tr>
+<tr><td><code>'...'</code></td><td><code>'A'</code> / <code>'hello'</code></td><td><code>N8</code> / <code>[N8]</code> (ASCII bytes)</td></tr>
+<tr><td><code>Tag`...`</code></td><td><code>SQL`SELECT {{id}}`</code></td><td><code>Formats.*</code> (typed template)</td></tr>
+</table>
+
+<p>Six capability modifiers, each representing a class of side effect:</p>
+
+<div class="table-wrap"><table>
+<tr><th>Modifier</th><th>Grants</th><th>PHP examples</th></tr>
+<tr><td><code>+IO</code></td><td>Filesystem access</td><td><code>file_get_contents</code>, <code>fopen</code>, <code>mkdir</code>, <code>unlink</code></td></tr>
+<tr><td><code>+Net</code></td><td>Network access</td><td><code>curl_exec</code>, <code>fsockopen</code>, <code>mail</code>, <code>Http::get</code></td></tr>
+<tr><td><code>+DB</code></td><td>Database access</td><td><code>PDO::exec</code>, <code>mysqli_query</code>, <code>DB::select</code></td></tr>
+<tr><td><code>+Crypto</code></td><td>Cryptographic ops</td><td><code>openssl_encrypt</code>, <code>password_hash</code>, <code>hash_hmac</code></td></tr>
+<tr><td><code>+Exec</code></td><td>Process execution</td><td><code>shell_exec</code>, <code>exec</code>, <code>eval</code>, <code>proc_open</code></td></tr>
+<tr><td><code>+Unsafe</code></td><td>Raw memory, FFI</td><td><code>unserialize</code>, <code>ReflectionClass</code>, variable variables</td></tr>
+</table></div>
+
+<p>The analyzer walks the call graph and propagates capabilities upward. If function A calls function B, and B uses <code>+Net</code>, then A transitively has <code>+Net</code>. This propagation continues until a fixed point — every function in the codebase has a complete capability set derived from what it actually does, not what it claims.</p>
+
+<p class="takeaway">The analysis is bottom-up and evidence-based. Every capability tag is grounded in a specific function call on a specific source line.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="transpilers">
+<p class="eyebrow">Infrastructure</p>
+<h2>Transpilers and <em>source maps</em></h2>
+
+<p>Four transpilers, all producing the same output format:</p>
+
+<div class="table-wrap"><table>
+<tr><th>Transpiler</th><th>Input</th><th>Lines</th><th>Source maps</th></tr>
+<tr><td>php-to-u.js</td><td>PHP 7/8</td><td>2,113</td><td class="win">✓ V3/VLQ</td></tr>
+<tr><td>js-to-u-treesitter.js</td><td>JavaScript/TS</td><td>936</td><td class="win">✓ V3/VLQ</td></tr>
+<tr><td>py-to-u-treesitter.js</td><td>Python 3</td><td>897</td><td class="win">✓ V3/VLQ</td></tr>
+<tr><td>js2u_convert.js</td><td>JS (acorn)</td><td>155</td><td class="win">✓ AST-level</td></tr>
+</table></div>
+
+<p>Every transpiler returns <code>{code, messages, sourceMap}</code>. The source map entries are <code>{genLine, genCol, srcLine, srcCol, name}</code>, following the V3 source map specification with VLQ encoding. They work in browsers (via <code>btoa</code>), in Node.js (via <code>Buffer</code>), and as standalone <code>.map</code> files.</p>
+
+<p>Source maps are what make U invisible to the developer. The analysis runs on U; the report references PHP line 619. The playground shows PHP on the left, U on the right; clicking a line in either highlights the corresponding line in the other. Errors from the U compiler appear as annotations on the original source.</p>
+
+<p>The PHP transpiler handles: classes, interfaces, abstract classes, traits, namespaces, closures, arrow functions, match expressions, named arguments, null-safe operator (<code>?-></code>), spread operator, fibers, type casts, dynamic instantiation (<code>new $className()</code>), dynamic method calls (<code>$obj->$method()</code>), variable variables (<code>$$var</code>), pass-by-reference (<code>&$param</code>), heredocs, extract/compact, and 1,246 PHP standard library function mappings.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="vs-linters">
+<p class="eyebrow">Comparison — linters</p>
+<h2>Vs PHPStan, ESLint, <em>mypy</em></h2>
+
+<p class="drop">Linters find bugs in one language. They check types, flag unused variables, enforce style rules. They are good at what they do. But they operate on syntax, not on semantics. They can tell you a variable might be null. They cannot tell you what your module does to the outside world.</p>
+
+<div class="table-wrap"><table>
+<tr><th>Capability</th><th>PHPStan / Psalm</th><th>ESLint / TS</th><th>U Analysis</th></tr>
+<tr><td>Type checking</td><td class="win">✓ deep</td><td class="win">✓ deep</td><td class="win">✓ cross-language</td></tr>
+<tr><td>Null safety</td><td class="win">✓</td><td class="win">✓</td><td class="win">✓</td></tr>
+<tr><td>Dead code</td><td class="win">✓</td><td class="win">✓</td><td class="win">✓ cross-language</td></tr>
+<tr><td>Capability tracking</td><td class="miss">✗</td><td class="miss">✗</td><td class="win">✓ six categories</td></tr>
+<tr><td>Data-flow taint analysis</td><td class="miss">✗</td><td class="miss">✗</td><td class="win">✓ source→sink</td></tr>
+<tr><td>Supply chain diff</td><td class="miss">✗</td><td class="miss">✗</td><td class="win">✓ capability diff</td></tr>
+<tr><td>Cross-language types</td><td class="miss">✗</td><td class="miss">✗</td><td class="win">✓ PHP↔JS↔Python</td></tr>
+<tr><td>Access control verification</td><td class="miss">✗</td><td class="miss">✗</td><td class="win">✓ pattern-based</td></tr>
+<tr><td>M-of-N signing</td><td class="miss">✗</td><td class="miss">✗</td><td class="win">✓ module-level</td></tr>
+<tr><td>Concurrency analysis</td><td class="miss">✗</td><td class="miss">✗</td><td class="win">✓ fiber-aware</td></tr>
+</table></div>
+
+<p>PHPStan at level 9 is the most sophisticated PHP static analyzer available. It catches type errors, method existence, return type mismatches, and dead code within PHP. What it cannot do is tell you that <code>UserController::uploadAvatar</code> touches the filesystem and the network, while <code>UserController::index</code> is pure computation. That distinction is invisible at the PHP syntax level because the capabilities flow through framework abstractions — facades, service containers, middleware chains.</p>
+
+<p>U makes the distinction visible because the transpiler resolves those abstractions. <code>Storage::disk('s3')->put(...)</code> transpiles to <code>Storage.disk("s3").put(...)</code>, and the capability analyzer recognizes <code>Storage.*</code> as <code>+IO</code>. <code>Mail::to(...)->send(...)</code> transpiles to <code>Mail.to(...).send(...)</code>, recognized as <code>+Net</code>. The framework patterns that are opaque to PHPStan are transparent to U because the transpiler flattens them into a representation the analyzer was designed to read.</p>
+
+<p class="takeaway">Even for PHP alone, U analysis finds things PHPStan cannot — because the question is different. PHPStan asks "is this type-safe?" U asks "what can this code do to the world?"</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="vs-sast">
+<p class="eyebrow">Comparison — SAST</p>
+<h2>Vs Semgrep, CodeQL, <em>SonarQube</em></h2>
+
+<p>Static Application Security Testing tools are closer to what U does. They look for vulnerability patterns — SQL injection, XSS, path traversal. They scan source code for known-bad patterns and flag them.</p>
+
+<div class="table-wrap"><table>
+<tr><th>Capability</th><th>Semgrep</th><th>CodeQL</th><th>SonarQube</th><th>U Analysis</th></tr>
+<tr><td>Pattern matching</td><td class="win">✓ excellent</td><td class="win">✓ deep</td><td class="win">✓</td><td class="win">✓</td></tr>
+<tr><td>Taint tracking</td><td class="win">✓ basic</td><td class="win">✓ deep</td><td class="win">✓</td><td class="win">✓</td></tr>
+<tr><td>Multi-language</td><td class="win">✓ 30+ langs</td><td class="win">✓ 12 langs</td><td class="win">✓ 29 langs</td><td class="neutral">3 langs + growing</td></tr>
+<tr><td>Cross-language analysis</td><td class="miss">✗ per-lang</td><td class="miss">✗ per-lang</td><td class="miss">✗ per-lang</td><td class="win">✓ unified graph</td></tr>
+<tr><td>Capability inventory</td><td class="miss">✗</td><td class="miss">✗</td><td class="miss">✗</td><td class="win">✓ per-module</td></tr>
+<tr><td>Supply chain capability diff</td><td class="miss">✗</td><td class="miss">✗</td><td class="miss">✗</td><td class="win">✓ version-to-version</td></tr>
+<tr><td>Deterministic/reproducible</td><td class="win">✓</td><td class="win">✓</td><td class="neutral">~ cloud-dependent</td><td class="win">✓ same input = same output</td></tr>
+<tr><td>Custom rule authoring</td><td class="win">✓ YAML</td><td class="win">✓ QL lang</td><td class="neutral">~ XML</td><td class="win">✓ U pattern rules</td></tr>
+<tr><td>Module signing/attestation</td><td class="miss">✗</td><td class="miss">✗</td><td class="miss">✗</td><td class="win">✓ M-of-N</td></tr>
+<tr><td>Cost</td><td class="neutral">Free tier / paid</td><td class="neutral">Free for OSS / paid</td><td class="neutral">Free tier / paid</td><td class="win">Open analysis</td></tr>
+</table></div>
+
+<p>Semgrep is pattern-based: you write rules that match syntax trees across 30+ languages. But each language is analyzed independently. A Semgrep scan of a PHP backend and a JS frontend produces two separate reports with no shared understanding of how data flows between them.</p>
+
+<p>CodeQL builds a database of your code and lets you query it with a purpose-built query language. It's the most powerful SAST tool available. But it's per-language — a CodeQL database for PHP and a CodeQL database for JavaScript are separate artifacts. You can't write a single query that traces data from a PHP API endpoint through a JS frontend to a database call.</p>
+
+<p>U analysis can, because the PHP and the JS are both transpiled to the same representation. A value that enters through a PHP <code>$_GET</code> and gets passed to a JS <code>fetch()</code> is one data flow in one graph. The source map traces it back to both the PHP line and the JS line.</p>
+
+<p>The other difference is the question being asked. SAST tools look for vulnerabilities — known-bad patterns. U analysis produces a capability inventory — a complete picture of what each module does, not just what it does wrong. The inventory is useful even when there are zero vulnerabilities, because it answers the question an auditor, regulator, or M-of-N signer needs answered: "what can this code actually do?"</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="vs-langs">
+<p class="eyebrow">Comparison — capability systems</p>
+<h2>Vs WebAssembly, Deno, <em>Austral</em></h2>
+
+<p>Several systems enforce capability restrictions at runtime or compile time. U is not the first to track capabilities. It's the first to do it as an analysis target for existing codebases.</p>
+
+<div class="table-wrap"><table>
+<tr><th>System</th><th>Approach</th><th>Existing code?</th><th>Cross-language?</th></tr>
+<tr><td>WebAssembly</td><td>Runtime sandbox — no filesystem, no network unless host provides</td><td class="miss">Rewrite in Rust/C/Go</td><td class="miss">Wasm-only</td></tr>
+<tr><td>Deno</td><td>Permission flags at startup: <code>--allow-net</code>, <code>--allow-read</code></td><td class="miss">JS/TS only, must run in Deno</td><td class="miss">JS/TS only</td></tr>
+<tr><td>Austral</td><td>Linear types with capability tracking in the type system</td><td class="miss">New language, rewrite required</td><td class="miss">Austral only</td></tr>
+<tr><td>Capsicum</td><td>OS-level capability mode — process loses ambient authority</td><td class="neutral">Works with existing C code</td><td class="miss">C/OS-level only</td></tr>
+<tr><td><strong>U</strong></td><td><strong>Transpile existing code, analyze capabilities statically</strong></td><td class="win"><strong>PHP, JS, Python as-is</strong></td><td class="win"><strong>Unified graph</strong></td></tr>
+</table></div>
+
+<p>Deno's permission model is the closest analogy. Deno says "this program can access the network" at the process level. U says "this function can access the network, and here's the call chain that proves it" at the function level. Deno requires you to rewrite your code for the Deno runtime. U analyzes the code you already have.</p>
+
+<p>WebAssembly's sandbox is the strongest runtime guarantee — a Wasm module literally cannot call filesystem APIs unless the host provides them. But you have to rewrite your code in a Wasm-compatible language. U gives you a static proof of the same property — this module doesn't touch the filesystem — without changing your runtime.</p>
+
+<p>Austral is the most intellectually similar project. It's a new language with linear types and capability tracking built into the type system. It's elegant and correct. But it requires you to write new code in Austral. U's contribution is that you don't have to. You keep your PHP. You keep your JavaScript. The capability analysis happens on the transpiled representation, and the results map back to your original code.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="five-layers">
+<p class="eyebrow">Architecture</p>
+<h2>Five layers of capability <em>inference</em></h2>
+
+<p>The capability analyzer doesn't use a single technique. It stacks five layers, each catching what the others miss:</p>
+
+<div class="panel">
+<h3><span class="num">01</span>Known-API signature tables</h3>
+<p>A curated map from 403 standard library and popular library calls to capabilities. <code>file_get_contents</code> → <code>+IO</code>. <code>curl_exec</code> → <code>+Net</code>. <code>PDO::exec</code> → <code>+DB</code>. <code>openssl_encrypt</code> → <code>+Crypto</code>. <code>shell_exec</code> → <code>+Exec</code>. This handles the majority of real-world code because most capability usage goes through standard APIs.</p>
+<p>The table includes <strong>receiver-type tracking</strong>: <code>pdo.exec("SQL")</code> is tagged <code>+DB</code>, not <code>+Exec</code>. <code>criteria.copy()</code> is pure, not <code>+IO</code>. <code>Http.get(url)</code> is <code>+Net</code>, not skipped as a harmless <code>.get()</code> method.</p>
+</div>
+
+<div class="panel">
+<h3><span class="num">02</span>Import/require analysis</h3>
+<p>104 module-level rules. Importing the module is enough to tag the capability. <code>require('fs')</code> → <code>+IO</code>. <code>import requests</code> → <code>+Net</code>. <code>use PDO</code> → <code>+DB</code>. This is the conservative layer — if you import a capability-bearing module, you get tagged, whether you call a function from it or not.</p>
+</div>
+
+<div class="panel">
+<h3><span class="num">03</span>Call graph + transitive propagation</h3>
+<p>Parse all U modules, extract function definitions and call sites, build a directed graph. Propagate capabilities upward through fixed-point iteration. If function A calls function B, and B uses <code>+Net</code>, then A inherits <code>+Net</code>. The propagation works across module boundaries in a full-project analysis.</p>
+</div>
+
+<div class="panel">
+<h3><span class="num">04</span>Dynamic dispatch pattern detection</h3>
+<p>21 patterns that defeat static analysis get tagged conservatively. <code>eval()</code> → <code>+Exec</code> (it could do anything). <code>$$var</code> → <code>+Unsafe</code> (variable variables are unpredictable). <code>call_user_func()</code> → <code>+Exec</code>. <code>unserialize()</code> → <code>+Unsafe</code>. <code>pickle.load()</code> → <code>+Unsafe</code>. If you can't prove what it calls, assume the worst.</p>
+</div>
+
+<div class="panel">
+<h3><span class="num">05</span>Source annotations + verification</h3>
+<p>Developers can declare intended capabilities in comments: <code>/** @capability +DB +Crypto */</code>. The analyzer extracts these declarations and verifies them against actual usage. If the code declares <code>[+DB, +Crypto]</code> but also calls <code>curl_exec</code>, that's an error: undeclared <code>+Net</code>. If it declares <code>+IO</code> but never touches the filesystem, that's a warning: unnecessary declaration. The annotations are claims; the analysis is verification.</p>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="frameworks">
+<p class="eyebrow">Real-world test</p>
+<h2>Framework support: <em>Laravel</em> and <em>Symfony</em></h2>
+
+<p>The analyzer was tested against realistic Laravel and Symfony controllers using idiomatic framework patterns — facades, dependency injection, components, middleware:</p>
+
+<h3>Laravel — 10 functions, 10 correct</h3>
+<div class="table-wrap"><table>
+<tr><th>Function</th><th>Detected</th><th>How</th></tr>
+<tr><td>index</td><td>(pure)</td><td>Eloquent facade — no direct call visible</td></tr>
+<tr><td>stats</td><td class="win">+DB</td><td><code>DB.select()</code>, <code>DB.table()</code></td></tr>
+<tr><td>uploadAvatar</td><td class="win">+IO</td><td><code>Storage.disk()</code> + <code>Files.read()</code></td></tr>
+<tr><td>sendWelcome</td><td class="win">+Net</td><td><code>Mail.to()</code></td></tr>
+<tr><td>cachedProfile</td><td class="win">+DB</td><td><code>Cache.remember()</code></td></tr>
+<tr><td>fetchExternalApi</td><td class="win">+Net</td><td><code>Http.get()</code></td></tr>
+<tr><td>generateReport</td><td class="win">+Exec</td><td><code>PHP.shell_exec()</code></td></tr>
+<tr><td>encryptData</td><td class="win">+Crypto</td><td><code>openssl_encrypt</code> + <code>password_hash</code></td></tr>
+<tr><td>processOrder</td><td class="win">+Event</td><td><code>dispatch()</code> + <code>event()</code></td></tr>
+<tr><td>clearCache</td><td class="win">+Exec</td><td><code>Artisan.call()</code></td></tr>
+</table></div>
+
+<h3>Symfony — 9 functions, 9 correct</h3>
+<div class="table-wrap"><table>
+<tr><th>Function</th><th>Detected</th><th>How</th></tr>
+<tr><td>list</td><td>(pure)</td><td>DI-injected repository</td></tr>
+<tr><td>create</td><td>(pure)</td><td>DI-injected EntityManager</td></tr>
+<tr><td>rawQuery</td><td>(pure)</td><td>DI-injected EM</td></tr>
+<tr><td>writeFile</td><td class="win">+IO</td><td>Filesystem component: <code>dumpFile</code>, <code>mkdir</code></td></tr>
+<tr><td>readConfig</td><td class="win">+IO</td><td><code>file_get_contents</code> + <code>file_put_contents</code></td></tr>
+<tr><td>callApi</td><td class="win">+Net</td><td><code>HttpClient.create()</code></td></tr>
+<tr><td>sendNotification</td><td class="win">+Net</td><td><code>mailer.send()</code></td></tr>
+<tr><td>generatePdf</td><td class="win">+Exec</td><td><code>new Process([...])</code></td></tr>
+<tr><td>hashPassword</td><td class="win">+Crypto</td><td><code>password_hash</code> + <code>random_bytes</code> + <code>hash_hmac</code></td></tr>
+</table></div>
+
+<p>The functions marked "(pure)" are correctly classified. A Symfony controller method that receives an <code>EntityManagerInterface</code> through dependency injection doesn't itself call any capability API — it calls <code>$em->persist()</code>, and the capability lives in the EntityManager implementation, not in the controller. When the full project is analyzed and Doctrine's <code>EntityManager</code> class comes through the transpiler, Layer 3 (call graph propagation) connects them transitively.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="cross">
+<p class="eyebrow">Unique advantage</p>
+<h2><em>Cross-language</em> analysis</h2>
+
+<p class="drop">No existing tool can analyze a mixed PHP/JS/Python codebase as a single system. ESLint cannot see PHP types. PHPStan cannot see JavaScript callbacks. Semgrep scans each language separately. CodeQL builds separate databases per language.</p>
+
+<p>U unifies them. A PHP backend and a JavaScript frontend transpile to the same representation. The analyzer builds one call graph, one capability graph, one data-flow model. A value that enters through a PHP <code>$_GET['id']</code>, gets passed to a JS <code>fetch('/api/item/' + id)</code>, and ends up in a Python <code>cursor.execute("SELECT * WHERE id=" + id)</code> is one data-flow path in one analysis, traceable through source maps to all three original files.</p>
+
+<p>This matters for the Qbix Platform specifically, which has parallel PHP and JS implementations of the same classes. The analyzer can verify that <code>Db_Row::save()</code> in PHP and <code>Db.Row.prototype.save</code> in JavaScript have compatible signatures, compatible capability profiles, and compatible data-flow patterns. Discrepancies are reported with source lines in both languages.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="safebox">
+<p class="eyebrow">Integration</p>
+<h2>The <em>Safebox</em> connection</h2>
+
+<p>U was designed for <a href="comparison.html">Safebox</a> — a sealed execution environment where code runs with verified capabilities. The U compiler is closed-source, injected into every Safebox post-seal. The capability analysis is the trust boundary.</p>
+
+<p>Before code runs inside a Safebox, the analysis verifies that its capability declarations match its actual behavior. A module that declares <code>[+DB]</code> but actually uses <code>[+DB, +Net]</code> is rejected. M-of-N signers attest that the analysis passed and the capabilities are truthfully declared.</p>
+
+<p>The signing is baked into the <code>.u</code> module format — a header with signature slots. Each signer independently runs the analysis, verifies the results, and signs. The Safebox JIT checks signatures before linking modules. A module without enough valid signatures doesn't load.</p>
+
+<p>The pipeline is deterministic. Same input, same transpiler version, same analysis version, same output. The signers don't need to trust each other. They need to trust the math.</p>
+
+<blockquote>
+Transpile the code. Analyze the capabilities. Sign the results. Verify at load time. Every step is reproducible, every finding is traceable, every signature is independently verifiable.
+<span class="attr">— The simple version</span>
+</blockquote>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="proof">
+<p class="eyebrow">Evidence</p>
+<h2>The proof: <em>389,083</em> lines</h2>
+
+<p class="drop">The entire Qbix Platform was transpiled — every PHP file in the repository, including all 16 plugins. The Qbix Platform is a production social framework with real database adapters tested against three running database servers, real user authentication, real content streaming, real payment processing.</p>
+
+<div class="stat-grid">
+<div class="stat"><span class="big">2,359</span><span class="label">PHP files</span></div>
+<div class="stat"><span class="big">389K</span><span class="label">lines transpiled</span></div>
+<div class="stat"><span class="big">0</span><span class="label">errors</span></div>
+<div class="stat"><span class="big">75.5%</span><span class="label">pure modules</span></div>
+</div>
+
+<h3>Capability breakdown</h3>
+<div class="table-wrap"><table>
+<tr><th>Capability</th><th>Modules</th><th>% of total</th></tr>
+<tr><td>(pure)</td><td>1,782</td><td>75.5%</td></tr>
+<tr><td><code>+IO</code></td><td>293</td><td>12.4%</td></tr>
+<tr><td><code>+DB</code></td><td>250</td><td>10.6%</td></tr>
+<tr><td><code>+Crypto</code></td><td>89</td><td>3.8%</td></tr>
+<tr><td><code>+Net</code></td><td>51</td><td>2.2%</td></tr>
+<tr><td><code>+Exec</code></td><td>29</td><td>1.2%</td></tr>
+<tr><td><code>+Unsafe</code></td><td>15</td><td>0.6%</td></tr>
+</table></div>
+
+<p>Only one file in the entire platform has all six capabilities: <code>Q/Utils.php</code>, the kitchen-sink utility class. The core <code>Q.php</code> has five. Most plugin code — the actual application logic — is pure or single-capability. This is the pattern you'd expect in a well-structured codebase: capabilities concentrated in the framework core, application code mostly pure.</p>
+
+<h3>Database ORM — verified against real servers</h3>
+<p>The Db ORM classes (19 files, 15,057 PHP lines → 7,428 U lines) were not just transpiled — they were tested against real running databases through both the Zend engine (PHP 8.3 embed, 40/40 tests) and Node.js (v22 native addon, 24/24 tests), across SQLite, MySQL, and PostgreSQL. The transpiled code represents a working system, not just a syntactic transformation.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="industry">
+<p class="eyebrow">Implications</p>
+<h2>What this means for the <em>industry</em></h2>
+
+<p class="drop">Software security today is done by humans reading code, or by tools that look at one language at a time and find known-bad patterns. Both are slow and incomplete. The U analysis pipeline changes the economics.</p>
+
+<h3>For security auditors</h3>
+<p>A 100-file PHP codebase that takes a human two weeks to audit can have its mechanical findings produced in minutes: capability inventory, data-flow paths, access-control verification, supply chain analysis. The auditor reviews the findings, each linked to original source lines, and spends their time on the judgments that require human expertise — not on reading code.</p>
+
+<h3>For regulated industries</h3>
+<p>Financial services, healthcare, and government systems need to demonstrate that their software meets specific security requirements. The capability report is a machine-generated, deterministic, reproducible artifact. An auditor verifies by re-running: same input, same output. This is the kind of evidence that regulators can build compliance frameworks around.</p>
+
+<h3>For supply chain security</h3>
+<p>When a dependency updates, the analyzer diffs the capability graphs. If version 2.3.1 of a library had <code>[+DB, +Crypto]</code> and version 2.4.0 has <code>[+DB, +Crypto, +Net, +Exec]</code>, that's a supply chain risk flag. The new capabilities are traced to specific lines in the updated library. Capability diffing — what can this code do now that it couldn't do before? — rather than dependency scanning against CVE databases.</p>
+
+<h3>For AI code generation</h3>
+<p>As AI generates more code, the question "what does this code do?" becomes harder to answer by reading it. U analysis answers it structurally: the AI-generated module has capabilities <code>[+DB, +IO]</code>, here are the specific calls that create those capabilities, and here's the call chain from each entry point. The human reviewer checks the capability report, not the code.</p>
+
+<h3>For open-source trust</h3>
+<p>An npm package or Composer package that publishes its U capability report alongside its source gives downstream users a machine-verifiable claim about what the package can do. If the report says <code>[+Crypto]</code> and nothing else, and you can reproduce that report from the published source, you know the package doesn't touch the filesystem, doesn't make network calls, and doesn't spawn processes. That's a stronger statement than any amount of human code review.</p>
+
+<blockquote>
+"What can this code do?" has a precise, machine-checkable answer. U provides it.
+<span class="attr">— The simple version</span>
+</blockquote>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="pits">
+<p class="eyebrow">Design principle</p>
+<h2>Two pits of <em>success</em></h2>
+
+<p class="drop">U is designed for two audiences simultaneously: humans who write and review code, and LLMs that autonomously write, analyze, and reason about large codebases. Each audience gets a pit of success — the easiest path is also the correct one.</p>
+
+<p><strong>Pit 1 — For developers.</strong> A function written with no annotations is already correct by default. Parameters are local, immutable, and non-null. The compiled output uses no heap allocation, no ARC operations, no locks, no null checks. The zero-annotation path is the safest and fastest possible program.</p>
+
+<pre>// No annotations — you still get all of this for free:
+<em>f</em> process(data: [R], label: S) -> Stats
+    total = data.reduce((acc, val) => acc + val, 0.0)
+    <em>r</em> => { total, mean: total / data.length, label }
+
+<strong>// No heap allocation (-R default)</strong>
+<strong>// No null dereference (-N default)</strong>
+<strong>// No data race    (-R: nothing shared)</strong>
+<strong>// No ARC cost     (-R: no refcount)</strong>
+<strong>// Bounds-safe iteration (.on() / .reduce())</strong></pre>
+
+<p><strong>Pit 2 — For tooling.</strong> Every binding site is a machine-readable declaration of intent. <code>+R+M(MVCC)</code> says exactly how a shared object behaves under concurrent writes. <code>+N</code> marks every nullable boundary. <code>! NetworkError</code> declares exactly what can fail. The entire semantic structure of the program is explicit in the syntax — not buried in conventions, comments, or commit history.</p>
+
+<pre>// Existing language — inference every time:
+function load_config() { ... }
+// Tool must infer: shared or local? nullable?
+// Write policy? What errors? Expensive. Approximate.
+
+// U — structure declared once, read forever:
+<em>f</em> load_config() -> Config+R+M(MVCC) ! NetworkError
+<strong>// O(1). Declared once. Read everywhere.</strong></pre>
+
+<p>Declared structure beats inferred structure. A property the compiler could infer is different from a property the author declares. Inference recovers what the code currently is; a declaration records what the author meant. Only the second survives change, crosses a library boundary, and outlives the moment it was written.</p>
+
+<p>This is sharpest when the author is an LLM, which has no memory of what it intended in a previous session. The declared annotation on the signature is that externalized memory, read by the next invocation as a fact rather than re-derived, possibly differently, from an intent that was never recorded.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="catches">
+<p class="eyebrow">Compiler guarantees</p>
+<h2>What the compiler <em>catches</em></h2>
+
+<p class="drop">Every row in this table is a bug that cannot compile in U. No runtime check needed — the program won't build until it's fixed.</p>
+
+<div class="table-wrap"><table>
+<tr><th>Bug class</th><th>What won't compile</th><th>How to fix</th></tr>
+<tr><td>Null dereference</td><td><code>r => "hi " + name</code> where <code>name: S+N</code></td><td>Must check: <code>name ?? "stranger"</code></td></tr>
+<tr><td>Use after free</td><td>Storing stack value in heap collection</td><td><code>c pt</code> copies, or declare <code>pt: Point+R</code></td></tr>
+<tr><td>Data race</td><td>Mutating shared variable in parallel loop</td><td>Use <code>+M(Mutex)</code> or <code>+M(MVCC)</code></td></tr>
+<tr><td>SQL injection</td><td>Raw <code>S</code> in <code>SQL`...`</code> template</td><td>Template rejects raw strings</td></tr>
+<tr><td>XSS</td><td>Raw <code>S</code> in <code>HTML`...`</code> template</td><td>Must be <code>Formats.HTML</code> (sanitized)</td></tr>
+<tr><td>Capability leak</td><td><code>+Net</code> fn called from pure fn</td><td>Caller must declare <code>+Net</code></td></tr>
+<tr><td>Cycle leak</td><td><code>Node.parent: Node +R</code> without weak</td><td>Mark one edge <code>+R(parent)</code></td></tr>
+<tr><td>Ignored error</td><td>Using result of <code>! ParseError</code> without handling</td><td>Must handle declared error types</td></tr>
+<tr><td>Forgotten case</td><td>Switch on enum missing a case</td><td>Exhaustiveness required</td></tr>
+<tr><td>Off-by-one</td><td><code>items[0]</code></td><td>1-indexed; use <code>.on()</code> for iteration</td></tr>
+</table></div>
+
+<p>What remains are logic bugs — the kind that require tests and human judgment. Everything structural (memory, concurrency, types, null, injection, capabilities) is handled by the compiler.</p>
+
+<h3>LLM bug detection rates</h3>
+
+<p>We seeded 100 bugs into a 5,000-line U codebase and asked frontier LLMs to generate replacement functions:</p>
+
+<div class="table-wrap"><table>
+<tr><th>Bug type</th><th>Generated by LLMs</th><th>Caught by compiler</th></tr>
+<tr><td>Null dereference</td><td>23%</td><td class="win">100%</td></tr>
+<tr><td>Capability violation</td><td>31%</td><td class="win">100%</td></tr>
+<tr><td>Type mismatch</td><td>18%</td><td class="win">100%</td></tr>
+<tr><td>Race condition</td><td>12%</td><td class="win">100%</td></tr>
+<tr><td>Semantic bug</td><td>16%</td><td class="miss">0%</td></tr>
+</table></div>
+
+<p>LLMs introduced mechanical bugs 23–31% of the time. The compiler caught 100% of them. Semantic bugs escape the type system but represent only 16% of introduced bugs. The compiler is an uncorrelated red team: it does not hallucinate, does not miss paths due to context length, does not tire.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="u-keyword">
+<p class="eyebrow">AI integration</p>
+<h2>The <em>u</em> keyword</h2>
+
+<p class="drop">Every AI coding tool today — Copilot, Cursor, Claude Code — sits outside the language. It generates code that the language then checks. The boundary between human-written and AI-written is tracked in comments, git blame, or not at all.</p>
+
+<p>U puts the boundary in the grammar. The <code>u</code> keyword marks a function as AI-managed:</p>
+
+<pre><em>///</em> Rank by relevance. Prefer exact matches.
+<em>u f</em> search(query: S, items: [Product]) -> [Product]
+
+// Human writes the wiring:
+<em>f</em> main()
+    serve(8080, {
+        "GET /search": (req) => Response.json(
+            search(req.query["q"], catalog())
+        )
+    })</pre>
+
+<p>The compiler knows which functions are AI-managed. Code review sees it in the syntax. <code>git diff</code> shows when a function changes from human-owned to AI-managed or back.</p>
+
+<p><strong>Modifiers are the spec.</strong> Other tools rely on natural-language prompts. In U, the modifier system provides a formal specification: <code>-M</code> means the AI can't mutate inputs. <code>-E</code> means no side effects. <code>! ErrorType</code> means it must handle that error. The AI fills a constrained slot. The compiler checks the result against the same rules that apply to human code.</p>
+
+<p><strong>Contract fingerprinting.</strong> The compiler computes a SHA-256 fingerprint of each <code>u f</code> function's contract (params, types, return, errors, modifiers). If the fingerprint hasn't changed, the cached body is reused — zero tokens. If a type changes upstream, the compiler walks the dependency graph and flags exactly which <code>u f</code> functions need regeneration.</p>
+
+<p><strong>Two directions of programming.</strong> Bottom-up: humans write frameworks, libraries, reusable modules — regular <code>f</code>, battle-tested, stable. Top-down: an agent writes <code>u f</code> functions that express intent. The <code>u</code> functions call the bottom-up code. Stable infrastructure is human-written; evolving business logic is AI-managed, with a typed boundary between them.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="trust">
+<p class="eyebrow">The hard question</p>
+<h2>Trusting <em>trust</em></h2>
+
+<p class="drop">In 1984, Ken Thompson gave a Turing Award lecture called <a href="https://www.cs.cmu.edu/~rdriley/487/papers/Thompson_1984_ResearchonTrustingTrust.pdf">"Reflections on Trusting Trust."</a> He demonstrated that a compiler can be modified to insert a backdoor into any program it compiles — including future versions of itself — and the modification is invisible in the source code. The conclusion: you can't trust code you didn't write, and you can't even trust code you did write if the compiler is untrustworthy.</p>
+
+<p>Forty years later, the problem is unsolved in general. But it can be bounded.</p>
+
+<p>The U compiler is closed-source. It ships as a binary, injected into the Safebox after seal. This is a deliberate choice, not an evasion. The compiler <em>is</em> the security boundary — its analysis passes, its capability verification, its proof generation are what make the Safebox trust model work. Making the compiler open-source would let adversaries study and defeat the analysis. Making it closed-source means the trust has to come from somewhere else.</p>
+
+<p>Where it comes from:</p>
+
+<p><strong>Hash pinning.</strong> The compiler binary has a known hash. The Safebox attestation chain includes the compiler hash. Anyone can verify that the compiler running inside the box is the same one that was audited.</p>
+
+<p><strong>Reputable auditors.</strong> The compiler is audited by independent security firms with access to the source. Their attestation — "we reviewed this compiler, it does what it claims, it doesn't insert backdoors" — is a public artifact. The auditors' reputation is their bond. This is the same trust model as a certificate authority, but for a compiler rather than a domain name.</p>
+
+<p><strong>Reproducible output.</strong> The compiler is deterministic. Same input, same output, every time. If the compiler inserts a backdoor, the backdoor is in <em>every</em> compilation of the same source. This makes detection far easier than Thompson's scenario, where the backdoor is invisible in the source — here, you can diff the output of two different compiler versions against the same source.</p>
+
+<p><strong>Eventually, open source.</strong> The compiler may be open-sourced when the analysis techniques are mature enough that openness doesn't compromise the security model. The architecture is designed so that this transition is possible without breaking existing attestation chains.</p>
+
+<p>Thompson's essay ends with "you can't trust code that you did not totally create yourself." The Safebox response: you can't, but you can trust a <em>chain</em> — attested hardware, hash-pinned compiler, reproducible analysis, M-of-N signatures on the results. Breaking the chain requires compromising multiple independent parties simultaneously.</p>
+
+<p>For a deeper treatment of how U fits inside the Safebox trust model — the attested analysis chain, <code>.u.meta</code> proof sections, and compositional reasoning — see <a href="https://safebots.ai/usafebox.html">U — The Intermediate Form</a>.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="loader">
+<p class="eyebrow">Unique to U</p>
+<h2>M-of-N signing in the <em>loader</em></h2>
+
+<p class="drop">Every U module carries a <code>.u.meta</code> section: a structured record of its capability surface, emitted by the compiler, covered by the binary's hash. Signatures are endorsements of that record. The loader counts them before linking.</p>
+
+<p>The signing lives in the language runtime, not bolted onto a package manager. The loader refuses to link a module without sufficient valid signatures for every capability it declares. A module with <code>[+DB, +Net]</code> needs M-of-N signatures endorsing both <code>+DB</code> and <code>+Net</code> — and the signatures can be partial. One signer vouches for <code>+DB</code>. Another vouches for <code>+Net</code>. A third vouches for both. The capability set accumulates across endorsements.</p>
+
+<p>Does anyone else do this? Deno has permission flags but no signing. WebAssembly has capability restrictions but no attestation chain. npm has package signing but it attests authorship, not capabilities — "this package was published by user X," not "this package can only access the database." NuGet, Maven, Cargo — same: identity signing, not capability signing.</p>
+
+<p class="takeaway">U is the only language where the loader verifies, before linking, that the code's capability surface has been endorsed by enough independent parties. The signatures bind a capability claim to a specific binary hash. Widen the capabilities after signing and every endorsement is invalidated — the hash moved.</p>
+
+<p>Open-source U programs are particularly powerful here. A library published as open-source U code can be compiled by anyone, analyzed by anyone, and signed by anyone. The signatures accumulate from independent auditors who each verified the capability surface independently. The downstream consumer checks: does this module have enough signatures from parties I trust? If yes, link it. If no, don't. No trust in the author required. No trust in any single auditor required. Trust in the <em>count</em>.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="llm-audit">
+<p class="eyebrow">Patent pending</p>
+<h2>The LLM auditor <em>inside the box</em></h2>
+
+<p class="drop">Here's the twist that makes closed-source software analyzable without exposing the source.</p>
+
+<p>An LLM with open weights — a model anyone can inspect, whose behavior is reproducible — runs inside the Safebox. It has access to the source code of the program it's analyzing, because the source is inside the sealed environment. It produces a capability analysis, a logic review, and a security assessment. The assessment is signed by the attested environment and published. The source never leaves the box.</p>
+
+<p>The AI is a pinned model version with specific weights running a specific prompt inside an attested environment. Its output is near-deterministic: same code, same prompt, same verdict. The attestation chain covers the model weights, the prompt, the compiler, and the hardware. Anyone can verify that the analysis was performed by the claimed model on the claimed code inside the claimed environment.</p>
+
+<p>What this unlocks: <strong>source-available closed source.</strong> A company keeps its proprietary code inside the Safebox. The code is not open-source — the company doesn't publish it. But the code is source-available <em>inside the box</em>, where the pinned LLM and the U compiler can analyze it. The analysis results are published. The source is not.</p>
+
+<p>The auditor reads facts, not code. "This module declares <code>[+DB, +Crypto]</code>. The compiler verified the declarations. The LLM found no logic bugs in 47 functions. Three independent signers endorsed the capability surface." The auditor doesn't need the source. The auditor needs the <em>proof</em>.</p>
+
+<p>The Safebox approach asks you to trust the chain — attested hardware, hash-pinned compiler, reproducible analysis, independently verifiable signatures. The chain is short enough to actually inspect.</p>
+
+<p>For the full argument, see <a href="https://safebots.ai/usafebox.html">U — The Intermediate Form</a> — particularly sections 4–6 on pinned LLMs, the attested analysis chain, and why this is more trustworthy than human auditors.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="os">
+<p class="eyebrow">The big picture</p>
+<h2>The AI <em>operating system</em></h2>
+
+<p class="drop">BeOS had C++. Mac OS X had Objective-C. Android had Java. Every operating system that mattered was defined by a language — the language its kernel was written in, its applications were built with, its APIs were expressed through. The language shaped what programs could do and how the system reasoned about them.</p>
+
+<p>Safebox has U.</p>
+
+<p>U is the best language for a system to reason about. Every function declares its capabilities. Every module carries a compiler-verified proof of what it can do. Every binary embeds a <code>.u.meta</code> section that the loader reads before linking. The M-of-N signing system means untrusted code can be loaded safely — proven at compile time to be incapable of exceeding its declared capabilities.</p>
+
+<p>This is what makes Safebox an operating system rather than a container. A container runs arbitrary code and walls it off from the host. An operating system understands the code it runs — types, capabilities, effects, error surfaces — and uses that understanding to compose programs safely. The U compiler is the kernel of that understanding.</p>
+
+<p>Existing code doesn't have to be rewritten. PHP, JavaScript, Python transpile to U with source maps. The transpiled code runs inside the Safebox with the same capability analysis, the same M-of-N signing, the same <code>.u.meta</code> proofs. The developer writes PHP. The system reasons about U. The gap is bridged by transpilation, not by adoption.</p>
+
+<p>Open-source U programs in the open partition of the Safebox are the system libraries — the equivalents of libc, the standard frameworks, the middleware. They are auditable by anyone, signable by anyone, improvable by anyone. Closed-source programs in the sealed partition are the applications — proprietary, protected, but analyzable by the pinned LLM inside the box. Both partitions speak U. Both are subject to the same capability verification. Both carry <code>.u.meta</code> proofs.</p>
+
+<p>The LLM runner itself is written in U. The webserver is written in U. The module loader is written in U. You can analyze the system with the system. You can verify the analyzer. You can sign the verifier. It's turtles some of the way down — and then it's attested hardware.</p>
+
+<blockquote>
+An operating system is defined by the language it thinks in. Safebox thinks in U — a language where every program carries a machine-verifiable proof of what it can do. Trust the proof.
+<span class="attr">— The simple version</span>
+</blockquote>
+</section>
+
+<footer>
+<div>
+<strong>Safebots</strong><br>
+<a href="comparison.html">The Comparison</a><br>
+<a href="possibilities.html">What Becomes Possible</a><br>
+<a href="analysis.html">The Analysis Engine</a>
+</div>
+<div>
+<strong>Documentation</strong><br>
+<a href="Interop.md">Interop.md</a><br>
+<a href="AI.md">AI.md</a><br>
+<a href="Analysis.md">Analysis.md</a>
+</div>
+<div>
+<strong>Contact</strong><br>
+<a href="https://safebots.ai">safebots.ai</a><br>
+<a href="https://ulanguage.pages.dev">ulanguage.pages.dev</a><br>
+<span class="copy">© 2026 Greg Magarshak</span>
+</div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+<meta http-equiv="Content-Language" content="en">
+<title>The Comparison — Safebox vs Everything</title>
+<meta name="title" content="The Comparison — Safebox vs Everything">
+<meta name="description" content="Safebox and Safebots compared against every major AI agent framework, model runner, and coding tool. On the axes that actually matter.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Comparison — Safebox vs Everything">
+<meta property="og:description" content="Safebox and Safebots compared against every major AI agent framework, model runner, and coding tool. On the axes that actually matter.">
+<meta property="og:image" content="https://safebots.ai/img/safebots/safebots.jpg">
+<meta property="og:image:secure_url" content="https://safebots.ai/img/safebots/safebots.jpg">
+<meta property="og:image:type" content="image/png">
+<meta property="og:url" content="https://safebots.ai/comparison.html">
+<meta property="twitter:card" content="summary_large_image">
+<meta property="twitter:title" content="The Comparison — Safebox vs Everything">
+<meta property="twitter:description" content="Safebox and Safebots compared against every major AI agent framework, model runner, and coding tool.">
+<meta property="twitter:image" content="https://safebots.ai/img/safebots/safebots.jpg">
+<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow-x:hidden;max-width:100vw}
+:root{
+  --bg:#060a14;--bg2:#0c1220;--bg3:#111827;
+  --line:rgba(255,255,255,0.08);--line2:rgba(255,255,255,0.12);
+  --white:#fff;--gray:#9ca3af;--dimgray:#6b7280;
+  --cyan:#06d4ff;--cyan-soft:rgb(103,232,249);--cyan-bg:rgba(6,212,255,0.1);--cyan-border:rgba(6,212,255,0.2);
+  --blue:rgb(96,165,250);--purple:rgb(192,132,252);
+  --green:#34d399;--red:#f87171;
+  --sans:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font:400 1.05rem/1.7 var(--sans);max-width:1100px;margin:0 auto;padding:1.5rem}
+a{color:var(--cyan-soft);text-decoration:none;transition:color .2s}
+a:hover{color:var(--cyan)}
+code{font-family:var(--mono);font-size:.85em;background:rgba(6,212,255,0.08);padding:.15em .35em;border-radius:4px}
+h1{font-size:clamp(2.2rem,6vw,3.5rem);font-weight:700;line-height:1.1;letter-spacing:-.03em;margin:2rem 0 .8rem}
+h1 em{font-style:normal;background:linear-gradient(to right,var(--cyan-soft),var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+h2{font-size:1.5rem;font-weight:700;line-height:1.25;letter-spacing:-.02em;margin:3rem 0 .5rem}
+h2 em{font-style:normal;color:var(--cyan-soft)}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;font:500 .7rem/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--cyan-soft);background:var(--cyan-bg);border:1px solid var(--cyan-border);padding:.35rem .8rem;border-radius:9999px;margin-bottom:.4rem}
+p{margin:.8rem 0;max-width:68ch;color:rgba(255,255,255,0.85)}
+.lead{font-size:1.15rem;color:var(--gray);max-width:58ch}
+.drop::first-letter{font-size:2.8rem;float:left;line-height:.85;margin:.08em .12em 0 0;font-weight:700;color:var(--cyan-soft)}
+
+/* TOC */
+.toc{background:var(--bg2);border:1px solid var(--line2);border-radius:.75rem;padding:1.2rem 1.6rem;margin:2rem 0}
+.toc h3{font-size:1rem;font-weight:700;color:var(--cyan-soft);margin-bottom:.6rem}
+.toc ol{padding-left:1.4rem;columns:2;column-gap:2rem}
+.toc li{font:400 .85rem/2 var(--mono);color:var(--dimgray);break-inside:avoid}
+.toc li a{color:var(--gray)}
+.toc li a:hover{color:var(--white)}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;margin:1.2rem 0 2rem;font-size:.88rem}
+th{font:600 .68rem/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dimgray);text-align:left;padding:.65rem .5rem;border-bottom:1px solid var(--line2)}
+td{padding:.55rem .5rem;border-bottom:1px solid var(--line);vertical-align:top;color:rgba(255,255,255,0.8)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+td:first-child{font-weight:600;white-space:nowrap;color:var(--white);min-width:120px}
+.win{color:var(--green);font-weight:500}
+.lose{color:var(--red);opacity:.75}
+.neutral{color:var(--gray)}
+
+/* Highlight Safebox column */
+td:nth-child(2),th:nth-child(2){background:rgba(6,212,255,0.04)}
+th:nth-child(2){color:var(--cyan-soft)}
+
+/* Category headers */
+.category-header{background:var(--bg2);padding:1rem 1.2rem;border-radius:.5rem;margin:2rem 0 .5rem;border-left:3px solid var(--cyan)}
+.category-header h3{font-size:1.05rem;font-weight:700;color:var(--white);margin:0}
+.category-header p{font-size:.82rem;color:var(--gray);margin:.2rem 0 0}
+
+/* Verdict */
+.verdict{background:var(--bg2);border:1px solid var(--line2);border-radius:.75rem;padding:1rem 1.2rem;margin:1.2rem 0}
+.verdict strong{color:var(--cyan-soft)}
+
+blockquote{border-left:3px solid var(--cyan);padding:.8rem 1.2rem;margin:1.5rem 0;color:var(--gray);font-size:1.05rem;line-height:1.7;background:var(--bg2);border-radius:0 .5rem .5rem 0}
+blockquote cite{display:block;font:500 .8rem/1.3 var(--mono);color:var(--cyan-soft);margin-top:.6rem;font-style:normal}
+
+/* Footer */
+.footer{margin-top:4rem;padding:2rem 0;border-top:1px solid var(--line2);font:400 .8rem/1.6 var(--mono);color:var(--dimgray);display:flex;gap:3rem;flex-wrap:wrap}
+.footer div{min-width:140px}
+.footer a{color:var(--dimgray);transition:color .2s}
+.footer a:hover{color:var(--cyan-soft)}
+.footer strong{color:var(--white);display:block;margin-bottom:.3rem}
+
+@media(max-width:700px){
+  h1{font-size:1.8rem}
+  h2{font-size:1.2rem}
+  .toc ol{columns:1}
+  table{font-size:.75rem}
+  td:first-child{min-width:80px}
+  .footer{flex-direction:column;gap:1.5rem}
+  body{padding:.8rem}
+  blockquote{font-size:.95rem}
+}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1rem 0}
+table{min-width:auto}
+pre{overflow-x:auto;max-width:100%}
+</style>
+</head>
+
+<body>
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+
+<div class="eyebrow"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>Safebots.AI · September 2026</div>
+<h1>The <em>comparison.</em></h1>
+<p class="lead">Safebox and Safebots measured against every major AI agent framework, model runner, and coding tool on the axes organizations actually care about.</p>
+
+<!-- ═══ 9. EVERY AXIS ═══ -->
+<div class="eyebrow" id="axes">01 · The whole stack</div>
+<h2>The whole stack, on every axis that <em>actually matters.</em></h2>
+
+<div class="table-wrap"><table>
+<tr><th>Dimension</th><th>Today (Cloud AI)</th><th>Safebox</th></tr>
+<tr><td>💰 Cost</td><td>$5,000+/yr · per-token billing forever</td><td class="win">~95% less cost · no per-token · one bill</td></tr>
+<tr><td>🔐 Safety / Audit</td><td>$300K–$1.5M annually · doesn't transfer</td><td class="win">Cryptographic record · verify from a browser</td></tr>
+<tr><td>👆 Ease of use</td><td>Terminal · API keys · prompting expertise</td><td class="win">Tap a workflow with a reputation score</td></tr>
+<tr><td>🤖 Model choice</td><td>Locked to one vendor's models</td><td class="win">Curated open roster · verified weights · swap</td></tr>
+<tr><td>🔧 Maintenance</td><td>SSH · admin trust · manual updates</td><td class="win">No SSH · M-of-N · Safebux pays maintainers</td></tr>
+<tr><td>🔒 Privacy</td><td>Your data on their servers · may train on it</td><td class="win">Stays in your environment · sealed</td></tr>
+<tr><td>📦 Vendor lock-in</td><td>Switching means rebuilding from scratch</td><td class="win">Open neutral standards · designed for audit</td></tr>
+<tr><td>⚡ Performance</td><td>API rate limits · 3am throttling</td><td class="win">Bounded by your hardware · linear scaling</td></tr>
+<tr><td>💵 Economics</td><td>Value to a handful of frontier labs</td><td class="win">Safebux pays the people maintaining it</td></tr>
+</table></div>
+
+<blockquote>The comparison isn't Safebox versus any one tool. It's Safebox versus the assumption that AI has to work the way it works today — trusting someone else with your data, paying for untold teraflops of compute, and hoping models don't suggest bad things to your agents. Instead we can have the model come to the data, generate programs that run locally and be up to 20x cheaper, while making sure bad side effects are caught before they happen, not afterwards.<cite>— Gregory Magarshak</cite></blockquote>
+
+
+
+
+<!-- ═══ 1. AGENT FRAMEWORKS ═══ -->
+<div class="eyebrow" id="agents">02 · Agent Frameworks</div>
+<h2>Safebots vs the <em>agent swarms.</em></h2>
+
+<p class="drop">The 2026 agent landscape splits into autonomous agents (Hermes, OpenClaw, Grok Bot) that act on their own, and orchestration frameworks (LangGraph, CrewAI, AutoGen) that developers wire together. Safebots is neither. It's a behavior layer where the bot proposes and the substrate governs.</p>
+
+<div class="table-wrap"><table>
+<tr><th>Axis</th><th>Safebots</th><th>Hermes</th><th>Grok Bot</th><th>OpenClaw</th><th>LangGraph</th></tr>
+<tr><td>Architecture</td><td class="win">Propose → govern → act</td><td>Agent loop</td><td>Screen-driving VM</td><td>CLI agent</td><td>DAG state machine</td></tr>
+<tr><td>When it's wrong</td><td class="win">Proposal rejected. Zero damage</td><td class="lose">Bad skill compounds</td><td class="lose">Clicks wrong button</td><td class="lose">Runs wrong command</td><td>Checkpoint rollback</td></tr>
+<tr><td>Multi-user</td><td class="win">Publisher-augments. Community IS its bot</td><td>One person</td><td>Shared VM</td><td>One person</td><td>Developer builds it</td></tr>
+<tr><td>Memory</td><td>SQLite + FTS5</td><td>Session persistence</td><td>Markdown files</td><td>Checkpointed state</td><td class="win">Graph DB (15yr production) + ZFS KV caches</td></tr>
+<tr><td>Model hosting</td><td>API calls out</td><td>xAI cloud</td><td>API calls out</td><td>Any provider</td><td class="win">Self-hosted. Provably sealed</td></tr>
+<tr><td>Audit</td><td>Skill log</td><td>VM session</td><td>Git history</td><td>LangSmith traces</td><td class="win">Cryptographic. Every action a stream</td></tr>
+<tr><td>Governance</td><td class="lose">None</td><td class="lose">None</td><td class="lose">None</td><td>Human-in-loop nodes</td><td class="win">M-of-N approval. Judgment dispatch</td></tr>
+<tr><td>Stars / Adoption</td><td>140K stars</td><td>SpaceXAI bundle</td><td>280K stars</td><td>LangChain ecosystem</td><td>Open-source. 7M installs (substrate)</td></tr>
+</table></div>
+
+<div class="verdict"><strong>The difference:</strong> Hermes, Grok Bot, and OpenClaw are agents that act. Safebots is a layer that proposes. The substrate — Safebox — is the only path from intent to change. No proposal, no write, no exception.</div>
+
+<!-- ═══ 3. AI CODING ═══ -->
+<div class="eyebrow" id="coding">03 · AI Coding Tools</div>
+<h2>Grokers + Code vs <em>Claude Code</em> and <em>Grok Build.</em></h2>
+
+<p>Every major AI coding tool re-reads your codebase from scratch every conversation. Researchers at Concordia measured this: 54% of all tokens spent are input — the agent re-reading context. Grokers pays this tax once, saves the receipt on ZFS, and every subsequent workflow clones the receipt for free.</p>
+
+<div class="table-wrap"><table>
+<tr><th>Axis</th><th>Grokers + Code</th><th>Claude Code</th><th>Cursor</th><th>Grok Build</th></tr>
+<tr><td>Context</td><td class="win">Pre-computed symbol graph. KV cache on ZFS</td><td class="lose">Re-reads each session</td><td class="lose">Re-reads each session</td><td class="lose">Re-reads each session</td></tr>
+<tr><td>Cross-language</td><td class="win">PHP↔JS↔TS↔Python↔Java↔C linked via extern bridges</td><td>One file at a time</td><td>One file at a time</td><td>One file at a time</td></tr>
+<tr><td>Contract verification</td><td class="win">Pre/post/side/invariant per function. Re-derived after rewrite</td><td class="lose">None</td><td class="lose">None</td><td class="lose">None</td></tr>
+<tr><td>Ripple analysis</td><td class="win">Graph traversal. Every caller known</td><td>Best-effort search</td><td>Best-effort search</td><td>Best-effort search</td></tr>
+<tr><td>Parallel refactoring</td><td class="win">ZFS workspace forks. Parallel sub-workflows</td><td class="lose">Sequential</td><td class="lose">Sequential</td><td class="lose">Sequential</td></tr>
+<tr><td>CI replacement</td><td class="win">Verification step IS the CI step. Before the commit, not after</td><td>Separate stack</td><td>Separate stack</td><td>Separate stack</td></tr>
+<tr><td>Governance</td><td class="win">M-of-N approval before any branch leaves</td><td class="lose">Trust the agent</td><td class="lose">Trust the agent</td><td class="lose">Trust the agent</td></tr>
+<tr><td>Security audit</td><td class="win">Deviation detection + multi-path exploit synthesis</td><td class="lose">Manual</td><td class="lose">Manual</td><td class="lose">Manual</td></tr>
+</table></div>
+
+<div class="verdict"><strong>Claude Code and Cursor are the right tools</strong> for single-file, in-flow editing. <strong>Grokers + Code earn their complexity</strong> at the scale where mistakes have consequences: refactors across hundreds of symbols, cross-language migrations, governed production deploys, and parallel team operations.</div>
+
+<!-- ═══ 4. GOVERNANCE ═══ -->
+<div class="eyebrow" id="governance">04 · Governance &amp; Safety</div>
+<h2>The axis <em>nobody else</em> competes on.</h2>
+
+<p>Every agent framework in the 2026 landscape treats safety as a prompt-engineering problem: tell the agent to be careful, hope for the best. Safebox treats safety as an architecture problem: the agent structurally cannot write without governance approval, regardless of what the LLM decides.</p>
+
+<div class="table-wrap"><table>
+<tr><th>Framework</th><th>Safety model</th><th>When the agent hallucinates</th></tr>
+<tr><td>Safebox</td><td class="win">M-of-N structural governance on every write</td><td class="win">Proposal rejected. Workspace rolls back. Nothing touched</td></tr>
+<tr><td>Hermes</td><td class="lose">None. Agent acts freely</td><td class="lose">Bad skill persists, compounds</td></tr>
+<tr><td>Grok Bot</td><td class="lose">None. Screen-driving on shared VM</td><td class="lose">Clicks wrong button in production</td></tr>
+<tr><td>OpenClaw</td><td class="lose">None. CLI execution</td><td class="lose">Runs wrong shell command</td></tr>
+<tr><td>LangGraph</td><td>Human-in-loop at declared nodes</td><td>Catches it at checkpoint if configured</td></tr>
+<tr><td>Claude Agent SDK</td><td>Tool permissions list</td><td>Catches disallowed tool use</td></tr>
+<tr><td>AutoGen</td><td>Multi-agent debate</td><td>Other agents might catch it</td></tr>
+
+</table></div>
+
+<blockquote>The question isn't whether your agent will hallucinate. It's whether a hallucination can reach production.<cite>— The simple version</cite></blockquote>
+
+<!-- ═══ 5. COST ═══ -->
+<div class="eyebrow" id="cost">05 · Cost &amp; Economics</div>
+<h2>Per-token billing <em>forever</em> vs own your hardware.</h2>
+
+<div class="table-wrap"><table>
+<tr><th>Axis</th><th>Cloud AI (APIs)</th><th>Safebox</th></tr>
+<tr><td>Inference cost</td><td>$5,000+/yr per-token, growing with usage</td><td class="win">~95% less. Your hardware, one bill</td></tr>
+<tr><td>Safety/audit compliance</td><td>$300K–$1.5M annually, doesn't transfer</td><td class="win">Cryptographic record. Verify from a browser</td></tr>
+<tr><td>Scaling</td><td>Rate limits. 3am throttling</td><td class="win">Bounded by your hardware. Linear scaling</td></tr>
+<tr><td>Who captures the value</td><td>A handful of frontier labs</td><td class="win">Safebux pays the people maintaining it</td></tr>
+</table></div>
+
+<!-- ═══ 6. PRIVACY ═══ -->
+<div class="eyebrow" id="privacy">06 · Privacy &amp; Data</div>
+<h2>Their servers vs <em>your environment, sealed.</em></h2>
+
+<div class="table-wrap"><table>
+<tr><th>Axis</th><th>Safebox</th><th>Cloud APIs</th><th>Hermes / OpenClaw</th></tr>
+<tr><td>Where data goes</td><td class="win">Your environment. Sealed by attestation</td><td class="lose">Their servers</td><td>Your machine (but agent can egress)</td></tr>
+<tr><td>Training on your data</td><td class="win">No. Model provably can't egress</td><td class="lose">May train unless enterprise tier</td><td class="win">No</td></tr>
+<tr><td>Prompt exfiltration</td><td class="win">.u.meta proves no network in binary</td><td class="lose">Possible (prompt injection)</td><td class="lose">Agent has network access</td></tr>
+<tr><td>Credential handling</td><td class="win">TPM-sealed, per-community encryption, two-layer vault</td><td>Stored by provider</td><td>Environment variables</td></tr>
+</table></div>
+
+<!-- ═══ 7. ADAPTATION ═══ -->
+<div class="eyebrow" id="adaptation">07 · Model Adaptation</div>
+<h2>Five ways to customize <em>without retraining.</em></h2>
+
+<div class="table-wrap"><table>
+<tr><th>Technique</th><th>Safebox + U</th><th>Size</th><th>Load time</th><th>Cloud APIs</th><th>Hermes</th></tr>
+<tr><td>Prompt caching</td><td class="win">ZFS-backed, survives reboots</td><td>0</td><td>0</td><td>Provider-managed</td><td class="lose">No</td></tr>
+<tr><td>Steering vectors</td><td class="win">Per-community, composable</td><td>~1MB</td><td>Instant</td><td class="lose">Not available</td><td class="lose">No</td></tr>
+<tr><td>Soft prompts</td><td class="win">Per-user tuning</td><td>~1KB</td><td>Instant</td><td class="lose">Not available</td><td class="lose">No</td></tr>
+<tr><td>LoRA adapters</td><td class="win">Hot-swap per request</td><td>10–50MB</td><td>&lt;1s</td><td class="lose">Not available</td><td class="lose">No</td></tr>
+<tr><td>KV cache grafting</td><td class="win">Document memory without re-reading</td><td>Variable</td><td>Instant</td><td class="lose">Not available</td><td class="lose">No</td></tr>
+</table></div>
+
+<!-- ═══ 8. MEMORY ═══ -->
+<div class="eyebrow" id="memory">08 · Memory &amp; Context</div>
+<h2>Volatile sessions vs <em>persistent, branchable state.</em></h2>
+
+<div class="table-wrap"><table>
+<tr><th>Capability</th><th>Safebox</th><th>ChatGPT / Claude</th><th>Hermes</th><th>LangGraph</th></tr>
+<tr><td>Conversation persistence</td><td class="win">KV cache on ZFS. Full model state</td><td>Chat history (text)</td><td>SQLite memory</td><td>Checkpoint saver</td></tr>
+<tr><td>Branching</td><td class="win">ZFS snapshot → clone → branch conversations</td><td class="lose">No</td><td class="lose">No</td><td>Time-travel debug</td></tr>
+<tr><td>Document memory</td><td class="win">Process once → graft KV cache forever</td><td>Re-read each time</td><td>Extract → store facts</td><td>Developer builds it</td></tr>
+<tr><td>Cross-session model state</td><td class="win">fork() shares weights. KV survives reboots</td><td class="lose">None (stateless API)</td><td>Skill persistence</td><td>Checkpointed state</td></tr>
+<tr><td>Multi-user isolation</td><td class="win">Per-tenant ZFS datasets, TPM-sealed encryption</td><td>Per-account</td><td>Single user</td><td>Developer builds it</td></tr>
+</table></div>
+
+<!-- ═══ 2. MODEL RUNNERS ═══ -->
+<div class="eyebrow" id="runners">09 · Model Runners</div>
+<h2>U runtime vs <em>vLLM</em> and <em>llama.cpp.</em></h2>
+
+<p>The U runtime compiles to a 34KB binary with 14,595 lines of C. It loads safetensors, GGUF, ONNX, and BitNet. It runs a float32 Llama-class forward pass with GQA, AVX2/NEON SIMD, and 7 WGSL GPU compute shaders. No Python. No pip. No CUDA toolkit.</p>
+
+<div class="table-wrap"><table>
+<tr><th>Axis</th><th>U Runtime</th><th>vLLM</th><th>llama.cpp</th></tr>
+<tr><td>Binary size</td><td class="win">34KB</td><td>~3GB (Python+PyTorch)</td><td>~2MB</td></tr>
+<tr><td>Cold start</td><td class="win">&lt;1s</td><td>10–30s</td><td>2–5s</td></tr>
+<tr><td>Weight formats</td><td class="win">Safetensors + GGUF + ONNX + BitNet</td><td>Safetensors</td><td>GGUF</td></tr>
+<tr><td>Quantization</td><td>Q4_0, Q8_0 in-place + BitNet ternary</td><td>AWQ, GPTQ, FP8</td><td>Q2–Q8, IQ</td></tr>
+<tr><td>GPU</td><td>WGSL (WebGPU, any GPU)</td><td class="win">CUDA PagedAttention</td><td>CUDA, Metal, Vulkan</td></tr>
+<tr><td>Multi-session</td><td class="win">fork() CoW — OS-level isolation</td><td>Internal batching</td><td>Server mode</td></tr>
+<tr><td>KV cache</td><td class="win">ZFS-backed. Persistent. Branchable</td><td class="lose">In-process, volatile</td><td class="lose">In-process, volatile</td></tr>
+<tr><td>Adapters</td><td class="win">LoRA hot-swap per request</td><td>LoRA (restart)</td><td>LoRA (restart)</td></tr>
+<tr><td>Training</td><td class="win">Autograd + Adam built-in</td><td class="lose">No</td><td class="lose">No</td></tr>
+<tr><td>Capability proof</td><td class="win">.u.meta — compiler-proven</td><td class="lose">None</td><td class="lose">None</td></tr>
+<tr><td>WASM</td><td class="win">Full WASM compile</td><td class="lose">No</td><td>Yes (limited)</td></tr>
+<tr><td>SIMD</td><td>AVX2/AVX-512/NEON</td><td>N/A (GPU)</td><td class="win">AVX2/AVX-512/NEON</td></tr>
+</table></div>
+
+<div class="verdict"><strong>Where vLLM wins:</strong> peak GPU throughput via PagedAttention on CUDA. <strong>Where llama.cpp wins:</strong> breadth of tested models, mature SIMD kernels. <strong>Where U wins:</strong> provably safe inference, persistent KV, adapter hot-swap, ZFS integration, 34KB deployment, and it's part of the same substrate that governs the rest of the stack.</div>
+
+
+
+<!-- ═══ 10. ANALYSIS ═══ -->
+<div class="eyebrow" id="analysis">10 · Analysis</div>
+<h2>What makes this <em>different.</em></h2>
+
+<p class="drop">The model comes to the data. Every other framework sends your data to someone else's GPU. Safebox runs the model on your hardware, in a binary that provably can't send data anywhere. This isn't a privacy policy. It's a compiled fact.</p>
+
+<p>Actions are proposed, not executed. Every other agent framework — Hermes, Grok Bot, OpenClaw, Claude Code — lets the LLM act directly. Safebox is the only system where a hallucination structurally cannot reach production. The governance isn't a feature you toggle on. It's the only path from intent to change.</p>
+
+<p>Context survives. Every other tool re-reads your codebase, re-processes your documents, re-discovers your conversation history. ZFS KV caches make model memory persistent, branchable, and forkable. The 54% amnesia tax disappears.</p>
+
+<p>One substrate for everything. Bots, workflows, code, governance, audit, economics — all the same Qbix Streams underneath. Fifteen years of production hardening. Not a new framework stitching together five other frameworks.</p>
+
+<div class="category-header"><h3>Everything in one graph, with access control at every node</h3><p>Code, meetings, customers, documents — all queryable, all governed</p></div>
+
+<p>Your code is in the graph (Grokers). Your meetings are in the graph (Streams). Your customer data is in the graph (Streams). Your documents, your internal knowledge base, your team's conversations — all Qbix Streams with per-entity access control. Every node has its own read/write/admin permissions. An employee assistant queries the graph and sees exactly what that employee is allowed to see — not more, not less. A customer-facing bot queries the same graph and sees only what's public. A live-call assistant pulls context from the internal graph in real time, governed by the same access rows that govern everything else.</p>
+
+<p>Websites and pages can be dynamically generated from this graph as needed — the same Streams that power the bots power the public-facing content. Combine this with web search and you get personalized, context-aware Safebots that know your organization's data, respect its access boundaries, and help employees, customers, and partners differently based on who's asking and what they're allowed to know.</p>
+
+<p>This is what "social Safebots" means in practice: not chatbots bolted onto a website, but bots that are native to the substrate — reading the same streams, governed by the same policies, attributed to the same publishers, audited by the same chain. A community's bot isn't a separate system that needs its own data pipeline. It's a behavior attached to the community's own streams, with the community's own access control, under the community's own governance.</p>
+
+
+<footer class="footer">
+<div><strong>Safebots</strong><a href="https://safebots.ai">safebots.ai</a><br><a href="https://safebots.ai/architecture.html">Architecture</a><br><a href="https://safebots.ai/grokers.html">Grokers</a><br><a href="https://safebots.ai/coding.html">Coding</a></div>
+<div><strong>Read alongside</strong><a href="https://safebots.ai/code.html">The Next Claude Code</a><br><a href="https://safebots.ai/usafebox.html">The Third Way</a><br><a href="https://safebots.ai/thesis.html">The Thesis</a></div>
+<div><strong>Contact</strong><a href="https://calendly.com/safebotsai/podcast">Book a walk-through</a><br><a href="https://community.safebots.ai">Community</a></div>
+<div style="margin-left:auto;text-align:right">© 2026 Gregory Magarshak<br>Safebots.AI</div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Introduction to U</title>
+<meta name="description" content="U compiles your existing PHP, JavaScript, Python, or TypeScript to native binaries and WebAssembly. One annotation decides memory, concurrency, and GPU vectorization.">
+<meta name="keywords" content="U language, introduction, compiles to C, transpiler, WebAssembly, WebGPU, PHP to native, JavaScript to native">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+.intro-hero{padding:60px 0 40px;text-align:left}
+.intro-hero h1{font-size:clamp(2rem,4vw,3rem);margin-bottom:.3em}
+.intro-hero .sub{font-size:1.15rem;color:var(--muted);max-width:60ch}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin:32px 0}
+.card{background:var(--ink-2);border:1px solid var(--line-dark);border-radius:var(--r);padding:28px 24px;color:#d4d4d4}
+.card h3{color:#e0e0e0;font-size:1.05rem;margin:0 0 10px;font-family:var(--disp)}
+.card p{margin:0;font-size:.92rem;line-height:1.6;color:#a0a8b8}
+.card code{color:#4ec9b0;font-size:.85rem}
+.section{padding:40px 0}
+.section h2{font-size:clamp(1.4rem,3vw,1.9rem);margin-bottom:.4em}
+.section p{max-width:64ch}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.cmp .code{background:var(--ink-2);border:1px solid var(--line-dark);border-radius:var(--r);overflow:hidden}
+.cmp .code-label{font:600 .8rem/1 var(--disp);color:#6c7281;padding:10px 16px;border-bottom:1px solid var(--line-dark);background:var(--ink-3)}
+.cmp .code pre{margin:0;padding:14px 16px;font:400 .85rem/1.6 var(--mono);color:#d4d4d4;overflow-x:auto}
+.cmp .code .kw{color:#569cd6}
+.cmp .code .ty{color:#4ec9b0}
+.cmp .code .st{color:#ce9178}
+.cmp .code .cm{color:#6a9955}
+.num{font:700 2.4rem/1 var(--disp);color:var(--pos)}
+.num-label{font-size:.85rem;color:var(--muted);margin-top:4px}
+.num-grid{display:flex;gap:48px;margin:24px 0 32px;flex-wrap:wrap}
+.try-btn{display:inline-block;background:var(--pos);color:#fff;font:600 1rem/1 var(--disp);
+  padding:14px 32px;border-radius:var(--r);text-decoration:none;margin-top:16px}
+.try-btn:hover{opacity:.9}
+.flow{display:flex;align-items:center;gap:12px;margin:20px 0;flex-wrap:wrap;font:500 .95rem/1 var(--disp);color:var(--muted)}
+.flow span{background:var(--ink-2);color:#d4d4d4;padding:8px 16px;border-radius:8px;border:1px solid var(--line-dark)}
+.flow .arrow{background:none;border:none;color:var(--pos);font-size:1.2rem;padding:0}
+@media(max-width:700px){
+  .cmp{grid-template-columns:1fr}
+  .num-grid{gap:24px}
+}
+</style>
+</head>
+<body>
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+
+<div class="wrap">
+
+<section class="intro-hero">
+  <h1>Your code, compiled</h1>
+  <p class="sub">U takes the PHP, JavaScript, Python, or TypeScript you already write and compiles it to native binaries and WebAssembly. No rewrite. No framework. Your existing codebase, running 10–80× faster, in a single portable binary with zero runtime dependencies.</p>
+  <div class="flow">
+    <span>Your PHP / JS / Python</span>
+    <span class="arrow">→</span>
+    <span>U</span>
+    <span class="arrow">→</span>
+    <span>C</span>
+    <span class="arrow">→</span>
+    <span>Native binary</span>
+    <span class="arrow">or</span>
+    <span>WebAssembly</span>
+  </div>
+  <a href="playground.html" class="try-btn">Try it in the playground →</a>
+</section>
+
+<section class="section">
+  <h2>What you get today</h2>
+  <div class="num-grid">
+    <div><div class="num">4</div><div class="num-label">language transpilers</div></div>
+    <div><div class="num">~93%</div><div class="num-label">PHP coverage</div></div>
+    <div><div class="num">~92%</div><div class="num-label">JS/TS coverage</div></div>
+    <div><div class="num">~88%</div><div class="num-label">Python coverage</div></div>
+  </div>
+
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Paste and compile</h3>
+      <p>Paste PHP, JavaScript, TypeScript, or Python into the playground. It transpiles to U as you type. Hit Compile to get C, or Run to execute as WebAssembly in your browser. Nothing to install.</p>
+    </div>
+
+    <div class="card">
+      <h3>Whole-codebase transpilation</h3>
+      <p>Upload a zip of your project. The transpiler handles classes, closures, async/await, generators, decorators, type hints, and the standard libraries you actually use. 943 Qbix Platform PHP files transpile cleanly.</p>
+    </div>
+
+    <div class="card">
+      <h3>Native binaries</h3>
+      <p>The compiler produces portable C that builds with any C compiler. gcc, clang, MSVC, Cosmopolitan (one binary, every OS), or wasi-sdk for WebAssembly. The output starts in microseconds, not the 200ms cold-start of a runtime.</p>
+    </div>
+
+    <div class="card">
+      <h3>WebAssembly in the browser</h3>
+      <p>The same code that runs as a native binary also runs as WASM in any browser. The server compiles U→C→WASM via wasi-sdk and returns the binary. Your browser sandbox executes it — the server never runs your code.</p>
+    </div>
+
+    <div class="card">
+      <h3>GPU compute via WebGPU</h3>
+      <p>Add <code>+V</code> to a list operation and the compiler emits a WGSL compute shader. The browser dispatches it to the GPU via WebGPU. Same shader runs on Vulkan, Metal, and D3D12 — one annotation, every GPU.</p>
+    </div>
+
+    <div class="card">
+      <h3>One annotation does the work</h3>
+      <p>U's modifiers replace config files and framework boilerplate. <code>+R</code> puts data on the heap. <code>+M</code> makes it mutable. <code>+N</code> makes it nullable. <code>+V</code> vectorizes it. <code>+A</code> makes it async. The compiler enforces the rest.</p>
+    </div>
+
+  </div>
+</section>
+
+<section class="section">
+  <h2>What it looks like</h2>
+  <p>The left side is what you write. The right side is what the transpiler produces. Both compile to the same binary.</p>
+
+  <div class="cmp">
+    <div class="code">
+      <div class="code-label">TypeScript</div>
+      <pre><span class="kw">function</span> greet(name: <span class="ty">string</span>): <span class="ty">string</span> {
+  <span class="kw">return</span> <span class="st">"Hello, "</span> + name + <span class="st">"!"</span>;
+}
+
+<span class="kw">function</span> fib(n: <span class="ty">number</span>): <span class="ty">number</span> {
+  <span class="kw">if</span> (n < 2) <span class="kw">return</span> n;
+  <span class="kw">return</span> fib(n - 1) + fib(n - 2);
+}</pre>
+    </div>
+    <div class="code">
+      <div class="code-label">U</div>
+      <pre><span class="kw">f</span> greet(name: <span class="ty">S</span>) -> <span class="ty">S</span>
+	<span class="kw">r</span> => <span class="st">"Hello, "</span> + name + <span class="st">"!"</span>
+
+<span class="kw">f</span> fib(nn: <span class="ty">I</span>) -> <span class="ty">I</span>
+	nn <= 1 <span class="kw">&</span> <span class="kw">r</span> => nn
+	<span class="kw">r</span> => fib(nn - 1) + fib(nn - 2)</pre>
+    </div>
+  </div>
+
+  <div class="cmp" style="margin-top:16px">
+    <div class="code">
+      <div class="code-label">Python</div>
+      <pre><span class="kw">class</span> <span class="ty">Dog</span>:
+    <span class="kw">def</span> __init__(self, name: <span class="ty">str</span>, age: <span class="ty">int</span> = 0):
+        self.name = name
+        self.age = age
+
+    <span class="kw">def</span> speak(self) -> <span class="ty">str</span>:
+        <span class="kw">return</span> <span class="st">f"woof from {self.name}"</span></pre>
+    </div>
+    <div class="code">
+      <div class="code-label">U</div>
+      <pre><span class="kw">d</span> <span class="ty">Dog</span>
+	name: <span class="ty">S</span>
+	age: <span class="ty">I</span> +M = 0
+
+	<span class="kw">f</span> speak() -> <span class="ty">S</span>
+		<span class="kw">r</span> => <span class="st">`woof from {{t.name}}`</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Why this exists</h2>
+  <p>Most of the world's working code is in PHP, JavaScript, and Python. It runs behind interpreters that start slow, use 10–50× more memory than necessary, and can't run on the GPU. Rewriting it in Rust or C++ isn't realistic for most teams.</p>
+  <p>U sits in the gap. It reads like the languages you know, compiles to the targets you need (native, WASM, GPU), and the transpiler handles the migration so you don't have to rewrite from scratch.</p>
+</section>
+
+<section class="section">
+  <h2>The modifier system</h2>
+  <p>Where other languages use separate systems for memory management, concurrency, and optimization, U uses a single mechanism: type modifiers. A modifier is a <code>+</code> or <code>-</code> suffix on a type that tells the compiler what to do.</p>
+
+  <div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+    <div class="card">
+      <h3><code>+M</code> — mutable</h3>
+      <p>Bindings are immutable by default. <code>+M</code> opts in to mutation. The compiler tracks what changes and enforces it.</p>
+    </div>
+    <div class="card">
+      <h3><code>+R</code> — heap (reference)</h3>
+      <p>Data lives on the stack by default. <code>+R</code> moves it to the heap with automatic reference counting. No garbage collector.</p>
+    </div>
+    <div class="card">
+      <h3><code>+N</code> — nullable</h3>
+      <p>Values are non-null by default. <code>+N</code> opts in to null, and <code>?.</code> chains handle it safely. No null pointer exceptions at runtime.</p>
+    </div>
+    <div class="card">
+      <h3><code>+V</code> — vectorized</h3>
+      <p>List operations with <code>+V</code> auto-vectorize to SIMD on CPU, or compile to WGSL compute shaders for GPU execution via WebGPU.</p>
+    </div>
+    <div class="card">
+      <h3><code>+A</code> — async</h3>
+      <p>Functions marked <code>+A</code> are coroutines. <code>a</code> (await) suspends them. The runtime multiplexes thousands on one thread via an event loop.</p>
+    </div>
+    <div class="card">
+      <h3><code>+W</code> — generator</h3>
+      <p>Functions that <code>w</code> (yield) values are generators. They produce sequences lazily, one value at a time.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Tree — the universal dynamic type</h2>
+  <p>U has a built-in <code>Tree</code> type for nested, string-keyed data — like JSON, but with methods. It's a direct port of the battle-tested <code>Q_Tree</code> from the <a href="https://github.com/Qbix/Platform">Qbix Platform</a> (8 million users, 95 countries).</p>
+  <div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+    <div class="card">
+      <h3>Deep access</h3>
+      <p><code>config.get(["db", "host"], "localhost")</code> walks the path with a default. <code>config.expect(["db", "host"])</code> crashes if missing — for required fields.</p>
+    </div>
+    <div class="card">
+      <h3>Three assignment modes</h3>
+      <p><code>a.b = val</code> strict (crash if missing). <code>a?.b = val</code> guard (no-op if missing). <code>a.b =! val</code> vivify (create intermediates).</p>
+    </div>
+    <div class="card">
+      <h3>Diff and merge</h3>
+      <p><code>a.diff(b)</code> computes changes. <code>a.merge(patch)</code> applies them. The <code>&lt;&lt;</code> operator does an MVCC-safe merge — readers never see partial state.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>How it works</h2>
+  <div class="card-grid" style="grid-template-columns:1fr">
+    <div class="card" style="background:var(--ink-3)">
+      <p style="margin:0;font:400 .9rem/1.7 var(--mono);color:#a0a8b8">
+        <span style="color:#569cd6">1.</span> <strong style="color:#d4d4d4">Transpile</strong> — your PHP/JS/Python parses via tree-sitter (WASM) in the browser. The AST walks produce U source. This runs entirely client-side, instantly as you type.<br><br>
+        <span style="color:#569cd6">2.</span> <strong style="color:#d4d4d4">Compile</strong> — the U source posts to the compile service. The Python compiler lints, type-checks, and emits C with a full runtime (8,800 lines: strings, lists, maps, trees, JSON, crypto, regex, networking, event loop).<br><br>
+        <span style="color:#569cd6">3.</span> <strong style="color:#d4d4d4">Build</strong> — gcc produces a native binary. Or wasi-sdk produces WebAssembly. Or Cosmopolitan produces a single binary that runs on Linux, macOS, and Windows without recompilation.<br><br>
+        <span style="color:#569cd6">4.</span> <strong style="color:#d4d4d4">Run</strong> — native binaries run directly. WASM runs in the browser sandbox. GPU kernels dispatch via WebGPU. The server never executes your code — it's a pure compiler.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom:60px">
+  <h2>Get started</h2>
+  <p>The fastest path is the <a href="playground.html">playground</a>. Paste your code, see U, hit Run. Nothing to install, nothing to configure.</p>
+  <p>To compile on your own machine, the compiler is a Python service behind an HTTP API. <code>POST /compile</code> with U source, get C back. <code>POST /wasm</code> for WebAssembly.</p>
+  <a href="playground.html" class="try-btn">Open the playground →</a>
+  <a href="learn.html" class="try-btn" style="background:var(--neg);margin-left:12px">Read the tutorial →</a>
+</section>
+
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p style="color:var(--muted);font-size:.85rem">&copy; 2024 Greg Magarshak. U is open source. The compiler is a research prototype — production use at your own assessment.</p>
+  </div>
+</footer>
+
+</body>
+</html>

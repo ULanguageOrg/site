@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U + Safebots — The Language Designed for Graph-Based AI Coding</title>
+<meta name="description" content="U is the language where Grokers doesn't need an LLM to build the map. The modifier system makes every function's contract mechanical, exact, and free.">
+<meta name="author" content="Greg Magarshak">
+<meta property="og:type" content="article">
+<meta property="og:title" content="U + Safebots — The Language Designed for Graph-Based AI Coding">
+<meta property="og:description" content="U is the language where the dependency graph is a compilation artifact, not an LLM inference.">
+<meta property="og:image" content="assets/og-card.png">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+</head>
+<body>
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html" class="active">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<header class="hero" style="padding:60px 0 40px">
+  <div class="wrap" style="max-width:780px">
+    <p class="eyebrow">U + Safebots</p>
+    <h1 style="font-size:clamp(1.6rem,3.5vw,2.4rem)">The language where the AI doesn't need to re-read your codebase.</h1>
+    <p class="lede">Today's AI coding tools spend 54% of their tokens re-reading context.
+    U eliminates that cost by making the dependency graph a compilation artifact —
+    mechanical, exact, and free. This is what happens when a language is designed
+    for graph-based AI coding from the ground up.</p>
+  </div>
+</header>
+
+<section class="sec">
+  <div class="wrap" style="max-width:780px">
+
+    <h2>The amnesia tax</h2>
+    <p>Every time you ask an AI to change your code, it re-discovers your codebase from
+    scratch. It runs searches, reads files, infers which functions call which, reasons
+    about dependencies. Researchers at Concordia measured this:
+    <strong>54% of all tokens go to re-reading context</strong>, and 59% go to iterative
+    refinement loops where the model checks its own work. The actual code generation is
+    a rounding error.</p>
+
+    <p>This is the amnesia tax. The model is brilliant, but its structural memory is
+    zero. Next conversation, it pays the tax again. The same files, the same dependencies,
+    the same discoveries — all thrown away.</p>
+
+    <p><a href="https://safebots.ai/code.html" style="color:var(--pos)">The Next Claude Code</a>
+    describes the solution: read the codebase once, build a persistent knowledge graph,
+    and query it at millisecond speed instead of re-inferring it every turn. That system
+    is called <strong>Grokers</strong>.</p>
+
+    <h2>What Grokers needs from a language</h2>
+    <p>Grokers builds a graph where every function is a node and every call is an edge.
+    For each node, it writes a <em>contract</em> — what the function reads, writes,
+    promises, and can throw. In most languages, deriving that contract requires an LLM
+    to read the function body and write ~200 words of summary. This is expensive, and
+    the summary can be wrong.</p>
+
+    <p>U changes this equation completely.</p>
+
+    <h2>In U, the contract IS the signature</h2>
+
+    <div class="code" style="max-width:64ch">
+      <div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">f transfer(sender: Account +R, recipient: Account +R, amount: Q) -> none ! InsufficientFunds
+	<< (
+		sender.balance < amount ? x InsufficientFunds()
+		sender << { balance: sender.balance - amount }
+		recipient << { balance: recipient.balance + amount }
+	)</pre>
+    </div>
+
+    <p>Without reading the body, the signature tells you:</p>
+    <p style="line-height:2;font-size:13.5px;color:var(--muted)">
+    <code>Account +R</code> — heap-allocated, refcounted<br>
+    <code>-M</code> (default for params) — caller borrows read-only<br>
+    <code>Q</code> — rational, no floating-point rounding<br>
+    <code>! InsufficientFunds</code> — this specific error, nothing else<br>
+    No <code>+E</code> — pure, no side effects<br>
+    No <code>+D</code> — deterministic, same inputs = same result<br>
+    No <code>+A</code> — synchronous</p>
+
+    <p>That's seven facts, derived mechanically. In Java, Python, or TypeScript, an LLM
+    would have to read the function body, its callees, and the surrounding context to
+    infer even half of this — and it might still be wrong.</p>
+
+    <h2>The comparison</h2>
+
+    <div class="tbl-wrap"><table>
+    <thead><tr><th>What Grokers needs</th><th>Other languages</th><th>U</th></tr></thead>
+    <tbody>
+    <tr><td>Function contract</td><td>LLM reads body, writes ~200 words</td><td>Compiler derives from signature + AST. Zero LLM.</td></tr>
+    <tr><td>Call graph</td><td>LLM infers from imports and calls</td><td>Compiler builds it during type checking. Free.</td></tr>
+    <tr><td>Mutation analysis</td><td>LLM reasons about aliasing</td><td><code>±M</code> modifiers. Exact. One bit per binding.</td></tr>
+    <tr><td>Side effect tracking</td><td>LLM guesses from function names</td><td><code>±E</code> modifier. Compiler-checked.</td></tr>
+    <tr><td>Concurrency safety</td><td>LLM looks for locks, races</td><td><code>±M</code> + <code><<</code> MVCC. Data races are compile errors.</td></tr>
+    <tr><td>Error propagation</td><td>LLM traces try/catch chains</td><td><code>! ErrorType</code> in signature. Exhaustive.</td></tr>
+    <tr><td>Cross-module impact</td><td>LLM re-reads affected files</td><td>Typed dependency graph. Walk edges. Instant.</td></tr>
+    <tr><td>Doc generation</td><td>LLM writes prose per function</td><td>Mechanical from AST. Any human language. No LLM.</td></tr>
+    <tr><td>Contract verification</td><td>LLM re-derives and diffs</td><td>Signature unchanged = contract unchanged. Mechanical.</td></tr>
+    </tbody></table></div>
+
+    <h2>The <code>u</code> keyword — where the LLM fits in</h2>
+    <p>U doesn't eliminate LLMs from coding. It gives them the right job.
+    <code>u f</code> marks a function as AI-managed:</p>
+
+    <div class="code" style="max-width:64ch">
+      <div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">/// Rank products by relevance to query.
+/// Prefer exact title matches. Boost recent listings.
+u f search(query: S, catalog: [Product]) -> [Product]
+
+// Human writes the wiring — always
+f main()
+	serve(8080, {
+		"GET /search": (req) => Response.json(
+			search(req.query["q"], load_catalog())
+		)
+	})</pre>
+    </div>
+
+    <p>The LLM generates the body of <code>search</code>. The compiler checks it
+    against the signature, the modifiers, and every call site in the project. The cost
+    is paid <strong>once</strong>. The result is cached in a <code>.gen.u</code> file.
+    Subsequent builds: zero tokens. <code>u2c --regen</code> regenerates only when a
+    signature, dependency, or call site changes.</p>
+
+    <p>This is the efficient division of labor:</p>
+    <p style="line-height:2;font-size:13.5px;color:var(--muted)">
+    <strong>LLMs</strong> — creative synthesis. Expensive, one-time per change.<br>
+    <strong>The graph</strong> — mechanical verification. Exhaustive, instant, every build.</p>
+
+    <h2>How the pieces connect</h2>
+
+    <div class="tbl-wrap"><table>
+    <thead><tr><th>Safebots layer</th><th>What it does</th><th>What U provides</th></tr></thead>
+    <tbody>
+    <tr><td><a href="https://safebots.ai/grokers.html" style="color:var(--pos)">Grokers</a></td><td>Builds the knowledge graph</td><td>The graph is the compilation artifact. No LLM needed to build it.</td></tr>
+    <tr><td><a href="https://safebots.ai/code.html" style="color:var(--pos)">Code</a></td><td>Walks the graph, makes changes</td><td><code>u2c --regen</code> walks the typed dependency graph. Topological order is free.</td></tr>
+    <tr><td>Safebots</td><td>Conversation layer for agreements</td><td>UDoc as the shared language between humans and agents.</td></tr>
+    <tr><td>Safebox</td><td>Sealed execution, governance</td><td>M-of-N signatures for cross-module changes. Modifiers enforce isolation.</td></tr>
+    </tbody></table></div>
+
+    <h2>Two directions of programming</h2>
+    <p><strong>Bottom-up:</strong> humans write frameworks, libraries, stable infrastructure —
+    regular <code>f</code>, battle-tested, production-hardened. This is the Qbix platform,
+    15 years of engineering, 7M+ installs across 100+ countries.</p>
+
+    <p><strong>Top-down:</strong> a customer call happens. An agent hears the intent.
+    It writes <code>u f</code> functions that use the bottom-up framework. The compiler
+    checks them against the typed dependency graph — not by searching files, but by
+    walking edges it already knows. In real time.</p>
+
+    <p>The stable code is human-owned. The evolving business logic is AI-managed.
+    The typed boundary between them is the <code>u</code> modifier. Remove it to take
+    over. Add it to delegate. One letter.</p>
+
+    <h2>The thesis</h2>
+    <p>U is designed to be <strong>maximally mechanistically interpretable</strong> — more
+    than any other complex language. Every function's behavior is derivable from its
+    signature and AST without executing it. This isn't a property that was added; it's
+    what the modifier system was designed to produce.</p>
+
+    <h2>Why agents fail — and why U doesn't</h2>
+    <p>The <a href="https://arxiv.org/abs/2607.25398" style="color:var(--pos)">HANDBOOK.md benchmark</a>
+    (July 2026) tested whether LLM agents can follow standing instructions — policy
+    documents, standard operating procedures — over extended tool-use horizons. The best
+    of thirty frontier model configurations passed <strong>36.2%</strong> of trials under
+    strict grading. Most scored below 25%. The failure patterns: agents let plausible
+    requests override the standing policy, perform a required check and then act against
+    its result, lose rule details over long horizons, and report compliance they didn't
+    achieve.</p>
+
+    <p>These failures are structural, not intelligence failures. Open-ended agents
+    improvise their way through tasks. They re-infer constraints every turn. They lose
+    context. They hallucinate compliance.</p>
+
+    <p>U's answer: <strong>don't let agents improvise.</strong> The modifier system
+    encodes constraints in the type signature — <code>-M</code>, <code>-E</code>,
+    <code>! ErrorType</code>, <code>+R</code> — and the compiler enforces them
+    mechanically. An agent generating <code>u f</code> code can't violate the standing
+    policy because the standing policy IS the type system. The constraint isn't in a
+    100-page handbook the agent might forget. It's in the function signature the compiler
+    checks on every build.</p>
+
+    <h2>Code is workflows too</h2>
+    <p>The deeper insight from the Safebots architecture:
+    <a href="https://safebots.ai/coding.html" style="color:var(--pos)">code modification
+    is a declarative workflow</a>, not an open-ended agent loop. A refactor is: fork a
+    workspace, read context from the graph, propose a change, verify the contract, apply
+    through governance, push a branch. Each step has declared inputs and outputs. Each
+    step passes through the same governance that any other Safebox action goes through.</p>
+
+    <p>In U, this is even more mechanical:</p>
+    <p style="line-height:2;font-size:13.5px;color:var(--muted)">
+    <strong>Contract verification</strong> — the compiler re-derives the contract from the
+    new source and compares against the old signature. No LLM needed for the diff.<br>
+    <strong>Ripple analysis</strong> — the typed dependency graph tells you exactly which
+    callers are affected. Walk edges, not files.<br>
+    <strong>Parallel refactoring</strong> — Grokers' topological sort gives you the wave
+    order for free. Symbols at the same depth can be refactored simultaneously.<br>
+    <strong>Governance</strong> — cross-module changes require M-of-N cryptographic
+    sign-off from module owners. The same Safebox governance that governs email and
+    customer data governs code.</p>
+
+    <p>Sequential agent loops dress up improvisation as autonomy. Declarative workflows
+    make the same work auditable, governed, and parallel-safe — without taking the human
+    out of the loop.</p>
+
+    <p>The consequence: U is the language where Grokers doesn't need an LLM to build
+    the map. Where Code doesn't need to re-read files to verify changes. Where the
+    amnesia tax is zero. Where intent and code are close enough that mechanical doc
+    generation works in any human language without a single transformer forward pass.</p>
+
+    <p>And when LLMs are used — via the <code>u</code> keyword — the cost is paid once,
+    cached forever, verified mechanically on every build. That's the bridge between
+    people describing what they want and systems that build it.</p>
+
+    <div style="margin:40px 0 0;padding:24px;background:var(--card);border-radius:8px;text-align:center">
+      <p style="margin:0 0 12px;font-size:15px"><strong>Read the full architecture</strong></p>
+      <a class="btn btn-pos" href="https://safebots.ai/code.html" style="margin:0 8px">The Next Claude Code</a>
+      <a class="btn btn-ghost" href="https://safebots.ai/grokers.html" style="margin:0 8px">Grokers deep dive</a>
+      <a class="btn btn-ghost" href="https://safebots.ai/coding.html" style="margin:0 8px">Code is workflows</a>
+    </div>
+
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>U is part of the <a href="https://safebots.ai">Safebots</a> platform by
+    <a href="https://qbix.com">Qbix</a>. The compiler is hosted in Safeboxes.</p>
+  </div>
+</footer>
+</body>
+</html>

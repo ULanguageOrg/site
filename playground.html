@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Playground — write U, read the C</title>
+<meta name="description" content="Paste JavaScript, TypeScript, Python or PHP and see it as U. Run 20 security analyses. Compile U to C in your browser.">
+<meta name="keywords" content="U language playground, javascript to U, python to U, PHP to U, transpiler, compile to C, WebAssembly, Pyodide, security analysis">
+<meta name="author" content="Greg Magarshak">
+<meta property="og:type" content="website">
+<meta property="og:title" content="U Playground — write U, read the C">
+<meta property="og:description" content="Paste JS, TS, Python or PHP → U → 20 security analyses → native C. All in your browser.">
+<meta property="og:image" content="assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="U Playground">
+<meta name="twitter:description" content="Paste JS, TS, Python or PHP → U → security analysis → native C.">
+<meta name="twitter:image" content="assets/og-card.png">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+
+/* Force dark theme for playground regardless of system preference */
+.pl-pg-bar, .pl-pg, .pl-tabs, .sec-tight {
+  color-scheme: dark;
+}
+.pl-seg {
+  background: #0d0f14 !important;
+  border-color: #2a2e3a !important;
+}
+.pl-seg button {
+  color: #8899aa !important;
+  background: transparent !important;
+}
+.pl-seg button[aria-pressed="true"] {
+  background: #1e2538 !important;
+  color: #e8eaef !important;
+  box-shadow: inset 0 -3px 0 #4ec9b0 !important;
+}
+.pl-btn {
+  background: #161922 !important;
+  border-color: #2a2e3a !important;
+  color: #8899aa !important;
+}
+.pl-btn:hover {
+  border-color: #4e5a6a !important;
+  color: #c0c8d0 !important;
+}
+.pl-btn.pl-primary {
+  background: #22c55e !important;
+  color: #fff !important;
+  border-color: #22c55e !important;
+}
+.pl-tabs button {
+  background: #0d0f14 !important;
+  border-color: #252a36 !important;
+  color: #6a7a8a !important;
+}
+.pl-tabs button[aria-pressed="true"] {
+  background: #4ec9b0 !important;
+  color: #0d0f14 !important;
+  border-color: #4ec9b0 !important;
+}
+
+
+/* Run button — distinct from Compile */
+.pl-run {
+  background: #7c3aed !important;
+  color: #fff !important;
+  border-color: #7c3aed !important;
+  font-weight: 700 !important;
+}
+.pl-run:hover {
+  background: #6d28d9 !important;
+}
+
+/* Download dropdown */
+.pl-dl-wrap {
+  position: relative;
+  display: inline-block;
+}
+.pl-dl-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  background: #161922;
+  border: 1px solid #2a2e3a;
+  border-radius: 10px;
+  overflow: hidden;
+  z-index: 100;
+  min-width: 200px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+}
+.pl-dl-menu.open { display: block; }
+.pl-dl-menu button {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  color: #b0b8c4;
+  font: 500 .9rem/1.3 var(--disp);
+  text-align: left;
+  cursor: pointer;
+}
+.pl-dl-menu button:hover {
+  background: #1e2538;
+  color: #fff;
+}
+
+@media (max-width: 860px) {
+  .pl-pg-bar #share, .pl-pg-bar #reset { display: none !important; }
+  .pl-run, .pl-primary { flex: 1 !important; }
+  .pl-dl-wrap { flex: 1; }
+  .pl-dl-btn { width: 100% !important; }
+  .pl-dl-menu { left: 0; right: 0; }
+}
+
+:root{--pane:#12141C;--pane-ink:#DCE1EC;--pane-line:#252A3A}
+
+/* one width for the whole page, the same one the rest of the site uses */
+.pl-pg,.pl-pg-head{max-width:1460px;margin:0 auto;padding:0 24px}
+.pl-pg{padding-bottom:56px}
+/* NOTE: `.pl-pg` is already taken in u.css (a 1fr 1fr grid from the old
+   playground). Inheriting its display:grid put the toolbar in column one
+   and the panes in column two -- hence the split layout. Renamed. */
+
+.pl-pg-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.pl-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;
+  overflow:hidden;background:#0d0f14}
+.pl-seg button{font:600 .95rem/1 var(--disp);padding:11px 17px;border:0;
+  background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
+.pl-seg button[aria-pressed="true"]{background:#1e2538;color:#fff;box-shadow:inset 0 -3px 0 #4ec9b0}
+.pl-btn{font:600 .95rem/1 var(--disp);padding:12px 20px;border-radius:10px;
+  border:1px solid #2a2e3a;background:#161922;color:#8899aa;cursor:pointer;
+  white-space:nowrap}
+
+  .pl-btn.pl-primary{background:#22c55e;color:#fff;border-color:#22c55e}
+  .pl-seg{background:#f0f1f3;border-color:#ccd0d8}
+  .pl-seg button[aria-pressed="true"]{background:#e0e4ea;color:#12141c;box-shadow:inset 0 -3px 0 #4ec9b0}
+  .pl-tabs button{border-color:#ccd0d8;background:#f4f5f7;color:#777}
+  .pl-tabs button[aria-pressed="true"]{background:#4ec9b0;color:#fff}
+}
+.pl-btn:hover{border-color:#4e5a6a;color:#c0c8d0}
+.pl-btn.pl-primary{background:#22c55e;color:#fff;border-color:#22c55e;font-weight:700;font-size:1rem}
+.pl-btn:disabled{opacity:.5;cursor:default}
+.pl-pg-bar .pl-spacer{flex:1 1 24px}
+
+.pl-panes{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pl-pane{border:1px solid var(--pane-line);border-radius:14px;overflow:hidden;
+  background:var(--pane);display:flex;flex-direction:column;min-width:0;
+  height:clamp(420px,58vh,680px)}
+.pl-pane-h{display:flex;align-items:center;gap:10px;padding:12px 15px;
+  border-bottom:1px solid var(--pane-line);font:600 .76rem/1 var(--mono);
+  letter-spacing:.1em;text-transform:uppercase;color:#8B93AB;flex:0 0 auto}
+.pl-pane-h .pl-sp{flex:1}
+.pl-pane-h button{font:600 .72rem/1 var(--mono);letter-spacing:.07em;
+  text-transform:uppercase;background:transparent;border:1px solid var(--pane-line);
+  color:#8B93AB;border-radius:7px;padding:6px 10px;cursor:pointer}
+.pl-pane-h button:hover{color:var(--pane-ink);border-color:#3A4257}
+.pl-pane textarea,.pl-pane pre{flex:1 1 auto;min-height:0;margin:0;border:0;outline:0;
+  resize:none;background:transparent;color:var(--pane-ink);
+  font:400 .95rem/1.7 var(--mono);padding:16px 17px;overflow:auto;
+  tab-size:4;-moz-tab-size:4}
+.pl-pane textarea{white-space:pre;width:100%;box-sizing:border-box}
+.pl-pane pre{white-space:pre-wrap;word-break:break-word}
+
+.pl-status{font:500 .95rem/1.6 var(--body);padding:13px 16px;border-radius:10px;
+  margin:16px 0 0;display:none}
+@media(max-width:860px){
+  .pl-status.pl-show{position:sticky;bottom:0;z-index:50;
+    margin:8px 0 0;border-radius:10px 10px 0 0;
+    box-shadow:0 -4px 20px rgba(0,0,0,.3)}
+}
+.pl-status.pl-show{display:block}
+.pl-status.pl-err{background:#2a1215;color:#f87171;border:1px solid #dc2626}
+.pl-status.pl-warn{background:#1e1a0e;color:#eab308;border:1px solid #a38518}
+.pl-status.pl-ok{background:#0e1e16;color:#4ade80;border:1px solid #22c55e}
+.pl-status ul{margin:8px 0 0;padding-left:20px}
+.pl-status li{margin:3px 0}
+
+.pl-tabs{display:none;gap:8px;margin:0 0 12px}
+.pl-tabs button{flex:1;font:600 .92rem/1 var(--disp);padding:12px;border-radius:10px;
+  border:1px solid #252a36;background:#0d0f14;color:#6a7a8a;cursor:pointer;transition:all .15s}
+.pl-tabs button[aria-pressed="true"]{background:#4ec9b0;color:#0d0f14;border-color:#4ec9b0;font-weight:700}
+
+
+/* two panes side by side once three no longer fit comfortably */
+@media (max-width:1300px){
+  .pl-panes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pl-pane:nth-child(3){grid-column:1 / -1}
+}
+/* one pane at a time, with tabs */
+@media (max-width:820px){
+  .pl-panes{grid-template-columns:1fr}
+  .pl-tabs{display:flex}
+  .pl-pane{display:none;height:auto;min-height:0}
+  .pl-pane.pl-active{display:flex}
+  .pl-pane textarea,.pl-pane pre{height:58vh}
+  .pl-pane:nth-child(3){grid-column:auto}
+}
+@media (max-width:560px){
+  .pl-pg,.pl-pg-head{padding:0 16px}
+  .pl-pg{padding-bottom:40px}
+  .pl-btn,.pl-seg button{padding:11px 14px;font-size:.9rem}
+  .pl-pane textarea,.pl-pane pre{font-size:.9rem;padding:14px}
+  .pl-pg-bar .pl-spacer{flex-basis:100%}
+}
+/* Annotation overlay — gutter marks on source lines */
+.pl-annot-overlay{position:absolute;left:0;top:0;bottom:0;width:22px;z-index:2;pointer-events:auto;
+  overflow:hidden;padding-top:16px}
+.pl-annot-line{height:1.7em;display:flex;align-items:center;justify-content:center;position:relative}
+.pl-annot-dot{display:none;width:8px;height:8px;border-radius:50%}
+.pl-annot-err .pl-annot-dot{display:block;background:#ef4444}
+.pl-annot-warn .pl-annot-dot{display:block;background:#eab308}
+.pl-annot-info .pl-annot-dot{display:block;background:#22c55e}
+.pl-annot-err{background:rgba(239,68,68,.08)}
+.pl-annot-warn{background:rgba(234,179,8,.06)}
+.pl-annot-tip{position:fixed;z-index:1000;background:#1e2538;color:#e8eaef;border:1px solid #3a4257;
+  border-radius:8px;padding:8px 12px;font:400 .82rem/1.5 var(--mono);max-width:400px;
+  white-space:pre-wrap;word-break:break-word;box-shadow:0 4px 16px rgba(0,0,0,.4);display:none;
+  pointer-events:none}
+
+/* UDoc syntax highlighting */
+.u-kw{color:#c586c0;font-weight:600}
+.u-type{color:#4ec9b0}
+.u-id{color:#9cdcfe}
+.u-num{color:#b5cea8}
+.u-str{color:#ce9178}
+.u-cmt{color:#6a9955;font-style:italic}
+.u-op{color:#d4d4d4}
+.u-docblock{color:#6a9955;display:block;margin:4px 0 2px;padding:4px 8px;
+  border-left:3px solid #4ec9b0;background:rgba(78,201,176,.06);
+  border-radius:0 4px 4px 0;cursor:pointer;font-size:.85em;line-height:1.5}
+.u-docblock.collapsed{max-height:1.4em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.udoc-view{white-space:pre;tab-size:4;-moz-tab-size:4;overflow-x:auto;line-height:1.6}
+</style>
+
+<style>
+/* Mobile playground fixes */
+@media (max-width: 860px) {
+  /* Simplify toolbar: hide secondary buttons */
+  .pl-pg-bar { flex-wrap: wrap; gap: 8px; }
+  .pl-pg-bar .pl-spacer { display: none; }
+  .pl-pg-bar #share, .pl-pg-bar #reset { display: none !important; }
+  .pl-pg-bar label.pl-btn { display: none !important; }
+  
+  /* Make Compile button full-width and prominent */
+  .pl-pg-bar #run { 
+    order: 10; flex: 1 1 100%; 
+    padding: 14px; font-size: 1rem; 
+    text-align: center;
+  }
+  
+  /* Language tabs scroll horizontally if needed */
+  .pl-seg { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .pl-seg button { white-space: nowrap; min-width: auto; padding: 10px 12px; font-size: .85rem; }
+  
+  /* Output tabs: smaller, tighter */
+  .pl-tabs button { padding: 10px 8px; font-size: .85rem; }
+  
+  /* Auto-compile hint */
+  .pl-auto-hint {
+    display: block;
+    text-align: center;
+    font-size: 12px;
+    color: #4e5a6a;
+    margin: -4px 0 8px;
+  }
+}
+@media (min-width: 861px) {
+  .pl-auto-hint { display: none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html" class="active">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<section class="sec-tight">
+  <div class="pl-pg-head">
+    <p class="eyebrow">Playground</p>
+    <h1 style="font-size:clamp(1.7rem,3.6vw,2.4rem);margin-bottom:.3em">Paste anything. Get speed and safety.</h1>
+    <p style="max-width:64ch;color:var(--muted);margin:0">Write U directly, or paste
+    JavaScript, TypeScript, Python or PHP and see it translated. The transpiler handles
+    98%+ of real-world code. Then <code>u2c --suggest-caps</code> runs 20 security analyses —
+    no server, no LLM.</p>
+  </div>
+</section>
+
+<section class="sec" style="padding:24px 0;background:#0d0f14">
+  <div class="wrap" style="max-width:860px">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center">
+      <div style="background:#161922;padding:16px;border-radius:8px">
+        <div style="font-size:28px;font-weight:700;color:#4ec9b0">98.7%</div>
+        <div style="color:#889;font-size:13px">PHP files transpiled cleanly<br>(943 real Qbix Platform files)</div>
+      </div>
+      <div style="background:#161922;padding:16px;border-radius:8px">
+        <div style="font-size:28px;font-weight:700;color:#569cd6">87.5%</div>
+        <div style="color:#889;font-size:13px">Python files transpiled cleanly<br>(Flask 3.1, 24 real files)</div>
+      </div>
+      <div style="background:#161922;padding:16px;border-radius:8px">
+        <div style="font-size:28px;font-weight:700;color:#f44">20</div>
+        <div style="color:#889;font-size:13px">mechanical security analyses<br>run on every function</div>
+      </div>
+    </div>
+    <p style="color:#556;font-size:13px;text-align:center;margin:12px 0 0">
+      Your existing code, compiled to a native binary.
+      Not interpreted — compiled. The transpiler handles PHP, JavaScript, TypeScript, and Python.
+      The compiler runs 20 security analyses, generates docs in 20 languages, and produces
+      a binary that starts in microseconds. Upload a .zip and try it.</p>
+  </div>
+</section>
+
+<div class="pl-pg">
+
+  <div class="pl-pg-bar">
+    <div class="pl-seg" role="group" aria-label="Source language">
+      <button data-lang="typescript" aria-pressed="true">TypeScript</button>
+      <button data-lang="javascript" aria-pressed="false">JavaScript</button>
+      <button data-lang="python" aria-pressed="false">Python</button>
+      <button data-lang="php" aria-pressed="false">PHP</button>
+      <button data-lang="u" aria-pressed="false">U (direct)</button>
+    </div>
+    <span class="pl-spacer"></span>
+    <button class="pl-btn pl-run" id="runWasm">▶ Run</button>
+    <button class="pl-btn pl-primary" id="run">Compile</button>
+    <div class="pl-dl-wrap">
+      <button class="pl-btn pl-dl-btn" id="dlBtn">⬇ Download</button>
+      <div class="pl-dl-menu" id="dlMenu">
+        <button data-fmt="c">C source (.c)</button>
+        <button data-fmt="wasm">WebAssembly (.wasm)</button>
+        <button data-fmt="portable">Portable binary</button>
+      </div>
+    </div>
+    <button class="pl-btn" id="share">Share</button>
+    <button class="pl-btn" id="reset">Reset</button>
+    <label class="pl-btn" style="cursor:pointer">Upload .zip<input type="file" id="zipUpload" accept=".zip" style="display:none"></label>
+  </div>
+
+  <div class="pl-tabs" role="tablist">
+    <button data-p="0" aria-pressed="true">Source</button>
+    <button data-p="1" aria-pressed="false">U</button>
+    <button data-p="2" aria-pressed="false">C</button>
+    <button data-p="4" aria-pressed="false">Output</button>
+    <button data-p="3" aria-pressed="false">UDoc</button>
+    <button data-p="5" aria-pressed="false">Documented</button>
+  </div>
+
+  <div class="pl-auto-hint">Transpiling is instant — tap a language tab above. Hit Compile for C output.</div>
+  <div class="pl-panes">
+    <div class="pl-pane pl-active" data-p="0">
+      <div class="pl-pane-h"><span id="srcLabel">your U</span><span class="pl-sp"></span>
+        <button data-copy="src">Copy</button></div>
+      <div style="position:relative;flex:1 1 auto;display:flex;min-height:0">
+        <div id="srcOverlay" class="pl-annot-overlay"></div>
+        <textarea id="src" spellcheck="false" autocapitalize="off" autocorrect="off"
+          aria-label="Source code" style="flex:1;padding-left:28px"></textarea>
+      </div>
+    </div>
+    <div class="pl-pane" data-p="1">
+      <div class="pl-pane-h"><span>U</span><span class="pl-sp"></span>
+        <button data-copy="u">Copy</button></div>
+      <pre id="uOut">— pick a language and paste code, or write U on the left</pre>
+    </div>
+    <div class="pl-pane" data-p="2">
+      <div class="pl-pane-h"><span>emitted C</span><span class="pl-sp"></span>
+        <button data-copy="c">Copy</button></div>
+      <pre id="cOut">— press Compile</pre>
+    </div>
+    <div class="pl-pane" data-p="3">
+      <div class="pl-pane-h"><span>UDoc</span><span class="pl-sp"></span>
+        <select id="udocLang" style="font-size:12px;padding:2px 4px;border-radius:4px;background:var(--bg2,#1e1e2e);color:inherit;border:1px solid var(--bdr,#333)">
+          <option value="en">English</option><option value="es">Español</option>
+          <option value="fr">Français</option><option value="de">Deutsch</option>
+          <option value="pt">Português</option><option value="it">Italiano</option>
+          <option value="ru">Русский</option><option value="uk">Українська</option>
+          <option value="he">עברית</option><option value="ar">العربية</option>
+          <option value="zh">中文</option><option value="ja">日本語</option>
+          <option value="ko">한국어</option><option value="hi">हिन्दी</option>
+          <option value="vi">Tiếng Việt</option><option value="sw">Kiswahili</option>
+          <option value="th">ไทย</option><option value="tr">Türkçe</option>
+          <option value="pl">Polski</option><option value="nl">Nederlands</option>
+        </select>
+        <label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:inherit"><input type="checkbox" id="udocInUCheck" checked style="margin:0"> Inline in U</label>
+        <label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:inherit"><input type="checkbox" id="docblockCheck" checked style="margin:0"> Docblocks</label>
+        <button data-copy="udoc">Copy</button></div>
+      <pre id="udocOut" class="udoc-view">— write U code and press Compile</pre>
+    </div>
+    <div class="pl-pane" data-p="5">
+      <div class="pl-pane-h"><span>Documented Source</span><span class="pl-sp"></span>
+        <button data-copy="srcDoc">Copy</button></div>
+      <pre id="srcDocOut" style="white-space:pre-wrap;word-break:break-word">— transpile first, then docblocks will be inserted above each function</pre>
+    </div>
+  </div>
+
+
+    <div class="pl-pane" data-p="4">
+      <div class="pl-pane-h"><span>Output</span><span class="pl-sp"></span>
+        <button data-copy="output">Copy</button></div>
+      <pre id="runOut" style="font-family:var(--mono);color:#4ade80">— press Run to execute</pre>
+    </div>
+  <div class="pl-status" id="status"></div>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+        <p style="font-size:.93rem;max-width:34ch">A language where the type
+        annotation decides the machinery. Compiles to portable C.</p>
+      </div>
+      <div><h4>Start</h4><a href="learn.html">Learn U</a><a href="playground.html">Playground</a><a href="snippets.html">Snippets</a></div>
+      <div><h4>Reference</h4><a href="u_language.html">Specification</a><a href="implementation.html">Implementation</a><a href="FEATURE_MATRIX.html">Feature status</a></div>
+      <div><h4>Project</h4><a href="web.html">U on the web</a><a href="webview.html">WebViews</a><a href="qbix.html">Qbix comparison</a></div>
+    </div>
+    <div class="fine">
+      <span>U and the u2c compiler — Greg Magarshak</span>
+      <span>Emitted C is yours. No runtime to install.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/acorn/8.11.3/acorn.min.js"></script>
+<script src="assets/transpilers/php-lexer.js"></script>
+<script src="assets/transpilers/php-parser.js"></script>
+<script src="assets/transpilers/php-to-u.js"></script>
+<script src="assets/translate.js"></script>
+<script src="assets/u.js"></script>
+<script src="assets/udoc.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="assets/playground.js"></script>
+
+<script>
+(function() {
+  var runBtn = document.getElementById('run');
+  var isMobile = window.innerWidth <= 860;
+  
+  // On mobile: auto-switch to U tab when language tab changes
+  if (isMobile) {
+    document.querySelectorAll('.pl-seg button').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        setTimeout(function() {
+          var uTab = document.querySelector('.pl-tabs button[data-p="1"]');
+          if (uTab) uTab.click();
+        }, 150);
+      });
+    });
+  }
+
+  // After Compile completes: switch to C tab (works on all sizes)
+  if (runBtn) {
+    var origText = runBtn.textContent;
+    runBtn.addEventListener('click', function() {
+      // Show loading state:
+      runBtn.textContent = '⟳ Compiling...';
+      runBtn.style.opacity = '0.7';
+      
+      // Poll for completion (cOut gets filled by playground.js):
+      var cOut = document.getElementById('cOut');
+      var oldContent = cOut ? cOut.textContent : '';
+      var checks = 0;
+      var poller = setInterval(function() {
+        checks++;
+        if (checks > 60) { // 30 seconds max
+          clearInterval(poller);
+          runBtn.textContent = origText;
+          runBtn.style.opacity = '1';
+          return;
+        }
+        if (cOut && cOut.textContent !== oldContent && cOut.textContent !== '— press Compile') {
+          clearInterval(poller);
+          runBtn.textContent = origText;
+          runBtn.style.opacity = '1';
+          // Switch to C tab on mobile:
+          if (isMobile) {
+            var cTab = document.querySelector('.pl-tabs button[data-p="2"]');
+            if (cTab) cTab.click();
+          }
+        }
+      }, 500);
+    });
+  }
+})();
+</script>
+
+<script>
+(function() {
+  var COMPILE_URL = 'https://compiler.ulanguage.org/compile';
+  var runBtn = document.getElementById('runWasm');
+  var dlBtn = document.getElementById('dlBtn');
+  var dlMenu = document.getElementById('dlMenu');
+  var runOut = document.getElementById('runOut');
+
+  // ── Run (WASM) ──
+  if (runBtn) {
+    runBtn.addEventListener('click', function() {
+      // Get the U code (either from source textarea or U output):
+      var srcEl = document.getElementById('src');
+      var uOut = document.getElementById('uOut');
+      var langBtns = document.querySelectorAll('.pl-seg button');
+      var lang = 'u';
+      langBtns.forEach(function(b) { if (b.getAttribute('aria-pressed') === 'true') lang = b.dataset.lang; });
+
+      var uCode = '';
+      if (lang === 'u') {
+        uCode = srcEl ? srcEl.value : '';
+      } else {
+        uCode = uOut ? uOut.textContent : '';
+      }
+
+      if (!uCode.trim()) { runOut.textContent = 'Nothing to run — write some code first.'; return; }
+
+      runBtn.textContent = '⟳ Running...';
+      runBtn.disabled = true;
+
+      // Switch to Output tab:
+      var outTab = document.querySelector('.pl-tabs button[data-p="4"]');
+      if (outTab) outTab.click();
+
+      runOut.textContent = 'Compiling to WebAssembly...';
+
+      fetch(COMPILE_URL + '?format=wasm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: uCode
+      }).then(function(resp) {
+        if (!resp.ok) {
+          return resp.text().then(function(body) {
+            try {
+              var err = JSON.parse(body);
+              var msgs = err.errors || [err.error || 'Unknown error'];
+              runOut.textContent = 'Error:\n' + msgs.join('\n');
+            } catch(e) {
+              runOut.textContent = 'Error: ' + body.substring(0, 500);
+            }
+          });
+        }
+        return resp.arrayBuffer().then(function(wasmBytes) {
+          runOut.textContent = 'Loading WebAssembly module (' + wasmBytes.byteLength + ' bytes)...';
+
+          // Capture stdout via WASI fd_write shim:
+          var stdout = '';
+          var wasiShim = {
+            wasi_snapshot_preview1: {
+              fd_write: function(fd, iovs, iovsLen, nwritten) {
+                var view = new DataView(wasmInstance.exports.memory.buffer);
+                var written = 0;
+                for (var i = 0; i < iovsLen; i++) {
+                  var ptr = view.getUint32(iovs + i * 8, true);
+                  var len = view.getUint32(iovs + i * 8 + 4, true);
+                  var bytes = new Uint8Array(wasmInstance.exports.memory.buffer, ptr, len);
+                  stdout += new TextDecoder().decode(bytes);
+                  written += len;
+                }
+                view.setUint32(nwritten, written, true);
+                return 0;
+              },
+              proc_exit: function() {},
+              environ_get: function() { return 0; },
+              environ_sizes_get: function() { return 0; },
+              args_get: function() { return 0; },
+              args_sizes_get: function() { return 0; },
+            }
+          };
+
+          var wasmInstance;
+          return WebAssembly.instantiate(wasmBytes, wasiShim).then(function(result) {
+            wasmInstance = result.instance;
+            var exports = result.instance.exports;
+
+            // Try to run _start or main:
+            if (exports._start) {
+              try { exports._start(); } catch(e) {
+                if (e.message !== 'unreachable') throw e;
+              }
+            } else if (exports.main) {
+              try { exports.main(0); } catch(e) {
+                if (e.message !== 'unreachable') throw e;
+              }
+            }
+
+            // Show exported functions:
+            var fns = Object.keys(exports).filter(function(k) {
+              return typeof exports[k] === 'function' && k !== '_start' && k !== 'main' && !k.startsWith('__');
+            });
+
+            var output = '';
+            if (stdout) output += stdout;
+            if (fns.length > 0) {
+              output += (output ? '\n\n' : '') + '── Exported functions ──\n';
+              fns.forEach(function(fn) {
+                // Try calling with small test values:
+                try {
+                  var arity = exports[fn].length;
+                  var testArgs = [];
+                  for (var a = 0; a < arity; a++) testArgs.push(a + 1);
+                  var result = exports[fn].apply(null, testArgs);
+                  output += fn + '(' + testArgs.join(', ') + ') = ' + result + '\n';
+                } catch(e) {
+                  output += fn + '(...)  [' + exports[fn].length + ' params]\n';
+                }
+              });
+            }
+
+            runOut.textContent = output || '(program produced no output)';
+            runOut.style.color = '#4ade80';
+          });
+        });
+      }).catch(function(e) {
+        runOut.textContent = 'Error: ' + (e.message || String(e));
+        runOut.style.color = '#f87171';
+      }).then(function() {
+        runBtn.textContent = '▶ Run';
+        runBtn.disabled = false;
+      });
+    });
+  }
+
+  // ── Download dropdown ──
+  if (dlBtn && dlMenu) {
+    dlBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      dlMenu.classList.toggle('open');
+    });
+    document.addEventListener('click', function() { dlMenu.classList.remove('open'); });
+
+    dlMenu.querySelectorAll('button').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var fmt = btn.dataset.fmt;
+        dlMenu.classList.remove('open');
+
+        // Get U code:
+        var srcEl = document.getElementById('src');
+        var uOut = document.getElementById('uOut');
+        var langBtns = document.querySelectorAll('.pl-seg button');
+        var lang = 'u';
+        langBtns.forEach(function(b) { if (b.getAttribute('aria-pressed') === 'true') lang = b.dataset.lang; });
+        var uCode = (lang === 'u') ? (srcEl ? srcEl.value : '') : (uOut ? uOut.textContent : '');
+
+        if (!uCode.trim()) { alert('Write some code first'); return; }
+
+        dlBtn.textContent = '⟳ Building...';
+        dlBtn.disabled = true;
+
+        var url = COMPILE_URL;
+        var ext = '.c';
+        if (fmt === 'c') { url += '?format=c'; ext = '.c'; }
+        else if (fmt === 'wasm') { url += '?format=wasm'; ext = '.wasm'; }
+        else if (fmt === 'portable') { url += '?format=binary&target=portable'; ext = '.com'; }
+
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: uCode
+        }).then(function(resp) {
+          if (!resp.ok) throw new Error('Compile failed');
+          return resp.blob();
+        }).then(function(blob) {
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'program' + ext;
+          a.click();
+          URL.revokeObjectURL(a.href);
+        }).catch(function(e) {
+          alert('Download failed: ' + e.message);
+        }).then(function() {
+          dlBtn.textContent = '⬇ Download';
+          dlBtn.disabled = false;
+        });
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

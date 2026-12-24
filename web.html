@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U on the Web — HTML as the interface layer, everywhere</title>
+<meta name="description" content="How U uses HTML, CSS and JS as its interface layer: the template model, Qbix compatibility, and the webview shell on Linux, macOS, iOS, Windows and Android.">
+<meta name="keywords" content="U language, webview, WKWebView, WebView2, WebKitGTK, Android WebView, Qbix, template tags, HTML GUI, cross platform">
+<meta name="author" content="Greg Magarshak">
+<meta property="og:type" content="article">
+<meta property="og:title" content="U on the Web — HTML as the interface layer, everywhere">
+<meta property="og:description" content="The template model, Qbix compatibility, and one bridge across five webviews.">
+<meta property="og:image" content="assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="U on the Web">
+<meta name="twitter:description" content="One HTML interface, five webview shells.">
+<meta name="twitter:image" content="assets/og-card.png">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+.status{display:inline-block;font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;
+  text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle;
+  margin-left:8px;border:1px solid}
+.st-done{color:#2E7D53;border-color:#2E7D53;background:rgba(46,125,83,.08)}
+.st-part{color:#9A6A18;border-color:#9A6A18;background:rgba(154,106,24,.08)}
+.st-plan{color:var(--neg);border-color:var(--neg);background:var(--neg-soft)}
+.prose table{font-size:.9rem}
+.prose td code{white-space:nowrap}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html" class="active">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<section class="sec-tight">
+  <div class="wrap">
+    <p class="eyebrow">Interface layer</p>
+    <h1 style="font-size:clamp(2rem,4vw,2.9rem)">One HTML interface, five shells</h1>
+    <p style="max-width:66ch;color:var(--muted)">HTML is already a declarative GUI
+    language, and U already has the type that makes it safe to build. So the
+    interface layer is not a new authoring system — it is the existing template
+    machinery pointed at a webview, plus compile-time checks that a web framework
+    normally performs at runtime or not at all.</p>
+    <p style="max-width:66ch;color:var(--muted)">Every section below is marked
+    <span class="status st-done">implemented</span>
+    <span class="status st-part">partial</span>
+    <span class="status st-plan">design</span>
+    so nothing here reads as a promise the compiler already keeps.</p>
+  </div>
+</section>
+
+<section class="sec-tight">
+<div class="wrap prose">
+
+<h2>1. The template model <span class="status st-part">partial</span></h2>
+
+<p>A backtick literal is raw material. A <strong>tag is a function</strong> that gives its
+slots meaning. Calling the result produces the value.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">`foo {{bar}}`              // raw template, slots untyped
+HTML`foo {{bar}}`          // the tag types the slots     -> HTML +F(...)
+HTML`foo {{bar}}`({bar})   // call with a slot map        -> HTML
+HTML(`foo {{bar}}`)        // SUGAR for the line above</pre></div>
+
+<p>Parentheses around the literal are the <strong>invoke marker</strong>. <code>HTML(…)</code>
+yields HTML; <code>HTML`…`</code> yields a template. Lifting a template out for reuse
+is deleting one pair of characters — and a stored template is exactly a prepared
+statement.</p>
+
+<h3>The slot map</h3>
+
+<p>A template function takes a map from slot name to value, where the value type
+is the union <em>that tag</em> permits in that position:</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">d HtmlSlot : HTML | S | I | N | [HTML]
+d SqlSlot  : S | I | N | L | [B]
+
+HTML`&lt;p&gt;{{name}}&lt;/p&gt;`  : HTML +F({S : HtmlSlot} +R)
+SQL`SELECT ... {{id}}`  : [Row] +F({S : SqlSlot} +R) +A</pre></div>
+
+<p>Because slots are <strong>arguments and never text</strong>, safety stops being a
+per-tag rule. No tag can forget to escape or parameterise, because no tag ever
+concatenates — a new adapter inherits the property instead of re-implementing it.</p>
+
+<p>Inside a backtick literal there is exactly one special form: <code>{{name}}</code>,
+the slot. A single <code>{</code> is an ordinary character — which is why CSS braces
+need no escaping inside <code>CSS`…`</code>.</p>
+
+<p>The braces at the <em>call</em> site are unrelated: they are U's ordinary
+type-directed map literal, where <code>{bar, baz}</code> is property shorthand for
+<code>{bar: bar, baz: baz}</code>. That map lands in the function's
+<strong>trailing <code>{}</code> bag</strong> — the same anonymous destructured map every U
+function and constructor already takes. A tag is a constructor, so it follows the
+universal rule rather than inventing one, and the compiler need not materialise a
+map when the call site is literal.</p>
+
+<p><strong>Status.</strong> This model is the SPEC's, and it is largely not yet built.
+Nothing here has regressed &mdash; these are gaps found by testing, not drift.</p>
+
+<p>Working today: both brace forms parse and are distinguished; each tag produces
+its own output type; unions and <code>+F</code> express the signature above; the
+<code>on*</code> prohibition and the SQL structural-position check are enforced.</p>
+
+<p>Not yet built, stated precisely:</p>
+<ul>
+<li><code>{{name}}</code> performs <strong>immediate lexical capture</strong> &mdash; it requires
+the name to be in scope. Under this model it should be a deferred parameter.</li>
+<li><code>{expr}</code> is <strong>literal text</strong>, not an expression slot at all. So the two
+forms are not simply swapped: <code>{{ }}</code> does the job <code>{ }</code> should do, and
+<code>{ }</code> does nothing. The fix is one change plus one new feature, not a swap.</li>
+<li>Tags are <strong>built-in syntax, not function values</strong> &mdash;
+<code>HTML(`&hellip;`)</code> reports "HTML is not defined". Tag behaviour works; tags are
+just not first-class, so user-defined tags are impossible.</li>
+<li><code>SQL</code> value slots are <strong>concatenated</strong>:
+<code>u_str_concat("SELECT &hellip; n = ", nm)</code>. This one is a genuine discrepancy
+with a safety consequence, because the compiler's own error message claims values
+are parameterised. <code>u_pg_prepare</code>/<code>u_pg_execute</code> already exist and are
+simply not connected.</li>
+</ul>
+
+<h2>2. Handlebars is a sibling, not a subtype <span class="status st-part">partial</span></h2>
+
+<p><code>Handlebars</code> is not a subtype of <code>HTML</code> — substituting an unrendered
+template where markup is expected would print <code>{{fieldA}}</code> onto the page.
+Both are <code>Template[Html]</code>; they differ only in <strong>who calls them and
+when</strong>.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">HTML`&lt;div&gt;{{fieldA}}&lt;/div&gt;`         // called by U, server side
+Handlebars`&lt;div&gt;{{fieldA}}&lt;/div&gt;`   // called by the browser, client side</pre></div>
+
+<p>Same shape, same output type, different call site — which is precisely
+<code>Q_Response::addTemplate()</code>: one artifact usable from either side. And since
+<code>{{ }}</code> is both U's slot syntax and Handlebars' placeholder syntax, an existing
+Qbix template is already a valid U template literal.</p>
+
+<h2>2b. <code>JS</code> — values into JavaScript <span class="status st-part">partial</span></h2>
+
+<p>The bridge needs to hand U values to the page, so <code>JS</code> is a tag like any
+other. The constructor JSON-encodes each slot, making it a valid right-hand side:</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">d JsSlot : S | I | N | L | Tree | JSON
+
+f bootstrap(cfg: Tree +R) -&gt; JS
+	r =&gt; JS(`window.APP = {{cfg}}; window.READY = true;`)</pre></div>
+
+<p><strong>JSON encoding alone is not enough</strong>, and the gaps matter most in
+exactly the place a GUI puts JS — inside a <code>&lt;script&gt;</code> block:</p>
+
+<table>
+<tr><th>Hazard</th><th>Why JSON misses it</th><th>What the tag does</th></tr>
+<tr><td><code>&lt;/script&gt;</code> in a string</td><td>an HTML-parser hazard, not a JS one — <code>&lt;</code> is ordinary in JS</td><td>escaped by the <strong>HTML</strong> tag at composition, so plain JS is not over-escaped</td></tr>
+<tr><td>U+2028 / U+2029</td><td>legal in JSON, historically illegal in a JS string</td><td>escaped explicitly</td></tr>
+<tr><td>slot inside a string or <code>`…`</code></td><td>no encoding can help — <code>${}</code> re-opens code</td><td><strong>compile error</strong></td></tr>
+</table>
+
+<p>So <code>HTML(`&lt;script&gt;{{code}}&lt;/script&gt;`)</code> composes safely with a
+<code>JS</code> value, while the <code>on*</code> prohibition still blocks the inline-handler
+route entirely. Under Qbix this is how
+<code>Q_Response::setScriptData("MyPlugin.thing", …)</code> would be emitted — the same
+job, checked at compile time.</p>
+
+<p><strong>Status:</strong> tag, slot rules and both encoders implemented and tested. Not yet: <code>__validate__</code> is not called, so the JavaScript itself is not parsed, and the HTML tag does not yet apply the script-position escaper automatically.</p>
+
+<h2>3. Qbix compatibility <span class="status st-part">partial</span></h2>
+
+<p>Qbix already answers the "do we need JSX" question, and the answer is no. Tools
+are declared <strong>as attributes on ordinary elements</strong> and activated afterwards.
+U emits exactly that markup.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — equivalent to Q::tool()</span></div>
+<pre data-lang="u">f thingTool(publisherId: S, streamName: S) -> HTML
+	r => HTML(`&lt;div class="MyPlugin_thing_tool"
+	                data-publisherid="{{publisherId}}"
+	                data-streamname="{{streamName}}"&gt;&lt;/div&gt;`)</pre></div>
+
+<table>
+<tr><th>Qbix convention</th><th>How U meets it</th></tr>
+<tr><td><code>Q::tool()</code> / <code>Q.Tool.setUpElement</code></td><td>emit the element with <code>data-*</code> options; <code>Q.activate</code> unchanged</td></tr>
+<tr><td><code>Q.Template.set</code> / <code>render</code></td><td><code>Handlebars`…`</code> — same <code>{{ }}</code>, exported via <code>addTemplate</code></td></tr>
+<tr><td>delegated namespaced events</td><td>enforced: <code>on*</code> interpolation is a compile error</td></tr>
+<tr><td><code>tool.rendering()</code> fine-grained updates</td><td>match it; no virtual DOM</td></tr>
+<tr><td><code>Q.Tool.clear()</code> before innerHTML</td><td>required before replacing markup containing tools</td></tr>
+</table>
+
+<h3>What U adds</h3>
+
+<p>A misspelled tool name fails at runtime today — the element simply never
+activates. With the tool registry loaded at build time through <code>z f __schema__</code>,
+that becomes a compile error, exactly as column names do for SQL:</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">compile error</span></div>
+<pre data-lang="u">HTML(`&lt;div class="MyPlugin_thnig_tool"&gt;`)
+                    ^ no tool registered under that name</pre></div>
+
+<h2>4. Events bind in code <span class="status st-done">implemented</span></h2>
+
+<p><code>HTML</code> refuses an interpolation inside any <code>on*</code> attribute, because that
+value is parsed as JavaScript and no HTML escaping makes it safe. This forces the
+delegated, namespaced pattern Qbix already mandates — so the compiler enforces the
+framework's own convention rather than fighting it.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">HTML(`&lt;button onclick="{{js}}"&gt;x&lt;/button&gt;`)              // COMPILE ERROR
+HTML(`&lt;button class="MyPlugin_btn"&gt;{{label}}&lt;/button&gt;`)  // fine</pre></div>
+
+<p>DOM events then arrive as a <strong>stream</strong>. U already has pull streams with
+backpressure, so debounce, throttle, batch and the Rx operators apply unchanged —
+mirroring <code>Q.debounce</code> and <code>Q.throttle</code>.</p>
+
+<h2>5. The bridge is another <code>+A</code> source <span class="status st-plan">design</span></h2>
+
+<p>Calling into a webview is asynchronous: the answer arrives later, from outside
+the process. That is exactly what a GPU readback is, and what an HTTP response is.
+U already drives both through the fiber scheduler and the epoll reactor, so the
+bridge introduces <strong>no new concurrency concept</strong> — it is the third distinct
+subsystem <code>+A</code> has absorbed unmodified.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">f eval(view: WebView +R, script: S) -> S +A
+f load(view: WebView +R, page: HTML) -> R +A
+f on(view: WebView +R, channel: S) -> [Message] +R</pre></div>
+
+<h2>6. Five shells, two engines <span class="status st-plan">design</span></h2>
+
+<p>The view is identical everywhere because it is HTML. Only the shell differs —
+the same one-interface / several-backends split already used for GPU (Dawn vs
+browser WebGPU) and sockets (epoll vs WASI poll).</p>
+
+<p>The compatibility story is better than it first looks: there are only
+<strong>two engines</strong>. WebKit powers WKWebView and WebKitGTK; Chromium powers
+WebView2 and Android's WebView. Both are modern, both run the Qbix JS runtime
+unchanged.</p>
+
+<table>
+<tr><th>Target</th><th>Webview</th><th>Engine</th><th>Binding</th><th>Difficulty</th></tr>
+<tr><td>Web</td><td>the page itself</td><td>—</td><td>none (U already targets WASM)</td><td>trivial</td></tr>
+<tr><td>Linux</td><td>WebKitGTK</td><td>WebKit</td><td>plain C</td><td>easy</td></tr>
+<tr><td>macOS</td><td>WKWebView</td><td>WebKit</td><td>Obj-C (a C superset)</td><td>easy</td></tr>
+<tr><td><strong>iOS</strong></td><td>WKWebView</td><td>WebKit</td><td>same shim as macOS</td><td><strong>easy</strong></td></tr>
+<tr><td>Windows</td><td>WebView2</td><td>Chromium</td><td>COM</td><td>moderate</td></tr>
+<tr><td><strong>Android</strong></td><td>android.webkit</td><td>Chromium</td><td>JNI to Java</td><td><strong>hardest</strong></td></tr>
+</table>
+
+<h3>The message channel differs — the shim hides it</h3>
+
+<p>Each host exposes a different JS&rarr;native channel. U emits a small shim that
+normalises all of them to one call, so U-side code sees a single interface:</p>
+
+<table>
+<tr><th>Host</th><th>JS side</th><th>Native side</th></tr>
+<tr><td>WebKitGTK</td><td><code>window.webkit.messageHandlers.u.postMessage()</code></td><td><code>register_script_message_handler</code></td></tr>
+<tr><td>WKWebView (macOS/iOS)</td><td><code>window.webkit.messageHandlers.u.postMessage()</code></td><td><code>WKScriptMessageHandler</code></td></tr>
+<tr><td>WebView2</td><td><code>window.chrome.webview.postMessage()</code></td><td><code>add_WebMessageReceived</code></td></tr>
+<tr><td>Android</td><td><code>window.u.post()</code></td><td><code>addJavascriptInterface</code></td></tr>
+</table>
+
+<p>The WebKit family shares an identical JS call, so there are really three
+variants, not five. Native&rarr;JS is uniform in shape everywhere — "evaluate this
+script, deliver the result later" — which is why it maps onto <code>+A</code> without
+special cases.</p>
+
+<h3>Every host requires UI-thread marshalling</h3>
+
+<p>WKWebView must be called on the main thread; Android's WebView and
+<code>evaluateJavascript</code> must run on the UI thread; WebView2 needs the message
+pump; WebKitGTK needs the GTK main loop. So the scheduler needs a
+<strong>post-to-UI-thread queue</strong> alongside the reactor. This is a real addition,
+not a detail — it is the one place the concurrency model grows to meet the GUI.</p>
+
+<h3>Serving the assets</h3>
+
+<p>Markup, CSS and JS have to reach the webview. <code>file://</code> is simplest but
+carries origin restrictions that break <code>fetch</code>. The better answer is a
+<strong>custom scheme handler</strong>, which all four hosts support
+(<code>WKURLSchemeHandler</code>, <code>AddWebResourceRequestedFilter</code>,
+<code>register_uri_scheme</code>, <code>shouldInterceptRequest</code>). Assets are then served
+from memory with a real origin, and Qbix's <code>Q.req</code> works unchanged.</p>
+
+<h3>Per-target notes</h3>
+
+<ul>
+<li><strong>iOS</strong> — cheapest mobile target. U compiles to C, Objective-C is a
+strict superset of C, so the shim is thin. WKWebView is App Store-approved;
+UIWebView is not.</li>
+<li><strong>Android</strong> — the only target where the shell is a subproject rather
+than a shim. The NDK gives you C, but the WebView lives in Java, so everything
+crosses JNI; <code>addJavascriptInterface</code> methods need <code>@JavascriptInterface</code>,
+and only primitives and strings cross reliably, so the channel is JSON.</li>
+<li><strong>Windows</strong> — WebView2 initialises asynchronously through COM and needs
+the Evergreen runtime present on the machine.</li>
+<li><strong>Linux</strong> — the easiest binding: a plain C API over GTK.</li>
+</ul>
+
+<h2>7. Where JS belongs <span class="status st-plan">design</span></h2>
+
+<p>Not as application code. WASM still cannot touch the DOM directly, so a thin JS
+shim reads events and applies patches — but <strong>U generates it; nobody writes
+it</strong>. JS is the FFI to the browser, occupying the same role <code>webgpu.h</code> does
+for the GPU. Under Qbix most of that runtime already exists:
+<code>Q.activate</code>, <code>Q.Tool.define</code>, <code>Q.Template.render</code> and the event helpers
+are what the generated markup targets.</p>
+
+<h2>8. What this is not good for</h2>
+
+<ul>
+<li>Games and high-framerate UI — use the GPU path instead</li>
+<li>Deep OS integration (menus, tray, native file dialogs) — needs per-platform escapes</li>
+<li>Very constrained memory</li>
+<li>Windows requires the WebView2 runtime to be installed</li>
+</ul>
+
+<p>HTML-as-interface is the right default, not a universal answer.</p>
+
+<h2>9. Implementation order</h2>
+
+<ol>
+<li><strong>Braces</strong> — <code>{{slot}}</code> = parameter, <code>{expr}</code> = captured expression
+<em>(currently reversed)</em></li>
+<li><strong>Tags as functions</strong> over a template, with <code>Tag(…)</code> as the invoke sugar
+— this is what makes user-defined tags possible at all</li>
+<li><strong><code>__check__</code> per position</strong> returning the slot union
+<em>(unions and reflection already work; the wiring does not)</em></li>
+<li><strong><code>SQL</code> lowering</strong> to prepare/execute — makes the existing injection
+message true rather than aspirational</li>
+<li><strong><code>Handlebars</code></strong> — nearly free once 1–4 land</li>
+<li><strong>Tool-registry adapter</strong> — the compile-time win over the status quo</li>
+<li><strong>Webview shells</strong> — Linux and macOS first, iOS next, Android last</li>
+</ol>
+
+<p>Steps 1–5 are compiler work with no new runtime. Step 7 is where the platform
+surface begins, and where the UI-thread queue is needed.</p>
+
+</div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+        <p style="font-size:.93rem;max-width:34ch">A language where the type
+        annotation decides the machinery. Compiles to portable C.</p>
+      </div>
+      <div><h4>Start</h4><a href="learn.html">Learn U</a><a href="playground.html">Playground</a><a href="snippets.html">Snippets</a></div>
+      <div><h4>Reference</h4><a href="u_language.html">Specification</a><a href="implementation.html">Implementation</a><a href="FEATURE_MATRIX.html">Feature status</a></div>
+      <div><h4>Project</h4><a href="web.html">U on the web</a><a href="web-implementation.html">WASM notes</a><a href="README.md">Read me</a></div>
+    </div>
+    <div class="fine">
+      <span>U and the u2c compiler — Greg Magarshak</span>
+      <span>Emitted C is yours. No runtime to install.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/u.js"></script>
+</body>
+</html>

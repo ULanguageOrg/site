@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<!-- md-viewer-generated -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dataframe — U Language</title>
+<link rel="stylesheet" href="assets/u.css">
+<style>
+html,body{overflow-x:hidden;max-width:100vw}
+*{box-sizing:border-box}
+.md-body{max-width:860px;margin:2rem auto;padding:0 1.5rem 4rem;color:#E8EAEF;font-family:system-ui,-apple-system,sans-serif;line-height:1.7}
+.md-body h1{font-size:2rem;margin:2rem 0 1rem;color:#fff}
+.md-body h2{font-size:1.5rem;margin:2.5rem 0 .6rem;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:.3rem}
+.md-body h3{font-size:1.15rem;margin:1.8rem 0 .4rem;color:#fff}
+.md-body p{margin:.7rem 0;color:rgba(232,234,239,.75);max-width:65ch}
+.md-body a{color:#5eead4;text-decoration:none}
+.md-body a:hover{color:#2dd4bf}
+.md-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;background:rgba(94,234,212,.08);padding:.12em .35em;border-radius:4px;color:#5eead4}
+.md-body pre{background:#111827;border:1px solid rgba(255,255,255,.1);border-radius:.5rem;padding:1.2rem;overflow-x:auto;margin:1rem 0}
+.md-body pre code{background:none;padding:0;color:rgba(232,234,239,.7);font-size:.82rem;line-height:1.6}
+.md-body table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.86rem;display:block;overflow-x:auto}
+.md-body th{text-align:left;padding:.5rem;border-bottom:1px solid rgba(255,255,255,.12);color:rgba(232,234,239,.6);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+.md-body td{padding:.5rem;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(232,234,239,.7);vertical-align:top}
+.md-body td:first-child{font-family:ui-monospace,monospace;font-size:.82em;color:#5eead4;white-space:nowrap}
+.md-body blockquote{border-left:3px solid rgba(94,234,212,.2);padding:.5rem 0 .5rem 1.2rem;margin:1rem 0;color:rgba(232,234,239,.6)}
+.md-body ul,.md-body ol{padding-left:1.5rem;margin:.5rem 0}
+.md-body li{margin:.3rem 0;color:rgba(232,234,239,.7)}
+.md-body strong{color:#E8EAEF}
+.md-body hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:2rem 0}
+@media(max-width:640px){
+  .md-body{padding:0 1rem 3rem}
+  .md-body pre{font-size:.75rem;padding:.8rem}
+}
+</style>
+</head>
+<body style="background:#0d1117">
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<main class="md-body">
+<h1>Dataframe — Columnar Data in U</h1>
+<p>U&#39;s Dataframe is not a library — it is a compile-time template tag that builds typed, columnar query plans. The compiler sees the entire pipeline and optimizes it: predicate pushdown, projection pruning, stage fusion, and GPU kernel emission. The same <code>.on()</code> / <code>.filter()</code> / <code>.map()</code> / <code>.reduce()</code> chain that works on lists works on Dataframes, with the modifier system controlling execution strategy.</p>
+<h2>Construction</h2>
+<p>Dataframes are built from columns, CSV, JSON, or the backtick template:</p>
+<pre><code>// From columns:
+df = Dataframe.from_columns({
+    &quot;name&quot;: [&quot;Alice&quot;, &quot;Bob&quot;, &quot;Carol&quot;, &quot;Dave&quot;],
+    &quot;age&quot;: [30, 25, 35, 28],
+    &quot;salary&quot;: [70000, 55000, 90000, 62000]
+})
+
+// From CSV (async):
+df = Dataframe.from_csv(&quot;data.csv&quot;) +A
+
+// From JSON rows:
+df = Dataframe.from_json([
+    {&quot;name&quot;: &quot;Alice&quot;, &quot;age&quot;: 30},
+    {&quot;name&quot;: &quot;Bob&quot;, &quot;age&quot;: 25}
+])
+
+// Backtick template with interpolation:
+min_age: I = 25
+cols = [&quot;name&quot;, &quot;salary&quot;]
+df2 = Dataframe`select {{cols}} from {{df}} where age &gt; {{min_age}}`
+</code></pre>
+<p>The backtick form produces a <code>Formats.Dataframe</code> — a typed query plan, not a string. The compiler&#39;s <code>__validate__</code> dunder checks column names, types, and predicates at compile time. Interpolated variables (<code>{{cols}}</code>, <code>{{min_age}}</code>) are type-checked against the schema.</p>
+<h2>Schema</h2>
+<p>Every Dataframe carries a compile-time schema. The compiler knows column names and types:</p>
+<pre><code>d UserRow
+    name: S
+    age: I
+    salary: I
+    active: B = true
+
+df = Dataframe[UserRow].from_csv(&quot;users.csv&quot;)
+// Compiler knows: df has columns name:S, age:I, salary:I, active:B
+// df[&quot;email&quot;] → compile error: &#39;email&#39; is not a column in UserRow
+</code></pre>
+<p>When no schema type is given, the Dataframe infers column types from the data (first row for CSV, all rows for JSON).</p>
+<h2>Pipeline Operations</h2>
+<p>Dataframes use the same <code>.on()</code> primitives as lists. Every operation returns a new Dataframe (immutable by default):</p>
+<h3>Selection</h3>
+<pre><code>df.select([&quot;name&quot;, &quot;salary&quot;])       // keep only these columns
+df.drop([&quot;active&quot;])                  // remove columns
+df.head(10)                          // first 10 rows
+df.tail(5)                           // last 5 rows
+df.slice(100, 200)                   // rows 100–199
+df.sample(50)                        // random 50 rows
+</code></pre>
+<h3>Filtering</h3>
+<pre><code>df.filter(row =&gt; row[&quot;age&quot;] &gt; 30)
+df.where(&quot;salary&quot;, &quot;&gt;&quot;, 60000)
+df.filter(row =&gt; row[&quot;name&quot;].starts_with(&quot;A&quot;) &amp; row[&quot;active&quot;])
+</code></pre>
+<h3>Transforms</h3>
+<pre><code>df.with_column(&quot;bonus&quot;, row =&gt; row[&quot;salary&quot;] * 0.1)
+df.rename(&quot;salary&quot;, &quot;annual_pay&quot;)
+df.sort(&quot;age&quot;, desc: true)
+df.unique(&quot;name&quot;)
+df.cast(&quot;age&quot;, &quot;N&quot;)                  // I → N
+</code></pre>
+<h3>Aggregation</h3>
+<pre><code>df.sum(&quot;salary&quot;)                     // → I
+df.mean(&quot;age&quot;)                       // → N
+df.min(&quot;salary&quot;)                     // → I
+df.max(&quot;salary&quot;)                     // → I
+df.count()                           // → I
+
+// GroupBy:
+df.groupby([&quot;active&quot;])
+    .agg(&quot;salary&quot;, &quot;mean&quot;)           // mean salary per group
+    .agg(&quot;age&quot;, &quot;max&quot;)               // max age per group
+    .collect()
+</code></pre>
+<h3>Joins</h3>
+<pre><code>orders = Dataframe.from_csv(&quot;orders.csv&quot;)
+users = Dataframe.from_csv(&quot;users.csv&quot;)
+
+joined = users.join(orders, on: &quot;user_id&quot;, how: &quot;inner&quot;)
+cross = users.cross_join(products)
+</code></pre>
+<h3>Column Expressions</h3>
+<p>Direct column access returns a <code>Column</code> — a typed array with element-wise operations:</p>
+<pre><code>col = df[&quot;salary&quot;]                    // Column[I]
+col.sum()                             // → I
+col.mean()                            // → N
+col * 1.1                             // → Column[R], element-wise
+col &gt; 60000                           // → Column[B], boolean mask
+
+// Column arithmetic:
+df.with_column(&quot;tax&quot;, df[&quot;salary&quot;] * 0.22)
+df.with_column(&quot;net&quot;, df[&quot;salary&quot;] - df[&quot;salary&quot;] * 0.22)
+</code></pre>
+<h2>Modifiers</h2>
+<p>The modifier system controls how the pipeline executes:</p>
+<h3><code>+W</code> — Lazy Evaluation</h3>
+<pre><code>// Nothing executes until .collect():
+result = df
+    .filter(row =&gt; row[&quot;age&quot;] &gt; 30)
+    .select([&quot;name&quot;, &quot;salary&quot;])
+    .sort(&quot;salary&quot;, desc: true)
+    .head(10)
+    +W                                // lazy: build plan only
+
+// Execute the plan:
+result.collect()
+
+// The compiler applies:
+// 1. Predicate pushdown: filter before sort
+// 2. Projection pruning: only read name, salary, age columns
+// 3. Limit pushdown: stop after 10 rows
+</code></pre>
+<h3><code>+V</code> — Vectorized / GPU</h3>
+<pre><code>// CPU vectorized (SIMD):
+total = df[&quot;salary&quot;].sum() +V
+
+// GPU compute shader:
+df.with_column(&quot;norm&quot;, df[&quot;value&quot;] / df[&quot;value&quot;].max()) +V
+// → compiler emits WGSL:
+//   @compute @workgroup_size(64)
+//   fn main(@builtin(global_invocation_id) id: vec3&lt;u32&gt;) {
+//       outp[id.x] = inp[id.x] / max_val;
+//   }
+
+// Fused GPU pipeline:
+result = df
+    .filter(row =&gt; row[&quot;price&quot;] &gt; 100)
+    .with_column(&quot;margin&quot;, row =&gt; row[&quot;price&quot;] * 0.15)
+    .sum(&quot;margin&quot;)
+    +V
+// → one GPU kernel: filter + multiply + reduce
+</code></pre>
+<h3><code>+R(GPU)</code> — GPU-Resident Data</h3>
+<pre><code>// Load data to GPU once:
+gpu_df = df +R(GPU)
+
+// All operations stay on GPU — no CPU↔GPU transfer:
+filtered = gpu_df.filter(row =&gt; row[&quot;value&quot;] &gt; threshold) +V
+transformed = filtered.with_column(&quot;scaled&quot;, col =&gt; col * factor) +V
+total = transformed.sum(&quot;scaled&quot;) +V
+
+// One transfer at the end:
+result = total.to_cpu()
+</code></pre>
+<h2>Printing</h2>
+<p>Dataframes print as aligned tables:</p>
+<pre><code>print(df.head(3))
+// ┌──────┬─────┬────────┐
+// │ name │ age │ salary │
+// ├──────┼─────┼────────┤
+// │ Alice│  30 │  70000 │
+// │ Bob  │  25 │  55000 │
+// │ Carol│  35 │  90000 │
+// └──────┴─────┴────────┘
+</code></pre>
+<p>The <code>__string__</code> dunder on Dataframe produces the table format. <code>__pack__</code> produces a Tree (JSON-serializable). <code>Dataframe.from_tree(tree)</code> round-trips.</p>
+<h2>Tensor Integration</h2>
+<p>Dataframe columns can be extracted as Tensors for numerical computation:</p>
+<pre><code>// Column → Tensor:
+ages = df[&quot;age&quot;].to_tensor()          // Tensor[I], shape [n]
+salaries = df[&quot;salary&quot;].to_tensor()   // Tensor[I], shape [n]
+
+// Tensor operations:
+correlation = ages.dot(salaries) / (ages.norm() * salaries.norm())
+
+// Tensor → Column:
+df.with_column(&quot;predicted&quot;, Tensor.matmul(weights, features).to_column())
+</code></pre>
+<h2>Compile-Time Validation</h2>
+<p>The <code>__validate__</code> dunder runs at compile time on <code>Dataframe</code> backtick templates:</p>
+<pre><code>Dataframe`select name, agee from {{users}}`
+//                       ^^^^
+// Compile error: column &#39;agee&#39; not in schema UserRow
+//   Did you mean: &#39;age&#39;?
+
+Dataframe`select name from {{users}} where salary &gt; &quot;high&quot;`
+//                                                  ^^^^^^
+// Compile error: cannot compare salary (I) with &quot;high&quot; (S)
+</code></pre>
+<p>This is the same mechanism that makes <code>SQL</code> <code> </code> catch injection and <code>HTML</code> <code> </code> catch XSS — the template tag&#39;s <code>__validate__</code> sees the full expression and the schema at compile time.</p>
+<h2>Implementation Notes</h2>
+<p><strong>Storage:</strong> Columns are contiguous typed arrays (<code>[I]</code>, <code>[R]</code>, <code>[S]</code>, <code>[B]</code>) with 64-byte aligned allocation for SIMD. The Dataframe struct holds a <code>{S: Column}</code> map plus schema metadata.</p>
+<p><strong>Memory:</strong> Dataframes are <code>+R</code> (heap, refcounted) by default. Column data is shared between Dataframes that select subsets (zero-copy slicing via offset + length).</p>
+<p><strong>Serialization:</strong> <code>__pack__</code> produces <code>{&quot;columns&quot;: {&quot;name&quot;: [...], &quot;age&quot;: [...]}, &quot;schema&quot;: {...}}</code>. CSV and JSON I/O use streaming parsers that allocate columns incrementally.</p>
+<p><strong>Pipeline fusion:</strong> When the compiler sees <code>df.filter(p).map(f).reduce(r)</code>, it generates a single fused loop instead of three passes. With <code>+V</code>, it generates a single GPU kernel. With <code>+W</code>, it builds a pull-based iterator that processes one chunk at a time.</p>
+<p><strong>GPU dispatch:</strong> Column operations with <code>+V</code> emit WGSL compute shaders via the same <code>codegen/wgsl.py</code> emitter used for <code>[I].map()</code>. The <code>+R(GPU)</code> modifier keeps columns in WebGPU storage buffers between pipeline stages, avoiding CPU↔GPU round-trips.</p>
+
+</main>
+
+</body>
+</html>

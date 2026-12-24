@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebViews — one U interface, five native shells</title>
+<meta name="description" content="How U hosts an HTML interface natively: WKWebView on iOS and macOS, WebKitGTK on Linux, WebView2 on Windows, android.webkit on Android — with one generated bridge and full Qbix tool compatibility.">
+<meta name="keywords" content="WebView, WKWebView, WebView2, WebKitGTK, Android WebView, Qbix tools, U language, native shell, JS bridge">
+<meta name="author" content="Greg Magarshak">
+<meta property="og:type" content="article">
+<meta property="og:title" content="WebViews — one U interface, five native shells">
+<meta property="og:description" content="One bridge, five platforms, and the Qbix front end unchanged.">
+<meta property="og:image" content="assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WebViews in U">
+<meta name="twitter:description" content="One bridge, five platforms, Qbix tools unchanged.">
+<meta name="twitter:image" content="assets/og-card.png">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+.pt{width:100%;border-collapse:collapse;margin:1.3em 0;font-size:.87rem}
+.pt th,.pt td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+.pt th{font-family:var(--disp);font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink)}
+.pt td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+.pt code{font-size:.85em}
+.easy{color:#2E7D53;font-weight:700}
+.mid{color:#9A6A18;font-weight:700}
+.hard{color:var(--pos);font-weight:700}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html" class="active">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<section class="sec-tight">
+  <div class="wrap">
+    <p class="eyebrow">Native shells</p>
+    <h1 style="font-size:clamp(2rem,4vw,2.9rem)">One interface, five shells</h1>
+    <p style="max-width:68ch;color:var(--muted)">The view is identical everywhere
+    because it is HTML. Only the shell differs — the same one-interface /
+    several-backends split U already uses for GPU (Dawn vs browser WebGPU) and
+    sockets (epoll vs WASI poll).</p>
+    <p style="max-width:68ch;color:var(--muted)"><strong>Status: designed, not
+    built.</strong> No shell exists yet. This page is the plan, written down
+    before the code so the platform differences are known rather than
+    discovered.</p>
+  </div>
+</section>
+
+<section class="sec-tight">
+<div class="wrap prose">
+
+<h2>1. There are only two engines</h2>
+
+<p>The compatibility story is much better than "five platforms" suggests.
+WebKit powers WKWebView <em>and</em> WebKitGTK; Chromium powers WebView2
+<em>and</em> Android's WebView. Both are modern, both run ES6+, and both run the
+Qbix JS runtime unchanged.</p>
+
+<table class="pt">
+<tr><th>Target</th><th>WebView</th><th>Engine</th><th>Binding</th><th>Difficulty</th></tr>
+<tr><td>Web</td><td>the page itself</td><td>—</td><td>none — U already targets WASM</td><td class="easy">trivial</td></tr>
+<tr><td>Linux</td><td>WebKitGTK</td><td>WebKit</td><td>plain C</td><td class="easy">easy</td></tr>
+<tr><td>macOS</td><td>WKWebView</td><td>WebKit</td><td>Objective-C</td><td class="easy">easy</td></tr>
+<tr><td>iOS</td><td>WKWebView</td><td>WebKit</td><td>same shim as macOS</td><td class="easy">easy</td></tr>
+<tr><td>Windows</td><td>WebView2</td><td>Chromium</td><td>COM</td><td class="mid">moderate</td></tr>
+<tr><td>Android</td><td>android.webkit</td><td>Chromium</td><td>JNI → Java</td><td class="hard">hardest</td></tr>
+</table>
+
+<h2>2. The U-side interface</h2>
+
+<p>Calling into a webview is asynchronous — the answer arrives later, from
+outside the process. That is exactly what a GPU readback is and what an HTTP
+response is, so it needs <strong>no new concurrency concept</strong>: it is one
+more thing the fiber scheduler waits on.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
+<pre data-lang="u">d WebView
+	title: S
+	width: I
+	height: I
+
+f open(cfg: WebView +R) -&gt; WebView +R ! NetworkError
+f load(view: WebView +R, page: HTML) -&gt; N +A
+f eval(view: WebView +R, script: JS) -&gt; S +A
+f on(view: WebView +R, channel: S) -&gt; [Message] +R</pre></div>
+
+<p>Note <code>eval</code> takes a <code>JS</code> value, not a string — so a value
+crossing into the page has already been encoded, and the
+<code>&lt;/script&gt;</code> and U+2028 hazards are handled before it leaves U.</p>
+
+<h2>3. The bridge — three variants, not five</h2>
+
+<p>Each host exposes a different JS→native channel. U emits a small shim that
+normalises them, so U-side code sees one interface. The WebKit family shares an
+identical JS call, which is why there are three variants rather than five.</p>
+
+<table class="pt">
+<tr><th>Host</th><th>JS side</th><th>Native side</th></tr>
+<tr><td>WebKitGTK</td><td><code>window.webkit.messageHandlers.u.postMessage(m)</code></td><td><code>webkit_user_content_manager_register_script_message_handler</code></td></tr>
+<tr><td>WKWebView</td><td><code>window.webkit.messageHandlers.u.postMessage(m)</code></td><td><code>WKScriptMessageHandler</code></td></tr>
+<tr><td>WebView2</td><td><code>window.chrome.webview.postMessage(m)</code></td><td><code>add_WebMessageReceived</code></td></tr>
+<tr><td>Android</td><td><code>window.u.post(m)</code></td><td><code>addJavascriptInterface</code> + <code>@JavascriptInterface</code></td></tr>
+</table>
+
+<p>Native→JS is uniform in <em>shape</em> everywhere — "evaluate this script,
+deliver the result later" — which is why it maps onto <code>+A</code> without
+special cases: <code>webkit_web_view_evaluate_javascript</code>,
+<code>evaluateJavaScript:completionHandler:</code>, <code>ExecuteScript</code>,
+<code>evaluateJavascript</code>.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">the generated shim — nobody writes this</span></div>
+<pre data-lang="c">window.U = window.U || {};
+U.post = (window.webkit &amp;&amp; webkit.messageHandlers &amp;&amp; webkit.messageHandlers.u)
+  ? function (m) { webkit.messageHandlers.u.postMessage(m); }
+  : (window.chrome &amp;&amp; chrome.webview)
+  ? function (m) { chrome.webview.postMessage(m); }
+  : function (m) { window.u.post(JSON.stringify(m)); };</pre></div>
+
+<p>Messages are JSON both ways. That is not laziness: Android's
+<code>addJavascriptInterface</code> only passes primitives and strings reliably,
+so JSON is the honest lowest common denominator across all four.</p>
+
+<h2>4. Every host needs UI-thread marshalling</h2>
+
+<p>This is the one place the concurrency model has to <strong>grow</strong> to meet
+the GUI, and it is worth knowing before starting rather than discovering in the
+Android shell.</p>
+
+<table class="pt">
+<tr><th>Host</th><th>Requirement</th></tr>
+<tr><td>WKWebView</td><td>all calls on the main thread</td></tr>
+<tr><td>Android</td><td>WebView methods AND <code>evaluateJavascript</code> on the UI thread</td></tr>
+<tr><td>WebView2</td><td>the COM apartment that created it; needs the message pump</td></tr>
+<tr><td>WebKitGTK</td><td>the GTK main loop</td></tr>
+</table>
+
+<p>So the scheduler needs a <strong>post-to-UI-thread queue</strong> alongside the
+epoll reactor. Fibers keep running on the reactor; anything touching the view is
+handed to the UI queue and its result comes back as a <code>+A</code>
+completion.</p>
+
+<h2>5. Serving the assets</h2>
+
+<p>Markup, CSS and JS have to reach the view. <code>file://</code> is simplest and
+wrong: it carries origin restrictions that break <code>fetch</code> and
+<code>XMLHttpRequest</code>, which is exactly what a Qbix front end uses. The
+answer is a <strong>custom scheme handler</strong>, which all four hosts
+support.</p>
+
+<table class="pt">
+<tr><th>Host</th><th>Mechanism</th></tr>
+<tr><td>WKWebView</td><td><code>WKURLSchemeHandler</code></td></tr>
+<tr><td>WebKitGTK</td><td><code>webkit_web_context_register_uri_scheme</code></td></tr>
+<tr><td>WebView2</td><td><code>AddWebResourceRequestedFilter</code> + <code>WebResourceRequested</code></td></tr>
+<tr><td>Android</td><td><code>WebViewClient.shouldInterceptRequest</code></td></tr>
+</table>
+
+<p>Assets are then served from memory under a real origin (say
+<code>app://local/</code>), so relative URLs, <code>fetch</code> and cookies all
+behave as they would on a server.</p>
+
+<h2>6. Qbix compatibility — the front end does not change</h2>
+
+<p>Both engines are modern, so the Qbix JS runtime loads and runs unmodified.
+Nothing about tools, templates or events needs a native variant.</p>
+
+<table class="pt">
+<tr><th>Qbix</th><th>Inside a U WebView</th></tr>
+<tr><td><code>Q.activate(el)</code></td><td>unchanged — U emits the tool markup, Q activates it</td></tr>
+<tr><td><code>Q.Tool.define</code></td><td>unchanged</td></tr>
+<tr><td><code>Q.Template.render</code></td><td>unchanged; <code>Handlebars`…`</code> exports the same template</td></tr>
+<tr><td>delegated namespaced events</td><td>unchanged — and U's <code>on*</code> prohibition <em>enforces</em> the convention</td></tr>
+<tr><td><code>Q.Tool.clear</code> before <code>innerHTML</code></td><td>still required</td></tr>
+<tr><td><code>Q.req</code> / <code>Q.request</code></td><td>works over the custom scheme; <strong>or routes to the bridge</strong></td></tr>
+</table>
+
+<p>That last row is the interesting one. A Qbix tool normally reaches the server
+over HTTP. Inside a U shell the same call can be routed to the
+<strong>bridge instead</strong> — the request never leaves the process, U handles
+it directly, and the tool's code does not change. Same front end, no network,
+no server to run locally.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">the tool is ordinary Qbix; only the transport differs</span></div>
+<pre data-lang="c">Q.Tool.define("MyPlugin/thing", function (options) {
+    var tool = this;
+    Q.req("MyPlugin/data", ["items"], function (err, data) {
+        tool.state.items = data.slots.items;   // served by U over the bridge
+        tool.stateChanged("items");
+    });
+});</pre></div>
+
+<h2>7. Per-target notes</h2>
+
+<ul>
+<li><strong>iOS — the cheapest mobile target.</strong> U compiles to C and
+Objective-C is a strict superset of C, so the shim is thin. WKWebView is
+App&nbsp;Store-approved; UIWebView is banned. Local content needs
+<code>loadFileURL:allowingReadAccessToURL:</code> or the scheme handler.</li>
+<li><strong>Android — the only target where the shell is a subproject.</strong> The
+NDK gives you C, but the WebView lives in Java, so everything crosses JNI;
+<code>addJavascriptInterface</code> methods need the
+<code>@JavascriptInterface</code> annotation, only primitives and strings cross
+reliably, and every view call must be on the UI thread.
+<code>evaluateJavascript</code> needs API 19+.</li>
+<li><strong>Windows.</strong> WebView2 initialises asynchronously through COM and
+requires the Evergreen runtime to be present on the machine — the one target
+with an external dependency the user can be missing.</li>
+<li><strong>Linux.</strong> The easiest binding: a plain C API over GTK. Needs
+gtk3/gtk4 and webkit2gtk at build time.</li>
+<li><strong>macOS.</strong> Same WKWebView code as iOS, plus a real window and menu
+bar. Sandboxing and notarisation apply for distribution.</li>
+</ul>
+
+<h2>8. What this is not good for</h2>
+
+<ul>
+<li>Games and high-framerate UI — use the GPU path instead</li>
+<li>Deep OS integration (menus, tray, native file dialogs) — needs per-platform escapes</li>
+<li>Very constrained memory</li>
+<li>Windows requires the WebView2 runtime installed</li>
+</ul>
+
+<h2>9. Build order</h2>
+
+<ol>
+<li><strong>Linux (WebKitGTK)</strong> — plain C, fastest to a working window, and it
+proves the bridge and the UI queue</li>
+<li><strong>macOS (WKWebView)</strong> — the Objective-C shim, reused verbatim by iOS</li>
+<li><strong>iOS</strong> — packaging and the scheme handler; the shim already exists</li>
+<li><strong>Windows (WebView2)</strong> — COM plumbing</li>
+<li><strong>Android</strong> — JNI and the Java UI thread; last because it is a
+subproject, not a shim</li>
+</ol>
+
+<p>The UI-thread queue lands with step 1 and is shared by all of them.</p>
+
+</div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+        <p style="font-size:.93rem;max-width:34ch">A language where the type
+        annotation decides the machinery. Compiles to portable C.</p>
+      </div>
+      <div><h4>Start</h4><a href="learn.html">Learn U</a><a href="playground.html">Playground</a><a href="snippets.html">Snippets</a></div>
+      <div><h4>Reference</h4><a href="u_language.html">Specification</a><a href="implementation.html">Implementation</a><a href="FEATURE_MATRIX.html">Feature status</a></div>
+      <div><h4>Project</h4><a href="web.html">U on the web</a><a href="webview.html">WebViews</a><a href="qbix.html">Qbix comparison</a></div>
+    </div>
+    <div class="fine">
+      <span>U and the u2c compiler — Greg Magarshak</span>
+      <span>Emitted C is yours. No runtime to install.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/u.js"></script>
+</body>
+</html>

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qbix and U — a side-by-side comparison of the Db layer</title>
+<meta name="description" content="How U's Database layer compares to Qbix's Db_Row, Db_Query and Db_Relation: what moved to compile time, what is equivalent, and and how U improves on each.">
+<meta name="keywords" content="Qbix, Db_Row, Db_Query, Db_Relation, U language, ORM, compile-time checks, foreign keys, sharding, index coverage">
+<meta name="author" content="Greg Magarshak">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Qbix and U — side by side">
+<meta property="og:description" content="What moved to compile time, what is equivalent, and and how U improves on each.">
+<meta property="og:image" content="assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Qbix and U — side by side">
+<meta name="twitter:description" content="A comprehensive comparison of the Db layer.">
+<meta name="twitter:image" content="assets/og-card.png">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+.cmp{width:100%;border-collapse:collapse;margin:1.4em 0;font-size:.9rem}
+.cmp th,.cmp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp th{font-family:var(--disp);color:var(--ink);font-size:.78rem;text-transform:uppercase;letter-spacing:.07em}
+.cmp td:first-child{width:22%;font-weight:600;color:var(--ink)}
+.cmp code{white-space:nowrap;font-size:.86em}
+.yes{color:#2E7D53;font-weight:700}
+.no{color:var(--pos);font-weight:700}
+.part{color:#9A6A18;font-weight:700}
+.when{display:inline-block;font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;
+  text-transform:uppercase;padding:1px 7px;border-radius:999px;border:1px solid}
+.w-compile{color:var(--neg);border-color:var(--neg);background:var(--neg-soft)}
+.w-run{color:#6C748A;border-color:#C9CEDA;background:#F2F3F5}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html" class="active">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<section class="sec-tight">
+  <div class="wrap">
+    <p class="eyebrow">Comparison</p>
+    <h1 style="font-size:clamp(2rem,4vw,2.9rem)">Qbix and U, side by side</h1>
+    <p style="max-width:68ch;color:var(--muted)">U's Database layer is a port of
+    Qbix's <code>Db_Row</code>, <code>Db_Query</code> and <code>Db_Relation</code>, with one
+    organising idea: <strong>anything whose inputs are static should happen at
+    build time.</strong> This page is honest about which parts of that are done.</p>
+    <p style="max-width:68ch;color:var(--muted)">
+    <span class="when w-compile">compile</span> means the compiler decides it and a
+    mistake fails the build.
+    <span class="when w-run">run</span> means it happens per query, as in PHP.</p>
+  </div>
+</section>
+
+<section class="sec-tight">
+<div class="wrap prose">
+
+<h2>The short answer to "do we still need <code>.get()</code>?"</h2>
+
+<p><strong>Yes — but not for convenience.</strong> If everything ends up as SQL anyway,
+a structured API looks like ceremony. It isn't, because <em>structure is the only
+thing a compiler can reason about</em>. A hand-written SQL string is opaque: you
+cannot ask it which index it needs, which shard it belongs to, or whether its
+joins are ordered correctly. A structured query you can.</p>
+
+<table class="cmp">
+<tr><th>What it buys</th><th>Structured query</th><th>Raw <code>SQL`…`</code></th></tr>
+<tr><td>Injection safety</td><td class="yes">yes</td><td class="yes">yes — slots are bound parameters</td></tr>
+<tr><td>Index coverage checkable</td><td class="yes">yes — the predicate is a value</td><td class="no">no — it is text</td></tr>
+<tr><td>Shard routing</td><td class="yes">yes</td><td class="no">no</td></tr>
+<tr><td>Joins derived from foreign keys</td><td class="yes">yes</td><td class="no">no — you write them</td></tr>
+<tr><td>Composable in pieces</td><td class="yes">yes</td><td class="no">no — the text is fixed</td></tr>
+<tr><td>Joins, aggregates, CTEs, window functions</td><td class="no">no</td><td class="yes">yes</td></tr>
+</table>
+
+<p>So they are not competitors. The structured path is the <strong>checkable</strong> one
+and should cover ordinary CRUD; <code>SQL`…`</code> is the <strong>expressive</strong> escape
+hatch for the rest. Every mature system lands here — ActiveRecord and
+<code>find_by_sql</code>, Doctrine and native queries, Qbix's own <code>Db_Query</code>
+alongside raw <code>Db::query</code>. What is unusual in U is that the escape hatch is
+<em>also</em> parameterised, so taking it costs expressiveness but not safety.</p>
+
+<h2>Connection and dialect</h2>
+
+<table class="cmp">
+<tr><th>Concern</th><th>Qbix</th><th>U</th><th>When</th></tr>
+<tr><td>Named connections</td><td><code>Db::connect('main')</code></td><td><code>Config[Database.Connection.MySQL]`db.main`</code></td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Which engine</td><td>adapter chosen at runtime from config</td><td>the connection's TYPE; the config's <code>engine</code> string is a cross-check</td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Placeholders</td><td>adapter emits <code>?</code> / <code>$n</code> per query</td><td><code>SQL[main]`…`</code> emits <code>?</code> or <code>$1</code> directly</td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Credentials</td><td><code>config/…</code> merged at runtime</td><td><code>.local/app.json</code>, never read by the build</td><td><span class="when w-run">run</span></td></tr>
+<tr><td>Engine changes visible</td><td>a config edit, silently</td><td><code>u.lock.json</code> — shows as a diff</td><td><span class="when w-compile">compile</span></td></tr>
+</table>
+
+<h2>Model classes</h2>
+
+<table class="cmp">
+<tr><th>Concern</th><th>Qbix</th><th>U</th><th>When</th></tr>
+<tr><td>Generated base</td><td><code>Base_Streams_Stream</code></td><td><code>Base.Streams.Stream : Database.Row</code></td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Developer subclass</td><td><code>Streams_Stream extends Base_…</code></td><td>same shape, extends the generated class</td><td>—</td></tr>
+<tr><td>Regeneration</td><td><code>scripts/Q/models.php</code></td><td><code>u2c schema pull</code></td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Engine-agnostic model</td><td class="yes">yes — <code>Db_Row</code> knows no engine</td><td class="yes">yes — deliberately non-generic</td><td>—</td></tr>
+<tr><td>Schema source</td><td>live database</td><td>live database <em>or checked-in DDL</em></td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Field types / lengths</td><td><code>beforeSet_$field</code> at runtime</td><td>declared types (<code>S(64)</code>, <code>+N</code>) on the generated class</td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Drift detection</td><td>—</td><td><code>verify_schema_class_sync</code></td><td><span class="when w-compile">compile</span></td></tr>
+</table>
+
+<h2>Relations and joins — where U differs most</h2>
+
+<p>Qbix's <code>Db_Relation::compile()</code> does not ask for a join order; it
+<strong>derives</strong> one. Find the root table (referenced but never referencing),
+level breadth-first, and the levels <em>are</em> the join order. Every input is
+static, so U does it at build time.</p>
+
+<table class="cmp">
+<tr><th>Concern</th><th>Qbix</th><th>U</th><th>When</th></tr>
+<tr><td>Relation source</td><td><code>hasOne</code>/<code>hasMany</code> declarations</td><td>the DDL's <code>FOREIGN KEY</code>s, parsed</td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Root discovery</td><td><code>compile()</code>, per query</td><td><code>root_store()</code>, once</td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Join ordering</td><td>BFS levels, per query</td><td>BFS levels, once; emitted flat</td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Two roots</td><td>runtime exception</td><td class="yes">build error naming the tables</td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Circular relation</td><td>runtime exception</td><td class="yes">build error</td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Ambiguous join keys</td><td>—</td><td class="yes"><code>validate()</code> diagnostic</td><td><span class="when w-compile">compile</span></td></tr>
+</table>
+
+<p>Verified rather than claimed: the joins derived from
+<code>posts&rarr;users</code> and <code>comments&rarr;posts</code> run on <strong>SQLite,
+PostgreSQL 16 and MariaDB 10.11</strong> and return identical rows, including the
+<code>LEFT JOIN</code> NULL for a parent with no grandchildren. Note what that
+exposed: the <em>DDL</em> is dialect-specific (SQLite rejects MySQL's inline
+<code>KEY name (cols)</code>), but the <em>relation graph</em> is not, because
+<code>FOREIGN KEY … REFERENCES</code> is spelled the same everywhere.</p>
+
+<h2>Indexes and sharding</h2>
+
+<table class="cmp">
+<tr><th>Concern</th><th>Qbix</th><th>U</th><th>When</th></tr>
+<tr><td>Index metadata</td><td><code>$class::indexes()</code></td><td><code>indexes: [S] +G = ["id","publisherId,name"]</code> on the generated class</td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Is a field indexed</td><td><code>isIndexed()</code> — adapter round trip</td><td>read from the class</td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Missing-index warning</td><td><code>signalMissingIndex()</code> — <em>after</em> the query runs</td><td class="part">the leftmost-prefix check exists (<code>index_covers</code>); <strong>not yet wired</strong> to the generated <code>indexes</code></td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Shard map</td><td><code>"indexes": {Class: {fields, partition}}</code></td><td class="no">not implemented</td><td>—</td></tr>
+</table>
+
+<h2>Safety</h2>
+
+<table class="cmp">
+<tr><th>Concern</th><th>Qbix</th><th>U</th><th>When</th></tr>
+<tr><td>Value interpolation</td><td>bound parameters</td><td>bound parameters — a slot becomes <code>$n</code>/<code>?</code>, the value never enters the text</td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Table/column interpolation</td><td>developer discipline</td><td class="yes">structural position is a build error — it cannot be parameterised</td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>XSS in views</td><td><code>Q_Html</code> helpers</td><td class="yes"><code>HTML`…`</code> chokepoint; <code>on*</code> interpolation refused</td><td><span class="when w-compile">compile</span></td></tr>
+<tr><td>Ranges</td><td><code>Db_Range</code></td><td class="part"><code>Database.Range</code> type registered; no type-vs-column check yet</td><td>—</td></tr>
+</table>
+
+<h2>What U has now</h2>
+
+<p>The query builder and row lifecycle are implemented end-to-end. The equivalent of Qbix's PHP:</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">PHP — Qbix today</span></div>
+<pre data-lang="c">Db::connect('main')->select('*')->from('users')
+  ->where(array('id' => 5))->fetchDbRows();</pre></div>
+
+<p>In U:</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — compiles to parameterized SQL</span></div>
+<pre data-lang="u">users = Database.Query({ store: "users" })
+    .select(["name", "email", "score"])
+    .where("id", "=", 5)
+    .fetchAll()</pre></div>
+
+<table class="cmp">
+<tr><th>Feature</th><th>State</th></tr>
+<tr><td><code>Database.Query.where()</code> / <code>.select()</code> / <code>.orderBy()</code> / <code>.limit()</code></td><td class="yes">Works — codegen lowers to <code>u_dbq_*</code> C runtime</td></tr>
+<tr><td><code>Database.Row.save()</code> / <code>.retrieve()</code> / lifecycle</td><td class="yes">Works — change tracking, deep-copy snapshot</td></tr>
+<tr><td>Terminal operations: <code>.fetchAll()</code>, <code>.fetchRow()</code>, <code>.execute()</code></td><td class="yes">Works — <code>+A</code> fiber-aware</td></tr>
+<tr><td>Dialect-aware SQL (<code>$1</code> for Postgres, <code>?</code> for MySQL)</td><td class="yes">Works — verified against three engines</td></tr>
+<tr><td>Injection safety — all values as parameters, never concatenation</td><td class="yes">Works — both template and builder paths</td></tr>
+<tr><td>Schema generation from DDL (<code>schema pull</code>)</td><td class="yes">Works — generates typed model classes</td></tr>
+<tr><td>Transactions via <code>&lt;&lt; ( )</code> with <code>Database.Row</code></td><td class="yes">Works — multi-row atomic commits</td></tr>
+<tr><td><code>hasOne</code> / <code>hasMany</code> relations</td><td class="part">Relations from DDL foreign keys; no explicit declaration syntax yet</td></tr>
+<tr><td>Connection registry</td><td class="part">Wire clients (Postgres, MySQL, SQLite) exist; connection routing not yet configurable from U</td></tr>
+</table>
+
+<p>The honest summary: the query builder, row lifecycle, injection safety, and
+dialect handling <strong>all work</strong>. The <code>SQL`…`</code> template is still available
+as the raw-SQL escape hatch with the same safety guarantees (compile-time validation,
+parameterized slots), but the everyday API is the builder chain — the same pattern
+Qbix developers already know.</p>
+
+<h2>The one-line difference</h2>
+
+<p>Qbix computes relations, index checks and dialect choices <em>per query, at
+runtime</em>, and reports mistakes as exceptions or after-the-fact signals. U
+computes the same things <em>once, at build time</em>, and reports mistakes as
+build errors. That is the whole of the difference — everything above is a
+consequence of it.</p>
+
+</div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+        <p style="font-size:.93rem;max-width:34ch">A language where the type
+        annotation decides the machinery. Compiles to portable C.</p>
+      </div>
+      <div><h4>Start</h4><a href="learn.html">Learn U</a><a href="playground.html">Playground</a><a href="snippets.html">Snippets</a></div>
+      <div><h4>Reference</h4><a href="u_language.html">Specification</a><a href="implementation.html">Implementation</a><a href="FEATURE_MATRIX.html">Feature status</a></div>
+      <div><h4>Project</h4><a href="web.html">U on the web</a><a href="qbix.html">Qbix comparison</a><a href="README.md">Read me</a></div>
+    </div>
+    <div class="fine">
+      <span>U and the u2c compiler — Greg Magarshak</span>
+      <span>Emitted C is yours. No runtime to install.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/u.js"></script>
+</body>
+</html>

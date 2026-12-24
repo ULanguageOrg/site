@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<!-- md-viewer-generated -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stdlib — U Language</title>
+<link rel="stylesheet" href="assets/u.css">
+<style>
+html,body{overflow-x:hidden;max-width:100vw}
+*{box-sizing:border-box}
+.md-body{max-width:860px;margin:2rem auto;padding:0 1.5rem 4rem;color:#E8EAEF;font-family:system-ui,-apple-system,sans-serif;line-height:1.7}
+.md-body h1{font-size:2rem;margin:2rem 0 1rem;color:#fff}
+.md-body h2{font-size:1.5rem;margin:2.5rem 0 .6rem;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:.3rem}
+.md-body h3{font-size:1.15rem;margin:1.8rem 0 .4rem;color:#fff}
+.md-body p{margin:.7rem 0;color:rgba(232,234,239,.75);max-width:65ch}
+.md-body a{color:#5eead4;text-decoration:none}
+.md-body a:hover{color:#2dd4bf}
+.md-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;background:rgba(94,234,212,.08);padding:.12em .35em;border-radius:4px;color:#5eead4}
+.md-body pre{background:#111827;border:1px solid rgba(255,255,255,.1);border-radius:.5rem;padding:1.2rem;overflow-x:auto;margin:1rem 0}
+.md-body pre code{background:none;padding:0;color:rgba(232,234,239,.7);font-size:.82rem;line-height:1.6}
+.md-body table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.86rem;display:block;overflow-x:auto}
+.md-body th{text-align:left;padding:.5rem;border-bottom:1px solid rgba(255,255,255,.12);color:rgba(232,234,239,.6);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+.md-body td{padding:.5rem;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(232,234,239,.7);vertical-align:top}
+.md-body td:first-child{font-family:ui-monospace,monospace;font-size:.82em;color:#5eead4;white-space:nowrap}
+.md-body blockquote{border-left:3px solid rgba(94,234,212,.2);padding:.5rem 0 .5rem 1.2rem;margin:1rem 0;color:rgba(232,234,239,.6)}
+.md-body ul,.md-body ol{padding-left:1.5rem;margin:.5rem 0}
+.md-body li{margin:.3rem 0;color:rgba(232,234,239,.7)}
+.md-body strong{color:#E8EAEF}
+.md-body hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:2rem 0}
+@media(max-width:640px){
+  .md-body{padding:0 1rem 3rem}
+  .md-body pre{font-size:.75rem;padding:.8rem}
+}
+</style>
+</head>
+<body style="background:#0d1117">
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<main class="md-body">
+<h1>Stdlib.md — U Standard Library: Strings, Bytes, Encoding, Utilities</h1>
+<p>Methods are snake_case. Organized by the type they live on.</p>
+<h2>S — String instance methods</h2>
+<h3>Case and formatting (all Unicode-aware)</h3>
+<pre><code>&quot;hello world&quot;.upper()                   // → &quot;HELLO WORLD&quot;
+&quot;HELLO WORLD&quot;.lower()                   // → &quot;hello world&quot;
+&quot;hello world&quot;.capitalize()              // → &quot;Hello world&quot; (first char)
+&quot;hello world&quot;.to_capitalized()          // → &quot;Hello World&quot; (every word)
+&quot;straße&quot;.upper()                        // → &quot;STRASSE&quot; (Unicode case folding)
+&quot;café&quot;.capitalize()                     // → &quot;Café&quot;
+&quot;CamelCase&quot;.to_snake_case()             // → &quot;camel_case&quot;
+</code></pre>
+<p>All string operations are Unicode-aware by default. No <code>mb_</code> prefix like PHP, no locale variants like C. <code>S</code> is UTF-8, <code>.length</code> counts characters not bytes, <code>.upper()</code> handles full Unicode case folding. For raw byte access, use <code>.bytes()</code> → <code>[B]</code>.</p>
+<h3>Trimming and padding</h3>
+<pre><code>&quot;  hello  &quot;.strip()                     // → &quot;hello&quot;
+&quot;  hello  &quot;.trim_start()                // → &quot;hello  &quot;
+&quot;  hello  &quot;.trim_end()                  // → &quot;  hello&quot;
+&quot;7&quot;.pad_start(3, &quot;0&quot;)                   // → &quot;007&quot;
+&quot;hi&quot;.pad_end(5, &quot;.&quot;)                    // → &quot;hi...&quot;
+</code></pre>
+<h3>Search and match</h3>
+<pre><code>&quot;hello world&quot;.has(&quot;world&quot;)              // → true
+&quot;hello world&quot;.index(&quot;world&quot;)            // → 7 (1-based) or none
+&quot;hello world&quot;.starts_with(&quot;hello&quot;)      // → true
+&quot;hello world&quot;.ends_with(&quot;world&quot;)        // → true
+&quot;hello world&quot;.replace(&quot;world&quot;, &quot;U&quot;)     // → &quot;hello U&quot;
+&quot;hello world&quot;.replace_all(&quot;l&quot;, &quot;L&quot;)     // → &quot;heLLo worLd&quot;
+</code></pre>
+<h3>Splitting, joining, slicing</h3>
+<pre><code>&quot;a,b,c&quot;.split(&quot;,&quot;)                      // → [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]
+&quot;a1b2c&quot;.split(Regex`\d`)               // → [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;&quot;] (regex split)
+[&quot;a&quot;, &quot;b&quot;, &quot;c&quot;].join(&quot;, &quot;)              // → &quot;a, b, c&quot; (array.join)
+&quot;, &quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])              // → &quot;a, b, c&quot; (delimiter.join)
+&quot;hello&quot;.chars()                         // → [&quot;h&quot;, &quot;e&quot;, &quot;l&quot;, &quot;l&quot;, &quot;o&quot;]
+&quot;hello&quot;.slice(2, 4)                     // → &quot;ell&quot; (1-based inclusive)
+&quot;hello&quot;.length                          // → 5
+&quot;hello&quot;.is_empty()                      // → false
+&quot;ab&quot;.repeat(3)                          // → &quot;ababab&quot;
+</code></pre>
+<h3>URL and query string</h3>
+<pre><code>&quot;https://example.com/path?a=1&quot;.parse_url()          // → {scheme, host, port, path, query, fragment}
+&quot;?a=1&amp;b=2&quot;.query_field(&quot;a&quot;)                         // → &quot;1&quot;
+&quot;?a=1&amp;b=2&quot;.query_field(&quot;c&quot;, &quot;3&quot;)                    // → &quot;?a=1&amp;b=2&amp;c=3&quot;
+&quot;https://a.com/x&quot;.same_domain(&quot;https://a.com/y&quot;)    // → true
+&quot;https://example.com&quot;.is_url()                       // → true
+&quot;192.168.1.1&quot;.is_ip_address()                        // → true
+</code></pre>
+<h3>Detection / matching</h3>
+<pre><code>&quot;email me@a.com or call 555-1234&quot;.match_types([&quot;email&quot;, &quot;phone&quot;])
+// → {email: [&quot;me@a.com&quot;], phone: [&quot;555-1234&quot;]}
+
+// Supported types: &quot;url&quot;, &quot;email&quot;, &quot;phone&quot;, &quot;twitter&quot;, &quot;qbix_user_id&quot;
+</code></pre>
+<h3>Encoding (S → [B])</h3>
+<pre><code>&quot;hello&quot;.bytes()                         // → [B] (UTF-8 bytes)
+&quot;hello&quot;.to_n8()                         // → [N8+N] (per-element: 0→none)
+&quot;hello&quot;.assert_n8()                     // → [N8] (throws if nulls)
+</code></pre>
+<h3>Hashing</h3>
+<pre><code>&quot;hello&quot;.hash_code()                     // → I (deterministic, matches JS and PHP)
+&quot;hello&quot;.md5()                           // → S (hex digest)
+&quot;hello&quot;.sha256()                        // → S (hex digest)
+</code></pre>
+<h3>HTML encoding</h3>
+<pre><code>&quot;&lt;b&gt;hi&lt;/b&gt;&quot;.encode_html()              // → &quot;&amp;lt;b&amp;gt;hi&amp;lt;/b&amp;gt;&quot;
+&quot;&amp;lt;b&amp;gt;&quot;.decode_html()              // → &quot;&lt;b&gt;&quot;
+</code></pre>
+<h3>Normalization</h3>
+<pre><code>&quot;Hello World!&quot;.normalize()              // → &quot;hello_world_&quot;
+&quot;Hello World!&quot;.normalize(&quot;-&quot;)           // → &quot;hello-world-&quot;
+&quot;CamelCase&quot;.to_snake_case()             // → &quot;camel_case&quot;
+&quot;remove\u200Bthis&quot;.remove_invisible()   // → &quot;removethis&quot;
+</code></pre>
+<h3>Numeric conversion</h3>
+<pre><code>&quot;ff&quot;.hex_to_decimal()                   // → &quot;255&quot;
+&quot;255&quot;.decimal_to_hex()                  // → &quot;ff&quot;
+I(&quot;42&quot;)                                 // → 42 (parse, throws if invalid)
+I+N(&quot;abc&quot;)                              // → none
+R(&quot;3.14&quot;)                               // → 3.14
+</code></pre>
+<h3>Interpolation</h3>
+<pre><code>// Note: backtick strings handle this at the language level:
+`Hello, {{name}}!`                      // → S (resolved from scope)
+
+// For runtime interpolation with dynamic field maps:
+&quot;Hello, {{name}}!&quot;.interpolate({name: &quot;Greg&quot;})   // → &quot;Hello, Greg!&quot;
+&quot;Item {{1}}: {{2}}&quot;.interpolate([&quot;Book&quot;, &quot;$5&quot;])   // → &quot;Item Book: $5&quot;
+</code></pre>
+<h3>Regex (PCRE2)</h3>
+<pre><code>pat = Regex`(\d{4})-(\d{2})-(\d{2})`
+
+&quot;born 1990-05-14&quot;.match(pat)            // → Match+N (first match or none)
+&quot;1990-05-14 and 2024-01-01&quot;.match_all(pat) // → [Match]
+&quot;hello world&quot;.replace(Regex`\w+`, &quot;X&quot;)  // → &quot;X world&quot; (first)
+&quot;hello world&quot;.replace_all(Regex`\w+`, &quot;X&quot;) // → &quot;X X&quot;
+&quot;a1b2c3&quot;.split(Regex`\d`)               // → [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;&quot;]
+&quot;test@a.com&quot;.is_match(Regex`\S+@\S+`)  // → true (fast, no capture)
+
+// Match object:
+m = &quot;2024-01-15&quot;.match(pat)
+m.text                                   // → &quot;2024-01-15&quot;
+m.start                                  // → 1 (1-based)
+m.groups                                 // → [&quot;2024&quot;, &quot;01&quot;, &quot;15&quot;]
+m.named                                  // → {} (no named groups in this pattern)
+
+// Named groups:
+pat2 = Regex`(?&lt;year&gt;\d{4})-(?&lt;month&gt;\d{2})`
+m2 = &quot;2024-01&quot;.match(pat2)
+m2.named[&quot;year&quot;]                         // → &quot;2024&quot;
+
+// Replace with function:
+&quot;hello world&quot;.replace_all(Regex`\w+`, (m) =&gt; m.text.to_upper())
+                                         // → &quot;HELLO WORLD&quot;
+</code></pre>
+<p>Regex flavor is PCRE2 — named groups, lookahead/lookbehind, atomic groups, possessive quantifiers, Unicode categories (<code>\p{L}</code>), recursive subpatterns. All patterns are compile-time validated via `Regex<code>\</code> — syntax errors and ReDoS patterns are caught before runtime.</p>
+<h3>Obfuscation</h3>
+<pre><code>&quot;secret&quot;.obfuscate(&quot; &quot;)                 // → S (obfuscated)
+obfuscated.deobfuscate(&quot; &quot;)             // → &quot;secret&quot;
+</code></pre>
+<h3>ID splitting (for filesystem sharding)</h3>
+<pre><code>&quot;abcdefghij&quot;.split_id(3, &quot;/&quot;)          // → &quot;abc/def/ghi/j&quot;
+&quot;abc/def/ghi/j&quot;.join_id(&quot;/&quot;)           // → &quot;abcdefghij&quot;
+</code></pre>
+<h2>[B] — Byte buffer instance methods</h2>
+<h3>Display and inspection</h3>
+<pre><code>buf.display()                           // → &quot;[B](6 bytes: 8950…0d0a)&quot; or &quot;[B](5: \&quot;Hello\&quot;)&quot;
+buf.length                              // → I
+buf.slice(1, 4)                         // → [B]
+</code></pre>
+<h3>Encoding ([B] → S)</h3>
+<pre><code>buf.to_hex()                            // → &quot;89504e470d0a&quot;
+buf.to_base64()                         // → &quot;iVBORw0K...&quot; (RFC 4648)
+buf.to_base64url()                      // → URL-safe, no padding
+buf.to_base32()                         // → lowercase RFC 4648, no padding
+buf.to_utf8()                           // → S+N (none if invalid UTF-8)
+buf.to_ascii()                          // → S+N (none if any byte &gt; 127)
+</code></pre>
+<h3>Safe byte conversion</h3>
+<pre><code>buf.to_n8()                             // → [N8+N] (per-element: 0→none, 1-255→N8)
+buf.assert_n8()                         // → [N8] (throws if any byte is 0)
+</code></pre>
+<h3>Hashing</h3>
+<pre><code>buf.sha256()                            // → [B] (32 bytes raw digest)
+buf.sha256_hex()                        // → S (&quot;a7ffc6f8...&quot;)
+buf.md5()                               // → [B] (16 bytes raw digest)
+buf.hmac_sha1(key)                      // → [B] (20 bytes)
+</code></pre>
+<h3>Content addressing</h3>
+<pre><code>buf.cid()                               // → S (CIDv1 with raw codec + sha2-256)
+</code></pre>
+<h2>[N8] — Natural byte array instance methods</h2>
+<pre><code>ascii.to_bytes()                        // → [B] (zero-cost widening)
+ascii.to_hex()                          // → S
+ascii.to_base64()                       // → S
+ascii.display()                         // → &quot;[N8](5: \&quot;hello\&quot;)&quot;
+ascii.length                            // → I
+</code></pre>
+<h2>S — Static / constructor methods (decoding)</h2>
+<pre><code>S.from_hex(&quot;89504e47&quot;)                  // → [B]+N (none if invalid hex)
+S.from_base64(&quot;iVBORw0K&quot;)              // → [B]+N (none if invalid)
+S.from_base64url(&quot;iVA&quot;)                // → [B]+N
+S.from_utf8(buf)                        // → S+N (none if invalid UTF-8)
+S.from_ascii(buf)                       // → S+N (accepts [B] or [N8])
+S.from_encoding(buf, &quot;latin1&quot;)          // → S+N (legacy encoding → UTF-8)
+S.from_encoding(buf, &quot;shift_jis&quot;)       // → S+N (IANA encoding names)
+&quot;café&quot;.to_encoding(&quot;latin1&quot;)            // → [B]+N (none if chars don&#39;t fit)
+</code></pre>
+<p><code>S</code> is always UTF-8 internally. Legacy encodings (Latin-1, Shift_JIS, Windows-1252, EUC-KR, etc.) are a boundary concern — decode on input, encode on output. MySQL&#39;s <code>utf8mb4</code> is standard UTF-8; no special handling needed.</p>
+<h2>Crypto module</h2>
+<pre><code>o Crypto
+
+Crypto.random_string(8)                 // → S (cryptographic, lowercase alpha)
+Crypto.random_string(8, &quot;0123456789&quot;)   // → S (custom alphabet)
+Crypto.random_hex(16)                   // → S (hex string)
+Crypto.random_bytes(32)                 // → [B]
+Crypto.uuid()                           // → S (v4 UUID)
+Crypto.hmac_sha1(data, secret)          // → S (hex)
+Crypto.signature(data, secret)          // → S (HMAC-SHA1 of serialized data)
+Crypto.sign(data, field_keys, secret)   // → data with signature inserted
+</code></pre>
+<h2>JSON module</h2>
+<pre><code>o JSON
+
+JSON.parse(str)                         // → Tree+N (none if invalid)
+JSON.stringify(val)                     // → S
+JSON.is_valid(str)                      // → L
+</code></pre>
+<h2>URL module</h2>
+<pre><code>o URL
+
+URL.encode(str)                         // → S (percent-encoded)
+URL.decode(str)                         // → S+N
+URL.encode_component(str)               // → S
+URL.build_query({a: &quot;1&quot;, b: &quot;2&quot;})       // → &quot;a=1&amp;b=2&quot;
+URL.parse_query(&quot;a=1&amp;b=2&quot;)             // → {a: &quot;1&quot;, b: &quot;2&quot;}
+</code></pre>
+<h2>CSV module</h2>
+<pre><code>o CSV
+
+CSV.parse(input, &quot;,&quot;)                   // → [[S]] (rows of fields)
+CSV.lines(input)                        // → [S] (raw lines respecting enclosure)
+</code></pre>
+<h2>Base encoding module</h2>
+<pre><code>o Base
+
+Base.hex_to_base64(&quot;ff00&quot;)             // → S
+Base.base64_to_hex(&quot;iVA=&quot;)             // → S
+Base.hex_to_url_encoded(&quot;ff00&quot;)         // → &quot;%ff%00&quot;
+</code></pre>
+<h2>Path module</h2>
+<pre><code>o Path
+
+Path.normalize(path)                    // → S (OS-appropriate separators)
+Path.split_id(&quot;abcdef&quot;, 3)             // → &quot;abc/def&quot; (filesystem sharding)
+Path.join_id(&quot;abc/def&quot;)                // → &quot;abcdef&quot;
+Path.can_read(path)                    // → L (capability-gated: +IO required)
+Path.can_write(path)                   // → L (capability-gated: +IO required)
+</code></pre>
+<h2>Variant / A-B testing</h2>
+<pre><code>o Variant
+
+Variant.assign(session_id, index, segments: 2, seed: 0xBABE) // → L
+// Deterministic, consistent across PHP/JS/U runtimes
+// Uses FNV-1a / MurmurHash-inspired mixing
+</code></pre>
+<h2>Notes on design</h2>
+<h3>Why instance methods on S and [B]?</h3>
+<p>Encoding and hashing are things you do TO a string or buffer. <code>buf.to_hex()</code> reads naturally. <code>Hex.encode(buf)</code> doesn&#39;t — it forces you to think about which module has the function.</p>
+<h3>Why snake_case?</h3>
+<p>U uses snake_case for all identifiers. <code>to_hex</code> not <code>toHex</code>, <code>hash_code</code> not <code>hashCode</code>, <code>parse_url</code> not <code>parseUrl</code>. This applies to methods, functions, variables, and module names. The only exceptions are type names (<code>S</code>, <code>I</code>, <code>N8</code>, <code>Tree</code>) and modifiers (<code>+R</code>, <code>+V</code>, <code>+M</code>).</p>
+<h3>Capability gating</h3>
+<p>Methods that touch the filesystem (<code>Path.can_read</code>, <code>Path.can_write</code>) require <code>+IO</code>. Methods that use cryptographic randomness (<code>Crypto.random_bytes</code>, <code>Crypto.uuid</code>) require <code>+Crypto</code>. Pure computation methods (<code>S.to_upper</code>, <code>[B].to_hex</code>, <code>JSON.parse</code>) require no capabilities.</p>
+<h3>Compatibility with Qbix Platform</h3>
+<p>These methods are designed so that PHP and JS code transpiled from the Qbix Platform maps cleanly:</p>
+<table>
+<thead>
+<tr>
+<th>PHP / JS</th>
+<th>U</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Q_Utils::hashCode($s)</code></td>
+<td><code>s.hash_code()</code></td>
+</tr>
+<tr>
+<td><code>Q_Utils::randomHexString(16)</code></td>
+<td><code>Crypto.random_hex(16)</code></td>
+</tr>
+<tr>
+<td><code>Q_Utils::hexToBase64($h)</code></td>
+<td><code>Base.hex_to_base64(h)</code></td>
+</tr>
+<tr>
+<td><code>Q_Utils::signature($data, $secret)</code></td>
+<td><code>Crypto.signature(data, secret)</code></td>
+</tr>
+<tr>
+<td><code>Q_Utils::uuid()</code></td>
+<td><code>Crypto.uuid()</code></td>
+</tr>
+<tr>
+<td><code>$s-&gt;encodeHTML()</code> / <code>s.encodeHTML()</code></td>
+<td><code>s.encode_html()</code></td>
+</tr>
+<tr>
+<td><code>$s-&gt;parseUrl()</code> / <code>s.parseUrl()</code></td>
+<td><code>s.parse_url()</code></td>
+</tr>
+<tr>
+<td><code>$s-&gt;interpolate($fields)</code></td>
+<td><code>s.interpolate(fields)</code></td>
+</tr>
+<tr>
+<td><code>JSON.isValid(s)</code></td>
+<td><code>JSON.is_valid(s)</code></td>
+</tr>
+<tr>
+<td><code>Q_Utils::normalize($text)</code></td>
+<td><code>text.normalize()</code></td>
+</tr>
+<tr>
+<td><code>Q_Utils::splitId($id, 3)</code></td>
+<td><code>Path.split_id(id, 3)</code></td>
+</tr>
+<tr>
+<td><code>Q_Utils::toBase64($input)</code></td>
+<td><code>input.to_base64()</code> or <code>Base.to_base64(input)</code></td>
+</tr>
+<tr>
+<td><code>Q_Utils::cid($content)</code></td>
+<td><code>content.bytes().cid()</code></td>
+</tr>
+</tbody></table>
+
+</main>
+
+</body>
+</html>

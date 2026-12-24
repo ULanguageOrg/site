@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<!-- md-viewer-generated -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library — U Language</title>
+<link rel="stylesheet" href="assets/u.css">
+<style>
+html,body{overflow-x:hidden;max-width:100vw}
+*{box-sizing:border-box}
+.md-body{max-width:860px;margin:2rem auto;padding:0 1.5rem 4rem;color:#E8EAEF;font-family:system-ui,-apple-system,sans-serif;line-height:1.7}
+.md-body h1{font-size:2rem;margin:2rem 0 1rem;color:#fff}
+.md-body h2{font-size:1.5rem;margin:2.5rem 0 .6rem;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:.3rem}
+.md-body h3{font-size:1.15rem;margin:1.8rem 0 .4rem;color:#fff}
+.md-body p{margin:.7rem 0;color:rgba(232,234,239,.75);max-width:65ch}
+.md-body a{color:#5eead4;text-decoration:none}
+.md-body a:hover{color:#2dd4bf}
+.md-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;background:rgba(94,234,212,.08);padding:.12em .35em;border-radius:4px;color:#5eead4}
+.md-body pre{background:#111827;border:1px solid rgba(255,255,255,.1);border-radius:.5rem;padding:1.2rem;overflow-x:auto;margin:1rem 0}
+.md-body pre code{background:none;padding:0;color:rgba(232,234,239,.7);font-size:.82rem;line-height:1.6}
+.md-body table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.86rem;display:block;overflow-x:auto}
+.md-body th{text-align:left;padding:.5rem;border-bottom:1px solid rgba(255,255,255,.12);color:rgba(232,234,239,.6);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+.md-body td{padding:.5rem;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(232,234,239,.7);vertical-align:top}
+.md-body td:first-child{font-family:ui-monospace,monospace;font-size:.82em;color:#5eead4;white-space:nowrap}
+.md-body blockquote{border-left:3px solid rgba(94,234,212,.2);padding:.5rem 0 .5rem 1.2rem;margin:1rem 0;color:rgba(232,234,239,.6)}
+.md-body ul,.md-body ol{padding-left:1.5rem;margin:.5rem 0}
+.md-body li{margin:.3rem 0;color:rgba(232,234,239,.7)}
+.md-body strong{color:#E8EAEF}
+.md-body hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:2rem 0}
+@media(max-width:640px){
+  .md-body{padding:0 1rem 3rem}
+  .md-body pre{font-size:.75rem;padding:.8rem}
+}
+</style>
+</head>
+<body style="background:#0d1117">
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<main class="md-body">
+<h1>U Standard Library Reference</h1>
+<p>Every function in U belongs to a namespace. Bare function calls are not allowed except <code>print()</code>. To use a namespace, import it at the top of your file:</p>
+<pre><code>import Math
+import Tensor
+import Dataframe
+import NN
+import Autograd
+import IO
+</code></pre>
+<p>Built-in types (<code>I</code>, <code>N</code>, <code>S</code>, <code>B</code>, <code>Tree</code>, <code>[T]</code>, <code>{K:V}</code>) and <code>print()</code> require no import.</p>
+<hr>
+<h2>Math</h2>
+<p>Basic math functions. All operate on <code>N</code> (double) values.</p>
+<pre><code>import Math
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Math.sqrt(xx)</code></td>
+<td><code>N → N</code></td>
+<td>Square root</td>
+</tr>
+<tr>
+<td><code>Math.abs(xx)</code></td>
+<td><code>N → N</code></td>
+<td>Absolute value</td>
+</tr>
+<tr>
+<td><code>Math.floor(xx)</code></td>
+<td><code>N → I</code></td>
+<td>Floor</td>
+</tr>
+<tr>
+<td><code>Math.ceil(xx)</code></td>
+<td><code>N → I</code></td>
+<td>Ceiling</td>
+</tr>
+<tr>
+<td><code>Math.round(xx)</code></td>
+<td><code>N → I</code></td>
+<td>Round to nearest</td>
+</tr>
+<tr>
+<td><code>Math.sin(xx)</code></td>
+<td><code>N → N</code></td>
+<td>Sine</td>
+</tr>
+<tr>
+<td><code>Math.cos(xx)</code></td>
+<td><code>N → N</code></td>
+<td>Cosine</td>
+</tr>
+<tr>
+<td><code>Math.tan(xx)</code></td>
+<td><code>N → N</code></td>
+<td>Tangent</td>
+</tr>
+<tr>
+<td><code>Math.asin(xx)</code></td>
+<td><code>N → N</code></td>
+<td>Arc sine</td>
+</tr>
+<tr>
+<td><code>Math.acos(xx)</code></td>
+<td><code>N → N</code></td>
+<td>Arc cosine</td>
+</tr>
+<tr>
+<td><code>Math.atan(xx)</code></td>
+<td><code>N → N</code></td>
+<td>Arc tangent</td>
+</tr>
+<tr>
+<td><code>Math.atan2(yy, xx)</code></td>
+<td><code>(N, N) → N</code></td>
+<td>Two-argument arc tangent</td>
+</tr>
+<tr>
+<td><code>Math.exp(xx)</code></td>
+<td><code>N → N</code></td>
+<td>e^x</td>
+</tr>
+<tr>
+<td><code>Math.ln(xx)</code></td>
+<td><code>N → N</code></td>
+<td>Natural log</td>
+</tr>
+<tr>
+<td><code>Math.log2(xx)</code></td>
+<td><code>N → N</code></td>
+<td>Base-2 log</td>
+</tr>
+<tr>
+<td><code>Math.log10(xx)</code></td>
+<td><code>N → N</code></td>
+<td>Base-10 log</td>
+</tr>
+<tr>
+<td><code>Math.pow(base, exp)</code></td>
+<td><code>(N, N) → N</code></td>
+<td>Power</td>
+</tr>
+<tr>
+<td><code>Math.min(aa, bb)</code></td>
+<td><code>(N, N) → N</code></td>
+<td>Minimum</td>
+</tr>
+<tr>
+<td><code>Math.max(aa, bb)</code></td>
+<td><code>(N, N) → N</code></td>
+<td>Maximum</td>
+</tr>
+<tr>
+<td><code>Math.clamp(xx, lo, hi)</code></td>
+<td><code>(N, N, N) → N</code></td>
+<td>Clamp to range</td>
+</tr>
+<tr>
+<td><code>Math.PI</code></td>
+<td><code>N</code></td>
+<td>3.14159...</td>
+</tr>
+<tr>
+<td><code>Math.E</code></td>
+<td><code>N</code></td>
+<td>2.71828...</td>
+</tr>
+<tr>
+<td><code>Math.INF</code></td>
+<td><code>N</code></td>
+<td>Infinity</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>System</h2>
+<p>System I/O and process control. <code>print()</code> is the only bare function — everything else is namespaced.</p>
+<pre><code>import System
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>print(xx)</code></td>
+<td><code>Tree → none</code></td>
+<td>Print any value (bare — no import needed)</td>
+</tr>
+<tr>
+<td><code>System.log(msg)</code></td>
+<td><code>S → none</code></td>
+<td>Log to stderr</td>
+</tr>
+<tr>
+<td><code>System.warn(msg)</code></td>
+<td><code>S → none</code></td>
+<td>Warning to stderr</td>
+</tr>
+<tr>
+<td><code>System.error(msg)</code></td>
+<td><code>S → none</code></td>
+<td>Error to stderr</td>
+</tr>
+<tr>
+<td><code>System.exit(code)</code></td>
+<td><code>I → none</code></td>
+<td>Exit process</td>
+</tr>
+<tr>
+<td><code>System.args()</code></td>
+<td><code>→ [S]</code></td>
+<td>Command-line arguments</td>
+</tr>
+<tr>
+<td><code>System.env(key)</code></td>
+<td><code>S → S +N</code></td>
+<td>Environment variable</td>
+</tr>
+<tr>
+<td><code>System.time()</code></td>
+<td><code>→ N</code></td>
+<td>Current time (seconds since epoch)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Tensor</h2>
+<p>N-dimensional array operations. The core numeric type for ML and scientific computing.</p>
+<pre><code>import Tensor
+</code></pre>
+<h3>Construction</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Tensor.zeros(shape)</code></td>
+<td><code>[I] → Tensor</code></td>
+<td>All zeros</td>
+</tr>
+<tr>
+<td><code>Tensor.ones(shape)</code></td>
+<td><code>[I] → Tensor</code></td>
+<td>All ones</td>
+</tr>
+<tr>
+<td><code>Tensor.full(shape, val)</code></td>
+<td><code>([I], N) → Tensor</code></td>
+<td>Fill with value</td>
+</tr>
+<tr>
+<td><code>Tensor.eye(nn)</code></td>
+<td><code>I → Tensor</code></td>
+<td>Identity matrix</td>
+</tr>
+<tr>
+<td><code>Tensor.from_data(data, shape)</code></td>
+<td><code>([R], [I]) → Tensor</code></td>
+<td>From flat array</td>
+</tr>
+<tr>
+<td><code>Tensor.arange(start, stop, step)</code></td>
+<td><code>(N, N, N) → Tensor</code></td>
+<td>Range</td>
+</tr>
+<tr>
+<td><code>Tensor.linspace(start, stop, count)</code></td>
+<td><code>(N, N, I) → Tensor</code></td>
+<td>Evenly spaced</td>
+</tr>
+<tr>
+<td><code>Tensor.rand(shape)</code></td>
+<td><code>[I] → Tensor</code></td>
+<td>Uniform random [0,1)</td>
+</tr>
+<tr>
+<td><code>Tensor.randn(shape)</code></td>
+<td><code>[I] → Tensor</code></td>
+<td>Normal random (mean=0, std=1)</td>
+</tr>
+<tr>
+<td><code>Tensor.xavier_uniform(shape)</code></td>
+<td><code>[I] → Tensor</code></td>
+<td>Xavier/Glorot init</td>
+</tr>
+<tr>
+<td><code>Tensor.he_normal(shape)</code></td>
+<td><code>[I] → Tensor</code></td>
+<td>He/Kaiming init</td>
+</tr>
+</tbody></table>
+<h3>Element-Wise Ops</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Tensor.add(aa, bb)</code></td>
+<td><code>(Tensor, Tensor) → Tensor</code></td>
+<td>a + b</td>
+</tr>
+<tr>
+<td><code>Tensor.sub(aa, bb)</code></td>
+<td><code>(Tensor, Tensor) → Tensor</code></td>
+<td>a - b</td>
+</tr>
+<tr>
+<td><code>Tensor.mul(aa, bb)</code></td>
+<td><code>(Tensor, Tensor) → Tensor</code></td>
+<td>a * b</td>
+</tr>
+<tr>
+<td><code>Tensor.div(aa, bb)</code></td>
+<td><code>(Tensor, Tensor) → Tensor</code></td>
+<td>a / b</td>
+</tr>
+<tr>
+<td><code>Tensor.scale(tt, ss)</code></td>
+<td><code>(Tensor, N) → Tensor</code></td>
+<td>t * scalar</td>
+</tr>
+<tr>
+<td><code>Tensor.neg(tt)</code></td>
+<td><code>Tensor → Tensor</code></td>
+<td>-t</td>
+</tr>
+<tr>
+<td><code>Tensor.abs(tt)</code></td>
+<td><code>Tensor → Tensor</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Tensor.sqrt(tt)</code></td>
+<td><code>Tensor → Tensor</code></td>
+<td>√t</td>
+</tr>
+<tr>
+<td><code>Tensor.clamp(tt, lo, hi)</code></td>
+<td><code>(Tensor, N, N) → Tensor</code></td>
+<td>Clip to range</td>
+</tr>
+<tr>
+<td><code>Tensor.where(cond, aa, bb)</code></td>
+<td><code>(Tensor, Tensor, Tensor) → Tensor</code></td>
+<td>Conditional select</td>
+</tr>
+</tbody></table>
+<h3>Reductions</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Tensor.sum(tt)</code></td>
+<td><code>Tensor → N</code></td>
+<td>Sum all elements</td>
+</tr>
+<tr>
+<td><code>Tensor.mean(tt)</code></td>
+<td><code>Tensor → N</code></td>
+<td>Mean</td>
+</tr>
+<tr>
+<td><code>Tensor.max(tt)</code></td>
+<td><code>Tensor → N</code></td>
+<td>Maximum</td>
+</tr>
+<tr>
+<td><code>Tensor.min(tt)</code></td>
+<td><code>Tensor → N</code></td>
+<td>Minimum</td>
+</tr>
+<tr>
+<td><code>Tensor.argmax(tt)</code></td>
+<td><code>Tensor → I</code></td>
+<td>Index of maximum</td>
+</tr>
+<tr>
+<td><code>Tensor.argmin(tt)</code></td>
+<td><code>Tensor → I</code></td>
+<td>Index of minimum</td>
+</tr>
+<tr>
+<td><code>Tensor.norm(tt)</code></td>
+<td><code>Tensor → N</code></td>
+<td>L2 norm</td>
+</tr>
+<tr>
+<td><code>Tensor.dot(aa, bb)</code></td>
+<td><code>(Tensor, Tensor) → N</code></td>
+<td>Dot product</td>
+</tr>
+</tbody></table>
+<h3>Linear Algebra</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Tensor.matmul(aa, bb)</code></td>
+<td><code>(Tensor, Tensor) → Tensor</code></td>
+<td>Matrix multiply</td>
+</tr>
+<tr>
+<td><code>Tensor.transpose(tt)</code></td>
+<td><code>Tensor → Tensor</code></td>
+<td>Transpose</td>
+</tr>
+<tr>
+<td><code>Tensor.reshape(tt, shape)</code></td>
+<td><code>(Tensor, [I]) → Tensor</code></td>
+<td>Zero-copy reshape</td>
+</tr>
+<tr>
+<td><code>Tensor.cat(aa, bb)</code></td>
+<td><code>(Tensor, Tensor) → Tensor</code></td>
+<td>Concatenate</td>
+</tr>
+<tr>
+<td><code>Tensor.stack(tensors, count)</code></td>
+<td><code>([Tensor], I) → Tensor</code></td>
+<td>Stack 1D → 2D</td>
+</tr>
+</tbody></table>
+<h3>Activations</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Tensor.relu(tt)</code></td>
+<td><code>Tensor → Tensor</code></td>
+<td>max(0, x)</td>
+</tr>
+<tr>
+<td><code>Tensor.sigmoid(tt)</code></td>
+<td><code>Tensor → Tensor</code></td>
+<td>1 / (1 + e^-x)</td>
+</tr>
+<tr>
+<td><code>Tensor.tanh(tt)</code></td>
+<td><code>Tensor → Tensor</code></td>
+<td>Hyperbolic tangent</td>
+</tr>
+<tr>
+<td><code>Tensor.softmax(tt)</code></td>
+<td><code>Tensor → Tensor</code></td>
+<td>Softmax (last dim)</td>
+</tr>
+<tr>
+<td><code>Tensor.gelu(tt)</code></td>
+<td><code>Tensor → Tensor</code></td>
+<td>GELU (tanh approx)</td>
+</tr>
+<tr>
+<td><code>Tensor.swish(tt)</code></td>
+<td><code>Tensor → Tensor</code></td>
+<td>x · sigmoid(x)</td>
+</tr>
+<tr>
+<td><code>Tensor.silu(tt)</code></td>
+<td><code>Tensor → Tensor</code></td>
+<td>Same as swish</td>
+</tr>
+<tr>
+<td><code>Tensor.leaky_relu(tt, alpha)</code></td>
+<td><code>(Tensor, N) → Tensor</code></td>
+<td>max(αx, x)</td>
+</tr>
+<tr>
+<td><code>Tensor.elu(tt, alpha)</code></td>
+<td><code>(Tensor, N) → Tensor</code></td>
+<td>ELU</td>
+</tr>
+<tr>
+<td><code>Tensor.relu6(tt)</code></td>
+<td><code>Tensor → Tensor</code></td>
+<td>clamp(relu(x), 0, 6)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>NN</h2>
+<p>Neural network layers and operations.</p>
+<pre><code>import NN
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>NN.linear(input, weight, bias)</code></td>
+<td><code>(Tensor, Tensor, Tensor +N) → Tensor</code></td>
+<td>Dense layer: input @ W^T + b</td>
+</tr>
+<tr>
+<td><code>NN.conv2d(input, kernel, stride, padding)</code></td>
+<td><code>(Tensor, Tensor, I, I) → Tensor</code></td>
+<td>2D convolution</td>
+</tr>
+<tr>
+<td><code>NN.maxpool2d(input, size, stride)</code></td>
+<td><code>(Tensor, I, I) → Tensor</code></td>
+<td>2D max pooling</td>
+</tr>
+<tr>
+<td><code>NN.layer_norm(tt, gamma, beta, eps)</code></td>
+<td><code>(Tensor, Tensor, Tensor, N) → Tensor</code></td>
+<td>Layer normalization</td>
+</tr>
+<tr>
+<td><code>NN.rms_norm(tt, weight, eps)</code></td>
+<td><code>(Tensor, Tensor, N) → Tensor</code></td>
+<td>RMS normalization (Llama-style)</td>
+</tr>
+<tr>
+<td><code>NN.batch_norm(tt, g, b, mean, var, eps, training)</code></td>
+<td><code>(...) → Tensor</code></td>
+<td>Batch normalization</td>
+</tr>
+<tr>
+<td><code>NN.dropout(tt, rate, training)</code></td>
+<td><code>(Tensor, N, B) → Tensor</code></td>
+<td>Dropout</td>
+</tr>
+<tr>
+<td><code>NN.embedding(table, indices)</code></td>
+<td><code>(Tensor, [I]) → Tensor</code></td>
+<td>Embedding lookup</td>
+</tr>
+<tr>
+<td><code>NN.attention(qq, kk, vv, heads, mask)</code></td>
+<td><code>(Tensor, Tensor, Tensor, I, Tensor +N) → Tensor</code></td>
+<td>Multi-head attention</td>
+</tr>
+<tr>
+<td><code>NN.rope(qq, kk, head_dim)</code></td>
+<td><code>(Tensor, Tensor, I) → none</code></td>
+<td>Rotary position embedding (in-place)</td>
+</tr>
+<tr>
+<td><code>NN.causal_mask(seq_len)</code></td>
+<td><code>I → Tensor</code></td>
+<td>Upper-triangle mask (-∞)</td>
+</tr>
+</tbody></table>
+<h3>Optimizers</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>NN.sgd_step(params, grads, lr)</code></td>
+<td><code>([Tensor], [Tensor], N) → none</code></td>
+<td>SGD: w -= lr * grad</td>
+</tr>
+<tr>
+<td><code>NN.adam_step(params, grads, mm, vv, lr, beta1, beta2, eps, step)</code></td>
+<td><code>(...) → none</code></td>
+<td>Adam optimizer</td>
+</tr>
+</tbody></table>
+<h3>Loss Functions</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>NN.mse_loss(pred, target)</code></td>
+<td><code>(Tensor, Tensor) → N</code></td>
+<td>Mean squared error</td>
+</tr>
+<tr>
+<td><code>NN.cross_entropy(logits, labels, batch)</code></td>
+<td><code>(Tensor, [I], I) → N</code></td>
+<td>Cross-entropy loss</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Autograd</h2>
+<p>Automatic differentiation via tape-based recording.</p>
+<pre><code>import Autograd
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Autograd.begin()</code></td>
+<td><code>→ none</code></td>
+<td>Start recording operations</td>
+</tr>
+<tr>
+<td><code>Autograd.end()</code></td>
+<td><code>→ none</code></td>
+<td>Stop recording</td>
+</tr>
+<tr>
+<td><code>Autograd.leaf(tt)</code></td>
+<td><code>Tensor → none</code></td>
+<td>Mark tensor as trainable parameter</td>
+</tr>
+<tr>
+<td><code>Autograd.backward(tape, loss_grad)</code></td>
+<td><code>(Tape, Tensor +N) → none</code></td>
+<td>Compute all gradients</td>
+</tr>
+<tr>
+<td><code>Autograd.grad(tape, tt)</code></td>
+<td><code>(Tape, Tensor) → Tensor +N</code></td>
+<td>Get gradient for a tensor</td>
+</tr>
+</tbody></table>
+<p>Supported gradient operations: <code>add</code>, <code>mul</code>, <code>matmul</code>, <code>relu</code>, <code>scale</code>.</p>
+<hr>
+<h2>Dataframe</h2>
+<p>Columnar data operations for tabular data.</p>
+<pre><code>import Dataframe
+</code></pre>
+<h3>Construction</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Dataframe.from_csv(path)</code></td>
+<td><code>S → Dataframe +A</code></td>
+<td>Load CSV (async)</td>
+</tr>
+<tr>
+<td><code>Dataframe.from_csv_string(csv)</code></td>
+<td><code>S → Dataframe</code></td>
+<td>Parse CSV string</td>
+</tr>
+<tr>
+<td><code>Dataframe.from_json(rows)</code></td>
+<td><code>[Tree] → Dataframe</code></td>
+<td>From JSON array</td>
+</tr>
+<tr>
+<td><code>Dataframe.from_columns(cols)</code></td>
+<td><code>{S: [Tree]} → Dataframe</code></td>
+<td>From column map</td>
+</tr>
+</tbody></table>
+<h3>Selection &amp; Filtering</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>df.select(cols)</code></td>
+<td><code>[S] → Dataframe</code></td>
+<td>Keep columns</td>
+</tr>
+<tr>
+<td><code>df.drop(col)</code></td>
+<td><code>S → Dataframe</code></td>
+<td>Remove column</td>
+</tr>
+<tr>
+<td><code>df.head(nn)</code></td>
+<td><code>I → Dataframe</code></td>
+<td>First n rows</td>
+</tr>
+<tr>
+<td><code>df.sort(col, desc)</code></td>
+<td><code>(S, B) → Dataframe</code></td>
+<td>Sort by column</td>
+</tr>
+<tr>
+<td><code>df.filter_mask(mask)</code></td>
+<td><code>Column → Dataframe</code></td>
+<td>Keep rows where mask=true</td>
+</tr>
+<tr>
+<td><code>df.unique(col)</code></td>
+<td><code>S → Dataframe</code></td>
+<td>Deduplicate by column</td>
+</tr>
+<tr>
+<td><code>df.sample(nn)</code></td>
+<td><code>I → Dataframe</code></td>
+<td>Random sample</td>
+</tr>
+</tbody></table>
+<h3>Aggregation</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>df.get_column(name)</code></td>
+<td><code>S → Column</code></td>
+<td>Get column by name</td>
+</tr>
+<tr>
+<td><code>df.count()</code></td>
+<td><code>→ I</code></td>
+<td>Row count</td>
+</tr>
+<tr>
+<td><code>df.groupby_agg(group, agg, func)</code></td>
+<td><code>(S, S, S) → Dataframe</code></td>
+<td>GroupBy + aggregate (&quot;sum&quot;/&quot;mean&quot;/&quot;count&quot;/&quot;min&quot;/&quot;max&quot;)</td>
+</tr>
+<tr>
+<td><code>df.with_column(name, col)</code></td>
+<td><code>(S, Column) → Dataframe</code></td>
+<td>Add/replace column</td>
+</tr>
+<tr>
+<td><code>df.join(other, on, how)</code></td>
+<td><code>(Dataframe, S, S) → Dataframe</code></td>
+<td>Join (&quot;inner&quot;/&quot;left&quot;/&quot;right&quot;)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Column</h2>
+<p>Typed array operations on individual columns.</p>
+<pre><code>import Column
+</code></pre>
+<h3>Aggregation</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>col.sum_I()</code></td>
+<td><code>→ I</code></td>
+<td>Sum (integer column)</td>
+</tr>
+<tr>
+<td><code>col.sum_R()</code></td>
+<td><code>→ N</code></td>
+<td>Sum (float column)</td>
+</tr>
+<tr>
+<td><code>col.mean()</code></td>
+<td><code>→ N</code></td>
+<td>Mean</td>
+</tr>
+<tr>
+<td><code>col.min_I()</code> / <code>col.max_I()</code></td>
+<td><code>→ I</code></td>
+<td>Min/max (integer)</td>
+</tr>
+<tr>
+<td><code>col.min_R()</code> / <code>col.max_R()</code></td>
+<td><code>→ N</code></td>
+<td>Min/max (float)</td>
+</tr>
+</tbody></table>
+<h3>Comparison (returns boolean Column)</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>col.gt_I(val)</code></td>
+<td><code>I → Column</code></td>
+<td>Greater than</td>
+</tr>
+<tr>
+<td><code>col.lt_I(val)</code></td>
+<td><code>I → Column</code></td>
+<td>Less than</td>
+</tr>
+<tr>
+<td><code>col.eq_I(val)</code></td>
+<td><code>I → Column</code></td>
+<td>Equal to</td>
+</tr>
+</tbody></table>
+<h3>String Operations</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>col.str_len()</code></td>
+<td><code>→ Column[I]</code></td>
+<td>String lengths</td>
+</tr>
+<tr>
+<td><code>col.str_upper()</code></td>
+<td><code>→ Column[S]</code></td>
+<td>Uppercase</td>
+</tr>
+<tr>
+<td><code>col.str_lower()</code></td>
+<td><code>→ Column[S]</code></td>
+<td>Lowercase</td>
+</tr>
+<tr>
+<td><code>col.str_contains(pat)</code></td>
+<td><code>S → Column[B]</code></td>
+<td>Contains substring</td>
+</tr>
+</tbody></table>
+<h3>Conversion</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>col.to_tensor()</code></td>
+<td><code>→ Tensor</code></td>
+<td>Column → Tensor</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Safetensors</h2>
+<p>Load model weights from HuggingFace safetensors format.</p>
+<pre><code>import Safetensors
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Safetensors.load(path)</code></td>
+<td><code>S → SafetensorFile +A</code></td>
+<td>Load from file</td>
+</tr>
+<tr>
+<td><code>Safetensors.parse(buffer)</code></td>
+<td><code>[Q8] → SafetensorFile</code></td>
+<td>Parse from bytes</td>
+</tr>
+<tr>
+<td><code>Safetensors.get(file, name)</code></td>
+<td><code>(SafetensorFile, S) → Tensor +N</code></td>
+<td>Get tensor by name</td>
+</tr>
+<tr>
+<td><code>Safetensors.info(file)</code></td>
+<td><code>SafetensorFile → S</code></td>
+<td>List all tensors</td>
+</tr>
+</tbody></table>
+<p>Supported dtypes: F16, BF16, F32, F64.</p>
+<hr>
+<h2>Tokenizer</h2>
+<p>Text tokenization for NLP models.</p>
+<pre><code>import Tokenizer
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Tokenizer.load(vocab)</code></td>
+<td><code>S → Tokenizer</code></td>
+<td>Load from vocab text</td>
+</tr>
+<tr>
+<td><code>Tokenizer.encode(tok, text)</code></td>
+<td><code>(Tokenizer, S) → [I]</code></td>
+<td>Text → token IDs</td>
+</tr>
+<tr>
+<td><code>Tokenizer.decode(tok, ids)</code></td>
+<td><code>(Tokenizer, [I]) → S</code></td>
+<td>Token IDs → text</td>
+</tr>
+<tr>
+<td><code>Tokenizer.encode_bytes(text)</code></td>
+<td><code>S → [I]</code></td>
+<td>Byte-level tokenization</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>KVCache</h2>
+<p>Key-value cache for autoregressive transformer generation.</p>
+<pre><code>import KVCache
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>KVCache.new(layers, max_seq, d_model)</code></td>
+<td><code>(I, I, I) → KVCache</code></td>
+<td>Allocate cache</td>
+</tr>
+<tr>
+<td><code>KVCache.append(kv, layer, kk, vv)</code></td>
+<td><code>(KVCache, I, Tensor, Tensor) → none</code></td>
+<td>Cache one token&#39;s K,V</td>
+</tr>
+<tr>
+<td><code>KVCache.get_k(kv, layer)</code></td>
+<td><code>(KVCache, I) → Tensor</code></td>
+<td>Get cached keys</td>
+</tr>
+<tr>
+<td><code>KVCache.get_v(kv, layer)</code></td>
+<td><code>(KVCache, I) → Tensor</code></td>
+<td>Get cached values</td>
+</tr>
+<tr>
+<td><code>KVCache.advance(kv)</code></td>
+<td><code>KVCache → none</code></td>
+<td>Increment position</td>
+</tr>
+<tr>
+<td><code>KVCache.reset(kv)</code></td>
+<td><code>KVCache → none</code></td>
+<td>Clear cache</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>IO</h2>
+<p>File and network I/O (async by default).</p>
+<pre><code>import IO
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>IO.read(path)</code></td>
+<td><code>S → S +A</code></td>
+<td>Read file to string</td>
+</tr>
+<tr>
+<td><code>IO.write(path, data)</code></td>
+<td><code>(S, S) → none +A</code></td>
+<td>Write string to file</td>
+</tr>
+<tr>
+<td><code>IO.read_bytes(path)</code></td>
+<td><code>S → [Q8] +A</code></td>
+<td>Read file to bytes</td>
+</tr>
+<tr>
+<td><code>IO.write_bytes(path, data)</code></td>
+<td><code>(S, [Q8]) → none +A</code></td>
+<td>Write bytes to file</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Template Tags (no import needed)</h2>
+<p>Template tags are built-in and produce format-safe typed strings:</p>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Type</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>HTML\</code>...``</td>
+<td><code>Formats.HTML</code></td>
+<td><code>HTML\</code><p>{{name}}</p>``</td>
+</tr>
+<tr>
+<td><code>SQL\</code>...``</td>
+<td><code>Formats.SQL</code></td>
+<td><code>SQL\</code>SELECT * FROM {{table}}``</td>
+</tr>
+<tr>
+<td><code>CSS\</code>...``</td>
+<td><code>Formats.CSS</code></td>
+<td><code>CSS\</code>color: {{color}}``</td>
+</tr>
+<tr>
+<td><code>JSON\</code>...``</td>
+<td><code>Formats.JSON</code></td>
+<td><code>JSON\</code>{&quot;key&quot;: {{val}}}``</td>
+</tr>
+<tr>
+<td><code>Regex\</code>...``</td>
+<td><code>Formats.Regex</code></td>
+<td><code>Regex\</code>[a-z]+``</td>
+</tr>
+<tr>
+<td><code>Dataframe\</code>...``</td>
+<td><code>Formats.Dataframe</code></td>
+<td><code>Dataframe\</code>select {{cols}} from {{df}}``</td>
+</tr>
+<tr>
+<td><code>Shell\</code>...``</td>
+<td><code>Formats.Shell</code></td>
+<td><code>Shell\</code>ls {{dir}}``</td>
+</tr>
+<tr>
+<td><code>URL\</code>...``</td>
+<td><code>Formats.URL</code></td>
+<td><code>URL\</code>/api/{{resource}}``</td>
+</tr>
+<tr>
+<td><code>Markdown\</code>...``</td>
+<td><code>Formats.Markdown</code></td>
+<td><code>Markdown\</code># {{title}}``</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Modifiers (no import needed)</h2>
+<table>
+<thead>
+<tr>
+<th>Modifier</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>+M</code></td>
+<td>Mutable</td>
+<td><code>count: I +M = 0</code></td>
+</tr>
+<tr>
+<td><code>+N</code></td>
+<td>Nullable</td>
+<td><code>name: S +N = none</code></td>
+</tr>
+<tr>
+<td><code>+R</code></td>
+<td>Heap (refcounted)</td>
+<td><code>data: [I] +R</code></td>
+</tr>
+<tr>
+<td><code>+A</code></td>
+<td>Async</td>
+<td><code>f fetch(url: S) -&gt; S +A</code></td>
+</tr>
+<tr>
+<td><code>+V</code></td>
+<td>Vectorized / GPU</td>
+<td><code>Tensor.add(aa, bb) +V</code></td>
+</tr>
+<tr>
+<td><code>+W</code></td>
+<td>Lazy (streaming)</td>
+<td><code>df.filter(pred) +W</code></td>
+</tr>
+<tr>
+<td><code>+R(GPU)</code></td>
+<td>GPU-resident memory</td>
+<td><code>weights +R(GPU)</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>GGUF</h2>
+<p>Load models from llama.cpp GGUF format.</p>
+<pre><code>import GGUF
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GGUF.parse(buffer)</code></td>
+<td><code>[Q8] → GGUFFile</code></td>
+<td>Parse GGUF from bytes</td>
+</tr>
+<tr>
+<td><code>GGUF.get(file, name)</code></td>
+<td><code>(GGUFFile, S) → Tensor +N</code></td>
+<td>Get tensor (auto-dequantizes Q4_0/Q8_0/F16/BF16/F32)</td>
+</tr>
+<tr>
+<td><code>GGUF.get_u32(file, key)</code></td>
+<td><code>(GGUFFile, S) → I</code></td>
+<td>Get metadata integer</td>
+</tr>
+<tr>
+<td><code>GGUF.get_f32(file, key)</code></td>
+<td><code>(GGUFFile, S) → N</code></td>
+<td>Get metadata float</td>
+</tr>
+<tr>
+<td><code>GGUF.get_str(file, key)</code></td>
+<td><code>(GGUFFile, S) → S</code></td>
+<td>Get metadata string</td>
+</tr>
+<tr>
+<td><code>GGUF.info(file)</code></td>
+<td><code>GGUFFile → S</code></td>
+<td>List all tensors and metadata</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>BitNet</h2>
+<p>Ternary (1.58-bit) weight quantization and matmul.</p>
+<pre><code>import BitNet
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BitNet.quantize(weight)</code></td>
+<td><code>Tensor → BitNetWeight</code></td>
+<td>Float → 2-bit ternary (-1, 0, +1)</td>
+</tr>
+<tr>
+<td><code>BitNet.matmul(input, weight)</code></td>
+<td><code>(Tensor, BitNetWeight) → Tensor</code></td>
+<td>Add/sub only — no float multiply</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>LoRA</h2>
+<p>Low-Rank Adaptation for model customization without retraining.</p>
+<pre><code>import LoRA
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>LoRA.load(file, layers, rank, alpha)</code></td>
+<td><code>(SafetensorFile, I, I, N) → LoRAAdapter</code></td>
+<td>Load adapter from safetensors</td>
+</tr>
+<tr>
+<td><code>LoRA.linear(input, weight, bias, aa, bb, scale)</code></td>
+<td><code>(...) → Tensor</code></td>
+<td>Linear + LoRA: W + A×B×scale</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Steering</h2>
+<p>Activation steering for behavior control.</p>
+<pre><code>import Steering
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Steering.load(file, name, strength, layer)</code></td>
+<td><code>(...) → SteeringConfig</code></td>
+<td>Load vector from safetensors</td>
+</tr>
+<tr>
+<td><code>Steering.apply(hidden, config, current_layer)</code></td>
+<td><code>(Tensor, SteeringConfig, I) → none</code></td>
+<td>Add direction to activations</td>
+</tr>
+<tr>
+<td><code>Steering.compute(positive, negative)</code></td>
+<td><code>([Tensor], [Tensor]) → Tensor</code></td>
+<td>Compute from contrastive pairs</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>SessionPool</h2>
+<p>Multi-user inference with fork() and CoW memory sharing.</p>
+<pre><code>import SessionPool
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Signature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SessionPool.new(model, tokenizer, max, seq_len)</code></td>
+<td><code>(...) → SessionPool</code></td>
+<td>Create pool</td>
+</tr>
+<tr>
+<td><code>SessionPool.warmup(pool, prompt)</code></td>
+<td><code>(SessionPool, S) → none</code></td>
+<td>Pre-compute system prompt KV</td>
+</tr>
+<tr>
+<td><code>SessionPool.save_warmup(pool, path)</code></td>
+<td><code>(SessionPool, S) → none</code></td>
+<td>Save to ZFS</td>
+</tr>
+<tr>
+<td><code>SessionPool.load_warmup(pool, path)</code></td>
+<td><code>(SessionPool, S) → none</code></td>
+<td>Load from ZFS</td>
+</tr>
+<tr>
+<td><code>SessionPool.handle(pool, message, fd)</code></td>
+<td><code>(SessionPool, S, I) → I</code></td>
+<td>fork() and handle request</td>
+</tr>
+<tr>
+<td><code>SessionPool.reap(pool)</code></td>
+<td><code>SessionPool → none</code></td>
+<td>Clean up finished sessions</td>
+</tr>
+</tbody></table>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U WebServer — 104K req/s from a 32KB binary</title>
+<meta name="description" content="A native web server compiled from U. Epoll, keep-alive, TLS, response cache, Merkle-tree invalidation, WebSocket, rooms — in 32 kilobytes.">
+<meta name="author" content="Greg Magarshak">
+<meta property="og:type" content="article">
+<meta property="og:title" content="U WebServer — 104K req/s from a 32KB binary">
+<meta property="og:description" content="Faster than nginx for cached content. 35x faster than nginx+php-fpm for dynamic handlers. Zero dependencies.">
+<meta property="og:image" content="assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="U WebServer">
+<meta name="twitter:description" content="104K req/s from a 32KB binary.">
+<meta name="twitter:image" content="assets/og-card.png">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+.perf-table{width:100%;border-collapse:collapse;font-size:.9rem;margin:16px 0}
+.perf-table th,.perf-table td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--border,#e5e7eb)}
+.perf-table th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.perf-table td:nth-child(n+2){font-variant-numeric:tabular-nums}
+.hl{font-weight:600;color:#2E7D53}
+.cmd{background:var(--bg-code,#f0f0f5);padding:12px 16px;border-radius:6px;font-family:var(--mono);font-size:.85rem;overflow-x:auto;margin:12px 0}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html" class="active">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<section class="sec-tight">
+  <div class="wrap">
+    <p class="eyebrow">32KB binary</p>
+    <h1 style="font-size:clamp(2rem,4vw,2.9rem)">⚡ U WebServer</h1>
+    <p style="max-width:66ch;color:var(--muted)">A native web server compiled from U. Epoll event loop, HTTP/1.1 keep-alive, TLS, in-memory response cache, sendfile, Merkle-tree component invalidation, WebSocket with Socket.IO, and rooms — all from a single 32KB binary. The compiled binary is self-contained; PHP transpilation on first request requires gcc on the host.</p>
+    <p style="max-width:66ch;color:var(--muted)">Inspired by the <a href="https://github.com/Qbix/webserver">Qbix PHP Server</a>, which proved that an in-process cache can beat nginx on keep-alive. U takes the same architecture and removes every remaining bottleneck.</p>
+    <div class="btn-row">
+      <a class="btn btn-pos" href="https://github.com/ULanguageOrg/webserver">GitHub repo</a>
+      <a class="btn btn-ghost" href="https://github.com/ULanguageOrg/webserver#-quick-start">Quick start</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec-tight">
+<div class="wrap prose">
+
+<h2>Measured performance</h2>
+
+<p>Single-threaded, single binary, Ubuntu 24.04. All numbers from actual benchmarks.</p>
+
+<table class="perf-table">
+<thead><tr><th>Test</th><th>Connections</th><th>Req/s</th><th>Latency</th><th>Failures</th></tr></thead>
+<tbody>
+<tr><td>Sequential (no keep-alive)</td><td>1</td><td class="hl">21,090</td><td>0.05ms</td><td>0</td></tr>
+<tr><td>Keep-alive</td><td>100</td><td class="hl">103,547</td><td>0.010ms</td><td>0</td></tr>
+<tr><td>Keep-alive (warm cache)</td><td>100</td><td class="hl">104,576</td><td>0.010ms</td><td>0</td></tr>
+<tr><td>900 concurrent</td><td>900</td><td class="hl">85,687</td><td>0.012ms</td><td>0</td></tr>
+</tbody>
+</table>
+
+<p>290,000 requests. Zero failures. 100% cache hit rate. Memory stable at 18MB.</p>
+
+<h2>vs nginx, PHP, and the Qbix Server</h2>
+
+<table class="perf-table">
+<thead><tr><th></th><th>nginx (1 worker)</th><th>Qbix PHP Server</th><th>U WebServer</th></tr></thead>
+<tbody>
+<tr><td>Keep-alive req/s</td><td>80K–120K</td><td>36,300</td><td class="hl">104,000</td></tr>
+<tr><td>Handler / PHP req/s</td><td>3K (via fpm)</td><td>8K (fork)</td><td class="hl">104,000</td></tr>
+<tr><td>Memory</td><td>2MB + workers</td><td>30MB + forks</td><td class="hl">18MB total</td></tr>
+<tr><td>Per-request cost</td><td>FastCGI roundtrip</td><td>fork (~500μs)</td><td class="hl">function call (~100ns)</td></tr>
+<tr><td>Binary</td><td>1.3MB</td><td>280KB PHAR</td><td class="hl">32KB</td></tr>
+</tbody>
+</table>
+
+<h2>How it works</h2>
+
+<p>Drop <code>.u</code> files in a folder. They handle that URL path. No routing config, no middleware chain.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">web/api/echo.u</span></div>
+<pre data-lang="u">f handle(req: Request) -> Response
+    msg = req.query.get("msg") ?? ""
+    msg.len == 0 ? r => Response.json({ "error": "missing msg" })
+    r => Response.json({ "echo": msg, "server": "U WebServer" })</pre></div>
+
+<p>The <code>??</code> is U's null-coalescing operator. <code>get()</code> returns <code>+N</code> (nullable) — a missing key is just <code>none</code>, not an exception. The <code>x</code> operator is reserved for actual errors (I/O failures, parse errors).</p>
+
+<h2>PHP transpilation on demand</h2>
+
+<p>The U webserver can serve existing PHP applications without rewriting them. The <code>php2u</code> transpiler (1,799 lines of Python) converts PHP source to U source at request time. Drop a <code>.php</code> file in the handler directory alongside <code>.u</code> files — the server transpiles it on first request, caches the result, and serves it from compiled U on subsequent requests.</p>
+
+<h3>What the transpiler handles</h3>
+
+<p>The transpiler has a full PHP tokeniser and parser. It maps PHP's type system to U's (<code>int</code>→<code>I</code>, <code>string</code>→<code>S</code>, <code>bool</code>→<code>L</code>, <code>float</code>→<code>R</code>, <code>?T</code>→<code>T +N</code>, <code>array</code>→<code>[R]</code>, <code>mixed</code>→<code>Tree</code>), converts control flow (foreach, match, try/catch, null coalescing), rewrites class hierarchies to U's <code>d</code> structs, and handles string interpolation, namespaces, and Qbix conventions.</p>
+
+<h3>The compatibility layer</h3>
+
+<p>Transpiled PHP code runs against four stdlib modules that reproduce PHP's runtime semantics:</p>
+
+<table class="perf-table">
+<thead><tr><th>Module</th><th>Lines</th><th>What it provides</th></tr></thead>
+<tbody>
+<tr><td>PhpCompat</td><td>10,786</td><td>PHP built-in functions with PHP semantics — filesystem predicates, path helpers, superglobal constants, type coercion, all the edge cases transpiled code depends on</td></tr>
+<tr><td>PHP (bridge)</td><td>1,193</td><td>1,114 PHP C-level functions declared for the U compiler, each compiled to a C shim that calls the real PHP implementation via the zval bridge</td></tr>
+<tr><td>PhpSAPI</td><td>832</td><td>Server API — request/response lifecycle, header management, session handling, output buffering</td></tr>
+<tr><td>PhpArray</td><td>116</td><td>PHP's ordered map with mixed integer/string keys, auto-increment, and coercion rules</td></tr>
+<tr><td>PhpRuntime</td><td>132</td><td>PHP's built-in classes — DateTimeImmutable, ArrayIterator, and the rest that transpiled code names directly</td></tr>
+</tbody>
+</table>
+
+<p>The compatibility layer reproduces PHP's behaviour, not U's. When <code>dirname()</code> is called in transpiled code, it returns <code>"."</code> for a bare filename (PHP's behaviour), not <code>""</code> (U's). This is deliberate — the caller is transpiled PHP and expects PHP semantics.</p>
+
+<h3>Qbix parity</h3>
+
+<p>The webserver is a port of the <a href="https://github.com/Qbix/webserver">Qbix PHP Server</a>. A differential test suite (<code>webserver/parity/diff.py</code>) replays the same HTTP requests to both servers and compares: status codes, selected headers (Content-Type, Location, Cache-Control, ETag presence, Set-Cookie minus date fields), and response bodies (byte-equal after normalising server-identity strings; JSON responses compared as parsed values). Exit 0 means every case matches.</p>
+
+<p>Where the two servers legitimately differ (live health-check numbers, server version strings), the test case narrows its comparison and documents the reason — nothing is silently ignored.</p>
+
+<h2>Serialization pipeline</h2>
+
+<p>Most of a dynamic API handler's time is spent encoding the response. U's JSON encoder eliminates three layers of overhead that every other implementation pays:</p>
+
+<table class="perf-table">
+<thead><tr><th>Optimization</th><th>What it does</th><th>Estimated speedup</th></tr></thead>
+<tbody>
+<tr><td>Rope-backed encode</td><td>String concatenation during encoding is O(1) per join — no copying until the result hits <code>writev</code>. A 5KB response with 60 joins copies ~5KB once instead of ~150KB (triangle sum).</td><td class="hl">3–5× encode</td></tr>
+<tr><td>+V vectorized escape</td><td>The escape scanner auto-vectorizes to <code>vpshufb</code> (x86) / <code>tbl</code> (ARM), classifying 32–64 bytes per cycle. The common case (no escapable bytes) returns the input unchanged — zero copies.</td><td class="hl">8–16× escape scan</td></tr>
+<tr><td>Parallel decode</td><td>Inputs &gt;4KB: SIMD structural scan → boundary discovery → fan-out subtree decode on the worker pool. Inputs under 4KB decode inline with no dispatch overhead.</td><td class="hl">3–4× large inputs</td></tr>
+<tr><td>EncodeOptions fast path</td><td>All option fields default falsy. Compact JSON (the common case) takes zero overhead from the options system. Pretty-print + sort_keys runs in a single pass instead of three.</td><td class="hl">40–60% for pretty</td></tr>
+</tbody>
+</table>
+
+<p>Combined effect on dynamic API throughput: an estimated <strong>30–50% improvement</strong> over a conventional JSON encoder, because serialization is ~30–40% of a typical API request cycle.</p>
+
+<h3>Binary formats: CBOR and MsgPack</h3>
+
+<p>For machine-to-machine traffic (service mesh, caching, IPC), U also provides <a href="https://cbor.io">CBOR</a> (RFC 8949) and <a href="https://msgpack.org">MessagePack</a> encoders that use the same Tree intermediate representation. Swap <code>JSON.encode(tree)</code> for <code>CBOR.encode(tree)</code> or <code>MsgPack.encode(tree)</code> — same API, no schema, no code generation.</p>
+
+<p>Binary formats eliminate three costs JSON cannot avoid: string escaping, number↔text conversion, and O(input-size) structural scanning. Length-prefixed containers enable an O(structural-items) prescan instead. The result is <strong>3–5× faster</strong> encode/decode and <strong>15–30% smaller</strong> on the wire. Binary data avoids base64 entirely (JSON pays a 33% size overhead plus escaping).</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">format comparison</span></div>
+<pre>// Same handler, three wire formats:
+f handle(req: Request) -> Response
+    tree = build_response(req)
+    req.accepts("application/msgpack")
+        ? r => Response.binary(MsgPack.encode(tree))
+    req.accepts("application/cbor")
+        ? r => Response.binary(CBOR.encode(tree))
+    r => Response.json(tree)  // falls through to JSON</pre></div>
+
+<h2>Why no fork()?</h2>
+
+<p>PHP forks a process per request because it has no isolation model. U's <code>-C</code> modifier provides the same isolation through the type system:</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">isolation comparison</span></div>
+<pre>PHP:    fork() → run script → exit()     ~500μs + 15MB COW pages
+U:      call handler(req) → return Resp   ~100ns + 0 bytes allocated</pre></div>
+
+<p>A handler declared <code>+C(db)</code> can only access the database through the injected <code>db</code> capability. No filesystem, no network, no globals. The compiler verifies it. Same safety as fork, <strong>5,000x cheaper</strong>.</p>
+
+<h2>Merkle-tree cache invalidation</h2>
+
+<p>Most caches store whole pages. When anything changes, you purge everything. U WebServer (like the <a href="https://github.com/Qbix/webserver">Qbix PHP Server</a> it was ported from) caches page <strong>components</strong> — header, feed, sidebar — and only invalidates what changed.</p>
+
+<p>Handlers return response headers describing their components. The server stores a Merkle tree of content hashes (~200 bytes per page). When a dependency changes, only the affected leaf is marked stale.</p>
+
+<div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">response headers from handler</span></div>
+<pre>X-Cache-Tree: {"l":{"feed":"a3f2","sidebar":"b8c1","header":"d4e5"}}
+X-Cache-Deps: {"feed":["community/123/feed"],"sidebar":["community/123/about"]}</pre></div>
+
+<p>Stream <code>community/123/feed</code> updates → only the "feed" component invalidates. Sidebar and header stay cached.</p>
+
+<h2>WebSocket + rooms</h2>
+
+<p>Built-in WebSocket with Socket.IO v5 wire protocol. Standard <code>socket.io-client</code> connects without changes. Rooms are data structures in the event loop — not separate processes — so one server can manage 100,000 rooms where PHP would run out of memory at 1,600.</p>
+
+<h2>Features</h2>
+
+<table class="perf-table">
+<tbody>
+<tr><td>Static files</td><td>ETag, 304 Not Modified, LRU cache, sendfile for large files, directory listing</td></tr>
+<tr><td>Keep-alive</td><td>HTTP/1.1, TCP_NODELAY, connection reuse</td></tr>
+<tr><td>TLS</td><td>OpenSSL 3.x, TLSv1.3, AES-256-GCM, ALPN, cert hot-reload</td></tr>
+<tr><td>WebSocket</td><td>RFC 6455 + Socket.IO v5 (Engine.IO handshake, ping/pong, events, acks)</td></tr>
+<tr><td>Rooms</td><td>Shared state, tick timer, broadcast, join/leave</td></tr>
+<tr><td>Component cache</td><td>Merkle-tree invalidation from response headers</td></tr>
+<tr><td>Serialization</td><td>JSON (rope-backed, SIMD escape, parallel decode), CBOR, MsgPack — same Tree API</td></tr>
+<tr><td>Compression</td><td>gzip/deflate for text >1KB</td></tr>
+<tr><td>Security</td><td>Path traversal blocked, dotfiles blocked</td></tr>
+<tr><td>Multi-core</td><td>SO_REUSEPORT — one event loop per core, linear scaling</td></tr>
+<tr><td>PHP compat</td><td>php2u transpiler (on-demand), 1,114-function bridge, PhpCompat/PhpSAPI/PhpArray/PhpRuntime stdlib modules, Qbix parity suite</td></tr>
+</tbody>
+</table>
+
+<h2>Quick start</h2>
+
+<div class="cmd">git clone https://github.com/ULanguageOrg/webserver.git<br>cd webserver<br>./bin/uwebserver --port=8080</div>
+
+<p>The repo includes a starter project in <code>web/</code> with an index page, example handlers, and CSS. <a href="https://github.com/ULanguageOrg/webserver">Full documentation on GitHub.</a></p>
+
+</div>
+</section>
+
+<footer class="footer">
+  <div class="wrap" style="text-align:center;padding:32px 0;color:var(--muted);font-size:.85rem">
+    U WebServer · <a href="https://github.com/ULanguageOrg/webserver">GitHub</a> · Full port of <a href="https://github.com/Qbix/webserver">Qbix Server</a> · <a href="https://ulanguage.pages.dev">U Language</a>
+  </div>
+</footer>
+
+<script src="assets/u.js" defer></script>
+</body>
+</html>

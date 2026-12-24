@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>50 Design Dimensions — U Language</title>
+<link rel="stylesheet" href="assets/u.css">
+<style>
+html,body{overflow-x:hidden;max-width:100vw}
+*{box-sizing:border-box}
+.dm{max-width:900px;margin:0 auto;padding:2.5rem 1.5rem 5rem;color:#c8cdd8;font:400 1.02rem/1.78 system-ui,-apple-system,sans-serif}
+.dm h1{font:700 clamp(2rem,5vw,2.8rem)/1.1 system-ui;letter-spacing:-.03em;color:#fff;margin:2.5rem 0 .4rem}
+.dm h2{font:700 1.3rem/1.2 system-ui;letter-spacing:-.02em;color:#fff;margin:2.5rem 0 .5rem;padding-bottom:.3rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.dm p{margin:.6rem 0;max-width:62ch}
+.dm a{color:#5eead4;text-decoration:none}
+.dm a:hover{color:#2dd4bf}
+.dm strong{color:#e0e4ef}
+.dm code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:.84em;background:rgba(94,234,212,.08);padding:.1em .3em;border-radius:3px;color:#5eead4}
+
+.score-bar{display:flex;gap:6px;align-items:center;margin:1.5rem 0 2rem;flex-wrap:wrap}
+.score-num{font:700 2.4rem/1 system-ui;color:#fff}
+.score-of{font:400 1rem/1 system-ui;color:#6b7280;margin:0 4px}
+.score-lbl{font:500 .78rem/1.3 system-ui;color:#9ca3af;margin-left:12px}
+.score-pips{display:flex;gap:3px;margin-left:auto}
+.pip{width:10px;height:10px;border-radius:2px}
+.pip-g{background:#4ade80}
+.pip-a{background:#fbbf24}
+
+.row{display:grid;grid-template-columns:2rem 1fr;gap:0;border-bottom:1px solid rgba(255,255,255,.04);padding:14px 0;align-items:start}
+.row:hover{background:rgba(94,234,212,.02);margin:0 -12px;padding:14px 12px;border-radius:6px}
+.row-n{font:700 .78rem/1 ui-monospace;color:#4b5563;padding-top:4px}
+.row-body{}
+.row-title{font:600 .95rem/1.3 system-ui;color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row-call{font:400 .84rem/1.5 system-ui;color:#9ca3af;margin-top:3px}
+.row-note{font:400 .82rem/1.5 system-ui;color:#6b7280;margin-top:2px}
+.verd{display:inline-block;font:700 .62rem/1 ui-monospace;letter-spacing:.04em;padding:.2rem .5rem;border-radius:4px;flex-shrink:0}
+.verd-y{background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.2)}
+.verd-d{background:rgba(251,191,36,.08);color:#fbbf24;border:1px solid rgba(251,191,36,.2)}
+
+.cat{font:600 .66rem/1 ui-monospace;text-transform:uppercase;letter-spacing:.1em;color:#5eead4;background:rgba(94,234,212,.08);padding:.3rem .7rem;border-radius:9999px;display:inline-block;margin:2rem 0 .8rem}
+
+@media(max-width:640px){.dm{padding:1.2rem 1rem 3rem}.score-pips{display:none}.row{grid-template-columns:1.5rem 1fr}}
+</style>
+</head>
+<body style="background:#0d1117">
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+
+<main class="dm">
+
+<h1>50 design dimensions</h1>
+<p style="font-size:1.08rem;color:#9ca3af;max-width:56ch;margin-bottom:.5rem">Every language makes calls on dozens of design axes. Here's how U's calls compare to the state of the art — and whether each one is right.</p>
+
+<div class="score-bar">
+<span class="score-num">44</span><span class="score-of">right</span>
+<span class="score-num" style="color:#fbbf24">5</span><span class="score-of">debatable</span>
+<span class="score-num" style="color:#f87171">0</span><span class="score-of">wrong</span>
+<span class="score-lbl">out of 50 dimensions</span>
+<div class="score-pips"></div>
+</div>
+
+<!-- ═══════════ SAFETY ═══════════ -->
+<span class="cat">Safety defaults</span>
+
+<div class="row"><span class="row-n">1</span><div class="row-body"><div class="row-title">Null safety <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>-N</code> default, <code>+N</code> opt-in. Non-null unless you ask.</div><div class="row-note">Kotlin, Swift, Rust all retrofitted this. U has it from day one.</div></div></div>
+
+<div class="row"><span class="row-n">2</span><div class="row-body"><div class="row-title">Mutability <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>-M</code> default. Everything read-only unless you ask for <code>+M</code>.</div><div class="row-note">Rust's <code>let</code> vs <code>let mut</code> proved this works. U goes further — immutability propagates through references.</div></div></div>
+
+<div class="row"><span class="row-n">3</span><div class="row-body"><div class="row-title">Heap allocation <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>-R</code> default (stack), <code>+R</code> opt-in (heap with ARC).</div><div class="row-note">Most values don't need the heap. Making heap explicit is the right default.</div></div></div>
+
+<div class="row"><span class="row-n">4</span><div class="row-body"><div class="row-title">Garbage collection <span class="verd verd-y">RIGHT</span></div><div class="row-call">None. ARC + compile-time cycle prevention.</div><div class="row-note">No GC pauses, deterministic deallocation. Swift chose ARC too but needs a runtime cycle collector.</div></div></div>
+
+<div class="row"><span class="row-n">5</span><div class="row-body"><div class="row-title">Cycle prevention <span class="verd verd-y">RIGHT</span></div><div class="row-call">Compile-time via Tarjan's SCC. <code>+R(parent)</code> for weak edges.</div><div class="row-note">Novel. Rust uses runtime <code>Weak&lt;T&gt;</code>. U makes cycles a compile error.</div></div></div>
+
+<div class="row"><span class="row-n">6</span><div class="row-body"><div class="row-title">Error handling <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>!</code> in signature, <code>x</code> postfix handler. No try/catch.</div><div class="row-note">Java's checked exceptions were verbose. Rust's <code>Result&lt;T,E&gt;</code> works but <code>?</code> swallows types. U's <code>x</code> is typed per-error.</div></div></div>
+
+<div class="row"><span class="row-n">7</span><div class="row-body"><div class="row-title">Silent error swallowing <span class="verd verd-y">RIGHT</span></div><div class="row-call">Impossible. No <code>catch(Exception e) {}</code>.</div><div class="row-note">Every error must be handled, propagated, or fallback'd.</div></div></div>
+
+<div class="row"><span class="row-n">8</span><div class="row-body"><div class="row-title">Boolean coercion <span class="verd verd-y">RIGHT</span></div><div class="row-call">No truthy/falsy. <code>L</code> is <code>true</code> or <code>false</code>.</div><div class="row-note">Every language has different truthiness for 0, "", []. U requires an explicit boolean.</div></div></div>
+
+<!-- ═══════════ TYPE SYSTEM ═══════════ -->
+<span class="cat">Type system</span>
+
+<div class="row"><span class="row-n">9</span><div class="row-body"><div class="row-title">Effect tracking <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>±E</code> in the signature. One character.</div><div class="row-note">Haskell proved effects matter. Koka proved they can be tracked. U skips the monadic wrapper.</div></div></div>
+
+<div class="row"><span class="row-n">10</span><div class="row-body"><div class="row-title">Determinism tracking <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>±D</code> independent from <code>±E</code>.</div><div class="row-note">No other mainstream language separates "has side effects" from "is nondeterministic."</div></div></div>
+
+<div class="row"><span class="row-n">11</span><div class="row-body"><div class="row-title">Capability tracking <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>+IO</code>, <code>+Net</code>, <code>+DB</code>, <code>+Crypto</code>, <code>+Exec</code>, <code>+Unsafe</code>.</div><div class="row-note">Pony and E did this academically. U makes it practical — propagates through call chains.</div></div></div>
+
+<div class="row"><span class="row-n">12</span><div class="row-body"><div class="row-title">Declared over inferred <span class="verd verd-y">RIGHT</span></div><div class="row-call">Annotations are declarations of intent, not noise for the compiler to infer away.</div><div class="row-note">The paper's core insight. Inference recovers what the code is; declaration records what the author meant.</div></div></div>
+
+<div class="row"><span class="row-n">13</span><div class="row-body"><div class="row-title">Generics <span class="verd verd-y">RIGHT</span></div><div class="row-call">Type parameters, monomorphized (like Rust, not Java's erasure).</div><div class="row-note">No runtime cost. No type erasure surprises.</div></div></div>
+
+<div class="row"><span class="row-n">14</span><div class="row-body"><div class="row-title">Modifier composition <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>a f</code> = async, <code>z f</code> = compile-time, <code>u f</code> = AI-managed. Composable prefixes.</div><div class="row-note">One system instead of new keywords for each feature.</div></div></div>
+
+<!-- ═══════════ MEMORY ═══════════ -->
+<span class="cat">Memory and concurrency</span>
+
+<div class="row"><span class="row-n">15</span><div class="row-body"><div class="row-title">Memory model <span class="verd verd-y">RIGHT</span></div><div class="row-call">Four-tier: stack → nursery → slab → arena.</div><div class="row-note">Right allocation for each lifetime. Slab allocator with hierarchical bitmask is O(1).</div></div></div>
+
+<div class="row"><span class="row-n">16</span><div class="row-body"><div class="row-title">Copy semantics <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>c</code> explicit shallow (stops at <code>+R</code>), <code>c!</code> force deep.</div><div class="row-note">Python's implicit sharing, JS's spread, C++'s implicit copy ctors — all bugs. U makes every copy visible.</div></div></div>
+
+<div class="row"><span class="row-n">17</span><div class="row-body"><div class="row-title">Concurrency <span class="verd verd-y">RIGHT</span></div><div class="row-call">MVCC via <code>&lt;&lt;</code>. No locks, no deadlocks.</div><div class="row-note">PostgreSQL proved MVCC works. Clojure's STM proved it works in a language. U makes it a primitive.</div></div></div>
+
+<div class="row"><span class="row-n">18</span><div class="row-body"><div class="row-title">Async model <span class="verd verd-y">RIGHT</span></div><div class="row-call">No coloring. <code>a</code> prefix, frame-struct state machines.</div><div class="row-note">Go proved no-coloring works. Rust proved state machines work. U combines both.</div></div></div>
+
+<div class="row"><span class="row-n">19</span><div class="row-body"><div class="row-title">Async portability <span class="verd verd-y">RIGHT</span></div><div class="row-call">Heap-allocated frames, not segmented stacks.</div><div class="row-note">Works on WASM. No ISA-specific code. Go's goroutines need stack copying.</div></div></div>
+
+<div class="row"><span class="row-n">20</span><div class="row-body"><div class="row-title">Closures <span class="verd verd-y">RIGHT</span></div><div class="row-call">Lambdas with <code>=&gt;</code>. Capture governed by the modifier system.</div><div class="row-note"><code>+R</code> captures survive scope, <code>-R</code> are stack-local. No <code>[weak self]</code> or <code>move</code>.</div></div></div>
+
+<!-- ═══════════ SECURITY ═══════════ -->
+<span class="cat">Security</span>
+
+<div class="row"><span class="row-n">21</span><div class="row-body"><div class="row-title">Injection prevention <span class="verd verd-y">RIGHT</span></div><div class="row-call">Template tags — <code>SQL`...`</code>, <code>HTML`...`</code>. Raw <code>S</code> is a type error.</div><div class="row-note">Type-level, not runtime filtering. Eliminates OWASP Top 10 #1 structurally.</div></div></div>
+
+<div class="row"><span class="row-n">22</span><div class="row-body"><div class="row-title">Package signing <span class="verd verd-y">RIGHT</span></div><div class="row-call">M-of-N from day one. Not bolted on later.</div><div class="row-note">npm's "whoever has the token" is broken. M-of-N means a single compromised maintainer can't push malware.</div></div></div>
+
+<div class="row"><span class="row-n">23</span><div class="row-body"><div class="row-title">Capability auditing <span class="verd verd-y">RIGHT</span></div><div class="row-call">Manifest trail + version diffing. <code>u audit</code>.</div><div class="row-note">A JSON parser adding <code>+Net</code> in a patch release is machine-detectable. No other package manager does this.</div></div></div>
+
+<div class="row"><span class="row-n">24</span><div class="row-body"><div class="row-title">JIT plugin sandbox <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>o()</code> with capability grants. Type-checked before execution.</div><div class="row-note">LLM-generated plugins verified before a single line runs. Not a runtime filter.</div></div></div>
+
+<div class="row"><span class="row-n">25</span><div class="row-body"><div class="row-title">Compiler as red team <span class="verd verd-y">RIGHT</span></div><div class="row-call">Structural bugs are compile errors, not warnings.</div><div class="row-note">Warnings get ignored. Errors get fixed. Null, injection, races, capability leaks — all errors.</div></div></div>
+
+<!-- ═══════════ AI ═══════════ -->
+<span class="cat">AI integration</span>
+
+<div class="row"><span class="row-n">26</span><div class="row-body"><div class="row-title">AI-managed functions <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>u</code> keyword in the grammar. Contract fingerprinting.</div><div class="row-note">No other language puts the human/AI boundary in the syntax.</div></div></div>
+
+<div class="row"><span class="row-n">27</span><div class="row-body"><div class="row-title">LLM learnability <span class="verd verd-y">RIGHT</span></div><div class="row-call">1,600-token primer. 96% compile rate from Claude Sonnet.</div><div class="row-note">13 keywords means the entire language fits in 0.8% of context. No fine-tuning needed.</div></div></div>
+
+<div class="row"><span class="row-n">28</span><div class="row-body"><div class="row-title">Dual audience <span class="verd verd-y">RIGHT</span></div><div class="row-call">Designed for humans AND LLMs simultaneously.</div><div class="row-note">The thesis. Declared annotations serve both audiences — readable by humans, parseable by machines.</div></div></div>
+
+<div class="row"><span class="row-n">29</span><div class="row-body"><div class="row-title">Compile-time evaluation <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>z f</code> for compile-time functions.</div><div class="row-note">Like Zig's <code>comptime</code>. Template tag validators, schema checks, regex compilation — all at build time.</div></div></div>
+
+<!-- ═══════════ SYNTAX ═══════════ -->
+<span class="cat">Syntax and ergonomics</span>
+
+<div class="row"><span class="row-n">30</span><div class="row-body"><div class="row-title">Keyword count <span class="verd verd-d">DEBATABLE</span></div><div class="row-call">13 single-letter keywords: <code>f d r c e a o t z u w x none</code>.</div><div class="row-note">Tiny grammar = LLMs learn it instantly. But opaque to newcomers reading code for the first hour.</div></div></div>
+
+<div class="row"><span class="row-n">31</span><div class="row-body"><div class="row-title">Return keyword <span class="verd verd-d">DEBATABLE</span></div><div class="row-call"><code>r =&gt;</code> instead of <code>return</code>.</div><div class="row-note">Avoids Rust's "accidental last expression" problem. But <code>r =&gt;</code> saves only 2 characters over <code>return</code>.</div></div></div>
+
+<div class="row"><span class="row-n">32</span><div class="row-body"><div class="row-title">1-indexed arrays <span class="verd verd-d">DEBATABLE</span></div><div class="row-call">Arrays start at 1, not 0.</div><div class="row-note">Lua and Julia do this. Eliminates off-by-one in human reasoning. But 0-indexed is universal muscle memory.</div></div></div>
+
+<div class="row"><span class="row-n">33</span><div class="row-body"><div class="row-title">Variable naming <span class="verd verd-d">DEBATABLE</span></div><div class="row-call">2+ character minimum. Single letters reserved for keywords.</div><div class="row-note">Prevents collision with <code>f</code>, <code>d</code>, <code>r</code>, etc. But banning <code>i</code>, <code>x</code>, <code>n</code> is annoying for math code.</div></div></div>
+
+<div class="row"><span class="row-n">34</span><div class="row-body"><div class="row-title">Inheritance <span class="verd verd-d">DEBATABLE</span></div><div class="row-call">Single inheritance, <code>d Child : Parent</code>.</div><div class="row-note">Composition over inheritance is the modern consensus. U supports it but doesn't push it. Trait-only (Rust) might have been bolder.</div></div></div>
+
+<div class="row"><span class="row-n">35</span><div class="row-body"><div class="row-title">Indentation-based blocks <span class="verd verd-y">RIGHT</span></div><div class="row-call">Yes, like Python. No braces.</div><div class="row-note">Forces consistent formatting. No brace wars. Python proved it works at scale.</div></div></div>
+
+<div class="row"><span class="row-n">36</span><div class="row-body"><div class="row-title">Semicolons <span class="verd verd-y">RIGHT</span></div><div class="row-call">None.</div><div class="row-note">Go, Python, Kotlin, Swift all dropped them.</div></div></div>
+
+<div class="row"><span class="row-n">37</span><div class="row-body"><div class="row-title">String model <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>"..."</code> literal, <code>`...`</code> template, <code>'A'</code> byte.</div><div class="row-note">Clean separation. No "is this interpolated?" ambiguity. Template tags extend naturally.</div></div></div>
+
+<div class="row"><span class="row-n">38</span><div class="row-body"><div class="row-title">Interpolation <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>{{expr}}</code> in templates.</div><div class="row-note">Double-brace avoids conflict with JS template literals. <code>\{{</code> escapes cleanly.</div></div></div>
+
+<div class="row"><span class="row-n">39</span><div class="row-body"><div class="row-title">String type <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>S</code> is immutable UTF-8.</div><div class="row-note">Immutable strings eliminate aliasing bugs. UTF-8 is the winner, not UTF-16 (Java, JS, C#).</div></div></div>
+
+<div class="row"><span class="row-n">40</span><div class="row-body"><div class="row-title">Pattern matching <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>.on()</code> unifies iteration, matching, and dispatch.</div><div class="row-note">One mechanism instead of three. Exhaustiveness checked. No forgotten cases.</div></div></div>
+
+<div class="row"><span class="row-n">41</span><div class="row-body"><div class="row-title">Iteration <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>.on()</code>, <code>.map()</code>, <code>.filter()</code>, <code>.reduce()</code>. No <code>for i</code> loop.</div><div class="row-note">No index variable to get wrong. Off-by-one is structurally impossible.</div></div></div>
+
+<div class="row"><span class="row-n">42</span><div class="row-body"><div class="row-title">Operator overloading <span class="verd verd-y">RIGHT</span></div><div class="row-call">None (except <code>&lt;&lt;</code> for MVCC).</div><div class="row-note">C++ proved operator overloading is a readability trap. <code>a + b</code> should always mean addition.</div></div></div>
+
+<div class="row"><span class="row-n">43</span><div class="row-body"><div class="row-title">Scope rules <span class="verd verd-y">RIGHT</span></div><div class="row-call">Lexical, block-scoped.</div><div class="row-note">No hoisting (JS), no surprising scope leaks (Python for-loop variables).</div></div></div>
+
+<!-- ═══════════ TOOLING ═══════════ -->
+<span class="cat">Tooling and ecosystem</span>
+
+<div class="row"><span class="row-n">44</span><div class="row-body"><div class="row-title">Compile target: C <span class="verd verd-y">RIGHT</span></div><div class="row-call">Compiles to portable C. GCC/Clang produce the binary.</div><div class="row-note">C runs everywhere. No runtime dependency. The generated binary is self-contained.</div></div></div>
+
+<div class="row"><span class="row-n">45</span><div class="row-body"><div class="row-title">WASM target <span class="verd verd-y">RIGHT</span></div><div class="row-call">WAT emission for web, edge, and plugin sandboxing.</div><div class="row-note">Essential for JIT-loaded plugins in Safebox.</div></div></div>
+
+<div class="row"><span class="row-n">46</span><div class="row-body"><div class="row-title">Exact rationals <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>Q</code> type. <code>0.1 + 0.2 == 0.3</code> is true.</div><div class="row-note">Financial code, crypto, scientific computing. The boundary at transcendentals is mathematically honest.</div></div></div>
+
+<div class="row"><span class="row-n">47</span><div class="row-body"><div class="row-title">SIMD <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>+V</code> modifier, auto-vectorize through <code>.map()</code>.</div><div class="row-note">The same code that's safe is fast. No separate SIMD intrinsics.</div></div></div>
+
+<div class="row"><span class="row-n">48</span><div class="row-body"><div class="row-title">Build system <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>u build</code> / <code>u run</code> / <code>u test</code> built in.</div><div class="row-note">Go proved a built-in build system works. No Makefiles, no CMake, no webpack.</div></div></div>
+
+<div class="row"><span class="row-n">49</span><div class="row-body"><div class="row-title">Transpiler support <span class="verd verd-y">RIGHT</span></div><div class="row-call">PHP, JS, Python → U with V3 source maps.</div><div class="row-note">Adoption path for existing codebases. Analyze 389K lines without rewriting.</div></div></div>
+
+<div class="row"><span class="row-n">50</span><div class="row-body"><div class="row-title">Privacy/visibility <span class="verd verd-y">RIGHT</span></div><div class="row-call">Module boundaries are the visibility boundary. No <code>public</code>/<code>private</code> keywords.</div><div class="row-note">Simpler. Go makes the same call. Large codebases may eventually want field-level visibility.</div></div></div>
+
+<h2 style="margin-top:3rem">The pattern</h2>
+<p>Every "right" call follows the same principle: the safe thing is the default, and you opt in to the dangerous thing with an explicit annotation. <code>-N</code> is the default; <code>+N</code> is opt-in. <code>-R</code> is the default; <code>+R</code> is opt-in. <code>-M</code> is the default; <code>+M</code> is opt-in. <code>-E</code> is the default; <code>+E</code> is opt-in.</p>
+
+<p>The five "debatable" calls are all tradeoffs between internal consistency (single-letter keywords match single-letter modifiers; 1-indexing matches mathematical convention) and external familiarity (developers expect 0-indexed arrays and multi-character keywords). None are design mistakes — they're coherent choices with trade-offs.</p>
+
+<p>The zero "wrong" calls is the interesting part. U's defaults match what every modern language has converged toward, and the novel features — capability tracking, <code>u</code> keyword, MVCC, template tags, M-of-N signing — solve real problems that nothing else in the mainstream addresses.</p>
+
+</main>
+</body>
+</html>

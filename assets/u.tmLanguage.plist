@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>name</key><string>U</string>
+  <key>scopeName</key><string>source.u</string>
+  <key>fileTypes</key>
+  <array><string>u</string><string>gen.u</string></array>
+  <key>patterns</key>
+  <array>
+    <dict><key>include</key><string>#comments</string></dict>
+    <dict><key>include</key><string>#strings</string></dict>
+    <dict><key>include</key><string>#numbers</string></dict>
+    <dict><key>include</key><string>#keywords</string></dict>
+    <dict><key>include</key><string>#modifiers</string></dict>
+    <dict><key>include</key><string>#types</string></dict>
+    <dict><key>include</key><string>#constants</string></dict>
+    <dict><key>include</key><string>#operators</string></dict>
+  </array>
+  <key>repository</key>
+  <dict>
+    <key>comments</key><dict><key>patterns</key><array>
+      <dict><key>name</key><string>comment.line.documentation.u</string><key>match</key><string>///.*$</string></dict>
+      <dict><key>name</key><string>comment.line.double-slash.u</string><key>match</key><string>//.*$</string></dict>
+    </array></dict>
+    <key>strings</key><dict><key>patterns</key><array>
+      <dict><key>name</key><string>string.quoted.double.u</string><key>begin</key><string>"</string><key>end</key><string>"</string></dict>
+      <dict><key>name</key><string>string.template.u</string><key>begin</key><string>`</string><key>end</key><string>`</string></dict>
+    </array></dict>
+    <key>numbers</key><dict><key>patterns</key><array>
+      <dict><key>name</key><string>constant.numeric.u</string><key>match</key><string>\b0[xX][0-9a-fA-F]+\b|\b0[bB][01]+\b|\b[0-9]+\.?[0-9]*\b</string></dict>
+    </array></dict>
+    <key>keywords</key><dict><key>patterns</key><array>
+      <dict><key>name</key><string>keyword.control.u</string><key>match</key><string>(?&lt;=^|\t|\s)(?:a|c|d|e|f|o|r|t|u|w|x|z)(?=\s|$|\(|\.)</string></dict>
+    </array></dict>
+    <key>modifiers</key><dict><key>patterns</key><array>
+      <dict><key>name</key><string>storage.modifier.u</string><key>match</key><string>[+-][MEDRNAGV]\b</string></dict>
+    </array></dict>
+    <key>types</key><dict><key>patterns</key><array>
+      <dict><key>name</key><string>support.type.primitive.u</string><key>match</key><string>\b(?:I|N|S|L|B|D|Q|I8|I16|I32|I64|U8|U16|U32|U64|N32|N64)\b</string></dict>
+      <dict><key>name</key><string>entity.name.type.u</string><key>match</key><string>\b[A-Z][a-zA-Z0-9]+\b</string></dict>
+    </array></dict>
+    <key>constants</key><dict><key>patterns</key><array>
+      <dict><key>name</key><string>constant.language.u</string><key>match</key><string>\b(?:none|true|false)\b</string></dict>
+    </array></dict>
+    <key>operators</key><dict><key>patterns</key><array>
+      <dict><key>name</key><string>keyword.operator.u</string><key>match</key><string>=&gt;|-&gt;|&lt;&lt;|==|!=|&lt;=|&gt;=|::|\.\.|\?|[+\-*/%&amp;|!&lt;&gt;=]</string></dict>
+    </array></dict>
+  </dict>
+</dict>
+</plist>

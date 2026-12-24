@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Packages &amp; Imports — U Language</title>
+<link rel="stylesheet" href="assets/u.css">
+<style>
+html,body{overflow-x:hidden;max-width:100vw}
+*{box-sizing:border-box}
+.pg{max-width:860px;margin:0 auto;padding:2.5rem 1.5rem 5rem;color:#c8cdd8;font:400 1.04rem/1.78 system-ui,-apple-system,sans-serif}
+.pg h1{font:700 clamp(2rem,5vw,2.8rem)/1.1 system-ui;letter-spacing:-.03em;color:#fff;margin:2.5rem 0 .6rem}
+.pg h2{font:700 1.4rem/1.2 system-ui;letter-spacing:-.02em;color:#fff;margin:3rem 0 .6rem;padding-bottom:.4rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.pg h3{font:600 1.05rem/1.3 system-ui;color:#fff;margin:2rem 0 .3rem}
+.pg p{margin:.7rem 0;max-width:62ch}
+.pg a{color:#5eead4;text-decoration:none}
+.pg a:hover{color:#2dd4bf}
+.pg strong{color:#e0e4ef}
+.pg code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:.84em;background:rgba(94,234,212,.08);padding:.1em .3em;border-radius:3px;color:#5eead4}
+.pg pre{background:#111827;border:1px solid rgba(255,255,255,.08);border-radius:.6rem;padding:1rem 1.2rem;overflow-x:auto;margin:1rem 0;font:.82rem/1.6 ui-monospace,monospace;color:#9ca3af}
+.pg pre em{font-style:normal;color:#5eead4}
+.pg pre b{font-weight:600;color:#4ade80}
+.pg pre .cmt{color:#6a7a8a}
+.pg pre .kw{color:#569cd6}
+.pg pre .warn{color:#fbbf24}
+.pg pre .err{color:#f87171}
+
+.toc{background:#111827;border:1px solid rgba(255,255,255,.08);border-radius:.6rem;padding:1.2rem 1.5rem;margin:2rem 0}
+.toc h3{font:600 .72rem/1 ui-monospace;text-transform:uppercase;letter-spacing:.1em;color:#5eead4;margin:0 0 .5rem}
+.toc ol{padding-left:1.2rem;columns:2;column-gap:2rem;margin:0}
+.toc li{font:400 .86rem/2 system-ui;color:#9ca3af;break-inside:avoid}
+.toc li a{color:#9ca3af}
+.toc li a:hover{color:#5eead4}
+
+.tw{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.84rem}
+.tw th{text-align:left;padding:.5rem;border-bottom:1px solid rgba(255,255,255,.1);color:#6b7280;font:500 .68rem/1 ui-monospace;text-transform:uppercase;letter-spacing:.06em}
+.tw td{padding:.5rem;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:1.2rem 0}
+.card{background:#111827;border:1px solid rgba(255,255,255,.08);border-radius:.6rem;padding:1rem 1.2rem}
+.card h4{font:600 .92rem/1 system-ui;color:#fff;margin:0 0 .4rem}
+.card p{font-size:.84rem;margin:.3rem 0;color:#9ca3af}
+
+/* Status pills */
+.st{display:inline-block;font:600 .62rem/1 ui-monospace;letter-spacing:.06em;padding:.25rem .6rem;border-radius:9999px;vertical-align:middle;margin-left:.4rem}
+.st-done{background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.25)}
+.st-wip{background:rgba(251,191,36,.1);color:#fbbf24;border:1px solid rgba(251,191,36,.25)}
+.st-next{background:rgba(96,165,250,.1);color:#60a5fa;border:1px solid rgba(96,165,250,.25)}
+.st-future{background:rgba(168,139,250,.08);color:#a78bfa;border:1px solid rgba(168,139,250,.2)}
+
+/* Roadmap timeline */
+.rm{position:relative;padding-left:28px;margin:1.5rem 0}
+.rm::before{content:'';position:absolute;left:8px;top:4px;bottom:4px;width:2px;background:linear-gradient(to bottom,#4ade80 0%,#4ade80 25%,#fbbf24 25%,#fbbf24 50%,#60a5fa 50%,#60a5fa 75%,#a78bfa 75%)}
+.rm-item{position:relative;padding:10px 0 18px}
+.rm-dot{position:absolute;left:-24px;top:14px;width:12px;height:12px;border-radius:50%;border:2px solid}
+.rm-dot.done{background:#4ade80;border-color:#4ade80}
+.rm-dot.wip{background:#fbbf24;border-color:#fbbf24}
+.rm-dot.next{background:transparent;border-color:#60a5fa}
+.rm-dot.future{background:transparent;border-color:#a78bfa}
+.rm-title{font:600 .95rem/1.3 system-ui;color:#fff}
+.rm-desc{font-size:.84rem;color:#9ca3af;margin-top:.2rem;max-width:55ch}
+
+@media(max-width:640px){.pg{padding:1.2rem 1rem 3rem}.toc ol{columns:1}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body style="background:#0d1117">
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+
+<main class="pg">
+
+<h1>Packages, imports, and trust</h1>
+<p style="font-size:1.08rem;color:#9ca3af;max-width:56ch;margin-bottom:1.5rem">How U handles dependencies — from the <code>o</code> keyword to M-of-N signing to demand-side audit funding.</p>
+
+<nav class="toc">
+<h3>Contents</h3>
+<ol>
+<li><a href="#imports">The o keyword</a></li>
+<li><a href="#packages">Package structure</a></li>
+<li><a href="#trust">M-of-N signing</a></li>
+<li><a href="#capabilities">Capability auditing</a></li>
+<li><a href="#funding">Who pays for audits</a></li>
+<li><a href="#deploy">Production deployment</a></li>
+<li><a href="#commands">Commands</a></li>
+<li><a href="#roadmap">Roadmap</a></li>
+</ol>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="imports">
+<h2>The <code>o</code> keyword <span class="st st-done">DONE</span></h2>
+
+<p><code>o</code> is U's import and export mechanism. One keyword, several forms:</p>
+
+<pre><span class="cmt">// Import a local module:</span>
+<span class="kw">o</span> "./router"              <span class="cmt">// makes router's exports available</span>
+<span class="kw">o</span> "./types"               <span class="cmt">// imports types (classes, type aliases)</span>
+
+<span class="cmt">// Import from the registry:</span>
+<span class="kw">o</span> "http"                  <span class="cmt">// resolves via u.json dependencies</span>
+<span class="kw">o</span> "json"
+
+<span class="cmt">// Import with capability grant (JIT plugins):</span>
+plugin = <span class="kw">o</span>("./user-plugin.u", {
+    Templates,               <span class="cmt">// grant: can use template tags</span>
+    Network.LLM.Summariser   <span class="cmt">// grant: can call the LLM</span>
+    <span class="cmt">// NOT granted: FileSystem, Network.HTTP</span>
+})
+
+<span class="cmt">// Export from a module:</span>
+<span class="kw">o</span> =&gt; <span class="kw">d</span> Config              <span class="cmt">// declare and export in one line</span>
+    host: S
+    port: I
+
+<span class="kw">o</span> Router =&gt; (              <span class="cmt">// export a namespace</span>
+    <span class="kw">f</span> match(path: S) -&gt; Route +N
+    <span class="kw">f</span> add(path: S, handler: Handler)
+)</pre>
+
+<p>Cross-module types resolve at compile time. The compiler receives all files as a bundle via <code>/compile_project</code> and resolves the full dependency graph before type-checking any file. A type declared in <code>types.u</code> is available everywhere that imports it — no forward declarations, no header files.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="packages">
+<h2>Package structure <span class="st st-done">DONE</span></h2>
+
+<p>Every U project has a <code>u.json</code> at its root:</p>
+
+<pre>{
+  "name": "my-app",
+  "version": "1.0.0",
+  "entry": "src/main.u",
+  "dependencies": {
+    "http": "^1.2.0",
+    "json": "^0.9.0",
+    "acme-auth": "git:github.com/acme/auth-u#v2.1.0"
+  },
+  "capabilities": {
+    "allow": ["+IO", "+Net", "+DB"],
+    "deny": ["+Exec", "+Unsafe"]
+  },
+  "trust": {
+    "require": 2,
+    "keys": ["developer.pub.pem", "auditor-1.pub.pem"]
+  }
+}</pre>
+
+<p><code>capabilities.deny</code> is a hard constraint: any dependency — direct or transitive — that uses a denied capability fails at <code>u install</code> time. Not at runtime, not at code review.</p>
+
+<p>Dependencies can come from the registry (<code>"^1.2.0"</code>), a git tag (<code>"git:..."</code>), a local path (<code>"path:../shared"</code>), or a direct URL. All sources require signature verification — the manifest travels with the package.</p>
+
+<p>The lockfile (<code>u.lock</code>) records the exact version, hash, capability surface, and signer list for every resolved dependency. Same lockfile = same build = same binary.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="trust">
+<h2>M-of-N signing <span class="st st-done">DONE</span></h2>
+
+<p>Every published package has a manifest listing every source file's SHA-256 hash, the capability surface, and cryptographic signatures. A signature covers file hashes AND the capability declaration — if the maintainer adds <code>+Exec</code> in a patch release, old signatures don't cover the new manifest.</p>
+
+<p><code>require: 2</code> means the maintainer alone can't push a compromised version. A single auditor alone can't either. npm's trust model is "whoever has the npm token." U's trust model is M-of-N, from the start.</p>
+
+<div style="overflow-x:auto"><table class="tw">
+<tr><th>Stage</th><th>require</th><th>Keys</th><th>Typical use</th></tr>
+<tr><td>Personal</td><td>1</td><td>maintainer</td><td>Side project, internal tool</td></tr>
+<tr><td>Published</td><td>1</td><td>maintainer</td><td>Early public package</td></tr>
+<tr><td>Adopted</td><td>2</td><td>maintainer + 1 auditor</td><td>Used by other projects</td></tr>
+<tr><td>Critical</td><td>3+</td><td>maintainer + 2+ auditors</td><td>Infrastructure, financial</td></tr>
+</table></div>
+
+<p>New packages start at <code>require: 1</code>. The registry displays signature counts as a trust score. Downstream projects set their own floor. Nobody dictates the trust level — it emerges from actual adoption.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="capabilities">
+<h2>Capability auditing <span class="st st-done">DONE</span></h2>
+
+<p>Every package declares its capability surface, and the U compiler verifies it. <code>+Net</code> means the code makes network calls. Pure means it can't exfiltrate data, phone home, or write to disk.</p>
+
+<pre>$ u update analytics-sdk
+analytics-sdk 2.0.0 → 2.1.0:
+  Capabilities: [+Net] → [+Net, +IO]
+  <span class="warn">⚠️  NEW CAPABILITY: +IO (filesystem access added)</span>
+  Changed files:
+    src/cache.u: added filesystem.write() for local caching
+  Signatures: 1 (maintainer only)
+  <span class="err">❌ Below trust threshold (require: 2, have: 1)</span></pre>
+
+<p>The manifest trail tells you things even without reading source:</p>
+
+<pre>v1.0.0  caps: []           sigs: 1   installs: 47
+v1.1.0  caps: []           sigs: 2   installs: 1,203
+v2.0.0  caps: [+Net]       sigs: 3   installs: 4,271
+v2.0.1  caps: [+Net, +IO]  sigs: 1   installs: 12    <span class="err">← red flag</span></pre>
+
+<p>A pure library adding <code>+IO</code> in a patch release with one signature is machine-detectable. No human review needed for that signal.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="funding">
+<h2>Who pays for audits</h2>
+
+<p>The hard problem with code auditing is economics. Maintainers don't have budget. U's answer: the demand side pays — through micropayments at deploy time, proportional to actual production usage.</p>
+
+<h3>Phase 1: Sponsored <span class="st st-done">NOW</span></h3>
+<p>The U project runs LLM audits for free on every published version. A 500-line U package costs pennies to audit with a frontier model. The registry shows signature counts and capability diffs. This bootstraps the ecosystem with no payment infrastructure.</p>
+
+<h3>Phase 2: Safebux micropayments <span class="st st-next">NEXT</span></h3>
+<p>When the registry outgrows sponsorship, developers pay at deploy time. Safebux handles amounts below credit card minimums — fractions of a cent per install.</p>
+
+<pre>$ u deploy --production
+  http-client 1.3.0   2 sigs   [+Net]      funded ✅
+  analytics   2.1.0   1 sig    [+Net,+IO]  <span class="warn">underfunded ⚠️</span>
+    audit fund: $0.03 / $0.12 needed
+    27 production installs this month
+    Contribute $0.002? [Y/n]</pre>
+
+<p>Each production install contributes to the package's audit pool. When the pool crosses the cost of an LLM audit, it triggers automatically. When it crosses the cost of a human audit, a bounty is posted to the auditor marketplace.</p>
+
+<p>Public projects citing public dependencies is just a dependency graph — useful transparency. Private projects contribute anonymously: the registry sees the total fund balance and install count, not who paid. OpenClaiming receipts prove the payment cryptographically without identifying the payer.</p>
+
+<h3>Phase 3: Intercloud currencies <span class="st st-future">FUTURE</span></h3>
+<p>A Safebox processing $50K/day in community currency has more at stake than a dev blog. Intercloud currency volume through a Safebox is a real-time measure of economic value at risk. The audit micropayment scales proportionally — the contribution is organic, not imposed.</p>
+
+<h3>The emergent outcome</h3>
+<p>Nobody decides "this package needs 3 auditors." Production installs drive funding. Funding drives audits. Audits produce signatures. A critical infrastructure package installed by 10,000 production systems accumulates enough funding for continuous LLM auditing plus periodic human review. A niche utility used by three people has one signature and that's proportional to the risk. Like price discovery, the trust level is discovered by actual demand.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="deploy">
+<h2>Production deployment <span class="st st-wip">WIP</span></h2>
+
+<p><code>u deploy</code> is the production gate. It does everything <code>u install</code> does, plus:</p>
+
+<div class="grid2">
+<div class="card"><h4>Signature verification</h4><p>Every dependency must meet the project's trust threshold. Missing signatures block the deploy.</p></div>
+<div class="card"><h4>Capability check</h4><p>Denied capabilities in any transitive dependency abort the deploy.</p></div>
+<div class="card"><h4>Audit funding</h4><p>Micropayment to underfunded packages. Per-install for regular deploys; per-load for Safebox.</p></div>
+<div class="card"><h4>Lockfile pinning</h4><p>Same <code>u.lock</code> = same binary. Capability snapshots detect drift even within semver.</p></div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="commands">
+<h2>Commands <span class="st st-wip">WIP</span></h2>
+
+<pre>u init                      <span class="cmt"># create u.json</span>
+u install                   <span class="cmt"># resolve, verify signatures, fetch</span>
+u install http@^1.2         <span class="cmt"># add dependency</span>
+u update                    <span class="cmt"># update within semver + trust</span>
+u audit                     <span class="cmt"># capability diff since last lock</span>
+u audit watch "pkg-*"       <span class="cmt"># subscribe to changes (auditors)</span>
+u sign                      <span class="cmt"># sign the project manifest</span>
+u publish                   <span class="cmt"># push to registry</span>
+u deploy --production       <span class="cmt"># verify + fund + deploy</span>
+u trust add KEY             <span class="cmt"># add a trusted auditor key</span>
+u trust show                <span class="cmt"># show policy and auditor status</span>
+u build                     <span class="cmt"># compile project</span>
+u run                       <span class="cmt"># build + execute</span>
+u test                      <span class="cmt"># build + run tests</span></pre>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="roadmap">
+<h2>Roadmap</h2>
+
+<div class="rm">
+
+<div class="rm-item">
+<div class="rm-dot done"></div>
+<div class="rm-title">The <code>o</code> keyword — parsing and type resolution</div>
+<div class="rm-desc">Parser handles all import/export forms. <code>compile_project()</code> resolves cross-module types. Multi-file compilation produces working binaries. <code>/compile_project</code> HTTP endpoint on the compile server.</div>
+</div>
+
+<div class="rm-item">
+<div class="rm-dot done"></div>
+<div class="rm-title"><code>u.json</code> and <code>u.lock</code></div>
+<div class="rm-desc">Project manifest, lockfile with SHA-256 fingerprints and Merkle root, capability snapshots per dependency. Implemented in <code>package.py</code> and <code>lockfile.py</code>.</div>
+</div>
+
+<div class="rm-item">
+<div class="rm-dot done"></div>
+<div class="rm-title">M-of-N signing</div>
+<div class="rm-desc">RSA keypair generation, sign, verify. Trust module in the webserver (258 lines). Manifest format with file hashes + capability surface + signatures. Implemented in <code>signing.py</code> and <code>trust.u</code>.</div>
+</div>
+
+<div class="rm-item">
+<div class="rm-dot done"></div>
+<div class="rm-title">Capability analysis engine</div>
+<div class="rm-desc">Five-layer inference, 403 API mappings, transitive call-graph propagation. Tested on 389K lines (Qbix Platform). Supply chain diffing between versions in <code>supply.py</code>.</div>
+</div>
+
+<div class="rm-item">
+<div class="rm-dot done"></div>
+<div class="rm-title">Sponsored LLM audits (Phase 1)</div>
+<div class="rm-desc">The Anthropic adapter in the compiler can audit packages — read every <code>.u</code> file, verify capability claims against the compiler's analysis, flag anomalies. No payment needed; the U project sponsors it.</div>
+</div>
+
+<div class="rm-item">
+<div class="rm-dot wip"></div>
+<div class="rm-title">Registry server — <code>pkg.ulanguage.org</code></div>
+<div class="rm-desc">The client exists (<code>registry.py</code>, 161 lines). The server API — publish, search, download, signature verification — needs to be built and deployed. This is the central piece that connects everything.</div>
+</div>
+
+<div class="rm-item">
+<div class="rm-dot wip"></div>
+<div class="rm-title"><code>u install</code> / <code>u publish</code> / <code>u audit</code> CLI</div>
+<div class="rm-desc">Stubs exist in <code>cli.py</code>. Full flow: resolve → verify signatures → check capability constraints → fetch → write lockfile. <code>u audit</code> diffs capabilities between lockfile versions.</div>
+</div>
+
+<div class="rm-item">
+<div class="rm-dot next"></div>
+<div class="rm-title">Auditor marketplace</div>
+<div class="rm-desc">Registry hosts an auditor directory (human + LLM services). Consumers subscribe to auditors by reputation. <code>u trust add</code> / <code>u audit watch</code> commands. Automatic LLM re-audit on new versions.</div>
+</div>
+
+<div class="rm-item">
+<div class="rm-dot next"></div>
+<div class="rm-title">Safebux micropayments (Phase 2)</div>
+<div class="rm-desc">Demand-side audit funding at <code>u deploy --production</code>. Fractions of a cent per install. OpenClaiming receipts for anonymous private-project contributions. Audit fund pool triggers LLM audits automatically.</div>
+</div>
+
+<div class="rm-item">
+<div class="rm-dot next"></div>
+<div class="rm-title"><code>u deploy</code> production gate</div>
+<div class="rm-desc">Combines signature verification, capability checking, audit funding, and lockfile pinning into a single command. Blocks deploy if trust threshold isn't met.</div>
+</div>
+
+<div class="rm-item">
+<div class="rm-dot future"></div>
+<div class="rm-title">Intercloud proportional funding (Phase 3)</div>
+<div class="rm-desc">Safebox audit contribution scales with community currency volume — a real-time measure of economic value at risk. Requires Intercloud adoption.</div>
+</div>
+
+<div class="rm-item">
+<div class="rm-dot future"></div>
+<div class="rm-title">Monorepo workspaces</div>
+<div class="rm-desc">Workspace root <code>u.json</code> with member packages. <code>u build</code> across all members in dependency order. Path dependencies resolve within the workspace.</div>
+</div>
+
+</div><!-- .rm -->
+
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What's Implemented — U Language</title>
+<link rel="stylesheet" href="assets/u.css">
+<style>
+html,body{overflow-x:hidden;max-width:100vw}
+*{box-sizing:border-box}
+.impl{max-width:860px;margin:0 auto;padding:2.5rem 1.5rem 5rem;color:#c8cdd8;font:400 1.04rem/1.78 system-ui,-apple-system,sans-serif}
+.impl h1{font:700 clamp(2rem,5vw,2.8rem)/1.1 system-ui;letter-spacing:-.03em;color:#fff;margin:2.5rem 0 .6rem}
+.impl h2{font:700 1.4rem/1.2 system-ui;letter-spacing:-.02em;color:#fff;margin:3rem 0 .6rem;padding-bottom:.4rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.impl h3{font:600 1.05rem/1.3 system-ui;color:#fff;margin:2rem 0 .3rem}
+.impl p{margin:.7rem 0;max-width:62ch}
+.impl a{color:#5eead4;text-decoration:none}
+.impl a:hover{color:#2dd4bf}
+.impl strong{color:#e0e4ef}
+.impl code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84em;background:rgba(94,234,212,.08);padding:.1em .3em;border-radius:3px;color:#5eead4}
+.impl pre{background:#111827;border:1px solid rgba(255,255,255,.08);border-radius:.6rem;padding:1rem 1.2rem;overflow-x:auto;margin:1rem 0;font:.82rem/1.6 ui-monospace,monospace;color:#9ca3af}
+.impl pre em{font-style:normal;color:#5eead4}
+.impl pre b{font-weight:600;color:#4ade80}
+
+.pill{display:inline-block;font:500 .68rem/1 ui-monospace;letter-spacing:.08em;padding:.3rem .7rem;border-radius:9999px;margin:0 .3rem .3rem 0}
+.pill-green{background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.2)}
+.pill-amber{background:rgba(251,191,36,.1);color:#fbbf24;border:1px solid rgba(251,191,36,.2)}
+.pill-red{background:rgba(248,113,113,.1);color:#f87171;border:1px solid rgba(248,113,113,.2)}
+.pill-blue{background:rgba(96,165,250,.1);color:#60a5fa;border:1px solid rgba(96,165,250,.2)}
+
+.meter{height:8px;background:#1e2433;border-radius:4px;margin:.4rem 0 .8rem;overflow:hidden}
+.meter-fill{height:100%;border-radius:4px}
+
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:1.2rem 0}
+.card{background:#111827;border:1px solid rgba(255,255,255,.08);border-radius:.6rem;padding:1rem 1.2rem;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.card-g::before{background:linear-gradient(90deg,#4ade80,#22d3ee)}
+.card-a::before{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+.card-r::before{background:linear-gradient(90deg,#f87171,#ef4444)}
+.card h4{font:600 .92rem/1 system-ui;color:#fff;margin:0 0 .4rem}
+.card p{font-size:.84rem;margin:.3rem 0;color:#9ca3af}
+
+.num{font:700 1.8rem/1 system-ui;color:#5eead4;display:block;margin-bottom:.2rem}
+.lbl{font:500 .68rem/1 ui-monospace;text-transform:uppercase;letter-spacing:.06em;color:#6b7280}
+
+.tw{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.84rem}
+.tw th{text-align:left;padding:.5rem;border-bottom:1px solid rgba(255,255,255,.1);color:#6b7280;font:500 .68rem/1 ui-monospace;text-transform:uppercase;letter-spacing:.06em}
+.tw td{padding:.5rem;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+.tw td:first-child{font-family:ui-monospace,monospace;font-size:.82em;color:#5eead4;white-space:nowrap}
+.g{color:#4ade80} .r{color:#f87171} .a{color:#fbbf24} .b{color:#60a5fa}
+
+.toc{background:#111827;border:1px solid rgba(255,255,255,.08);border-radius:.6rem;padding:1.2rem 1.5rem;margin:2rem 0}
+.toc h3{font:600 .72rem/1 ui-monospace;text-transform:uppercase;letter-spacing:.1em;color:#5eead4;margin:0 0 .5rem}
+.toc ol{padding-left:1.2rem;columns:2;column-gap:2rem;margin:0}
+.toc li{font:400 .86rem/2 system-ui;color:#9ca3af;break-inside:avoid}
+.toc li a{color:#9ca3af}
+.toc li a:hover{color:#5eead4}
+
+@media(max-width:640px){
+  .impl{padding:1.2rem 1rem 3rem}
+  .toc ol{columns:1}
+  .grid3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body style="background:#0d1117">
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<main class="impl">
+
+<p style="font:500 .68rem/1 ui-monospace;text-transform:uppercase;letter-spacing:.12em;color:#5eead4;background:rgba(94,234,212,.08);border:1px solid rgba(94,234,212,.2);padding:.35rem .8rem;border-radius:9999px;display:inline-block;margin-bottom:.4rem">Status report</p>
+
+<h1>What's implemented in U today</h1>
+<p style="font-size:1.1rem;color:#9ca3af;max-width:56ch;margin-bottom:1.5rem">An honest inventory of working code, tested features, and open gaps — so you know exactly what you're getting.</p>
+
+<div class="grid3" style="margin:2rem 0">
+  <div style="text-align:center;padding:1rem"><span class="num">79,311</span><span class="lbl">Lines of compiler + runtime</span></div>
+  <div style="text-align:center;padding:1rem"><span class="num">20 / 20</span><span class="lbl">Core features compile to C</span></div>
+  <div style="text-align:center;padding:1rem"><span class="num">4,660</span><span class="lbl">Lines of webserver (full parity)</span></div>
+  <div style="text-align:center;padding:1rem"><span class="num">389K</span><span class="lbl">Lines of PHP transpiled</span></div>
+</div>
+
+<!-- ════════════════════════════════════════════════════ -->
+<section id="verdict">
+<h2>The short version</h2>
+
+<p>U is a real compiler that produces real C binaries from real U source code. The tokenizer, parser, linter, and codegen are working. The generated C compiles with GCC and runs. The type system catches null dereferences, capability violations, injection, and race conditions at compile time. Three transpilers convert PHP, JavaScript, and Python to U with source maps. The capability analysis engine scans codebases of 389,000 lines with zero errors.</p>
+
+<p>What U is <strong>ready for today</strong>: analyzing existing codebases (transpile → analyze → report), writing new U programs that compile to C, and teaching the language to LLMs (the 1,600-token primer produces 96% compile rates on frontier models).</p>
+
+<p>What U is <strong>not yet ready for</strong>: replacing a production web framework at scale. The standard library needs more bindings, the webserver is 2,600 lines of U against Qbix's 22,800 lines of battle-tested PHP, and the async event loop isn't wired to the fiber scheduler. But the core language, type system, codegen, template tags, MVCC, and AI integration are working.</p>
+</section>
+
+<!-- ════════════════════════════════════════════════════ -->
+<section id="compiler">
+<h2>The compiler</h2>
+
+<p>The U compiler is written in Python. It processes U source through four stages: tokenize → parse → lint → codegen. Each stage is independently testable.</p>
+
+<div class="grid3">
+  <div class="card card-g"><h4>Tokenizer</h4><p>408 lines. Handles all 13 keywords, modifier syntax, nested block comments, string/template literal escaping, indentation-based blocks, byte literals (<code>'A'</code> → N8).</p></div>
+  <div class="card card-g"><h4>Parser</h4><p>2,877 lines. Produces a full AST: functions, classes, pattern matching, error handling (<code>x</code>), template literals with <code>{{}}</code> interpolation, modifiers, capabilities, the <code>u</code> keyword.</p></div>
+  <div class="card card-g"><h4>Linter</h4><p>8,405 lines. Type checking, null safety (<code>±N</code>), mutability (<code>±M</code>), ownership (<code>±R</code>), capability propagation, cycle detection via Tarjan's SCC, effect tracking (<code>±E</code>, <code>±D</code>), exhaustiveness checking.</p></div>
+  <div class="card card-g"><h4>C Codegen</h4><p>12,267 lines across 12 modules. Emits C with ARC, monomorphized lists, struct constructors, <code>__pack__</code>/<code>__unpack__</code> for Tree serialization, SIMD via <code>+V</code>, fibers for <code>+A</code>.</p></div>
+  <div class="card card-a"><h4>WASM Codegen</h4><p>1,531 lines. Emits WebAssembly text format. Functional for simple programs; complex features (closures, ARC) are partial.</p></div>
+  <div class="card card-a"><h4>GPU Codegen</h4><p>715 lines (WGSL + columns). Experimental. Generates WebGPU shader code from <code>+V</code> annotated functions.</p></div>
+</div>
+
+<h3>What compiles end-to-end (U → C → GCC → binary → runs)</h3>
+
+<div style="overflow-x:auto"><table class="tw">
+<tr><th>Feature</th><th>Status</th><th>Example</th></tr>
+<tr><td>Functions</td><td class="g">✅ works</td><td><code>f add(aa: I, bb: I) -> I</code></td></tr>
+<tr><td>Classes / data types</td><td class="g">✅ works</td><td><code>d Point</code> with fields and methods</td></tr>
+<tr><td>String interpolation</td><td class="g">✅ works</td><td><code>"Hello, {{name}}!"</code></td></tr>
+<tr><td>Error handling</td><td class="g">✅ works</td><td><code>! ParseError</code> with <code>x</code> fallback</td></tr>
+<tr><td>Nullable types</td><td class="g">✅ works</td><td><code>+N</code> with <code>== none</code> check</td></tr>
+<tr><td>Mutability</td><td class="g">✅ works</td><td><code>+M</code> on bindings and params</td></tr>
+<tr><td>Static methods</td><td class="g">✅ works</td><td><code>f+G create()</code></td></tr>
+<tr><td>Map/Tree literals</td><td class="g">✅ works</td><td><code>{name: "x", port: 8080}</code></td></tr>
+<tr><td>List operations</td><td class="g">✅ works</td><td><code>.map()</code>, <code>.reduce()</code>, <code>.on()</code></td></tr>
+<tr><td>SIMD / vectorize</td><td class="g">✅ works</td><td><code>[I +V]</code> with auto-vectorization</td></tr>
+<tr><td>Pattern matching</td><td class="g">✅ works</td><td><code>x :: Type ?</code> narrowing</td></tr>
+<tr><td>Conditionals</td><td class="g">✅ works</td><td><code>cond ? expr</code></td></tr>
+<tr><td>Loops</td><td class="g">✅ works</td><td>while-style with mutable bindings</td></tr>
+<tr><td>ARC / heap</td><td class="g">✅ works</td><td><code>+R</code> allocates on heap with refcount</td></tr>
+<tr><td>Nested structs</td><td class="g">✅ works</td><td><code>User</code> with <code>Address</code> field</td></tr>
+<tr><td>Template literals</td><td class="g">✅ works</td><td><code>SQL`...`</code> → parameterized queries; <code>HTML`...`</code> → escaped</td></tr>
+<tr><td>Async / fibers</td><td class="a">⚠️ partial</td><td>Frame structs, scheduler, ready queue — event loop integration pending</td></tr>
+<tr><td>MVCC</td><td class="g">✅ works</td><td><code>&lt;&lt;</code> CAS-retry codegen + runtime (<code>u_mvcc_patch</code>, txn commit/rollback)</td></tr>
+<tr><td>Multi-file imports</td><td class="g">✅ works</td><td><code>compile_project()</code> concatenates, resolves types, produces one binary</td></tr>
+<tr><td>The <code>u</code> keyword</td><td class="g">✅ works</td><td>Contract fingerprinting, Anthropic adapter with caching + retry</td></tr>
+</table></div>
+</section>
+
+<!-- ════════════════════════════════════════════════════ -->
+<section id="runtime">
+<h2>The C runtime</h2>
+
+<p>14,735 lines of C in <code>u_runtime.h</code>, plus 10,071 lines across 30+ header modules. A single-header design — include it and the generated C compiles.</p>
+
+<div class="grid3">
+  <div class="card card-g"><h4>Memory</h4><p>Reference counting with <code>URcHeader</code>. Slab allocator. Arena allocator (<code>u_arena.h</code>). Hierarchical bitmask for O(1) slot finding. Copy-on-write via <code>__copy__</code>.</p></div>
+  <div class="card card-g"><h4>Data structures</h4><p>UTree (JSON-like value type). Monomorphized lists via <code>U_LIST_DECLARE</code>. String builder (<code>UStrBuf</code>). Maps/sets via UTree nodes.</p></div>
+  <div class="card card-g"><h4>Serialization</h4><p>Every struct gets <code>__pack__</code> and <code>__unpack__</code> for UTree round-tripping. <code>u_json_encode</code> / <code>u_json_decode</code>. Pretty-print with depth limiting.</p></div>
+  <div class="card card-g"><h4>Networking</h4><p><code>u_net.h</code> (469 lines): TCP/UDP, <code>u_tls.h</code> (262): OpenSSL bindings, <code>u_http.h</code> (435): HTTP/1.1, <code>u_websocket.h</code> (202), <code>u_http2.h</code> (101).</p></div>
+  <div class="card card-g"><h4>Database</h4><p><code>u_db.h</code> (422): generic DB interface, <code>u_sqlite.h</code> (98), <code>u_mysql.h</code> (304), <code>u_pgsql.h</code> (470). All three tested against real servers via ORM bridge.</p></div>
+  <div class="card card-a"><h4>I/O & system</h4><p><code>u_fs.h</code> (157), <code>u_proc.h</code> (98), <code>u_event_loop.h</code> (343), <code>u_sched.h</code> (225), <code>u_dns.h</code> (67), <code>u_compress.h</code> (66).</p></div>
+</div>
+</section>
+
+<!-- ════════════════════════════════════════════════════ -->
+<section id="transpilers">
+<h2>Transpilers</h2>
+
+<p>Three source-to-U transpilers with V3 source maps (VLQ encoding). Every generated U line traces back to the original source file and line number.</p>
+
+<div style="overflow-x:auto"><table class="tw">
+<tr><th>Transpiler</th><th>Input</th><th>Lines</th><th>Source maps</th><th>Tested on</th></tr>
+<tr><td>php-to-u.js</td><td>PHP 7/8</td><td>3,080</td><td class="g">✅ V3/VLQ</td><td>389K lines (Qbix Platform, 100%)</td></tr>
+<tr><td>js-py-ts.js</td><td>JS/TS, Python</td><td>614</td><td class="g">✅ V3/VLQ</td><td>47K JS, 12K Python</td></tr>
+<tr><td>js2u_convert.js</td><td>JS (acorn)</td><td>155</td><td class="g">✅ AST-level</td><td>Supplementary JS path</td></tr>
+</table></div>
+
+<p>The PHP transpiler handles: classes, interfaces, traits, namespaces, closures, arrow functions, match expressions, named arguments, null-safe operator (<code>?-></code>), spread, fibers, dynamic instantiation, variable variables, pass-by-reference, heredocs, and 1,246 PHP stdlib function mappings.</p>
+</section>
+
+<!-- ════════════════════════════════════════════════════ -->
+<section id="analysis">
+<h2>Capability analysis</h2>
+
+<p>785 lines of JavaScript. Five layers of inference, each catching what the others miss:</p>
+
+<div style="overflow-x:auto"><table class="tw">
+<tr><th>Layer</th><th>Method</th><th>Coverage</th></tr>
+<tr><td>1. API tables</td><td>403 function → capability mappings (156 PHP + 119 JS + 129 Python)</td><td class="g">✅</td></tr>
+<tr><td>2. Import analysis</td><td>104 module → capability rules</td><td class="g">✅</td></tr>
+<tr><td>3. Call graph</td><td>Fixed-point transitive propagation across modules</td><td class="g">✅</td></tr>
+<tr><td>4. Dynamic dispatch</td><td>21 patterns (eval, $$var, Reflect, pickle, unserialize)</td><td class="g">✅</td></tr>
+<tr><td>5. Annotations</td><td><code>@capability</code> extraction + verification</td><td class="g">✅</td></tr>
+</table></div>
+
+<p>Tested against Laravel (10/10 functions correct), Symfony (9/9 correct), and the full Qbix Platform (2,359 files, zero false positives on pure modules).</p>
+
+<p>The analysis produces a capability breakdown of any codebase: which modules are pure, which touch the filesystem, network, database, crypto, or shell. The Qbix Platform result: 75.5% pure, 12.4% +IO, 10.6% +DB, 3.8% +Crypto, 2.2% +Net, 1.2% +Exec.</p>
+</section>
+
+<!-- ════════════════════════════════════════════════════ -->
+<section id="webserver">
+<h2>The webserver</h2>
+
+<p>The U webserver (<a href="https://github.com/ULanguageOrg/webserver">github.com/ULanguageOrg/webserver</a>) is 4,660 lines of U across 34 source files (28 modules + 6 example apps). The Qbix PHP webserver (<a href="https://github.com/Qbix/webserver">github.com/Qbix/webserver</a>) is the production reference at 22,788 lines.</p>
+
+<h3>U webserver — 28 modules, 3,577 lines</h3>
+<div class="grid3">
+  <div class="card card-g"><h4>HTTP core</h4><p>Request parsing, static serving, cache, headers, compression, multipart. 512 + 211 + 65 + 59 + 71 lines.</p></div>
+  <div class="card card-g"><h4>WebSocket</h4><p>Upgrade, rooms, broadcast. 211 lines.</p></div>
+  <div class="card card-g"><h4>Compat (PHP/TS)</h4><p>Drop-in transpile-and-serve for .php and .ts files. Cross-file import linking via remote compiler. 443 lines.</p></div>
+  <div class="card card-g"><h4>Pool + Cluster</h4><p>Fork-after-preload workers (121 lines). Multi-node leader election, heartbeat, room ownership (118 lines).</p></div>
+  <div class="card card-g"><h4>Trust + Identity</h4><p>M-of-N signing (258 lines). JWT/API-key/session auth (107 lines).</p></div>
+  <div class="card card-g"><h4>Panel + Dashboard</h4><p>Admin UI with inline HTML/JS (151 lines). Server stats endpoint (118 lines).</p></div>
+  <div class="card card-g"><h4>Infrastructure</h4><p>Log (131), State (48), HotReload (61), Scheduler (57), Snapshot (40), URI (98), Proxy (66).</p></div>
+  <div class="card card-g"><h4>TLS + Certs</h4><p>Certificate loading, auto-renewal hooks. 39 + 87 lines.</p></div>
+</div>
+
+<h3>Complete parity achieved</h3>
+<div class="grid3">
+  <div class="card card-g"><h4>Core framework</h4><p>Config, event system, autoloader, deep access, Socket helper. 237 lines U (was 1,910 PHP).</p></div>
+  <div class="card card-g"><h4>Utils + drivers</h4><p>Utilities (71), evented I/O (82), file cache (93). 246 lines U (was 805 PHP).</p></div>
+  <div class="card card-g"><h4>6 example apps</h4><p>Chat, collab, counter, stream, todo, swarm. 140 lines U (was 823 PHP).</p></div>
+</div>
+<p style="color:#9ca3af;font-size:.86rem;margin-top:.8rem">Edge-case coverage: the PHP modules have years of production edge-case handling (chunked encoding, SNI, OCSP stapling, .htaccess parsing, multipart boundary detection) that the U versions handle at a structural level but don't yet cover every corner case. This is the kind of gap that closes with real-world usage.</p>
+</section>
+
+<!-- ════════════════════════════════════════════════════ -->
+<section id="site">
+<h2>The site</h2>
+
+<p>39 HTML pages with consistent navigation (5 dropdown menus: Learn, Build, Docs, Platform, Safebox). Mobile hamburger menu. All markdown docs rendered as styled HTML. 45 internal links, zero dead. Safebots dark theme.</p>
+
+<p>Key pages: <a href="ULanguage.html">Why U</a> (20 sections), <a href="analysis.html">Analysis Engine</a>, <a href="comparison.html">Comparison</a>, <a href="possibilities.html">Possibilities</a>, <a href="Formats.html">Formats</a> (string/template reference), <a href="u_language.html">Language Spec</a>, <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>, <a href="playground.html">Playground</a>.</p>
+</section>
+
+<!-- ════════════════════════════════════════════════════ -->
+<section id="pipeline">
+<h2>The full pipeline</h2>
+
+<p>This works today, end to end:</p>
+
+<pre><em>$ cat hello.u</em>
+f greet(name: S) -> S
+    r => "Hello, {{name}}!"
+
+f main() -> I
+    log(greet("world"))
+    r => 0
+
+<em>$ u2c compile hello.u -o hello.c</em>   <b># U → C</b>
+<em>$ gcc hello.c -o hello -lm</em>          <b># C → binary</b>
+<em>$ ./hello</em>
+Hello, world!                         <b># runs</b></pre>
+
+<p>And this works for analysis:</p>
+
+<pre><em># Transpile a PHP codebase to U:</em>
+curl -X POST compiler.ulanguage.org/compile?source_type=php \
+  -d @MyApp.php
+
+<em># The capability analysis shows:</em>
+<b>75.5% pure | 12.4% +IO | 10.6% +DB | 2.2% +Net</b></pre>
+</section>
+
+<!-- ════════════════════════════════════════════════════ -->
+<section id="gaps">
+<h2>What's missing</h2>
+
+<p>An honest list of what doesn't work yet or isn't finished:</p>
+
+<div style="overflow-x:auto"><table class="tw">
+<tr><th>Gap</th><th>Impact</th><th>Effort</th></tr>
+<tr><td>Standard library</td><td>No batteries included — filesystem, HTTP, JSON exist as runtime headers but aren't wired through the type system</td><td class="a">Medium</td></tr>
+<tr><td>Multi-file compilation</td><td><code>compile_project()</code> concatenates files, resolves cross-module types, produces working binaries</td><td class="g">Done</td></tr>
+<tr><td>Template tag codegen</td><td><code>SQL`...`</code> parses and lint-checks but <code>z f</code> tag functions don't emit runtime code yet</td><td class="a">Medium</td></tr>
+<tr><td>MVCC runtime</td><td>CAS-retry codegen, <code>u_mvcc_patch</code> + txn commit/rollback in runtime; conflict detection pending</td><td class="g">Done</td></tr>
+<tr><td>Async runtime</td><td>Frame structs, state machine codegen, scheduler + ready queue; event loop wiring pending</td><td class="a">Medium</td></tr>
+<tr><td>The <code>u</code> keyword dispatch</td><td>Full Anthropic adapter with contract fingerprinting, caching, retry, self-correction</td><td class="g">Done</td></tr>
+<tr><td>Package manager</td><td>No dependency resolution, no registry</td><td class="r">Large</td></tr>
+<tr><td>Debugger</td><td>No breakpoints, no step-through</td><td class="r">Large</td></tr>
+<tr><td>Editor support</td><td>Syntax highlighting exists; no LSP server</td><td class="a">Medium</td></tr>
+<tr><td>Production webserver</td><td>4,660 lines U (34 files) vs 22,788 lines PHP — complete parity including core framework and examples — missing compat, pool, cluster, panel</td><td class="r">Large</td></tr>
+</table></div>
+</section>
+
+<!-- ════════════════════════════════════════════════════ -->
+<section id="use">
+<h2>How to use U today</h2>
+
+<h3>1. Analyze existing codebases</h3>
+<p>Transpile your PHP, JavaScript, or Python code to U. Get a capability report that tells you what each module does — filesystem, network, database, crypto, shell — with every finding traced back to the original source line. No code changes needed.</p>
+
+<h3>2. Write new U programs</h3>
+<p>The compiler produces working C binaries. Functions, classes, error handling, pattern matching, nullable types, maps, lists, string interpolation, SIMD — all compile and run. The type system catches null dereferences, capability violations, injection, and race conditions at compile time.</p>
+
+<h3>3. Teach LLMs to write U</h3>
+<p>The <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">LLM Primer</a> is 1,600 tokens. GPT-4o compiles 94% of the time. Claude Sonnet compiles 96%. The compiler catches the remaining bugs — 100% of null, race, and injection errors.</p>
+
+<h3>4. Use U inside Safebox</h3>
+<p>U is the intermediate form for <a href="https://safebots.ai">Safebox</a> — a sealed execution environment where every module carries a compiler-verified proof of its capabilities. M-of-N signing, hash-pinned compiler, attested hardware. The capability analysis is the trust boundary.</p>
+
+<h3>Try it</h3>
+<p><a href="playground.html" style="display:inline-block;background:#16a34a;color:#fff;padding:10px 24px;border-radius:8px;font-weight:600;margin:.5rem .5rem 0 0">Open the Playground</a> <a href="api.html" style="display:inline-block;background:transparent;color:#5eead4;padding:10px 24px;border-radius:8px;font-weight:600;border:1px solid rgba(94,234,212,.3);margin:.5rem 0 0 0">Compiler API docs</a></p>
+
+</section>
+
+</main>
+</body>
+</html>

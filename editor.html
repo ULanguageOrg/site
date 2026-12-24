@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>U Editor — write, compile, run</title>
+<meta name="description" content="Browser IDE for U: syntax highlighting, multi-file projects, compile to C/WASM/binaries, run on the server.">
+<meta name="theme-color" content="#0d0f14">
+<link rel="icon" href="assets/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link rel="stylesheet" href="assets/u.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="assets/u.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.js"></script>
+<link rel="stylesheet" href="assets/u.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.css">
+<script src="assets/u-mode.js"></script>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0d0f14;--bg2:#12141c;--bg3:#161922;--bdr:#1e2230;--muted:#667;--ink:#c9d1d9;
+  --accent:#4ec9b0;--run:#7c3aed;--green:#22c55e;--red:#f87171;--yellow:#fbbf24;
+  --font:'IBM Plex Sans',system-ui,sans-serif;--mono:'JetBrains Mono',monospace}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font)}
+
+/* ── Desktop: 3-column grid ── */
+.ide{display:grid;grid-template-columns:220px 1fr 320px;grid-template-rows:40px 1fr 180px;height:100vh}
+
+/* ── Toolbar ── */
+.bar{grid-column:1/-1;background:var(--bg2);border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;gap:6px;padding:0 10px;font-size:.82rem;overflow-x:auto}
+.bar a.logo{color:var(--accent);text-decoration:none;font-weight:700;font-size:1rem;margin-right:8px}
+.bar .name{color:var(--ink);font-weight:600;margin-right:auto}
+.bar button,.bar select{font:600 .78rem/1 var(--font);padding:5px 12px;border-radius:5px;
+  border:1px solid var(--bdr);background:var(--bg3);color:var(--muted);cursor:pointer;white-space:nowrap}
+.bar button:hover{border-color:#4e5a6a;color:#e0e0e0}
+.bar .b-run{background:var(--run);color:#fff;border-color:var(--run)}
+.bar .b-run:hover{background:#6d28d9}
+.bar .b-comp{background:var(--green);color:#fff;border-color:var(--green)}
+.bar .b-comp:hover{background:#16a34a}
+.bar .b-open{position:relative}
+.bar .b-open input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* ── Sidebar ── */
+.side{background:var(--bg2);border-right:1px solid var(--bdr);overflow-y:auto;font-size:.84rem}
+.side-h{padding:8px 12px;font:600 .7rem/1 var(--font);text-transform:uppercase;
+  letter-spacing:.1em;color:var(--muted);display:flex;align-items:center}
+.side-h button{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer}
+.side-h button:hover{color:var(--accent)}
+.fl{list-style:none;padding:0}
+.fl li{padding:6px 12px 6px 18px;cursor:pointer;color:#8899aa;border-left:2px solid transparent;
+  display:flex;align-items:center;gap:5px;font-size:.82rem}
+.fl li:hover{background:var(--bg3);color:#c0c8d0}
+.fl li.act{background:#1a1d28;color:#e0e0e0;border-left-color:var(--accent)}
+.fl li .x{margin-left:auto;color:#444;display:none;font-size:11px;cursor:pointer}
+.fl li:hover .x{display:inline}
+.fl li .x:hover{color:var(--red)}
+.fl .ext{color:var(--accent);font-size:.72rem;font-weight:600}
+.pj{border-top:1px solid var(--bdr);padding-top:4px}
+.pj div{padding:6px 12px;cursor:pointer;color:var(--muted);font-size:.8rem}
+.pj div:hover{background:var(--bg3);color:#aab}
+.pj div.act{color:var(--accent)}
+.pj .new{color:var(--accent)}
+
+/* ── Editor ── */
+.ed{overflow:hidden;position:relative}
+.CodeMirror{height:100%!important;font-family:var(--mono)!important;font-size:13px!important;line-height:1.6!important}
+/* Inline lint error markers */
+.cm-s-material-darker .cm-builtin{color:#82aaff}
+.cm-error-line{background:rgba(248,113,113,.06)!important}
+.CodeMirror-lint-marker-error{color:var(--red)}
+.CodeMirror-lint-tooltip{background:var(--bg2);border:1px solid var(--bdr);color:var(--ink);border-radius:6px;font-size:.82rem;padding:6px 10px}
+
+/* ── Output panel ── */
+.out{border-left:1px solid var(--bdr);display:flex;flex-direction:column;min-width:0}
+.out-tabs{display:flex;border-bottom:1px solid var(--bdr);flex:0 0 auto}
+.out-tabs button{flex:1;padding:7px;background:var(--bg2);border:none;color:var(--muted);
+  font:600 .74rem/1 var(--font);cursor:pointer;border-bottom:2px solid transparent}
+.out-tabs button.act{color:#e0e0e0;border-bottom-color:var(--accent)}
+.out-close{flex:0 0 auto!important;width:32px;color:var(--muted)!important;font-size:16px!important}
+.out-close:hover{color:var(--red)!important}
+@media(min-width:769px){.out-close{display:none}}
+.out-body{flex:1;overflow:auto;padding:10px 12px;font:400 .82rem/1.7 var(--mono);
+  white-space:pre-wrap;word-break:break-word;background:#080a0e}
+
+/* ── Console (bottom) ── */
+.con{grid-column:1/-1;border-top:1px solid var(--bdr);display:flex;flex-direction:column}
+.con-h{padding:5px 12px;background:var(--bg2);font:600 .7rem/1 var(--font);text-transform:uppercase;
+  letter-spacing:.1em;color:var(--muted);display:flex;align-items:center;gap:6px;
+  border-bottom:1px solid var(--bdr);cursor:ns-resize;user-select:none}
+.con-h button{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px}
+.con-h.has-output{color:var(--accent)}
+.con-h .toggle-arrow{margin-right:4px;display:inline-block;transition:transform .2s}
+.con-h.collapsed .toggle-arrow{transform:rotate(-90deg)}
+.con-body{flex:1;overflow:auto;padding:8px 12px;font:400 .8rem/1.6 var(--mono);
+  white-space:pre-wrap;background:#060810;color:var(--ink)}
+.con-body .e{color:var(--red)}.con-body .o{color:var(--green)}
+.con-body .w{color:var(--yellow)}.con-body .d{color:#556}
+
+/* ── Resize handles ── */
+.rz-h,.rz-v{position:absolute;z-index:10}
+.rz-h{width:100%;height:6px;bottom:-3px;left:0;cursor:ns-resize}
+.rz-v{height:100%;width:6px;right:-3px;top:0;cursor:ew-resize}
+
+/* ── Mobile ── */
+@media(max-width:768px){
+  .ide{grid-template-columns:1fr!important;grid-template-rows:40px 1fr 160px!important}
+  .side{display:none;position:fixed;top:40px;left:0;right:0;bottom:0;z-index:20;
+    border-right:none;max-height:50vh;overflow-y:auto}
+  .side.open{display:block}
+  .out{display:none;position:fixed;top:40px;left:0;right:0;bottom:0;z-index:20;overflow:auto;background:var(--bg)}
+  .out.open{display:flex}
+  .bar{gap:4px;padding:0 6px}
+  .bar button,.bar select{padding:4px 8px;font-size:.72rem}
+  .bar .name{font-size:.78rem;max-width:80px;overflow:hidden;text-overflow:ellipsis}
+  .con{grid-column:1}
+}
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 10001;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 10000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+/* Editor: offset for nav */
+.ide { height: calc(100vh - 66px) !important; }
+</style>
+</head>
+<body>
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 10001;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 10000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+</style>
+
+<div class="ide" id="ide">
+  <div class="bar">
+    <span class="name" id="pName">untitled</span>
+    <button onclick="toggleSide()">📁</button>
+    <button class="b-run" onclick="doRun()" title="Ctrl+Enter">▶ Run</button>
+    <button class="b-comp" onclick="doCompile()" title="Ctrl+B">Compile</button>
+    <select id="fmt"><option value="c">C</option><option value="binary" selected>Binary</option>
+      <option value="portable">Cosmo</option><option value="wasm">WASM</option></select>
+    <button onclick="doDl()">⬇</button>
+    <label class="b-open" title="Open files or .zip">📦 Open<input type="file" id="fIn" accept=".u,.zip,.php,.py,.js,.ts" multiple></label>
+    <button onclick="doFSA()" title="Open folder (Chrome)">📂</button>
+    <button onclick="newFile()">＋</button>
+    <button onclick="toggleOut()" title="Toggle output panel" id="outBtn">◧ Output</button>
+  </div>
+
+  <div class="side" id="side">
+    <div class="side-h">Files<button onclick="newFile()">＋</button></div>
+    <ul class="fl" id="fList"></ul>
+    <div class="side-h" style="margin-top:8px">Projects</div>
+    <div class="pj" id="pList"></div>
+  </div>
+
+  <div class="ed" id="edWrap"></div>
+
+  <div class="out" id="outP">
+    <div class="out-tabs" id="oTabs"><button class="out-close" onclick="toggleOut()" title="Close">✕</button>
+      <button class="act" data-t="c">C</button>
+      <button data-t="err">Errors</button>
+      <button data-t="info">Info</button>
+    </div>
+    <div class="out-body" id="oBody">Press Compile or Run.</div>
+  </div>
+
+  <div class="con" id="conP">
+    <div class="con-h" id="conH" onclick="toggleCon()"><span class="toggle-arrow">▼</span> Console <span id="conStatus"></span>
+      <button onclick="cClear()">Clear</button></div>
+    <div class="con-body" id="conB">Ready.</div>
+  </div>
+</div>
+
+<script>
+var API='https://compiler.ulanguage.org',ed,cFile='main.u',oD={c:'',err:'',info:''};
+
+// ── Storage ──
+function gP(){try{return JSON.parse(localStorage.getItem('u-proj')||'{}')}catch(e){return{}}}
+function sP(p){localStorage.setItem('u-proj',JSON.stringify(p))}
+function cPR(){return localStorage.getItem('u-cpn')||'untitled'}
+function cur(){var p=gP(),n=cPR();if(!p[n])p[n]={files:{'main.u':'f main() -> I\n\tlog("Hello from U!")\n\tr => 0\n'}};sP(p);return{n:n,d:p[n]}}
+function save(){if(!ed)return;var p=gP(),n=cPR();if(!p[n])p[n]={files:{}};p[n].files[cFile]=ed.getValue();sP(p)}
+
+// ── Projects ──
+function swProj(n){save();localStorage.setItem('u-cpn',n);var pr=cur();cFile=Object.keys(pr.d.files)[0]||'main.u';refresh()}
+function newProj(){var n=prompt('Project name:');if(!n)return;var p=gP();p[n]={files:{'main.u':'f main() -> I\n\tr => 0\n'}};sP(p);swProj(n)}
+
+// ── Files ──
+function newFile(){var n=prompt('File name:');if(!n)return;if(!n.includes('.'))n+='.u';save();var p=gP(),pn=cPR();p[pn].files[n]='// '+n+'\n';sP(p);cFile=n;refresh()}
+function swFile(n){save();cFile=n;refresh()}
+function delFile(n,ev){ev.stopPropagation();if(!confirm('Delete '+n+'?'))return;var p=gP(),pn=cPR();delete p[pn].files[n];var ks=Object.keys(p[pn].files);if(!ks.length){p[pn].files['main.u']='';ks=['main.u']}sP(p);cFile=ks[0];refresh()}
+
+// ── Refresh UI ──
+function refresh(){
+  var pr=cur();document.getElementById('pName').textContent=pr.n;
+  var fl=document.getElementById('fList');fl.innerHTML='';
+  Object.keys(pr.d.files).forEach(function(fn){
+    var li=document.createElement('li');li.className=fn===cFile?'act':'';
+    var ext=fn.split('.').pop();
+    li.innerHTML='<span class="ext">'+ext+'</span> '+fn+'<span class="x" onclick="delFile(\''+fn+'\',event)">✕</span>';
+    li.onclick=function(){swFile(fn)};fl.appendChild(li);
+  });
+  var pl=document.getElementById('pList');pl.innerHTML='';
+  Object.keys(gP()).forEach(function(pn){
+    var d=document.createElement('div');d.className=pn===pr.n?'act':'';d.textContent=pn;
+    d.onclick=function(){swProj(pn)};pl.appendChild(d);
+  });
+  var nb=document.createElement('div');nb.className='new';nb.textContent='＋ New project';nb.onclick=newProj;pl.appendChild(nb);
+  if(ed){ed.setValue(pr.d.files[cFile]||'');ed.clearHistory()}
+}
+
+// ── Get all source ──
+var _fileMap=[];
+function getSrc(){save();var pr=cur(),s='',line=1;_fileMap=[];
+  Object.keys(pr.d.files).sort().forEach(function(fn){
+    if(!fn.endsWith('.u'))return;
+    var content=pr.d.files[fn];
+    var lines=content.split('\n').length;
+    _fileMap.push({file:fn,start:line,end:line+lines-1});
+    s+=content+'\n\n';
+    line+=lines+2;
+  });return s}
+
+// ── Compile ──
+function doCompile(){
+  var src=getSrc();clearErrors();cLog('Compiling...');document.getElementById('conStatus').textContent='compiling';
+  fetch(API+'/compile?format=c',{method:'POST',headers:{'Content-Type':'text/plain'},body:src})
+  .then(function(r){return r.json()}).then(function(d){
+    oD.c=d.c||'';oD.err=(d.errors||[]).join('\n');
+    oD.info=src.split('\n').length+' lines → '+(d.c?d.c.length+' bytes C':'errors');
+    showTab(d.errors&&d.errors.length?'err':'c');
+    if(d.errors&&d.errors.length){
+        d.errors.forEach(function(e){cLog('<span class="e">⚠ '+e+'</span>')});
+        cLog('<span class="e">'+d.errors.length+' error(s)</span>');markErrors(d.errors)}
+    else{clearErrors();cLog('<span class="o">✓ '+oD.c.length+' bytes of C</span>');}
+    document.getElementById('conStatus').textContent='';
+  }).catch(function(e){cLog('<span class="e">'+e.message+'</span>')});
+}
+
+// ── Run ──
+function doRun(){
+  var src=getSrc();clearErrors();cLog('Running...');document.getElementById('conStatus').textContent='running';
+  /* keep output panel visible */
+  fetch(API+'/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:src})})
+  .then(function(r){return r.json()}).then(function(d){
+    if(d.errors&&d.errors.length){
+        d.errors.forEach(function(e){cLog('<span class="e">⚠ '+e+'</span>')});
+        markErrors(d.errors);return}
+    if(!d.compiled){cLog('<span class="e">'+(d.compile_error||'compilation failed')+'</span>');return}
+    clearErrors();
+    if(d.output)cLog(d.output.replace(/</g,'&lt;'));
+    if(d.stderr)cLog('<span class="w">'+d.stderr.replace(/</g,'&lt;')+'</span>');
+    cLog('<span class=\"d\">exit '+d.exit_code+'</span>');
+    var cp=document.getElementById('conP');if(cp.dataset.collapsed==='1')toggleCon();
+  }).catch(function(e){cLog('<span class="e">'+e.message+'</span>')});
+}
+
+// ── Download ──
+function doDl(){
+  var src=getSrc(),fmt=document.getElementById('fmt').value;cLog('Building '+fmt+'...');
+  if(fmt==='c'){
+    fetch(API+'/compile?format=c',{method:'POST',headers:{'Content-Type':'text/plain'},body:src})
+    .then(function(r){return r.json()}).then(function(d){
+      if(d.errors&&d.errors.length){cLog('<span class="e">Errors</span>');return}
+      dl(new Blob([d.c],{type:'text/plain'}),'output.c');
+      cLog('<span class="o">⬇ output.c</span>');
+    });
+  }else{
+    var url=API+'/compile?format='+(fmt==='portable'?'binary&target=portable':fmt);
+    fetch(url,{method:'POST',headers:{'Content-Type':'text/plain'},body:src})
+    .then(function(r){if(!r.ok)throw new Error('Failed');return r.blob()}).then(function(b){
+      var ext=fmt==='wasm'?'.wasm':fmt==='portable'?'.com':'';
+      dl(b,'output'+ext);cLog('<span class="o">⬇ output'+ext+'</span>');
+    }).catch(function(e){cLog('<span class="e">'+e.message+'</span>')});
+  }
+}
+function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+
+// ── Inline error markers ──
+function clearErrors(){
+  if(!ed)return;
+  for(var i=0;i<ed.lineCount();i++) ed.removeLineClass(i,'background');
+  if(ed._widgets){ed._widgets.forEach(function(w){w.clear()});ed._widgets=[];}
+}
+function markErrors(errors){
+  if(!ed)return;
+  clearErrors();
+  ed._widgets=[];
+
+  // Show errors in output panel
+  oD.err=errors.join('\n');
+  showTab('err');
+
+  // Inline: highlight lines + max 3 widgets
+  var shown=0;
+  var seenLines={};
+  errors.forEach(function(e){
+    var m=e.match(/Line (\d+)/);if(!m)return;
+    var globalLn=parseInt(m[1]);
+    // Map global line to current file
+    var ln=-1;
+    var curFileInfo=_fileMap.find(function(fi){return fi.file===cFile});
+    if(curFileInfo && globalLn>=curFileInfo.start && globalLn<=curFileInfo.end){
+      ln=globalLn-curFileInfo.start;
+    } else if(_fileMap.length<=1){ ln=globalLn-1; }
+    else{ return; } // error is in a different file
+    if(ln<0||ln>=ed.lineCount())return;
+    ed.addLineClass(ln,'background','cm-error-line');
+    if(seenLines[ln]||shown>=3)return;
+    seenLines[ln]=true;
+    shown++;
+    // Clean up the message
+    var msg=e.replace(/^Line \d+:\s*/,'');
+    msg=msg.replace(/expected \w+\('[^']*'\), got \w+\('[^']*'\)/g, function(m){
+      var exp=m.match(/expected \w+\('([^']*)'\)/);
+      var got=m.match(/got \w+\('([^']*)'\)/);
+      return 'expected \'' + (exp?exp[1]:'?') + '\', got \'' + (got?got[1]:'?') + '\'';
+    });
+    var w=document.createElement('div');
+    w.style.cssText='color:#f87171;font-size:11px;padding:2px 0 2px 24px;font-family:var(--mono);opacity:0.85';
+    w.textContent='\u26a0 '+msg;
+    ed._widgets.push(ed.addLineWidget(ln,w,{coverGutter:false,above:false}));
+  });
+}
+
+// ── File System Access API ──
+function doFSA(){
+  if(!window.showDirectoryPicker){cLog('<span class="w">File System Access API not supported in this browser. Use Chrome or Edge.</span>');return}
+  window.showDirectoryPicker().then(function(dirHandle){
+    save();var p=gP(),pn=dirHandle.name;p[pn]={files:{}};
+    cLog('Opening folder: '+pn+'...');
+    return readDir(dirHandle,p[pn].files,'').then(function(){
+      sP(p);swProj(pn);
+      cLog('<span class="o">Opened '+Object.keys(p[pn].files).length+' files from '+pn+'</span>');
+    });
+  }).catch(function(e){if(e.name!=='AbortError')cLog('<span class="e">'+e.message+'</span>')});
+}
+function readDir(handle,files,prefix){
+  var promises=[];
+  return (async function(){
+    for await(var entry of handle.values()){
+      var path=prefix?prefix+'/'+entry.name:entry.name;
+      if(entry.kind==='file'&&/\.(u|php|py|js|ts)$/.test(entry.name)){
+        var file=await entry.getFile();var text=await file.text();files[path]=text;
+      }else if(entry.kind==='directory'&&entry.name[0]!=='.'){
+        await readDir(entry,files,path);
+      }
+    }
+  })();
+}
+
+// ── Output tabs ──
+document.getElementById('oTabs').addEventListener('click',function(ev){
+  if(ev.target.tagName!=='BUTTON')return;showTab(ev.target.dataset.t)});
+function showTab(t){
+  document.getElementById('oBody').innerHTML=oD[t]||'<span class="d">—</span>';
+  document.querySelectorAll('#oTabs button').forEach(function(b){b.className=b.dataset.t===t?'act':''});
+}
+
+// ── Console ──
+function cLog(h){var b=document.getElementById('conB');b.innerHTML+=h+'\n';b.scrollTop=b.scrollHeight;
+  var cp=document.getElementById('conP');cp.style.minHeight='120px';
+  var ch=document.getElementById('conH');ch.classList.add('has-output')}
+function cClear(){document.getElementById('conB').innerHTML=''}
+
+// ── File open ──
+document.getElementById('fIn').addEventListener('change',function(ev){
+  var files=ev.target.files;
+  Array.from(files).forEach(function(file){
+    if(file.name.endsWith('.zip')){
+      cLog('Opening '+file.name+'...');
+      var reader2=new FileReader();
+      reader2.onload=function(e3){
+        JSZip.loadAsync(e3.target.result).then(function(zip){
+          var pn=file.name.replace('.zip','');
+          var p=gP();p[pn]={files:{}};
+          var promises=[];
+          zip.forEach(function(path,entry){
+            if(entry.dir)return;
+            var fn=path.split('/').pop();
+            if(fn.endsWith('.u')||fn.endsWith('.conf')||fn.endsWith('.json')){
+              promises.push(entry.async('string').then(function(txt){
+                p[pn].files[fn]=txt;
+              }));
+            }
+          });
+          Promise.all(promises).then(function(){
+            if(!p[pn].files['main.u']){
+              var ks=Object.keys(p[pn].files);
+              if(ks.length>0 && !p[pn].files['main.u']) p[pn].files['main.u']='// main entry\n';
+            }
+            sP(p);swProj(pn);
+            cLog('<span class="o">Opened '+pn+' — '+Object.keys(p[pn].files).length+' files</span>');
+          });
+        }).catch(function(err){cLog('<span class="e">Bad zip: '+err.message+'</span>')});
+      };
+      reader2.readAsArrayBuffer(file);
+    }else{
+      var reader=new FileReader();
+      reader.onload=function(e2){save();var p=gP(),pn=cPR();p[pn].files[file.name]=e2.target.result;sP(p);cFile=file.name;refresh();cLog('<span class="o">'+file.name+'</span>')};
+      reader.readAsText(file);
+    }
+  });
+  ev.target.value='';
+});
+
+// ── Toggle (mobile) ──
+function toggleSide(){document.getElementById('side').classList.toggle('open')}
+function toggleCon(){
+  var cp=document.getElementById('conP'),ide=document.getElementById('ide'),ch=document.getElementById('conH');
+  if(cp.dataset.collapsed==='1'){
+    cp.dataset.collapsed='0';ch.classList.remove('collapsed');
+    ide.style.gridTemplateRows='40px 1fr 180px';
+  } else {
+    cp.dataset.collapsed='1';ch.classList.add('collapsed');
+    ide.style.gridTemplateRows='40px 1fr 28px';
+  }
+}
+function toggleOut(){
+  var op=document.getElementById('outP');op.classList.toggle('open');
+  document.getElementById('outBtn').textContent=op.classList.contains('open')?'✕ Close':'◧ Output';
+}
+
+// ── Resize console ──
+(function(){
+  var h=document.getElementById('conH'),ide=document.getElementById('ide'),dragging=false,startY,startH;
+  h.addEventListener('mousedown',function(e){dragging=true;startY=e.clientY;startH=document.getElementById('conP').offsetHeight;e.preventDefault()});
+  h.addEventListener('touchstart',function(e){dragging=true;startY=e.touches[0].clientY;startH=document.getElementById('conP').offsetHeight});
+  function move(y){if(!dragging)return;var nh=startH-(y-startY);nh=Math.max(60,Math.min(window.innerHeight-200,nh));ide.style.gridTemplateRows='40px 1fr '+nh+'px'}
+  document.addEventListener('mousemove',function(e){move(e.clientY)});
+  document.addEventListener('touchmove',function(e){move(e.touches[0].clientY)});
+  document.addEventListener('mouseup',function(){dragging=false});
+  document.addEventListener('touchend',function(){dragging=false});
+})();
+
+// ── Keys ──
+document.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();doRun()}
+  if((e.ctrlKey||e.metaKey)&&e.key==='b'){e.preventDefault();doCompile()}
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();save();cLog('<span class="d">Saved</span>')}
+});
+
+// ── Init ──
+window.addEventListener('DOMContentLoaded',function(){
+  ed=CodeMirror(document.getElementById('edWrap'),{
+    mode:'u',theme:'material-darker',lineNumbers:true,indentUnit:4,tabSize:4,
+    indentWithTabs:true,matchBrackets:true,autoCloseBrackets:true,lineWrapping:false,
+    extraKeys:{'Ctrl-Enter':doRun,'Cmd-Enter':doRun,'Ctrl-B':doCompile,'Cmd-B':doCompile}
+  });
+  ed.on('change',function(){clearTimeout(ed._st);ed._st=setTimeout(save,1000)});
+  refresh();
+});
+</script>
+<script src="assets/nav.js"></script>
+</body>
+</html>

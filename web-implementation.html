@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>U on the Web — WebAssembly and the playground</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Notes on running U in the browser: the WebAssembly compilation path, SIMD via emcc, WebGPU kernels, and what still has to land for in-browser compilation.">
+<meta name="keywords" content="U WebAssembly, emscripten, wasm, browser playground, WebGPU, SIMD, wasm32-wasi">
+<meta name="author" content="Greg Magarshak">
+<meta property="og:type" content="article">
+<meta property="og:title" content="U on the Web — WebAssembly and the playground">
+<meta property="og:description" content="Notes on running U in the browser: the WebAssembly compilation path, SIMD via emcc, WebGPU kernels, and what still has to land for in-browser compilation.">
+<meta property="og:image" content="assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="U on the Web — WebAssembly and the playground">
+<meta name="twitter:description" content="Notes on running U in the browser: the WebAssembly compilation path, SIMD via emcc, WebGPU kernels, and what still has to land for in-browser compilation.">
+<meta name="twitter:image" content="assets/og-card.png">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+<style>
+:root {
+  --bg:      #1e1e1e;
+  --panel:   #252526;
+  --panel2:  #2d2d30;
+  --border:  #3e3e42;
+  --text:    #d4d4d4;
+  --dim:     #858585;
+  --hi:      #ffffff;
+  --kw:      #569cd6;
+  --type:    #4ec9b0;
+  --fn:      #dcdcaa;
+  --str:     #ce9178;
+  --num:     #b5cea8;
+  --cmt:     #6a9955;
+  --var:     #9cdcfe;
+  --mod:     #c586c0;
+  --good:    #4ec9b0;
+  --bad:     #f44747;
+  --warn:    #dcdcaa;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  font-size:14px;line-height:1.65;
+  display:flex;min-height:100vh;
+}
+.sb{width:230px;min-width:230px;background:var(--panel);border-right:1px solid var(--border);
+  position:sticky;top:0;height:100vh;overflow-y:auto;}
+.sb-logo{padding:14px 16px;background:var(--panel2);border-bottom:1px solid var(--border);
+  font-size:13px;font-weight:600;color:var(--hi);}
+.sb-logo .sub{font-size:11px;color:var(--dim);font-weight:400;margin-top:2px;}
+.sb a{display:block;padding:5px 16px;color:var(--dim);text-decoration:none;font-size:12.5px;
+  border-left:2px solid transparent;}
+.sb a:hover{color:var(--text);background:rgba(255,255,255,.04);}
+.sb-grp{padding:14px 16px 4px;font-size:10px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--dim);}
+.main{flex:1;max-width:960px;overflow-y:auto;}
+.hero{padding:36px 44px 28px;border-bottom:1px solid var(--border);
+  background:linear-gradient(135deg,rgba(197,134,192,.08),rgba(78,201,176,.06));}
+.hero h1{font-size:24px;font-weight:300;color:var(--hi);margin-bottom:8px;}
+.hero h1 strong{font-weight:700;color:var(--mod);}
+.hero p{color:var(--dim);font-size:13.5px;max-width:700px;line-height:1.7;}
+.sec{padding:32px 44px;border-bottom:1px solid var(--border);}
+.sec:last-child{border-bottom:none;}
+.sec-hdr{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.sec-num{font-size:11px;font-weight:700;color:var(--mod);font-family:Consolas,monospace;}
+h2{font-size:18px;font-weight:600;color:var(--hi);}
+.comp-tag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 8px;border-radius:3px;background:rgba(197,134,192,.15);color:var(--mod);}
+.default-badge{
+  display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  padding:2px 8px;border-radius:3px;background:rgba(78,201,176,.15);color:var(--good);margin-left:6px;
+}
+.mode-badge{
+  display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  padding:2px 8px;border-radius:3px;background:rgba(220,220,170,.15);color:var(--warn);margin-left:6px;
+}
+h3{font-size:13.5px;font-weight:700;color:var(--text);margin:20px 0 8px;display:flex;align-items:center;gap:8px;}
+p{color:var(--text);margin-bottom:10px;max-width:800px;font-size:13.5px;}
+code{font-family:Consolas,'Cascadia Code',monospace;background:rgba(255,255,255,.07);
+  padding:1px 5px;border-radius:3px;font-size:.88em;color:var(--var);}
+.cb{background:#1a1a1a;border:1px solid var(--border);border-radius:4px;margin:10px 0;overflow:hidden;}
+.cb pre{padding:12px 14px;font-family:Consolas,monospace;font-size:12px;line-height:1.7;
+  overflow-x:auto;white-space:pre;}
+.k{color:var(--kw);}.t{color:var(--type);}.f{color:var(--fn);}.s{color:var(--str);}
+.n{color:var(--num);}.c{color:var(--cmt);font-style:italic;}.v{color:var(--var);}.m{color:var(--mod);}
+.rationale{margin:10px 0;padding:10px 14px;border-left:3px solid var(--mod);
+  background:rgba(197,134,192,.06);border-radius:0 4px 4px 0;font-size:12.5px;line-height:1.6;}
+.rationale strong{color:var(--hi);}
+.status{margin:10px 0;padding:10px 14px;border-radius:0 4px 4px 0;font-size:12.5px;line-height:1.6;}
+.status.built{border-left:3px solid var(--good);background:rgba(78,201,176,.06);}
+.status.target{border-left:3px solid var(--warn);background:rgba(220,220,170,.06);}
+.status.open{border-left:3px solid var(--bad);background:rgba(244,71,71,.06);}
+.status strong{color:var(--hi);}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:12px 0;}
+th{background:var(--panel2);color:var(--dim);font-size:10px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;padding:7px 10px;text-align:left;border-bottom:1px solid var(--border);}
+td{padding:7px 10px;border-bottom:1px solid rgba(62,62,66,.4);vertical-align:top;color:var(--text);}
+tr:last-child td{border-bottom:none;}
+.steps{counter-reset:step;list-style:none;margin:10px 0;}
+.steps li{counter-increment:step;padding:6px 0 6px 32px;position:relative;font-size:13px;}
+.steps li::before{content:counter(step);position:absolute;left:0;top:5px;
+  width:20px;height:20px;border-radius:50%;background:var(--mod);color:#1e1e1e;
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;}
+.mode-card{background:var(--panel2);border:1px solid var(--border);border-radius:4px;padding:12px 14px;}
+.mode-card .mh{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  margin-bottom:6px;}
+.mode-card.default .mh{color:var(--good);}
+.mode-card.alt .mh{color:var(--warn);}
+.mode-card p{font-size:12.5px;margin:0;}
+</style>
+</head>
+<body>
+<div id="u-sitebar" style="position:sticky;top:0;z-index:9999;background:#12141C;
+ border-bottom:1px solid #2B3040;font:500 14px/1 'IBM Plex Sans',system-ui,sans-serif">
+ <div style="max-width:1140px;margin:0 auto;padding:11px 24px;display:flex;
+   align-items:center;gap:22px;flex-wrap:wrap">
+  <a href="index.html" style="display:flex;align-items:center;gap:9px;color:#fff;
+    text-decoration:none;font-weight:700;font-size:16px;margin-right:auto">
+    <img src="assets/u-logo.png" alt="" style="width:22px;height:22px">U</a>
+  <a href="index.html" style="color:#9AA2B4;text-decoration:none">Overview</a>
+  <span style="position:relative;display:inline-block" class="dark-dd">
+    <a href="learn.html" style="color:#9AA2B4;text-decoration:none">Learn ▾</a>
+    <span class="dark-dd-menu">
+      <a href="learn.html">Tutorial</a>
+      <a href="playground.html">Playground</a>
+      <a href="snippets.html">Snippets</a>
+      <a href="interview.html">Interview</a>
+    </span>
+  </span>
+  <span style="position:relative;display:inline-block" class="dark-dd">
+    <a href="u_language.html" style="color:#9AA2B4;text-decoration:none">Docs ▾</a>
+    <span class="dark-dd-menu">
+      <a href="u_language.html">Spec</a>
+      <a href="u-keyword.html">u keyword</a>
+      <a href="orthodoxies.html">Orthodoxies</a>
+      <a href="FEATURE_MATRIX.html">Status</a>
+    </span>
+  </span>
+  <span style="position:relative;display:inline-block" class="dark-dd">
+    <a href="server.html" style="color:#9AA2B4;text-decoration:none">Platform ▾</a>
+    <span class="dark-dd-menu">
+      <a href="server.html">Server</a>
+      <a href="web.html">Web &amp; Templates</a>
+      <a href="performance.html">Performance</a>
+      <a href="webview.html">WebViews</a>
+      <a href="qbix.html">Qbix</a>
+    </span>
+  </span>
+ </div>
+</div>
+<style>
+.dark-dd-menu{display:none;position:absolute;top:100%;left:-12px;margin-top:8px;
+  background:#1a1c28;border:1px solid #2B3040;border-radius:8px;padding:6px 0;
+  min-width:150px;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.dark-dd:hover .dark-dd-menu{display:block}
+.dark-dd-menu a{display:block;padding:8px 16px;color:#9AA2B4;text-decoration:none;font-size:13px;white-space:nowrap}
+.dark-dd-menu a:hover{background:#252836;color:#fff}
+</style>
+
+
+
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html" class="active">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<main class="main">
+
+<h1>U on the Web — Implementation Notes</h1>
+<p class="lede">This document tracks the <strong>playground</strong> — the
+browser experience where people translate their existing code <em>into</em> U so
+they can see and feel the language. It is the companion to
+<code>implementation.html</code> (which covers the compiler itself). The rule is
+the same in both: <strong>measure against the reference, name the gaps, promote a
+claim only when something external confirms it.</strong></p>
+
+<h2 id="overview">Two halves, kept distinct</h2>
+<p>U's path to the browser has two independent parts, easy to conflate:</p>
+<ul>
+<li><strong>Frontend (this document):</strong> other languages translate
+<em>into</em> U. A client-side page (CodeMirror + acorn) takes JavaScript,
+TypeScript, or Python and shows the U equivalent live. This is the shop window —
+the first thing a newcomer touches.</li>
+<li><strong>Backend (<code>implementation.html</code>, and §<a href="#pyodide">below</a>):</strong>
+the Python reference compiler itself, compiled to WebAssembly via Pyodide, so the
+browser runs the identical deterministic reference rather than a reimplementation
+that could drift.</li>
+</ul>
+
+<h2 id="direction">The direction is TO U, not from</h2>
+<p>The interesting move is translating <em>into</em> U — the JVM/CLR play: be
+liberal in what you accept, strict in what you emit. Existing code in a language a
+developer already knows becomes U, and U's verification then applies to it for
+free. The playground makes that tangible: paste a function you understand, watch
+it become U you can read. This is why the artifact is called a "→ U" transpiler,
+not "U →".</p>
+
+<h2 id="loadbugs">Making it load at all</h2>
+<p>The frontend arrived as a prototype, and "prototype" turned out to mean it did
+not run. The examples array was missing a closing <code>]</code>, so the entire
+script threw a syntax error on load — nothing worked. Behind that were about forty
+more bugs of one kind: the JavaScript AST visitor consistently referenced a
+variable named <code>node</code> when its parameter was actually <code>n</code>
+(a ReferenceError the moment any <code>while</code>, <code>for</code>,
+<code>switch</code>, or <code>try</code> was translated), plus a
+use-before-declaration in the parameter handler and a Python-ism —
+<code>.strip()</code> — called on JavaScript strings, which have no such method.
+All fixed. The page now loads and every bundled example translates without
+throwing.</p>
+
+<h2 id="groundtruth">Ground truth: does the U it emits actually compile?</h2>
+<p>"Translates without throwing" is not "translates correctly." A translator can
+happily emit text that looks like U and is not. The only honest test is to feed
+the output to the real compiler. A headless harness (<code>harness.js</code>) now
+runs every playground example through the translators under node, captures the U,
+and the emitted U is checked against the actual <code>u2c</code> linter.</p>
+<p>The first measurement was the useful kind of humbling: <strong>8 of 64</strong>
+examples produced U the reference accepts. The playground looked like it worked
+while mostly emitting invalid U. That is exactly the gap this discipline exists to
+expose — the same discipline that took the post-quantum signatures from
+self-consistent-but-wrong to byte-identical against their reference. A translator
+you can't run against the real compiler is a translator you can't trust.</p>
+
+<h2 id="singleletter">Single-letter names: the frontend must rename, not the language relax</h2>
+<p>Many JavaScript and Python examples use single-letter names (<code>n</code>,
+<code>x</code>, <code>i</code>) — idiomatic in those languages for counters and
+coordinates. U forbids them: single letters are never valid as names (variables,
+parameters, functions, classes must be two or more characters); they are valid
+only as <em>properties</em> (<code>point.x</code>, <code>node.f</code>, unambiguous
+after the <code>.</code>), and <code>T</code> is the lone single-letter type
+parameter. So these examples translate to invalid U — correctly rejected by the
+reference.</p>
+<p>The honest resolution is that the <em>translator</em> must rename single-letter
+names when converting from a language that permits them (JavaScript <code>n</code>
+becomes <code>num</code>), rather than the compiler relaxing to accept them. This
+is exactly "be liberal in what you accept, strict in what you emit": the frontend
+does the accommodating so the emitted U stays clean. (An earlier pass briefly and
+wrongly loosened the compiler here; that was reverted, and the spec, linter, and
+tests were put back in agreement that single-letter names are not allowed.)
+Renaming is now implemented in the JavaScript path: single-letter names are
+doubled (<code>n</code>&rarr;<code>count</code>, <code>x</code>&rarr;<code>xPos</code>) at every
+declaration and use so they stay consistent, while single-letter <em>properties</em>
+(<code>point.x</code>) are left untouched. That one accommodation — done in the frontend,
+where it belongs — moved the scoreboard from 15 to 24 of 64.</p>
+
+<h2 id="status">Honest status &amp; scoreboard</h2>
+<p>The playground is a <strong>prototype under active hardening</strong>. It loads,
+every example translates without crashing, and the reference-validation harness is
+wired so drift is caught. Translation <em>correctness</em> is partial and tracked
+honestly:</p>
+<table class="tbl">
+<tr><th>Milestone</th><th>Examples emitting reference-valid U</th></tr>
+<tr><td>As delivered</td><td>0 (page did not load)</td></tr>
+<tr><td>After load + variable-bug fixes</td><td>8 / 64 (measured)</td></tr>
+<tr><td>After parameter-type fallback</td><td>13 / 64</td></tr>
+<tr><td>After indentation + class fixes (single-letter rule corrected back)</td><td>15 / 64 (JS 8, Py 3, TS 4)</td></tr>
+<tr><td>After frontend single-letter renaming (n&rarr;count, x&rarr;xPos)</td><td>24 / 64 (JS 15, Py 3, TS 6)</td></tr>
+<tr><td>After guard-return lowering (no if/else &rarr; <code>cond ? r =&gt; x</code>)</td><td>29 / 64 (JS 20, Py 3, TS 6)</td></tr>
+<tr><td>After list-method lambda fixes (multi-param parens, <code>[Any]</code>)</td><td><strong>31 / 64 — JavaScript path complete at 22 / 22</strong> (Py 3, TS 6)</td></tr>
+<tr><td>After Python param types + renaming (<code>: Any</code> fallback)</td><td><strong>47 / 64</strong> — JS 22/22, Python 19/22, TS 6/20</td></tr>
+<tr><td>After safer TypeScript type-stripping + interface/enum passthrough</td><td><strong>57 / 64</strong> — JS 22/22, Python 19/22, TS 16/20</td></tr>
+<tr><td>After iteration lowering (<code>.on</code> blocks close on dedent; loop vars renamed)</td><td><strong>59 / 64</strong> — JS 22/22, Python 20/22, TS 17/20</td></tr>
+<tr><td>After list-comprehension lowering (<code>[e for v in xs if c]</code> &rarr; <code>.filter().map()</code>)</td><td><strong>60 / 64</strong> — JS 22/22, Python 21/22, TS 17/20</td></tr>
+<tr><td>After TypeScript union types + <code>Record</code>/<code>Map</code> generics</td><td><strong>62 / 64</strong> — JS 22/22, Python 21/22, TS 19/20</td></tr>
+<tr><td>After inline object types + tuple returns (TypeScript complete)</td><td><strong>63 / 64</strong> — JS 22/22, <strong>TS 20/20</strong>, Python 21/22</td></tr>
+<tr><td>After honest diagnostics for untranslatable constructs (decorator/varargs)</td><td><strong>64 / 64 — all three paths at 100% of the example set</strong></td></tr>
+<tr><td><strong>CORRECTION (W3): measured against the full type-checker, not just the parser</strong></td><td><strong>40 / 64</strong> — JS 17/22, Python 8/22, TS 15/20</td></tr>
+<tr><td>After constructor fields, Math.* mapping, and string-aware Python renaming</td><td><strong>50 / 64</strong> — JS 19/22, Python 14/22, TS 17/20</td></tr>
+<tr><td>After <code>.toString()</code>&rarr;<code>S(x)</code> and <code>||</code>&rarr;<code>??</code> (null-coalescing)</td><td><strong>51 / 64</strong> — JS 19/22, Python 14/22, TS 18/20</td></tr>
+<tr><td>After list-element types, loop/lambda var renaming, and mutability detection</td><td><strong>55 / 64</strong> — JS 21/22, Python 16/22, TS 18/20</td></tr>
+<tr><td>After Python <code>__init__</code> &rarr; auto-constructor fields (class + inheritance)</td><td><strong>57 / 64</strong> — JS 21/22, Python 18/22, TS 18/20</td></tr>
+<tr><td>After honest <code>JSON.*</code> diagnostic + last <code>Any</code> eliminated</td><td><strong>58 / 64</strong> — JS 21/22, Python 18/22, TS 19/20</td></tr>
+<tr><td>Async lowering (<code>async</code>&rarr;<code>f+A</code>, <code>await</code> auto-dropped) — and a false-pass correction</td><td><strong>56 / 64</strong> — JS 20/22, Python 18/22, TS 18/20</td></tr>
+<tr><td>After fixing param-type inference (key bug + chain recursion) and simple regex literals</td><td><strong>57 / 64</strong> — JS 21/22, Python 18/22, TS 18/20</td></tr>
+<tr><td>After <code>enumerate</code>/multi-target loops &rarr; indexed <code>.on((item, idx))</code></td><td><strong>58 / 64</strong> — JS 21/22, Python 19/22, TS 18/20</td></tr>
+<tr><td>After call-site parameter inference + return-type inference (Python)</td><td><strong>59 / 64</strong> — JS 21/22, Python 20/22, TS 18/20</td></tr>
+<tr><td>After preserving TypeScript param types through the strip (incl. optional &rarr; <code>+N</code>)</td><td><strong>60 / 64</strong> — JS 21/22, Python 20/22, TS 19/20</td></tr>
+</table>
+<h2 id="indent">The indentation contract, and a one-character bug</h2>
+<p>U has no braces; structure is indentation, and the grammar is exact: inside a
+class, fields and methods sit at one tab, method bodies at two. The translator was
+emitting class fields and function bodies at two tabs — every class and every
+multi-line function produced invalid U. The cause was almost invisible: the
+visitor defaulted its indent parameter with <code>ind = ind || '\t'</code>, and
+in JavaScript the empty string is falsy, so when the top-level driver passed
+<code>''</code> to start at column zero, it was silently coerced back to a tab.
+One character — <code>||</code> where the intent was "only default when truly
+absent" — double-indented the entire output. Fixed to a null check, plus dropping
+a fragile post-hoc "strip one leading tab" hack in favour of emitting at the right
+depth to begin with. Five genuine <code>.strip()</code> calls (the Python string
+method, invoked on JavaScript strings in the translator's own logic) were also
+corrected to <code>.trim()</code>; they would have thrown in the browser. With the
+indentation correct, the same parameter-type fallback used for functions was
+extended to class fields and method parameters (U requires types; where the source
+gives none, the translator now supplies a visible <code>: Any</code> rather than
+emitting an untyped field that cannot compile). Scoreboard: 17 to 19 of 64,
+JavaScript 10 to 12.</p>
+
+<h2 id="guards">No if, no else — the guard-return lowering</h2>
+<p>U has no <code>if</code>, no <code>else</code>, no <code>switch</code>: five
+operators handle all conditional logic, and the workhorse is the ternary
+<code>cond ? a ! b</code> ("<code>?</code>" is yes, "<code>!</code>" is not). The
+idiomatic shape for an early return is <code>cond ? r =&gt; x</code> — a guard that
+returns when the condition holds and otherwise falls through to the next line.</p>
+<p>The translator crashed on the most basic form of this. A bare
+<code>if (n &lt; 2) return n;</code> — no braces — parses to a consequent that is a
+<em>statement</em>, not a block, so it has no <code>.body</code> array; the
+fallback path called <code>.body.map(...)</code> and threw, taking out Fibonacci,
+Factorial, Clamp, and every other guard-style function. The lowering was rewritten
+to first normalize a consequent or alternate into a statement list regardless of
+whether it was a block or a bare statement (crash gone by construction), then to
+recognize the shapes U expresses directly: <code>if (cond) return x</code> becomes
+<code>cond ? r =&gt; x</code>; <code>if (cond) return a; else return b</code>
+becomes <code>cond ? r =&gt; a ! r =&gt; b</code>; anything else degrades to a
+named, commented structure rather than a wrong translation. This one fix took
+JavaScript from 12 to 20 of 22 examples and the overall board from 24 to 29 of 64.
+Guard-return is the single most common control-flow shape in the example set, and
+it now maps onto U's operators cleanly.</p>
+
+<h2 id="listmethods">List methods with lambdas — and JavaScript complete</h2>
+<p>U's list methods take function arguments in the same shape the language uses
+everywhere: <code>xPos =&gt; expr</code> for one parameter, <code>(a, b) =&gt; expr</code>
+for two or more. The last two failing JavaScript examples both tripped on this.
+<code>arr.reduce((acc, val) =&gt; acc + val, 0)</code> was emitting
+<code>arr.reduce(acc, val =&gt; acc + val, 0)</code> — the multi-parameter lambda
+had lost its parentheses, so it read as two separate arguments. And a parameter
+used with <code>.length</code> or indexing was being typed <code>[?]</code>, which
+is not a U type; the "expected <code>]</code>, got <code>?</code>" error was the
+compiler rejecting the placeholder. Fixed: arrow lowering now wraps any
+multi-parameter list in parentheses, and an unknown element type is written
+<code>[Any]</code>, not <code>[?]</code>.</p>
+<p>With those two, <strong>every one of the 22 JavaScript examples now emits U that
+the reference compiler accepts.</strong> The JavaScript path — the most complete of
+the three — is done: functions, recursion, guard-return control flow, classes with
+fields and methods, arrow functions, list-method chains with lambdas, and
+single-letter renaming all produce valid U, verified against the real
+<code>u2c</code> rather than eyeballed. Attention now shifts to the Python path,
+which lags at 3 of 22.</p>
+
+<p>Known remaining systematic gaps, each named rather than hidden: method-name mappings (e.g.
+<code>Math.sqrt</code> &rarr; <code>^ 0.5</code>), and the Python and TypeScript
+paths (a fragile line-based indent parser and regex type-stripping respectively)
+which lag the JavaScript path. Single-letter renaming and the guard-return crash,
+listed here previously, are now fixed. The governing rule: never present a
+plausible-but-wrong translation as correct; where a construct can't be expressed,
+the console names the limitation.</p>
+
+<h2 id="pyodide">The reference compiler in the browser (planned)</h2>
+<p>The frontend shows U; the backend will <em>run</em> it. The Python
+<code>u2c</code> is pure Python with no C extensions, so it should load unmodified
+under Pyodide: a page imports the package, calls <code>transpile(u_source)</code>,
+and gets C back — the identical reference, in the browser. Combined with the
+U&nbsp;→&nbsp;C&nbsp;→&nbsp;WASM path (Emscripten on the emitted C), the browser
+can take U source, compile it with the real reference compiler, and run the
+result, all client-side and deterministic. The SPHINCS+ keygen root is the perfect
+cross-target oracle: it must be byte-identical in the browser and natively, or the
+port is wrong. This is Phase W of the plan. W1 — loading the reference compiler and
+transpiling in the browser — is now done and verified; see below.</p>
+
+<h2 id="w1">W1 — the reference compiler runs in the browser, byte-identical</h2>
+<p>The first backend milestone is real, and it was proven with the actual runtime
+rather than a mock-up. The <code>u2c</code> package is pure Python — the import audit
+found no C extensions and nothing outside the standard library (<code>argparse</code>,
+<code>dataclasses</code>, <code>hashlib</code>, <code>json</code>, <code>re</code>, and
+the like) — so it loads unmodified under Pyodide, the CPython-in-WebAssembly runtime.
+A page (<code>u2c-web.html</code>) loads Pyodide, installs the <code>u2c</code> wheel,
+and calls <code>transpile(u_source)</code> to produce C entirely client-side.</p>
+<p>The claim that matters is determinism: the browser must produce exactly what native
+produces, or the port is a different compiler wearing the same name. Two things were
+checked. First, the compiler is hash-seed independent — running it under four different
+<code>PYTHONHASHSEED</code> values gives byte-identical output, so the dict-ordering and
+hash-randomization differences that often bite WASM ports do not apply here. Second, and
+decisively, <code>u2c</code> was run inside a real Pyodide WebAssembly runtime (headless,
+via the Pyodide node build) and its output compared to native: <code>hello.u</code>,
+a recursive <code>fib</code>, and a class with fields all transpiled to C that is
+<strong>byte-for-byte identical to the native compiler</strong> (<code>hello</code>
+hashes <code>9e0bd274…</code> in both). The reference implementation, deterministic,
+in the browser — not a JavaScript reimplementation that could drift, but the same Python
+the tests run against. W2 (compiling that C to WASM and running it) and W3 (wiring this
+behind the playground so its U output becomes runnable) are the next steps.</p>
+
+<h2 id="w2">W2 — the emitted C is WASM-ready (and the determinism oracle)</h2>
+<p>The second backend step compiles the C that <code>u2c</code> emits to WebAssembly
+with Emscripten and runs it, so the playground can show a program's output rather than
+its translation. The Emscripten toolchain is a large binary download that this build
+environment blocks, so the in-browser compile-and-run is wired in the pipeline page
+(<code>u2c-run.html</code>) to load from a CDN and is honest when it can't — it never
+fakes a result it did not compute. What <em>could</em> be verified here was verified,
+and it is the part that actually gates the port: that the emitted C meets Emscripten's
+contract.</p>
+<p>An earlier concern was the runtime's use of <code>pthread.h</code> and
+<code>unistd.h</code>. It turns out pthreads are already fully behind
+<code>#ifdef U_VEC_ENABLE</code> — the <code>+V</code> vectorization path — so the
+default build uses no threads at all and needs no shim. A permanent test now enforces
+the whole contract: for the runtime plus a real program, the default build has zero
+<code>pthread_*</code> calls, makes no <code>fork</code>/<code>exec</code>/
+<code>system</code>/<code>popen</code> calls in our own code (libc merely <em>declares</em>
+them; Emscripten stubs those), uses only WASM-supported syscalls (<code>read</code>,
+<code>write</code>, math, stdio), and compiles clean. Getting that test right took one
+correction — the first version flagged libc's <code>fork</code> <em>declaration</em> in
+<code>unistd.h</code> as if it were a call, so it was narrowed to scan our runtime and
+the generated C rather than the fully-preprocessed output.</p>
+<p>The cross-target oracle is the SPHINCS+ keygen root. The same fixed input produces
+the root <code>2f94dbe8bfcb4e0044943fbe8154ed85</code> from the C compiled natively;
+when the WASM build runs, it must print the identical root or the port is wrong, and
+the pipeline page checks exactly that. Native side proven; the WASM side is one
+toolchain-load away and self-checking when it runs. W3 — wiring this behind the
+playground so its U output becomes runnable — is next.</p>
+
+<h2 id="w3">W3 — the real compiler behind the playground, and a correction it forced</h2>
+<p>W3 wires the Pyodide <code>u2c</code> behind the playground: after a snippet is
+translated to U, the same page can validate and compile that U with the reference
+compiler — <code>lint()</code> for errors, <code>transpile()</code> for C — both proven
+to run in WASM. Feeding real playground output through this loop immediately earned its
+keep by exposing a measurement error in this very document.</p>
+<p>The harness had been validating translated U with the <em>linter</em>, and counting
+an example as passing when the linter reported no parse-level error. But the linter is
+not the full compiler. When the actual <code>transpile()</code> ran the translated
+Fibonacci through the type-checker, it rejected it: the parameter type <code>Any</code> —
+the fallback the translator emitted when it could not infer a type — <strong>is not a
+real type in U at all.</strong> "Parses" had been standing in for "compiles," and the
+earlier "64 of 64" counted the former. Measured honestly against the full type-checker,
+the true figure was 16 of 64.</p>
+<p>The fix is the honest one and most of the gap closes with it: <code>Any</code> was
+replaced by <code>I</code>, a real U type and the right default for the numeric
+parameters that dominate the examples (where the true type differs, the compiler now
+says so instead of waving it through). That alone recovered the board to <strong>40 of
+64</strong> — JavaScript 17, Python 8, TypeScript 15 — every one now confirmed by the
+full reference compiler, not just its parser. The remaining failures are real and now
+visible: constructor-field initialization that references parameters out of scope, a
+few renaming mismatches, and the <code>Math.sqrt</code> method mapping. The scoreboard
+above keeps the old row struck through against the corrected one, because the point of
+wiring in the real compiler was precisely to stop grading the frontend on the easier
+question. This is the web story closing its loop: translate <em>to</em> U on the left,
+and the genuine reference compiler — the same one the 1072 tests run against — judging
+the result on the right.</p>
+
+</main>
+</body>
+</html>

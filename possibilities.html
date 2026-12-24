@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+<meta http-equiv="Content-Language" content="en">
+<title>What Becomes Possible — Safebox + Safebots</title>
+<meta name="title" content="What Becomes Possible — Safebox + Safebots">
+<meta name="description" content="When your AI, your data, your code, your meetings, and your customers all live in one governed box — here's what becomes possible.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What Becomes Possible — Safebox + Safebots">
+<meta property="og:description" content="When your AI, your data, your code, your meetings, and your customers all live in one governed box — here's what becomes possible.">
+<meta property="og:image" content="https://safebots.ai/img/safebots/safebots.jpg">
+<meta property="og:image:secure_url" content="https://safebots.ai/img/safebots/safebots.jpg">
+<meta property="og:image:type" content="image/png">
+<meta property="og:url" content="https://safebots.ai/possibilities.html">
+<meta property="twitter:card" content="summary_large_image">
+<meta property="twitter:title" content="What Becomes Possible — Safebox + Safebots">
+<meta property="twitter:description" content="When your AI, your data, your code, your meetings, and your customers all live in one governed box.">
+<meta property="twitter:image" content="https://safebots.ai/img/safebots/safebots.jpg">
+<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow-x:hidden;max-width:100vw}
+:root{
+  --bg:#060a14;--bg2:#0c1220;--bg3:#111827;
+  --line:rgba(255,255,255,0.08);--line2:rgba(255,255,255,0.12);
+  --white:#fff;--gray:#9ca3af;--dimgray:#6b7280;
+  --cyan:#06d4ff;--cyan-soft:rgb(103,232,249);--cyan-bg:rgba(6,212,255,0.1);--cyan-border:rgba(6,212,255,0.2);
+  --blue:rgb(96,165,250);--purple:rgb(192,132,252);
+  --green:#34d399;
+  --sans:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font:400 1.05rem/1.7 var(--sans);max-width:1000px;margin:0 auto;padding:1.5rem}
+a{color:var(--cyan-soft);text-decoration:none;transition:color .2s}
+a:hover{color:var(--cyan)}
+h1{font-size:clamp(2.2rem,6vw,3.5rem);font-weight:700;line-height:1.1;letter-spacing:-.03em;margin:2rem 0 .8rem}
+h1 em{font-style:normal;background:linear-gradient(to right,var(--cyan-soft),var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+h2{font-size:1.5rem;font-weight:700;line-height:1.25;letter-spacing:-.02em;margin:3.5rem 0 .5rem}
+h2 em{font-style:normal;color:var(--cyan-soft)}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;font:500 .7rem/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--cyan-soft);background:var(--cyan-bg);border:1px solid var(--cyan-border);padding:.35rem .8rem;border-radius:9999px;margin-bottom:.4rem}
+p{margin:.8rem 0;max-width:68ch;color:rgba(255,255,255,0.85)}
+.lead{font-size:1.15rem;color:var(--gray);max-width:58ch}
+
+/* TOC */
+.toc{background:var(--bg2);border:1px solid var(--line2);border-radius:.75rem;padding:1.2rem 1.6rem;margin:2rem 0}
+.toc h3{font-size:1rem;font-weight:700;color:var(--cyan-soft);margin-bottom:.6rem}
+.toc ol{padding-left:1.4rem;columns:2;column-gap:2rem}
+.toc li{font:400 .85rem/2 var(--mono);color:var(--dimgray);break-inside:avoid}
+.toc li a{color:var(--gray)}
+.toc li a:hover{color:var(--white)}
+
+/* Scenario cards */
+.scenario{background:var(--bg2);border:1px solid var(--line2);border-radius:.75rem;padding:1.5rem 1.6rem;margin:1.5rem 0}
+.scenario-label{font:600 .68rem/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dimgray);margin-bottom:.6rem}
+.scenario h3{font-size:1.15rem;font-weight:700;color:var(--white);margin:0 0 .6rem}
+.scenario p{margin:.5rem 0;color:var(--gray);font-size:.95rem}
+.scenario .highlight{color:var(--cyan-soft);font-weight:500}
+.scenario .result{color:var(--green);font-weight:500}
+
+/* Capability badge */
+.cap{display:inline-block;font:500 .72rem/1 var(--mono);background:rgba(6,212,255,0.08);border:1px solid rgba(6,212,255,0.15);padding:.25rem .5rem;border-radius:4px;color:var(--cyan-soft);margin:.15rem .15rem .15rem 0}
+
+/* Key point */
+.keypoint{border-left:3px solid var(--cyan);padding:.8rem 1.2rem;margin:1.5rem 0;background:var(--bg2);border-radius:0 .5rem .5rem 0}
+.keypoint strong{color:var(--cyan-soft)}
+
+blockquote{border-left:3px solid var(--cyan);padding:.8rem 1.2rem;margin:1.5rem 0;color:var(--gray);font-size:1.05rem;line-height:1.7;background:var(--bg2);border-radius:0 .5rem .5rem 0}
+blockquote cite{display:block;font:500 .8rem/1.3 var(--mono);color:var(--cyan-soft);margin-top:.6rem;font-style:normal}
+
+.footer{margin-top:4rem;padding:2rem 0;border-top:1px solid var(--line2);font:400 .8rem/1.6 var(--mono);color:var(--dimgray);display:flex;gap:3rem;flex-wrap:wrap}
+.footer div{min-width:140px}
+.footer a{color:var(--dimgray);transition:color .2s}
+.footer a:hover{color:var(--cyan-soft)}
+.footer strong{color:var(--white);display:block;margin-bottom:.3rem}
+
+@media(max-width:700px){
+  h1{font-size:1.8rem}
+  h2{font-size:1.2rem}
+  .toc ol{columns:1}
+  .scenario{padding:1rem 1.2rem}
+  .footer{flex-direction:column;gap:1.5rem}
+  body{padding:.8rem}
+}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1rem 0}
+table{min-width:auto}
+pre{overflow-x:auto;max-width:100%}
+</style>
+</head>
+<body>
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+
+<div class="eyebrow">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+Safebots.AI · What becomes possible
+</div>
+
+<h1>One box. <em>Everything connected.</em></h1>
+
+<p class="lead">Your AI, your data, your documents, your meetings, your code, your customers — all in one governed system. Not stitched together from seven services. One platform where everything can see everything else, controlled by who's allowed to see what.</p>
+
+<p>Here's what that makes possible.</p>
+
+<!-- ═══ THE UNLOCK ═══ -->
+<div class="eyebrow" id="unlock">The unlock</div>
+<h2>Prove a property of data <em>without revealing the data.</em></h2>
+
+<p>The capability that Safebox gives you is narrow and worth naming precisely: <strong>a party can prove a property of data or computation to someone who is not allowed to see it.</strong> Everything below is a case where that was previously impossible.</p>
+
+<div class="scenario">
+<div class="scenario-label">Nearest to revenue</div>
+<h3>Closed-source assurance</h3>
+<p>Regulators, insurers, enterprise buyers, and acquirers need answers about code they'll never receive. "Does your system store credit card numbers in plaintext?" "Does your algorithm discriminate by zip code?" "Is your training data properly licensed?"</p>
+<p>Today the answer is "trust us" or "here's a report from our auditor who we hired." With Safebox, the <span class="highlight">computation runs inside the attested box</span>, produces a verifiable result, and the auditor checks the attestation chain from a browser. The code stays closed. The proof is open.</p>
+<p>Every closed vendor eventually meets a buyer who demands source they can't have. This is that meeting's answer.</p>
+<p class="result">→ Sell assurance without surrendering IP.</p>
+</div>
+
+<div class="scenario">
+<div class="scenario-label">Nearest to impact</div>
+<h3>Multi-party data collaboration</h3>
+<p>Several data owners load their datasets into one box, get joint analysis out, and none of them — nor the box operator — sees another's data.</p>
+<p><span class="highlight">Hospitals</span> pooling patient outcomes to find patterns no single hospital's data would reveal. <span class="highlight">Banks</span> pooling fraud signals without exposing customer accounts. <span class="highlight">Competitors</span> benchmarking against each other without disclosing revenue numbers. <span class="highlight">Law firms</span> running conflict checks across client lists neither side can share.</p>
+<p>This previously required a trusted intermediary — which is why it mostly didn't happen. The intermediary is expensive, slow, and the weakest link. Safebox replaces the intermediary with a box that provably can't see what it's processing.</p>
+<p class="result">→ Joint intelligence from private data, without a trusted middleman.</p>
+</div>
+
+<div class="scenario">
+<div class="scenario-label">Regulated industries</div>
+<h3>Regulated-data analysis</h3>
+<p>HIPAA imaging. FERPA student records. Attorney-client privileged materials. ITAR-controlled specifications. Data that <em>cannot</em> leave its environment, by law.</p>
+<p>The data stays in the box. Reports come out, with attestation proving they came from the real data rather than being fabricated. A radiologist gets AI-assisted reads without the images leaving the hospital's infrastructure. A school district gets student performance analysis without student records touching a cloud API.</p>
+<p class="result">→ AI for data that was previously too sensitive for AI.</p>
+</div>
+
+<div class="scenario">
+<div class="scenario-label">Post-METR world</div>
+<h3>Agent containment as a product</h3>
+<p>After <a href="https://metr.org">METR</a>'s evaluations, anyone running autonomous agents needs isolation that survives shared-resource coordination. One door in, immutable base image, instant rollback, declared capabilities that are compiled into the binary — not checked at runtime.</p>
+<p>This market segment didn't exist six months ago. Now every enterprise deploying agents needs containment they can prove to their board, their insurer, and their regulator. Safebox is that containment.</p>
+<p class="result">→ Deploy agents that your insurer will actually underwrite.</p>
+</div>
+
+<div class="scenario">
+<div class="scenario-label">Accountability</div>
+<h3>Algorithmic accountability</h3>
+<p>A platform proves its recommender doesn't amplify a category — without disclosing the recommendation algorithm. A lender proves no disparate impact — without revealing its credit model. A hiring platform proves no demographic bias — without exposing its ranking formula.</p>
+<p>Contested decisions get <span class="highlight">replayed rather than argued</span>. The computation is re-run inside the attested box, the result is verified, and the model stays private. No more "we investigated ourselves and found no wrongdoing."</p>
+<p class="result">→ Prove fairness without disclosing the algorithm.</p>
+</div>
+
+<div class="scenario">
+<div class="scenario-label">Research integrity</div>
+<h3>Pre-registered research</h3>
+<p>The analysis pipeline is committed to the box <em>before</em> data access. The researcher writes the query, it's sealed, then the data is loaded. P-hacking is structurally impossible rather than policed by peer review after the fact.</p>
+<p>Same mechanism for adaptive clinical trials: the decision rules are committed before each interim analysis. The box proves the rules weren't changed after seeing the data.</p>
+<p class="result">→ Research integrity enforced by architecture, not honor systems.</p>
+</div>
+
+<div class="scenario">
+<div class="scenario-label">Digital media</div>
+<h3>Digital masters</h3>
+<p>The original stays sealed in the box. Tiered derivatives go out — watermarked per recipient, resolution-limited per license tier, provenance-stamped per distribution. A photographer's full-resolution master never leaves the box. Clients get the resolution they paid for, watermarked with their license ID.</p>
+<p>If a watermarked copy leaks, the watermark traces it to the recipient. The master is untouched.</p>
+<p class="result">→ Distribute creative work without losing control of the original.</p>
+</div>
+
+<div class="keypoint"><strong>The first two — closed-source assurance and multi-party data collaboration — are where to start.</strong> They're nearest to revenue and hardest for anyone else to offer. Every other entry on this list is a variation on the same structural property: proving something about data or computation to someone who cannot see it.</div>
+
+
+
+
+<!-- ═══ 1 ═══ -->
+<div class="eyebrow" id="meeting-to-code">01 · From meetings to code</div>
+<h2>A meeting decides something. <em>The code updates itself.</em></h2>
+
+<div class="scenario">
+<div class="scenario-label">Example</div>
+<h3>Tuesday standup: "Let's rename /users to /members"</h3>
+<p>Someone says it on the call. The bot is listening.</p>
+<p>The <span class="highlight">meeting recording</span> is a stream. The <span class="highlight">transcript</span> is a stream. The <span class="highlight">codebase</span> is a stream. The <span class="highlight">symbol graph</span> (every function, every caller, every contract) is already computed.</p>
+<p>The bot detects the decision. Looks up every file that references <code>/users</code>. Generates the rename across 47 files. Verifies the contracts still hold. Submits the change for team approval.</p>
+<p>No Jira ticket. No "can someone pick this up." No forgetting about it.</p>
+<p class="result">→ The meeting produced a governed code change, not just meeting notes.</p>
+</div>
+
+<p>This is only possible because the meeting, the transcript, the code, and the approval system are all in the same substrate. In a normal setup, the meeting is in Zoom, the transcript is in Otter, the code is in GitHub, the approval is in Slack. Four services, zero connection between them.</p>
+
+<div class="cap">Streams.read("meetings/*")</div>
+<div class="cap">Grokers.query</div>
+<div class="cap">Code.modify</div>
+<div class="cap">Action.propose</div>
+
+
+<!-- ═══ 2 ═══ -->
+<div class="eyebrow" id="customer-bot">02 · Customer-facing bots</div>
+<h2>A bot that knows <em>exactly what this customer</em> is allowed to know.</h2>
+
+<div class="scenario">
+<div class="scenario-label">Example</div>
+<h3>Free-tier user asks about enterprise pricing</h3>
+<p>A customer on your free plan asks your support bot: "How much is the enterprise plan?"</p>
+<p>The bot can see the <span class="highlight">public pricing page</span> (public stream). It can see the customer's <span class="highlight">account tier</span> (their profile stream). It <em>cannot</em> see the <span class="highlight">internal pricing strategy doc</span> (internal-only stream) or the <span class="highlight">discount matrix</span> (sales-only stream).</p>
+<p>It answers from what it can see: the published pricing, the customer's current plan, the upgrade path. Nothing more.</p>
+<p>A sales rep asks the same bot the same question. The bot now sees the discount matrix, the customer's usage patterns, and the internal pricing strategy. Same bot. Same model. Different answer — because different person, different access rows.</p>
+<p class="result">→ No separate permission layer to build. The data's access control IS the bot's access control.</p>
+</div>
+
+<p>Every piece of data in the system has access rows: who can read it, who can write it, who can administer it. When the AI queries the graph, it sees exactly what the person it's helping is allowed to see. You don't build a RAG pipeline with a permission filter on top. The permission IS the retrieval.</p>
+
+
+<!-- ═══ 3 ═══ -->
+<div class="eyebrow" id="live-calls">03 · Live call assistance</div>
+<h2>An AI that <em>listens to the call</em> and pulls context in real time.</h2>
+
+<div class="scenario">
+<div class="scenario-label">Example</div>
+<h3>Support call: "I'm still having that issue from last week"</h3>
+<p>An employee is on the phone with a customer. The <span class="highlight">audio stream</span> is being transcribed in real time.</p>
+<p>The bot hears "the issue from last week." It matches the customer's name against the <span class="highlight">customer stream</span>. Finds the open ticket from last week. Pulls the <span class="highlight">knowledge base article</span> about that error. Surfaces it on the employee's screen — before the employee has to look anything up.</p>
+<p>The bot can read the customer's history and the knowledge base. It <em>cannot</em> write to the customer's record during the call. After the call, the bot proposes a ticket update — reviewed by the employee before it saves.</p>
+<p class="result">→ Real-time AI assistance that can read but can't act without approval.</p>
+</div>
+
+<div class="cap">Streams.read("customers/*")</div>
+<div class="cap">Streams.read("knowledge/*")</div>
+<div class="cap">Action.propose</div>
+
+<p>The reason this works without a separate integration: the audio, the customer data, the knowledge base, and the ticket system are all streams in the same graph. The bot doesn't need an API connection to your CRM, another to your knowledge base, another to your ticketing system. It's all one system.</p>
+
+
+<!-- ═══ 4 ═══ -->
+<div class="eyebrow" id="video-docs">04 · Self-documenting video</div>
+<h2>Upload a training video. <em>Get a step-by-step guide automatically.</em></h2>
+
+<div class="scenario">
+<div class="scenario-label">Example</div>
+<h3>"Here's how to set up the new warehouse scanner"</h3>
+<p>A manager records a 12-minute training video showing the setup process. Uploads it.</p>
+<p>The bot processes the video: extracts the <span class="highlight">transcript</span>, identifies the <span class="highlight">procedures shown</span> (links them to existing procedure streams), generates a <span class="highlight">step-by-step guide</span> with timestamps, and shares it with the <span class="highlight">warehouse team</span> (access rows from the team stream).</p>
+<p>Six months later, the scanner software updates. The <span class="highlight">code change</span> is detected by Grokers. The bot flags the training video as potentially outdated and drafts an updated guide — proposed for the manager's review.</p>
+<p class="result">→ Documentation that stays in sync with reality.</p>
+</div>
+
+<p>The video, the transcript, the procedure docs, and the code are all streams that reference each other. When one changes, the connections mean the others can be checked and updated. No one has to remember "oh, we should probably update that training video."</p>
+
+
+<!-- ═══ 5 ═══ -->
+<div class="eyebrow" id="role-assistant">05 · Role-aware assistants</div>
+<h2>Same AI. <em>Different voice</em> for every role.</h2>
+
+<div class="scenario">
+<div class="scenario-label">Example</div>
+<h3>Three people ask "what's the status of Project Atlas?"</h3>
+<p><span class="highlight">The engineer</span> gets: "The auth migration is 80% done. The remaining work is the session token rotation in <code>auth/rotate.php</code>. Here's the function signature and the two failing tests."</p>
+<p><span class="highlight">The sales rep</span> gets: "Project Atlas is on track for the October launch. The security upgrade is nearly complete, which means we can start the SOC 2 conversation with enterprise prospects."</p>
+<p><span class="highlight">The CEO</span> gets: "Atlas is green. Engineering is finishing the security work this sprint. Sales can start positioning the compliance story for Q4 pipeline."</p>
+<p>Same question. Same project stream. Same model. Different answers — because each person's <span class="highlight">role stream</span> determines how much technical detail to surface, which related streams are relevant, and what tone to use.</p>
+<p class="result">→ One AI that speaks engineer to engineers, business to business, executive to executives.</p>
+</div>
+
+<p>Each role has a tiny "soft prompt" (~1KB) stored in the role's stream. The engineer's soft prompt tells the model to be technical. The sales rep's tells it to emphasize customer impact. The CEO's tells it to be brief and strategic. The base model is the same. The adaption is instant and costs nothing.</p>
+
+
+<!-- ═══ 6 ═══ -->
+<div class="eyebrow" id="personal-websites">06 · Dynamic websites</div>
+<h2>Websites that <em>know who's looking.</em></h2>
+
+<div class="scenario">
+<div class="scenario-label">Example</div>
+<h3>Three visitors, three different homepages</h3>
+<p>A <span class="highlight">prospective customer</span> arrives at your site. They see product features, pricing, testimonials, and a "Start free trial" button.</p>
+<p>An <span class="highlight">existing customer</span> logs in. The same URL shows their dashboard, their usage stats, their open tickets, and "Talk to your account manager."</p>
+<p>A <span class="highlight">partner developer</span> logs in. They see the API reference, their integration status, webhook logs, and "Submit a marketplace listing."</p>
+<p>The page isn't three different pages. It's one view of the stream graph, filtered by who's looking. The AI can personalize the copy, the onboarding flow, the examples — all from the same data that powers the bots and the internal tools.</p>
+<p class="result">→ Your website isn't a separate thing from your product. It's a view of the same graph.</p>
+</div>
+
+
+<!-- ═══ 7 ═══ -->
+<div class="eyebrow" id="self-auditing">07 · Self-auditing compliance</div>
+<h2>An audit trail that <em>audits itself.</em></h2>
+
+<div class="scenario">
+<div class="scenario-label">Example</div>
+<h3>A regulator asks: "Prove your AI didn't use customer data for training"</h3>
+<p>In a normal setup, you call a meeting, gather logs from six services, and hope nothing fell through the cracks.</p>
+<p>With Safebox, the auditor opens a browser. They verify:</p>
+<p>The <span class="highlight">model binary</span> has a <code>.u.meta</code> section proving it has no network access — it structurally cannot send data anywhere.</p>
+<p>The <span class="highlight">model weights</span> have M-of-N auditor signatures proving which model was used and who approved it.</p>
+<p>Every <span class="highlight">AI action</span> is a stream with a timestamp, the input, the output, who approved it, and the governance decision.</p>
+<p>The <span class="highlight">ZFS pool</span> is encrypted with a key sealed to the hardware's TPM — the data physically cannot be read on different hardware.</p>
+<p class="result">→ The compliance proof isn't a report someone wrote. It's the system itself, verifiable from a browser.</p>
+</div>
+
+<div class="keypoint"><strong>This is why regulated industries can't use today's AI tools.</strong> They can't prove where their data goes. Safebox can — because the proof is structural, not a policy document.</div>
+
+
+<!-- ═══ 8 ═══ -->
+<div class="eyebrow" id="federated">08 · Cross-org collaboration</div>
+<h2>Share <em>intelligence</em> without sharing <em>data.</em></h2>
+
+<div class="scenario">
+<div class="scenario-label">Example</div>
+<h3>Two hospitals want to share medical AI expertise</h3>
+<p>Hospital A has trained a LoRA adapter on its patient records — the model is better at reading radiology reports. Hospital B wants that expertise but can't receive Hospital A's patient data. HIPAA, ethics, common sense.</p>
+<p>The solution: Hospital A shares the <span class="highlight">LoRA adapter</span> (10MB, no patient data in it — just learned patterns). Hospital B loads it into its own Safebox, on its own hardware, applied to its own model, running on its own patients' data.</p>
+<p>Hospital A's patient data never left Hospital A's box. Hospital B's patients benefit from Hospital A's expertise. The adapter is signed by the supply chain — both hospitals can verify who trained it and what approved it.</p>
+<p class="result">→ Federated learning without the federation protocol. Just a signed 10MB file.</p>
+</div>
+
+<p>This works for any domain where expertise is valuable but data is sensitive: law firms sharing contract analysis patterns, banks sharing fraud detection adapters, manufacturers sharing quality control models. The intelligence travels. The data stays home.</p>
+
+
+<!-- ═══ 9 ═══ -->
+<div class="eyebrow" id="why">09 · Why this only works in one box</div>
+<h2>The <em>meta-capability.</em></h2>
+
+<p>None of the scenarios above are technically impossible with separate services. You could connect Zoom to Otter to GitHub to Slack to Jira to Salesforce to your CRM to your website CMS to your compliance tool and wire AI into all of them.</p>
+
+<p>People try. It takes months. Every integration is a potential failure point, a security boundary to manage, a permission model to map, an API that could change, a credential that could leak. The more connections you add, the more fragile the system gets.</p>
+
+<p>Safebox eliminates the connections by eliminating the separation. Everything is a stream. Every stream has access control. Every action goes through governance. Every tool declares its capabilities. The AI sees the graph — filtered by who's asking — and acts within its declared boundaries.</p>
+
+<div class="keypoint"><strong>The capability declaration is the key.</strong> When a bot says <code>o { Streams.read("meetings/*"), Code.modify, Action.propose }</code>, that's simultaneously the permission system, the audit scope, the attack surface, and the capability proof. There's nothing else to configure. No gap between what the bot says it can do and what it actually can do.</div>
+
+<blockquote>The comparison isn't Safebox versus any one tool. It's Safebox versus the assumption that AI has to work the way it works today — trusting someone else with your data, paying for untold teraflops of compute, and hoping models don't suggest bad things to your agents. Instead we can have the model come to the data, generate programs that run locally and be up to 20x cheaper, while making sure bad side effects are caught before they happen, not afterwards.<cite>— Gregory Magarshak</cite></blockquote>
+
+
+<footer class="footer">
+<div><strong>Safebots</strong><a href="https://safebots.ai">safebots.ai</a><br><a href="https://safebots.ai/comparison.html">The Comparison</a><br><a href="https://safebots.ai/architecture.html">Architecture</a></div>
+<div><strong>Read alongside</strong><a href="https://safebots.ai/code.html">The Next Claude Code</a><br><a href="https://safebots.ai/usafebox.html">The Third Way</a><br><a href="https://safebots.ai/coding.html">Coding</a></div>
+<div><strong>Contact</strong><a href="https://calendly.com/safebotsai/podcast">Book a walk-through</a><br><a href="https://community.safebots.ai">Community</a></div>
+<div style="margin-left:auto;text-align:right">© 2026 Gregory Magarshak<br>Safebots.AI</div>
+</footer>
+
+</body>
+</html>

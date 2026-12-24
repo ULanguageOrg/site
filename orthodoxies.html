@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U Language — The Orthodoxies</title>
+<meta name="description" content="Twenty-six problems the programming industry treats as unavoidable. The current solutions and their costs. How U eliminates each one at the root.">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+/* Fallback variables when viewed without u.css */
+:root{--fg:#e0e4ec;--bg:#12141c;--accent:#569cd6;--neg:#e05555;--warn:#d7a44d;--muted:#8899aa;
+--card:#1a1c28;--border:#2a2d3a;--pos:#4ec9b0}
+body{background:var(--bg);color:var(--fg);font-family:'IBM Plex Sans','Helvetica Neue',sans-serif;margin:0}
+a{color:var(--accent)}
+/* Nav fallback */
+.nav{background:#0d0f14;border-bottom:1px solid var(--border);padding:10px 0}
+.nav-in{display:flex;align-items:center;gap:16px;max-width:1100px;margin:0 auto;padding:0 20px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--fg);font-weight:700;font-size:18px}
+.brand img{height:28px}
+.nav-toggle{display:none}
+.nav-links{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
+.nl{color:var(--muted);text-decoration:none;font-size:13px;white-space:nowrap}
+.nl:hover{color:var(--fg)}
+.nl[aria-current]{color:var(--fg);font-weight:600}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.sec{padding:20px 0} .sec.alt{background:#0d0f14}
+.foot{padding:24px 0;text-align:center;font-size:13px;color:var(--muted);border-top:1px solid var(--border)}
+.foot a{color:var(--muted)}
+.orth-grid{max-width:820px;margin:0 auto}
+.orth{border-bottom:1px solid var(--border);padding:36px 0}
+.orth:last-child{border-bottom:none}
+.on{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:.08em;margin-bottom:6px}
+.orth h3{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:600;margin:0 0 10px;color:var(--fg);line-height:1.3}
+.orth-problem{color:var(--neg);font-size:14px;margin:0 0 10px;line-height:1.55;padding-left:16px;border-left:3px solid var(--neg)}
+.orth-sota{font-size:14px;margin:0 0 12px;line-height:1.55;padding-left:16px;border-left:3px solid var(--warn);color:var(--muted)}
+.orth-sota strong{color:var(--warn)}
+.orth-answer{color:var(--fg);font-size:15px;line-height:1.65;margin:0 0 10px}
+.orth-boundary{font-size:13px;color:var(--muted);line-height:1.55;margin:10px 0 0;padding:10px 14px;background:rgba(255,255,255,.03);border-radius:6px}
+.orth-boundary strong{color:var(--warn)}
+.oc{font-family:'JetBrains Mono',monospace;font-size:13px;background:#1a1a2e;padding:14px 16px;border-radius:6px;margin:12px 0;overflow-x:auto;line-height:1.6;color:#c8d0e0;white-space:pre}
+.oc .k{color:#569cd6} .oc .m{color:#d7ba7d} .oc .c{color:#6a9955}
+.oc .t{color:#4ec9b0} .oc .s{color:#ce9178} .oc .n{color:#b5cea8}
+.sh{padding:80px 0 40px;text-align:center}
+.sh h1{font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:700;margin:0 0 16px;line-height:1.2}
+.sh .lede{font-size:17px;color:var(--muted);max-width:640px;margin:0 auto;line-height:1.6}
+.toc-o{column-count:2;column-gap:32px;font-size:13.5px;line-height:2;max-width:700px;margin:30px auto 0;list-style:none;padding:0}
+.toc-o li{break-inside:avoid} .toc-o a{color:var(--muted);text-decoration:none} .toc-o a:hover{color:var(--fg)}
+.toc-o .tn{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:11px;margin-right:6px}
+.pb{max-width:700px;margin:50px auto 20px;padding:28px 24px;background:var(--card);border-radius:10px;border:1px solid var(--border)}
+.pb h2{font-family:'Space Grotesk',sans-serif;font-size:22px;margin:0 0 14px}
+.pb p{font-size:15px;line-height:1.65;color:var(--muted);margin:0 0 8px}
+.ps{font-weight:600;color:var(--fg)}
+.coda{max-width:700px;margin:0 auto;padding:48px 0}
+.coda h2{font-family:'Space Grotesk',sans-serif;font-size:24px;margin:0 0 16px}
+.coda p{font-size:15px;line-height:1.7;color:var(--muted);margin:0 0 14px}
+@media(max-width:600px){.toc-o{column-count:1} .sh h1{font-size:28px}}
+</style>
+</head>
+<body>
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html" class="active">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<header class="sh">
+  <div class="wrap">
+    <h1>The Orthodoxies</h1>
+    <p class="lede">Twenty-six problems the programming industry treats as the cost of doing business.
+    The state-of-the-art solutions and what they cost you.
+    How U eliminates each one at the root.</p>
+    <ol class="toc-o">
+      <li><a href="#o1"><span class="tn">01</span>Garbage collection</a></li>
+      <li><a href="#o2"><span class="tn">02</span>Null pointer exceptions</a></li>
+      <li><a href="#o3"><span class="tn">03</span>Data races</a></li>
+      <li><a href="#o4"><span class="tn">04</span>Async function coloring</a></li>
+      <li><a href="#o5"><span class="tn">05</span>SQL injection</a></li>
+      <li><a href="#o6"><span class="tn">06</span>XSS / HTML injection</a></li>
+      <li><a href="#o7"><span class="tn">07</span>Floating-point rounding</a></li>
+      <li><a href="#o8"><span class="tn">08</span>Enum/switch ceremony</a></li>
+      <li><a href="#o9"><span class="tn">09</span>Lifetime annotations</a></li>
+      <li><a href="#o10"><span class="tn">10</span>AI code review</a></li>
+      <li><a href="#o11"><span class="tn">11</span>Documentation drift</a></li>
+      <li><a href="#o12"><span class="tn">12</span>Invisible exceptions</a></li>
+      <li><a href="#o13"><span class="tn">13</span>Invisible side effects</a></li>
+      <li><a href="#o14"><span class="tn">14</span>Mutable by default</a></li>
+      <li><a href="#o15"><span class="tn">15</span>Keyword sprawl</a></li>
+      <li><a href="#o16"><span class="tn">16</span>SIMD intrinsics</a></li>
+      <li><a href="#o17"><span class="tn">17</span>Locks and deadlocks</a></li>
+      <li><a href="#o18"><span class="tn">18</span>GPU as a second language</a></li>
+      <li><a href="#o19"><span class="tn">19</span>LLM training data needed</a></li>
+      <li><a href="#o20"><span class="tn">20</span>Dynamic vs static tradeoff</a></li>
+      <li><a href="#o21"><span class="tn">21</span>Event listener leaks</a></li>
+      <li><a href="#o22"><span class="tn">22</span>Invisible nondeterminism</a></li>
+      <li><a href="#o23"><span class="tn">23</span>Copy vs reference confusion</a></li>
+      <li><a href="#o24"><span class="tn">24</span>State management frameworks</a></li>
+      <li><a href="#o25"><span class="tn">25</span>Off-by-one errors</a></li>
+      <li><a href="#o26"><span class="tn">26</span>Breaking changes ship blind</a></li>
+    </ol>
+  </div>
+</header>
+
+<section class="sec">
+<div class="orth-grid">
+
+<div class="orth" id="o1">
+<div class="on">01</div>
+<h3>Garbage collection</h3>
+<p class="orth-problem">Heap objects reference each other. Cycles keep dead objects alive. Every GC — tracing, generational, incremental — trades throughput for pauses, memory for latency, or both. Go's GC hits 1-3ms pauses. Java's ZGC trades 15% throughput. Python's GC adds 30% overhead. This has been the tax since Lisp in 1958.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Java ZGC, Go's concurrent collector, Rust's borrow checker (no GC but steep learning curve), Swift ARC + cycle collector for the cases ARC misses.</p>
+<p class="orth-answer">U prevents cycles at compile time. The compiler builds the type reference graph, runs Tarjan's SCC algorithm, and requires <code>+R(parent)</code> (weak) on back-edges. Strong references form a DAG — verified statically. ARC handles the rest: deterministic, O(1), no pauses. Per-type slab allocation with hierarchical bitmasks gives O(1) alloc/free with zero fragmentation.</p>
+<div class="oc"><span class="k">d</span> <span class="t">Element</span>
+    children: [<span class="t">Element</span> <span class="m">+R</span>]              <span class="c">// strong — parent owns children</span>
+    parentEl: <span class="t">Element</span> <span class="m">+R(parent)</span> <span class="m">+N</span>     <span class="c">// weak — child doesn't own parent</span></div>
+</div>
+
+<div class="orth" id="o2">
+<div class="on">02</div>
+<h3>Null pointer exceptions</h3>
+<p class="orth-problem">Tony Hoare's billion-dollar mistake. NullPointerException is the #1 crash in Java. <code>undefined is not a function</code> is the #1 error in JavaScript. Every language that allows null on every type pays this cost continuously.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Kotlin <code>?</code> nullable types, Swift Optionals, Rust <code>Option&lt;T&gt;</code>. All retroactive additions — the ecosystem still has nulls from older APIs.</p>
+<p class="orth-answer">U's default is <code>-N</code>: values cannot be null. Nullable is opt-in: <code>+N</code>. The compiler rejects null where <code>-N</code> is declared — not as a warning, as an error. No billion-dollar mistake because null isn't the default.</p>
+<div class="oc"><span class="k">f</span> greet(user: <span class="t">User</span>) -> <span class="t">S</span>                <span class="c">// user cannot be null — guaranteed</span>
+    <span class="k">r</span> => <span class="s">"Hello, ${user.name}"</span>
+
+<span class="k">f</span> maybeGreet(user: <span class="t">User</span> <span class="m">+N</span>) -> <span class="t">S</span>         <span class="c">// explicitly nullable — must handle</span>
+    user == <span class="n">none</span> ? <span class="k">r</span> => <span class="s">"Hello, stranger"</span>
+    <span class="k">r</span> => <span class="s">"Hello, ${user.name}"</span></div>
+</div>
+
+<div class="orth" id="o3">
+<div class="on">03</div>
+<h3>Data races</h3>
+<p class="orth-problem">Two threads write to the same memory without synchronization. Undefined behavior in C/C++. Silent corruption in Go (race detector catches ~90% at runtime). The cause of Therac-25, the Mars Pathfinder reboot loop, and countless production outages.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Rust's borrow checker (exclusive <code>&amp;mut</code> XOR shared <code>&amp;</code>), Go's race detector (runtime, not exhaustive), Java's synchronized/volatile (manual, easy to forget).</p>
+<p class="orth-answer">U's defaults make races a compile error. Parameters are <code>-M</code> (read-only). Functions are <code>-E</code> (pure). To mutate shared state, you use MVCC (<code>&lt;&lt;</code>) — which creates a new version, never mutating in place. The dangerous path requires explicit opt-in at every step.</p>
+<div class="oc"><span class="c">// Both params are -M (read-only) by default. Can't race.</span>
+<span class="k">f</span> total(items: [<span class="t">I</span>]) -> <span class="t">I</span>
+    <span class="k">r</span> => items.reduce((acc, val) => acc + val, <span class="n">0</span>)
+
+<span class="c">// MVCC: new version, no in-place mutation, no race</span>
+account <span class="k">&lt;&lt;</span> { balance: account.balance - amount }</div>
+</div>
+
+<div class="orth" id="o4">
+<div class="on">04</div>
+<h3>Async function coloring</h3>
+<p class="orth-problem">If a function is async, every caller must be async. Your codebase splits into red (async) and blue (sync) halves that can't freely interoperate. Refactoring a deep function to async forces changes up the entire call chain.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Go solves it with goroutines (all functions are implicitly async-capable). Rust, JavaScript, Python, C#, Swift, Kotlin all have the coloring problem with async/await.</p>
+<p class="orth-answer">U uses stackful fibers. <code>a</code> marks the CALL as async, not the function definition. The same function works whether its input arrives now or later. No split, no refactoring cascade.</p>
+<div class="oc"><span class="k">f</span> process(data: <span class="t">S</span>) -> <span class="t">Result</span>         <span class="c">// one function definition</span>
+    <span class="k">r</span> => parse(data)
+
+result = process(localData)            <span class="c">// sync call</span>
+result = <span class="k">a</span> process(remoteData)         <span class="c">// async call — same function</span></div>
+</div>
+
+<div class="orth" id="o5">
+<div class="on">05</div>
+<h3>SQL injection</h3>
+<p class="orth-problem">OWASP Top 10 for two decades straight. The Equifax breach (147 million records) was SQL injection. Prepared statements help, but developers still concatenate strings into queries — the language doesn't stop them.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Prepared statements (manual discipline), ORMs (hide SQL but introduce N+1 queries), Ur/Web (compile-time safe but unused). Industry relies on code review and SAST tools.</p>
+<p class="orth-answer">U has a <code>SQL</code> type. Backtick templates produce SQL values where structural positions are compile-time constants and value positions are automatically parameterized. Concatenating a string into SQL is a type error — not a lint warning, a compile error.</p>
+<div class="oc">query = <span class="s">`SELECT * FROM users WHERE age > ${minAge}`</span>   <span class="c">// SQL type, auto-parameterized</span>
+<span class="c">// query = "SELECT * FROM " + tableName  ← type error, won't compile</span></div>
+</div>
+
+<div class="orth" id="o6">
+<div class="on">06</div>
+<h3>XSS / HTML injection</h3>
+<p class="orth-problem">Cross-site scripting: user input rendered as HTML executes arbitrary JavaScript. Persists because templating engines fail open — one missing escape and you're vulnerable. OWASP Top 10.</p>
+<p class="orth-sota"><strong>State of the art:</strong> React's JSX auto-escapes (but dangerouslySetInnerHTML exists). Template engines with auto-escape (but raw mode exists). CSP headers (defense in depth, not prevention).</p>
+<p class="orth-answer">Same mechanism as SQL. <code>HTML</code> type with backtick templates. Structural positions are constants; interpolated values are auto-escaped. You cannot construct HTML from a runtime string without going through the type system.</p>
+<div class="oc">page = <span class="s">`&lt;div class="greeting"&gt;Hello, ${userName}&lt;/div&gt;`</span>
+<span class="c">// userName is auto-escaped — &lt;script&gt; becomes &amp;lt;script&amp;gt;</span></div>
+</div>
+
+<div class="orth" id="o7">
+<div class="on">07</div>
+<h3>Floating-point rounding</h3>
+<p class="orth-problem"><code>0.1 + 0.2 != 0.3</code> in every language since 1985. Financial calculations drift. Cryptocurrency smart contracts lose funds to rounding. Scientific results are non-reproducible across hardware.</p>
+<p class="orth-sota"><strong>State of the art:</strong> BigDecimal (Java: 100x slower), Decimal128 (Python: 10-30x slower), fixed-point (manual scaling, error-prone), integer-cents (works but loses expressiveness).</p>
+<p class="orth-answer">U's <code>Q</code> type stores rationals as (numerator, denominator) integer pairs using IEEE 754 doubles as exact integer storage. Every integer below 2⁵³ is exact. Division is deferred until a decimal result is needed. <code>0.1 + 0.2 == 0.3</code> is TRUE. The Quotient Tree algorithm (arXiv:2607.22612) amortizes cancellation for O(1) per operation.</p>
+<div class="oc"><span class="k">f</span> splitBill(total: <span class="t">Q</span>, people: <span class="t">I</span>) -> <span class="t">Q</span>
+    <span class="k">r</span> => total / people    <span class="c">// exact — no rounding, no epsilon</span></div>
+<div class="orth-boundary"><strong>The boundary:</strong> transcendental functions (sin, cos, exp) are inherently irrational for most inputs. <code>Q</code> covers rational arithmetic exactly; transcendentals produce <code>N</code> (float). The boundary is the algebraic/transcendental divide — a mathematical fact, not a design compromise.</div>
+</div>
+
+<div class="orth" id="o8">
+<div class="on">08</div>
+<h3>Enum/switch ceremony</h3>
+<p class="orth-problem">Add a variant to an enum — every switch statement that doesn't handle it is a bug. TypeScript's exhaustiveness check helps but requires a <code>never</code> clause. Most languages don't check at all. The missing <code>case</code> becomes a runtime crash.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Rust <code>match</code> (exhaustive), Swift <code>switch</code> (exhaustive), Kotlin <code>when</code> (exhaustive for sealed classes). Three different keywords doing the same thing.</p>
+<p class="orth-answer">U has no <code>enum</code>, no <code>switch</code>, no <code>match</code>. Variants are subtypes: <code>d Circle : Shape</code>. Dispatch is <code>.on()</code> with typed handlers — the same <code>.on()</code> that iterates lists. One mechanism for both. The compiler checks exhaustiveness: add a variant, every <code>.on()</code> site fails to compile until you handle it.</p>
+<div class="oc"><span class="k">d</span> <span class="t">Shape</span>
+<span class="k">d</span> <span class="t">Circle</span> : <span class="t">Shape</span>
+    radius: <span class="t">N</span>
+<span class="k">d</span> <span class="t">Rect</span> : <span class="t">Shape</span>
+    width: <span class="t">N</span>
+    height: <span class="t">N</span>
+
+<span class="k">f</span> area(shape: <span class="t">Shape</span>) -> <span class="t">N</span>
+    shape.on(
+        (sh: <span class="t">Circle</span>) => <span class="k">r</span> => <span class="n">3.14159</span> * sh.radius * sh.radius,
+        (sh: <span class="t">Rect</span>) => <span class="k">r</span> => sh.width * sh.height
+    )</div>
+</div>
+
+<div class="orth" id="o9">
+<div class="on">09</div>
+<h3>Lifetime annotations and borrow-checking complexity</h3>
+<p class="orth-problem">Rust proved memory safety without GC is possible. But the borrow checker rejects valid programs, the learning curve is 6-12 months, and lifetime annotations (<code>&lt;'a, 'b&gt;</code>) infect every API signature. The #1 reason developers abandon Rust.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Rust's borrow checker is the only mainstream compile-time memory safety system. Everything else uses GC or is manual (C/C++).</p>
+<p class="orth-answer">U's approach: stack by default (<code>-R</code>), explicit heap (<code>+R</code>), ARC with compile-time cycle prevention (<code>+R(parent)</code>), and <code>-M</code> default immutability. No lifetime annotations, no borrow checker, no <code>&lt;'a&gt;</code>. The modifier system provides memory safety through the pit of success — the safe path is the default path, and every deviation is one explicit modifier.</p>
+<div class="oc"><span class="k">f</span> process(data: <span class="t">S</span>) -> <span class="t">S</span>                <span class="c">// -R -M by default: stack, read-only</span>
+    <span class="k">r</span> => data.upper()                    <span class="c">// no lifetime to declare</span></div>
+<div class="orth-boundary"><strong>The boundary:</strong> Rust's borrow checker can express more fine-grained sharing patterns (multiple readers XOR one writer at the reference level). U's model is simpler but defers to MVCC for concurrent mutation — a different tradeoff with less expressive power for lock-free data structures.</div>
+</div>
+
+<div class="orth" id="o10">
+<div class="on">10</div>
+<h3>AI-generated code requires human review</h3>
+<p class="orth-problem">LLMs write plausible code that might be wrong, insecure, or subtly buggy. Copilot suggestions are accepted without review 30% of the time. AI-generated code has been shown to introduce vulnerabilities that pass code review.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Human code review. SAST/DAST tools. Copilot with "trust but verify." No system makes the verification automatic.</p>
+<p class="orth-answer">The <code>u</code> keyword marks a function as AI-managed. The LLM generates the body; the compiler verifies it against the full typed contract — parameter types, return type, error types, modifiers, and structured intent tags (<code>@intent</code>, <code>@constraint</code>, <code>@security</code>). If the body violates the contract, it doesn't compile. The type system IS the review.</p>
+<div class="oc"><span class="c">/// @intent Rank by relevance. Prefer exact title matches.</span>
+<span class="c">/// @constraint Must handle empty query gracefully.</span>
+<span class="c">/// @security Never expose internal product IDs.</span>
+<span class="k">u</span> <span class="k">f</span> search(query: <span class="t">S</span>, items: [<span class="t">Product</span>]) -> [<span class="t">Product</span>]
+    ...  <span class="c">// body generated by LLM, verified by compiler</span></div>
+<div class="orth-boundary"><strong>The boundary:</strong> the compiler verifies type safety, not semantic correctness. It proves the function returns the right type and handles all errors. It cannot prove the search ranking is good — that's what <code>@constraint</code> and <code>@example</code> tags are for: informal contracts that guide the LLM but aren't compiler-checked.</div>
+</div>
+
+<div class="orth" id="o11">
+<div class="on">11</div>
+<h3>Documentation drifts from code</h3>
+<p class="orth-problem">Doc comments rot. JSDoc lies. Swagger specs are out of date the week they ship. The industry treats documentation as a social problem ("developers should update docs") because no one treats it as a compiler problem.</p>
+<p class="orth-sota"><strong>State of the art:</strong> JSDoc/Javadoc (manual), TypeDoc (auto-generated but shallow), Swagger/OpenAPI (separate spec, drifts). All require human discipline to maintain.</p>
+<p class="orth-answer">UDoc: 125 mechanical hooks that derive facts directly from the AST. Zero LLM. Zero hallucination. Reads, writes, guards, throws, calls, returns, transactions, complexity, patterns, code smells — all computed, not written. It can't drift because it's computed from the source on every build. Outputs in 20 languages.</p>
+</div>
+
+<div class="orth" id="o12">
+<div class="on">12</div>
+<h3>Invisible exceptions</h3>
+<p class="orth-problem">Java tried checked exceptions — developers hated them and wrapped everything in RuntimeException. Every other language uses unchecked exceptions: the function signature doesn't tell you what can go wrong. You discover errors at runtime, in production. And try/catch enables the worst antipattern: <code>catch(Exception e) {}</code> — silent swallowing.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Rust <code>Result&lt;T, E&gt;</code> (good but verbose — <code>.unwrap()</code> everywhere). Go's <code>error</code> return (explicit but unchecked — <code>_ = err</code> compiles). Swift's <code>throws</code> (checked but limited to one error type).</p>
+<p class="orth-answer">U's <code>!</code> declares error types in the function signature. No try/catch — postfix <code>x</code> instead. <code>expr x fallback</code> provides a typed substitute on any error. <code>expr x.on(...)</code> dispatches by error type with per-type fallbacks. Statement-level <code>x.on(policy)</code> registers reusable middleware for retry, logging, and observation. Every error is handled at the expression, handled by middleware, or propagated — no third option, no silent swallowing.</p>
+<div class="oc"><span class="k">f</span> process(input: <span class="t">S</span>) -> <span class="t">Dashboard</span> ! <span class="t">AuthError</span>
+    <span class="k">x</span>.on(retry_policy)                            <span class="c">// reusable middleware</span>
+    user = fetch_user(input) <span class="k">x</span> guest_user()      <span class="c">// typed fallback</span>
+    data = db.get(user.id) <span class="k">x</span>.on(
+        (err: <span class="t">DbError</span>) => default_data()           <span class="c">// per-type fallback</span>
+    )
+    <span class="k">r</span> => <span class="t">Dashboard</span>({ user: user, data: data })</div>
+</div>
+
+<div class="orth" id="o13">
+<div class="on">13</div>
+<h3>Invisible side effects</h3>
+<p class="orth-problem">Any function might do I/O, write to a database, send an email, or launch a missile. You can't tell from the signature. Haskell tracks effects with monads — but monads are so inconvenient that no other mainstream language adopted them.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Haskell's IO monad (correct but unpopular), Koka's effect handlers (academic), Unison's abilities (niche). No mainstream language tracks effects.</p>
+<p class="orth-answer">U's default is <code>-E</code>: functions are pure. I/O requires <code>+E</code>. One character, not a monadic wrapper. If you call a <code>+E</code> function, yours must be <code>+E</code> too — effects propagate upward, visible in every signature.</p>
+<div class="oc"><span class="k">f</span> add(aa: <span class="t">I</span>, bb: <span class="t">I</span>) -> <span class="t">I</span>           <span class="c">// -E: pure. Cannot do I/O.</span>
+    <span class="k">r</span> => aa + bb
+
+<span class="k">f</span><span class="m">+E</span> save(data: <span class="t">S</span>) -> <span class="n">none</span>          <span class="c">// +E: effectful. I/O declared.</span>
+    File.write(<span class="s">"out.txt"</span>, data)
+    <span class="n">none</span></div>
+</div>
+
+<div class="orth" id="o14">
+<div class="on">14</div>
+<h3>Mutability is the default</h3>
+<p class="orth-problem">Variables are mutable by default in C, Java, Python, JavaScript, Go, and nearly every mainstream language. <code>const</code> and <code>final</code> are afterthoughts. The result: unintended mutation is the most common bug category after null.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Rust <code>let</code> is immutable (good, but <code>let mut</code> is common). Kotlin <code>val</code> vs <code>var</code>. JavaScript <code>const</code> (only prevents reassignment, not mutation).</p>
+<p class="orth-answer">U's default is <code>-M</code>: everything is read-only. Mutability is opt-in: <code>+M</code>. Immutability propagates through references — a <code>-M</code> reference to a struct freezes all its fields through that reference. The safe path requires zero annotation.</p>
+<div class="oc"><span class="k">f</span> describe(pt: <span class="t">Point</span>) -> <span class="t">S</span>           <span class="c">// pt is -M: read-only, propagates</span>
+    <span class="c">// pt.x = 5.0  ← compile error: -M propagates</span>
+    <span class="k">r</span> => <span class="s">"(${pt.x}, ${pt.y})"</span>
+
+<span class="k">f</span> zero(pt: <span class="t">Point</span> <span class="m">+M</span>)                 <span class="c">// +M: explicitly mutable</span>
+    pt.x = <span class="n">0.0</span>
+    pt.y = <span class="n">0.0</span></div>
+</div>
+
+<div class="orth" id="o15">
+<div class="on">15</div>
+<h3>Keyword sprawl</h3>
+<p class="orth-problem">C has 32 keywords. Java has 67. Rust has 39 plus 18 reserved. Every new feature needs a new keyword: <code>async</code>, <code>await</code>, <code>yield</code>, <code>match</code>, <code>impl</code>, <code>dyn</code>, <code>where</code>, <code>sealed</code>. The grammar grows monotonically.</p>
+<p class="orth-sota"><strong>State of the art:</strong> No language has reduced its keyword count after 1.0. Every language's grammar is strictly larger than its predecessor's.</p>
+<p class="orth-answer">U has 13 single-letter keywords. They compose: <code>a f</code> = async function, <code>z f</code> = compile-time, <code>u f</code> = AI-managed. The modifier system (<code>+M</code>, <code>-E</code>, <code>+R</code>) handles what other languages add keywords for. There is really only one way to do each thing.</p>
+</div>
+
+<div class="orth" id="o16">
+<div class="on">16</div>
+<h3>SIMD requires platform-specific intrinsics</h3>
+<p class="orth-problem">To vectorize a loop, you write <code>_mm256_mullo_epi32</code> (x86) or <code>vmulq_s32</code> (ARM). Portable SIMD libraries exist but add abstraction overhead. Auto-vectorization is unreliable.</p>
+<p class="orth-sota"><strong>State of the art:</strong> C/C++ intrinsics (fast, non-portable), Rust <code>std::simd</code> (portable, nightly), compiler auto-vectorization (unpredictable).</p>
+<p class="orth-answer">U's <code>+V</code> modifier marks data as vectorizable. The compiler emits GCC/Clang vector extensions, which lower to SSE/AVX (x86), NEON (ARM), or WASM SIMD. One modifier. The compiler auto-vectorizes <code>.map()</code> and <code>.reduce()</code> on <code>+V</code> data — no intrinsics, no platform-specific code.</p>
+<div class="oc">data: [<span class="t">I</span> <span class="m">+V</span>] = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>, <span class="n">5</span>, <span class="n">6</span>, <span class="n">7</span>, <span class="n">8</span>]
+doubled = data.map(val => val * <span class="n">2</span>)    <span class="c">// emits pmuludq/paddd on x86</span></div>
+</div>
+
+<div class="orth" id="o17">
+<div class="on">17</div>
+<h3>Concurrent mutation needs locks</h3>
+<p class="orth-problem">Shared mutable state requires mutexes, semaphores, read-write locks, or lock-free CAS loops. All are hard to get right. Deadlocks, priority inversion, lock contention — the entire field of concurrent programming exists because of this one problem.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Mutexes (manual, deadlock-prone), lock-free algorithms (expert-only), Clojure STM (correct but niche), actor model (Erlang/Akka — good but different paradigm).</p>
+<p class="orth-answer">MVCC. The <code>&lt;&lt;</code> operator creates a new version, never mutating in place. Transaction blocks (<code>&lt;&lt; ( ... )</code>) make multi-object updates atomic. No locks, no CAS, no deadlocks. The same model that makes PostgreSQL correct makes U correct.</p>
+<div class="oc"><span class="k">&lt;&lt;</span> (
+    sender <span class="k">&lt;&lt;</span> { balance: sender.balance - amount }
+    recipient <span class="k">&lt;&lt;</span> { balance: recipient.balance + amount }
+)  <span class="c">// atomic: both succeed or neither does</span></div>
+</div>
+
+<div class="orth" id="o18">
+<div class="on">18</div>
+<h3>GPU programming is a separate language</h3>
+<p class="orth-problem">CUDA, OpenCL, Metal, WGSL, HLSL — GPU programming means a second language with different rules, a separate compiler, and a manual data transfer ceremony between host and device.</p>
+<p class="orth-sota"><strong>State of the art:</strong> CUDA (NVIDIA only), Metal (Apple only), WGSL (portable but manual), Triton (Python-embedded, ML-focused). No mainstream language compiles the same source to both CPU and GPU.</p>
+<p class="orth-answer"><code>+R(GPU)</code> marks data as GPU-resident. A <code>.map()</code> on GPU data compiles to a WGSL compute shader. The compiler checks that the handler is lane-representable (pure, no outer captures) and rejects handlers that can't vectorize. Same source, same types, different target.</p>
+<div class="oc">data: [<span class="t">I</span>] <span class="m">+R(GPU)</span> = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>]
+result = data.map(val => val * <span class="n">3</span>)     <span class="c">// compiles to WGSL compute shader</span></div>
+</div>
+
+<div class="orth" id="o19">
+<div class="on">19</div>
+<h3>New languages need years of LLM training data</h3>
+<p class="orth-problem">LLMs generate code in proportion to training data. New languages (Zig, Mojo, Roc) get poor Copilot support because there isn't enough code to train on. This creates a chicken-and-egg problem that kills adoption.</p>
+<p class="orth-sota"><strong>State of the art:</strong> LoRA fine-tuning (expensive, model-specific), few-shot prompting (fragile), tree-sitter grammars (helps completion, not generation).</p>
+<p class="orth-answer">The U LLM Primer is 1,600 tokens — 0.8% of a 200K context window. Any frontier LLM writes correct U after reading it. No fine-tuning, no LoRA. The language is small enough (13 keywords) that a reference card is sufficient. The compiler's verify-and-retry loop catches remaining errors. The language was designed to overlap with patterns LLMs already know.</p>
+</div>
+
+<div class="orth" id="o20">
+<div class="on">20</div>
+<h3>Dynamic vs static is a tradeoff</h3>
+<p class="orth-problem">Static types give safety but slow down prototyping. Dynamic types give speed but let bugs through. TypeScript is the compromise: gradual typing. You pick a point on the spectrum and accept the costs on both sides.</p>
+<p class="orth-sota"><strong>State of the art:</strong> TypeScript (gradual, incomplete), Python type hints (optional, unenforced), Flow (abandoned by Facebook in favor of TypeScript).</p>
+<p class="orth-answer">U is fully statically typed, but the modifier system makes types do MORE work than in any other language. One function signature encodes mutability, nullability, purity, determinism, residency, async, and error types — in single-character modifiers. No verbosity tax. The types catch entire bug classes that no amount of testing would find, without slowing you down.</p>
+</div>
+
+<div class="orth" id="o21">
+<div class="on">21</div>
+<h3>Event listeners leak memory</h3>
+<p class="orth-problem">The observer pattern creates reference cycles: subject holds listener, listener's closure holds subject. React needs <code>useEffect</code> cleanup returns. jQuery needs <code>.off()</code>. Angular needs <code>ngOnDestroy</code>. Forget once, memory leak. Every UI framework has its own deregistration ceremony.</p>
+<p class="orth-sota"><strong>State of the art:</strong> React cleanup functions (manual), WeakRef-based listeners (limited browser support), Angular's <code>takeUntil</code> pattern (boilerplate). All require developer discipline.</p>
+<p class="orth-answer">U's event system ties subscriptions to an owner lifecycle: <code>e(obj).on(handler, { owner: t })</code>. When the owner dies, all its subscriptions are automatically removed. No cleanup function, no manual deregistration, no ceremony.</p>
+<div class="oc"><span class="k">e</span>(button).on(handleClick, { owner: <span class="k">t</span> })  <span class="c">// dies when t dies</span>
+
+<span class="c">// No useEffect cleanup. No removeEventListener. No .off().</span></div>
+</div>
+
+<div class="orth" id="o22">
+<div class="on">22</div>
+<h3>Nondeterminism is invisible in the type system</h3>
+<p class="orth-problem">Any function might call <code>Math.random()</code> or <code>Date.now()</code> three calls deep. You discover this when your tests are flaky. No mainstream language tracks determinism in the type system.</p>
+<p class="orth-sota"><strong>State of the art:</strong> No mainstream language distinguishes deterministic from nondeterministic functions in the type system. Testing frameworks use seed-based random (partial solution). Property-based testing (finds nondeterminism after the fact).</p>
+<p class="orth-answer">U separates effects (<code>±E</code>) from determinism (<code>±D</code>) as independent axes. <code>Math.random()</code> is <code>-E +D</code>: harmless to reorder but impossible to memoize. Nondeterminism propagates through signatures. Transaction blocks require <code>-D</code>: randomness inside an atomic operation is a compile error.</p>
+<div class="oc"><span class="k">f</span> hash(input: <span class="t">S</span>) -> <span class="t">I</span>               <span class="c">// -D by default: deterministic, memoizable</span>
+    <span class="k">r</span> => input.bytes.reduce((acc, bb) => acc * <span class="n">31</span> + bb, <span class="n">0</span>)
+
+<span class="k">f</span><span class="m">+D</span> roll() -> <span class="t">I</span>                      <span class="c">// +D: nondeterministic. Callers know.</span>
+    <span class="k">r</span> => Math.random_int(<span class="n">1</span>, <span class="n">6</span>)</div>
+</div>
+
+<div class="orth" id="o23">
+<div class="on">23</div>
+<h3>Copy vs reference confusion</h3>
+<p class="orth-problem">Python's mutable default arguments. JavaScript's object spread that doesn't deep-clone. Java's "everything is a reference except primitives." C++'s implicit copy constructors. Every language has a different rule, and aliasing bugs are pervasive.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Rust's ownership model (explicit but complex), JavaScript spread/<code>structuredClone</code> (runtime, easy to forget), Python <code>copy.deepcopy</code> (manual). No language makes the distinction syntactically obvious.</p>
+<p class="orth-answer"><code>c expr</code> copies. No <code>c</code>, no copy — it's a borrow (read-only by default via <code>-M</code>). One rule. <code>c+R</code> copies to the heap. The syntax makes every copy visible in the source.</p>
+<div class="oc">original = Point({ x: <span class="n">1.0</span>, y: <span class="n">2.0</span> })
+copy = <span class="k">c</span> original                       <span class="c">// explicit copy</span>
+heapCopy = <span class="k">c</span><span class="m">+R</span> original                 <span class="c">// explicit copy to heap</span>
+<span class="c">// Without c: borrowed, read-only. Cannot alias-and-mutate.</span></div>
+</div>
+
+<div class="orth" id="o24">
+<div class="on">24</div>
+<h3>State management requires a framework</h3>
+<p class="orth-problem">React needs Redux, Zustand, or Jotai. Vue needs Pinia. Angular needs NgRx. Every frontend framework has a state management ecosystem because the language has no built-in model for observable, consistent state updates. The framework tax: 10-50KB bundle, new concepts, new bugs.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Redux (2,000 lines, immutable state, reducers), Signals (Solid, Angular — reactive primitives), MobX (observable proxies). Each is a library-level reimplementation of MVCC.</p>
+<p class="orth-answer">U's <code>&lt;&lt;</code> operator IS the state management. Every update creates a new version. Transaction blocks make multi-field updates atomic. <code>e(obj).on(...)</code> notifies subscribers. What Redux reimplemented in JavaScript, U has as a language primitive.</p>
+<div class="oc">appState <span class="k">&lt;&lt;</span> { user: newUser, loading: <span class="n">false</span> }         <span class="c">// update state</span>
+<span class="k">e</span>(appState).on((st: <span class="t">AppState</span>) => render(st), { owner: <span class="k">t</span> })  <span class="c">// subscribe</span></div>
+</div>
+
+<div class="orth" id="o25">
+<div class="on">25</div>
+<h3>Off-by-one errors in loops</h3>
+<p class="orth-problem"><code>for (int i = 0; i &lt; n; i++)</code> — the most error-prone line in programming. Fencepost errors. Buffer overruns. Off-by-one is the #2 bug category after null. And the manual loop is the only way to iterate in most languages.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Python's <code>for x in list</code> (good), Rust's iterators (good but verbose), JavaScript's <code>forEach</code>/<code>map</code>/<code>filter</code> (good but coexists with <code>for</code>). All languages keep index-based loops as an option, and developers use them.</p>
+<p class="orth-answer">U has no <code>for</code>, no <code>while</code>, no index variables. There is one way to iterate: <code>.on()</code>, <code>.map()</code>, <code>.filter()</code>, <code>.reduce()</code>. The collection drives the loop. Ranges use <code>..</code> with <code>w</code> for infinity. No index to get wrong. The compiler auto-vectorizes <code>.map()</code> on <code>+V</code> data — the same code that's safe is also fast.</p>
+<div class="oc">items.on(item => process(item))                         <span class="c">// iterate</span>
+doubled = items.map(item => item * <span class="n">2</span>)                    <span class="c">// transform</span>
+total = items.reduce((acc, val) => acc + val, <span class="n">0</span>)         <span class="c">// aggregate</span>
+[<span class="n">0</span>..<span class="k">w</span>].map(ii => ii * ii).take(<span class="n">10</span>)                     <span class="c">// infinite stream</span></div>
+</div>
+
+<div class="orth" id="o26">
+<div class="on">26</div>
+<h3>Breaking API changes are discovered by users</h3>
+<p class="orth-problem">You bump the major version, ship, and wait for bug reports. Semantic versioning is a social contract, not a mechanism. TypeScript's API Extractor helps but is external and optional. Most breaking changes are discovered in production.</p>
+<p class="orth-sota"><strong>State of the art:</strong> Semver (convention, unenforced), TypeScript API Extractor (diff tool, optional), Elm's enforced semver (only for Elm packages). No language makes API compatibility a compiler concern.</p>
+<p class="orth-answer">UDoc computes a contract fingerprint for every function: a hash of parameter types, return type, error types, modifiers, and structured intent tags. Fingerprint change = contract break. The Grokers dependency graph traces every affected call site. Breaking changes are detected at compile time, not after deployment.</p>
+<div class="oc"><span class="c">// Before:</span>  <span class="k">f</span> getUser(id: <span class="t">I</span>) -> <span class="t">User</span>
+<span class="c">// After:</span>   <span class="k">f</span> getUser(id: <span class="t">I</span>) -> <span class="t">User</span> <span class="m">+N</span>      <span class="c">// added +N</span>
+<span class="c">// Compiler: "fingerprint changed. 14 call sites affected."</span></div>
+</div>
+
+</div>
+</section>
+
+<section class="sec alt">
+<div class="coda">
+<h2>The compound effect</h2>
+<p>Each of these 26 features would be useful in isolation. Together, they compound. A function
+that is <code>-M</code> (read-only) and <code>-E</code> (pure) and <code>-D</code> (deterministic) can be
+memoized, parallelized, and reordered with zero analysis. A function that is also <code>-N</code>
+(non-null) and has typed errors (<code>!</code>) can be called without defensive checks. A function
+whose data is <code>+V</code> (vectorizable) auto-vectorizes through the same <code>.map()</code> the
+developer already wrote. A function marked <code>u</code> gets its body generated by an LLM and
+verified by the compiler against all of the above.</p>
+
+<p>No other language composes on this many dimensions simultaneously, because no other language
+puts all of them in the type system as composable modifiers. Rust has memory safety but not
+effect tracking. Haskell has effect tracking but not SIMD. Go has no coloring but has a GC.
+Swift has ARC but needs a cycle collector. Each solves one or two problems and accepts the rest.</p>
+
+<p>U is a polished, multifaceted diamond. Each facet is a known problem, solved at the root by
+one modifier or one operator. The facets reinforce each other: <code>-M</code> prevents races AND
+enables vectorization. <code>-E</code> enables memoization AND makes testing deterministic. MVCC
+replaces both locks AND state management frameworks. <code>.on()</code> replaces both loops AND
+switch statements. There is one way to do each thing, and that one way composes with everything else.</p>
+
+<p>And the <code>u</code> keyword is the cherry on top. Everything above — the safety, the
+performance, the composability — becomes the verification layer for AI-generated code. The LLM
+writes; the compiler proves. Not because the LLM is trusted, but because the type system is
+strong enough that trust isn't required. Every modifier, every error type, every contract
+fingerprint is a constraint the generated body must satisfy. The same features that make
+human-written U safer also make AI-written U verifiable.</p>
+
+<p>None of these required new theory. The type theory, the graph algorithms, the allocation
+strategies, the ARC mechanism — all existed. The contribution is showing that twenty-six
+"impossibilities" were properties of <em>shared assumptions</em>, not of the underlying
+mathematics. Remove the assumption. See what breaks. Compute the boundary. Move on to the next one.</p>
+
+<p style="color:var(--fg);font-weight:500">Each of these could be a paper.
+<a href="https://arxiv.org/abs/2607.22612">The Q type already is.</a>
+The rest are in the compiler — 120 parser tests, 368 linter tests, 639 codegen tests, all passing.</p>
+</div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>U is part of the <a href="https://safebots.ai">Safebots</a> platform by
+    <a href="https://qbix.com">Qbix</a>.</p>
+  </div>
+</footer>
+
+
+</body>
+</html>

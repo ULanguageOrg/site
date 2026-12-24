@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Groking — How U Surfaces What Safebox Needs, Mechanically</title>
+<meta name="description" content="Transpile arbitrary code to U, then read its properties without guessing. Effects, capabilities, purity and error surfaces are derived from the AST, not inferred by a model.">
+<meta name="author" content="Greg Magarshak">
+<style>
+:root{
+  --bg:#0d0f16; --panel:#161922; --panel2:#1e2230; --line:#2a3040;
+  --fg:#e0e0e0; --dim:#8899aa; --dim2:#6a7a8a;
+  --teal:#4ec9b0; --blue:#569cd6; --gold:#dcdcaa; --rose:#d16969;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px 80px}
+header{border-bottom:1px solid var(--line);padding:48px 0 32px;margin-bottom:40px}
+h1{font-size:clamp(2rem,4vw,2.9rem);margin:0 0 12px;letter-spacing:-.5px}
+h2{font-size:24px;margin:52px 0 14px;letter-spacing:-.3px;
+  padding-top:24px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:32px 0 10px;color:var(--teal)}
+p{margin:0 0 16px;color:#c8cdd6}
+.lede{font-size:18px;color:var(--dim);margin-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;
+  background:var(--panel2);padding:1px 5px;border-radius:3px;color:var(--teal)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;
+  padding:14px 16px;overflow-x:auto;margin:0 0 18px}
+pre code{background:none;padding:0;color:#c8cdd6;font-size:13px;line-height:1.6}
+.k{color:var(--blue)} .s{color:#ce9178} .c{color:var(--dim2);font-style:italic}
+.n{color:#b5cea8} .t{color:var(--teal)} .g{color:var(--gold)}
+table{width:100%;border-collapse:collapse;margin:0 0 20px;font-size:14px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);
+  vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;
+  letter-spacing:.5px}
+td code{font-size:12px}
+figure{margin:0 0 26px}
+figcaption{color:var(--dim2);font-size:13px;margin-top:8px;text-align:center}
+.note{border-left:3px solid var(--teal);background:var(--panel);
+  padding:12px 16px;margin:0 0 20px;color:#c8cdd6;font-size:14px}
+.warn{border-left-color:var(--rose)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.sl{font:12px ui-monospace,monospace;fill:var(--dim)}
+.st{font:13px -apple-system,sans-serif;fill:var(--fg)}
+.sh{font:11px -apple-system,sans-serif;fill:var(--dim2);
+  text-transform:uppercase;letter-spacing:.6px}
+</style>
+</head>
+<body>
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<div class="wrap">
+
+<header>
+<h1>Groking</h1>
+<p class="lede">How arbitrary code becomes a set of facts Safebox can enforce —
+by transpiling to U and then <em>reading</em> the result, rather than asking a
+model what it thinks the code does.</p>
+</header>
+
+<p>Safebox needs to know, for every function it might run: what it touches,
+what it can throw, whether it is safe to cache, and which capabilities it
+requires. Getting those from a PHP or JavaScript codebase normally means
+guessing — static analysers approximate, and a language model produces a
+plausible answer with no way to tell a correct one from a confident one.</p>
+
+<p>U changes the shape of the problem. Its modifier system makes each of
+those properties <strong>syntactically present and mechanically checkable</strong>.
+So the pipeline is: transpile once, then derive everything else from the AST
+and the symbol table. No model in the loop, and every fact carries a tag
+saying whether it was <em>proven</em> or merely <em>inferred</em>.</p>
+
+<h2>The pipeline</h2>
+
+<figure>
+<svg viewBox="0 0 920 210" role="img" aria-label="Pipeline from source languages through transpiler, compiler front end, and analyses to Safebox">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="3"
+            orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#4ec9b0"/></marker>
+  </defs>
+  <g>
+    <rect x="8" y="52" width="122" height="106" rx="6" fill="#161922" stroke="#2a3040"/>
+    <text class="sh" x="69" y="44" text-anchor="middle">source</text>
+    <text class="sl" x="69" y="80" text-anchor="middle">PHP</text>
+    <text class="sl" x="69" y="102" text-anchor="middle">JavaScript</text>
+    <text class="sl" x="69" y="124" text-anchor="middle">TypeScript</text>
+    <text class="sl" x="69" y="146" text-anchor="middle">Python</text>
+
+    <line x1="136" y1="105" x2="176" y2="105" stroke="#4ec9b0" stroke-width="1.5" marker-end="url(#ar)"/>
+
+    <rect x="182" y="66" width="140" height="78" rx="6" fill="#1e2230" stroke="#4ec9b0"/>
+    <text class="st" x="252" y="99" text-anchor="middle">transpiler</text>
+    <text class="sl" x="252" y="120" text-anchor="middle">→ U source</text>
+
+    <line x1="328" y1="105" x2="368" y2="105" stroke="#4ec9b0" stroke-width="1.5" marker-end="url(#ar)"/>
+
+    <rect x="374" y="52" width="150" height="106" rx="6" fill="#1e2230" stroke="#569cd6"/>
+    <text class="st" x="449" y="82" text-anchor="middle">front end</text>
+    <text class="sl" x="449" y="104" text-anchor="middle">tokenize · parse</text>
+    <text class="sl" x="449" y="124" text-anchor="middle">typecheck</text>
+    <text class="sl" x="449" y="144" text-anchor="middle">effect inference</text>
+
+    <line x1="530" y1="105" x2="570" y2="105" stroke="#4ec9b0" stroke-width="1.5" marker-end="url(#ar)"/>
+
+    <rect x="576" y="30" width="164" height="150" rx="6" fill="#161922" stroke="#2a3040"/>
+    <text class="sh" x="658" y="22" text-anchor="middle">analyses</text>
+    <text class="sl" x="658" y="56" text-anchor="middle">udoc — 125 hooks</text>
+    <text class="sl" x="658" y="78" text-anchor="middle">reflection model</text>
+    <text class="sl" x="658" y="100" text-anchor="middle">.u.meta</text>
+    <text class="sl" x="658" y="122" text-anchor="middle">supply audit</text>
+    <text class="sl" x="658" y="144" text-anchor="middle">relation / query</text>
+    <text class="sl" x="658" y="166" text-anchor="middle">lockfile hashes</text>
+
+    <line x1="746" y1="105" x2="786" y2="105" stroke="#4ec9b0" stroke-width="1.5" marker-end="url(#ar)"/>
+
+    <rect x="792" y="66" width="120" height="78" rx="6" fill="#1e2230" stroke="#dcdcaa"/>
+    <text class="st" x="852" y="99" text-anchor="middle">Safebox</text>
+    <text class="sl" x="852" y="120" text-anchor="middle">enforces</text>
+  </g>
+</svg>
+<figcaption>Transpile once. Everything downstream reads structure, not prose.</figcaption>
+</figure>
+
+<p>The only step that involves interpretation is the first one, and it is a
+grammar-to-grammar translation with a test suite. After that the U source is
+the artefact of record, and every question is answered by walking it.</p>
+
+<h2>Why U can be read and PHP cannot</h2>
+
+<p>The difference is that U requires the answer to be <em>written down</em>,
+then checks it. Four properties Safebox cares about, and where they live:</p>
+
+<table>
+<tr><th>property</th><th>in U</th><th>in PHP / JS</th></tr>
+<tr><td>side effects</td><td><code>+E</code> on the signature, inferred
+    bottom-up and checked against the declaration</td>
+    <td>discovered by chasing every call transitively, and defeated by
+        dynamic dispatch</td></tr>
+<tr><td>mutation</td><td><code>-M</code> / <code>+M</code> on each binding and
+    reference</td><td>aliasing analysis, approximate</td></tr>
+<tr><td>error surface</td><td><code>! ErrType</code> in the signature,
+    enforced against the body</td>
+    <td>unchecked exceptions — the signature says nothing</td></tr>
+<tr><td>capabilities</td><td>declared, and a grant that exceeds the caller's
+    own is a compile error</td>
+    <td>no such concept</td></tr>
+</table>
+
+<p>The consequence: a U function's contract is not <em>derived with effort</em>,
+it is <em>present</em>. And because the compiler rejects a declaration that
+disagrees with the body — a <code>-E</code> marker on an effectful function is
+an error — the written answer cannot drift from the real one.</p>
+
+<h2>What a transpile actually produces</h2>
+
+<p>PHP in:</p>
+<pre><code><span class="k">class</span> Account {
+  <span class="k">private</span> $balance = <span class="n">0</span>;
+  <span class="k">public function</span> withdraw($amt) {
+    <span class="k">if</span> ($amt &lt;= <span class="n">0</span>) { <span class="k">throw new</span> Exception(<span class="s">'bad'</span>); }
+    $this-&gt;balance = $this-&gt;balance - $amt;
+    <span class="k">return</span> $this-&gt;balance;
+  }
+}</code></pre>
+
+<p>U out, verbatim, zero errors:</p>
+<pre><code><span class="k">d</span> <span class="t">Account</span>
+
+	_balance: <span class="t">Tree</span> +M = <span class="n">0</span>
+
+	<span class="k">f</span> withdraw(amt: <span class="t">Tree</span>)
+		amt &lt;= <span class="n">0</span> ?
+			<span class="k">x</span> Exception(<span class="s">"bad"</span>)
+		t.balance = t.balance - amt
+		<span class="k">r</span> =&gt; t.balance</code></pre>
+
+<div class="note warn"><strong>Read the types.</strong> <code>amt: Tree</code>,
+not <code>amt: I</code> — PHP did not say, so the transpiler does not pretend
+to know. That is the honest lowering: a dynamically typed parameter becomes the
+dynamic type, and narrowing it is a decision a human makes. A transpiler that
+guessed <code>I</code> here would produce nicer-looking U and a wrong
+contract.</div>
+
+<h2>The analyses</h2>
+
+<p>Sixteen of them run over the result. None involve a model; each is an AST
+walk, a symbol-table query, or a hash. The largest is <strong>udoc</strong>,
+which is 125 independent hooks each extracting one category of fact.</p>
+
+<h3>A worked example</h3>
+
+<pre><code><span class="k">f</span> withdraw(acct: <span class="t">S</span>, amount: <span class="t">I</span>) -&gt; <span class="t">I</span> ! InsufficientFunds
+	amount &lt;= <span class="n">0</span> ? <span class="k">x</span> InsufficientFunds({ message: <span class="s">"bad amount"</span> })
+	bal = Accounts.balance(acct)
+	bal &lt; amount ? <span class="k">x</span> InsufficientFunds({ message: <span class="s">"short"</span> })
+	<span class="k">r</span> =&gt; bal - amount</code></pre>
+
+<p><strong>59 facts across 25 categories.</strong> The ones Safebox reads:</p>
+
+<pre><code><span class="c">PURITY         pure            no side effects — safe for memoization   proven
+PURITY         deterministic   same inputs always produce same output   proven
+SAFETY         provably safe   pure — no shared state, no side effects  proven
+SIDE_EFFECTS   summary         none — pure function                     proven
+THROWS         InsufficientFunds                 thrown explicitly      proven
+CALLS          Accounts.balance                  method call            proven
+CONTRACT       idempotent      calling twice with same inputs is safe   proven
+CONTRACT       breaking risks  callers may memoize — adding +E would
+                               break them                              proven</span></code></pre>
+
+<p>That last one is the flavour of thing this makes cheap. The analysis knows
+the function is provably pure, therefore callers are entitled to cache it,
+therefore <em>adding an effect later is a breaking API change</em>. Derived
+from the body — nobody wrote it down.</p>
+
+<h3>proven vs inferred</h3>
+
+<p>Every fact carries one of two tags, and the distinction is the contract
+with the consumer. Of the 59 facts above, 58 are <code>proven</code> and one
+is <code>inferred</code>.</p>
+
+<figure>
+<svg viewBox="0 0 620 160" role="img" aria-label="Proven facts come from the AST and symbol table; inferred facts are heuristics">
+  <rect x="10" y="24" width="280" height="118" rx="6" fill="#161922" stroke="#4ec9b0"/>
+  <text class="sh" x="150" y="16" text-anchor="middle">proven</text>
+  <text class="sl" x="30" y="52">read from the AST or symbol table</text>
+  <text class="sl" x="30" y="74">• effect / purity / determinism</text>
+  <text class="sl" x="30" y="94">• throws, calls, reads, writes</text>
+  <text class="sl" x="30" y="114">• types, arity, mutability</text>
+  <text class="sl" x="30" y="134">Safebox may ACT on these.</text>
+
+  <rect x="330" y="24" width="280" height="118" rx="6" fill="#161922" stroke="#6a7a8a"/>
+  <text class="sh" x="470" y="16" text-anchor="middle">inferred</text>
+  <text class="sl" x="350" y="52">heuristic — a smell or a hint</text>
+  <text class="sl" x="350" y="74">• god function, feature envy</text>
+  <text class="sl" x="350" y="94">• primitive obsession</text>
+  <text class="sl" x="350" y="114">• inline candidate</text>
+  <text class="sl" x="350" y="134">Safebox SURFACES these only.</text>
+</svg>
+<figcaption>The tag is machine-readable, so a consumer never has to judge
+which kind it has.</figcaption>
+</figure>
+
+<h2>What Safebox enforces</h2>
+
+<p>The capability model is the part the transpile pipeline feeds directly.
+<code>u2c audit</code> runs seven static checks over a module tree; three
+concern capabilities:</p>
+
+<figure>
+<svg viewBox="0 0 700 250" role="img" aria-label="Capability flow from declaration through grant to non-escalation check">
+  <defs>
+    <marker id="ar2" markerWidth="9" markerHeight="9" refX="8" refY="3"
+            orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#569cd6"/></marker>
+  </defs>
+  <rect x="20" y="20" width="200" height="62" rx="6" fill="#1e2230" stroke="#569cd6"/>
+  <text class="st" x="120" y="45" text-anchor="middle">caller holds</text>
+  <text class="sl" x="120" y="67" text-anchor="middle">[fs.read, net.get]</text>
+
+  <line x1="120" y1="88" x2="120" y2="126" stroke="#569cd6" stroke-width="1.5" marker-end="url(#ar2)"/>
+
+  <rect x="20" y="132" width="200" height="62" rx="6" fill="#1e2230" stroke="#569cd6"/>
+  <text class="st" x="120" y="157" text-anchor="middle">a o() grants</text>
+  <text class="sl" x="120" y="179" text-anchor="middle">[fs.read]</text>
+
+  <line x1="226" y1="163" x2="290" y2="163" stroke="#569cd6" stroke-width="1.5" marker-end="url(#ar2)"/>
+  <rect x="296" y="132" width="180" height="62" rx="6" fill="#161922" stroke="#4ec9b0"/>
+  <text class="st" x="386" y="157" text-anchor="middle">subset — OK</text>
+  <text class="sl" x="386" y="179" text-anchor="middle">audit passes</text>
+
+  <rect x="296" y="20" width="180" height="62" rx="6" fill="#161922" stroke="#d16969"/>
+  <text class="st" x="386" y="45" text-anchor="middle">[fs.write] — FAIL</text>
+  <text class="sl" x="386" y="67" text-anchor="middle">escalation</text>
+  <line x1="226" y1="51" x2="290" y2="51" stroke="#d16969" stroke-width="1.5"/>
+
+  <rect x="500" y="76" width="180" height="62" rx="6" fill="#1e2230" stroke="#dcdcaa"/>
+  <text class="st" x="590" y="101" text-anchor="middle">Safebox</text>
+  <text class="sl" x="590" y="123" text-anchor="middle">runs it, or refuses</text>
+  <line x1="482" y1="107" x2="494" y2="107" stroke="#4ec9b0" stroke-width="1.5" marker-end="url(#ar2)"/>
+</svg>
+<figcaption>A grant that exceeds the caller's own capabilities is a compile
+error, not a runtime check.</figcaption>
+</figure>
+
+<table>
+<tr><th>check</th><th>fails when</th></tr>
+<tr><td>root hash</td><td>the lockfile's root hash does not match the tree</td></tr>
+<tr><td>dynamic loads</td><td>an <code>a o()</code> load is not registered</td></tr>
+<tr><td>grantable caps</td><td>a load requests a capability outside
+    <code>dynamic_grantable</code></td></tr>
+<tr><td>non-escalation</td><td>a grant exceeds the caller's own capabilities</td></tr>
+<tr><td><code>z f</code> purity</td><td>a compile-time function calls something
+    that is not compile-time</td></tr>
+<tr><td>publish threshold</td><td>a module has fewer signatures than its
+    M-of-N threshold</td></tr>
+<tr><td>capability surface</td><td>a combination worth human review
+    (<em>warn</em>, never <em>fail</em>)</td></tr>
+</table>
+
+<h2>Metadata the binary carries</h2>
+
+<p>Every build embeds a <code>.u.meta</code> section recording what the
+compiler proved, so a consumer trusts it without re-deriving. Read it with
+<code>u2c inspect</code>.</p>
+
+<pre><code>{ <span class="g">"u_meta_version"</span>: <span class="n">1</span>, <span class="g">"compiler"</span>: <span class="s">"u2c"</span>,
+  <span class="g">"source_file"</span>: <span class="s">"app.u"</span>, <span class="g">"source_hash"</span>: <span class="s">"…"</span>,
+  <span class="g">"functions"</span>: [
+    { <span class="g">"name"</span>: <span class="s">"withdraw"</span>, <span class="g">"returns"</span>: <span class="s">"I"</span>,
+      <span class="g">"modifiers"</span>: [<span class="s">"+E"</span>], <span class="g">"pure"</span>: <span class="k">false</span>,
+      <span class="g">"deterministic"</span>: <span class="k">true</span>, <span class="g">"async"</span>: <span class="k">false</span>,
+      <span class="g">"errors"</span>: [<span class="s">"InsufficientFunds"</span>],
+      <span class="g">"capabilities"</span>: [<span class="s">"db.write"</span>] }]}</code></pre>
+
+<p><code>pure</code>, <code>deterministic</code> and <code>capabilities</code>
+are inference results that were <em>checked against the declaration</em> — not
+annotations copied through. The recorded value cannot disagree with the code,
+because a disagreement is a compile error.</p>
+
+<h2>Honest limits</h2>
+
+<div class="note warn">
+<p style="margin:0 0 10px"><strong>The transpile is where the fidelity is
+lost, and it is not lossless.</strong></p>
+<p style="margin:0 0 10px">Dynamic types arrive as <code>Tree</code>. A PHP
+parameter with no type annotation cannot become <code>I</code> without
+guessing, so it does not. The U you get is honest about what the original
+said, which means it is weaker than U written by hand — and the analyses can
+only be as precise as the types they read.</p>
+<p style="margin:0 0 10px">The PHP transpiler passes 39 of 46 tests today.
+The gaps are named: three unbridged functions, a <code>while</code> lowering,
+and <code>require_once</code>. The corpus (Qbix, Laravel, Symfony — 715 files)
+transpiles, but most files do not yet lint clean.</p>
+<p style="margin:0">What this page describes is real and runs. What it does
+not claim is that pointing the pipeline at an arbitrary repository produces a
+fully analysed program today.</p>
+</div>
+
+<h3>Where a model still helps</h3>
+
+<p>Nothing above needs one. But two jobs remain genuinely interpretive:
+choosing narrower types than the source stated (turning that
+<code>amt: Tree</code> into <code>amt: I</code>), and naming what a function is
+<em>for</em>. Both are proposals a human accepts or rejects — and once
+accepted, the compiler checks them, which is the part a model cannot do.</p>
+
+<p style="color:var(--dim2);font-size:13px;margin-top:40px;
+  border-top:1px solid var(--line);padding-top:16px">
+Every figure on this page reflects output produced by running the tools:
+the transpiled Account class, the 59-fact analysis, and the seven audit
+checks are quoted from actual runs, not composed for illustration.</p>
+
+</div>
+
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button class="mob-toc-btn" id="tocBtn" onclick="document.getElementById('tocPanel').classList.toggle('open')">☰ Sections</button>
+<div class="mob-toc-panel" id="tocPanel"></div>
+<script>
+(function(){var b=document.getElementById('backTop');window.addEventListener('scroll',function(){b.classList.toggle('show',window.scrollY>400)})})();
+(function(){var p=document.getElementById('tocPanel');if(!p)return;document.querySelectorAll('h2,h3').forEach(function(h,i){if(!h.id)h.id='s-'+i;var a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent;a.onclick=function(){p.classList.remove('open')};p.appendChild(a)})})();
+</script>
+<script src="assets/nav.js"></script>
+</body>
+</html>

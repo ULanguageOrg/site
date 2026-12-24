@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<!-- md-viewer-generated -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formats — U Language</title>
+<link rel="stylesheet" href="assets/u.css">
+<style>
+html,body{overflow-x:hidden;max-width:100vw}
+*{box-sizing:border-box}
+.md-body{max-width:860px;margin:2rem auto;padding:0 1.5rem 4rem;color:#E8EAEF;font-family:system-ui,-apple-system,sans-serif;line-height:1.7}
+.md-body h1{font-size:2rem;margin:2rem 0 1rem;color:#fff}
+.md-body h2{font-size:1.5rem;margin:2.5rem 0 .6rem;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:.3rem}
+.md-body h3{font-size:1.15rem;margin:1.8rem 0 .4rem;color:#fff}
+.md-body p{margin:.7rem 0;color:rgba(232,234,239,.75);max-width:65ch}
+.md-body a{color:#5eead4;text-decoration:none}
+.md-body a:hover{color:#2dd4bf}
+.md-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;background:rgba(94,234,212,.08);padding:.12em .35em;border-radius:4px;color:#5eead4}
+.md-body pre{background:#111827;border:1px solid rgba(255,255,255,.1);border-radius:.5rem;padding:1.2rem;overflow-x:auto;margin:1rem 0}
+.md-body pre code{background:none;padding:0;color:rgba(232,234,239,.7);font-size:.82rem;line-height:1.6}
+.md-body table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.86rem;display:block;overflow-x:auto}
+.md-body th{text-align:left;padding:.5rem;border-bottom:1px solid rgba(255,255,255,.12);color:rgba(232,234,239,.6);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+.md-body td{padding:.5rem;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(232,234,239,.7);vertical-align:top}
+.md-body td:first-child{font-family:ui-monospace,monospace;font-size:.82em;color:#5eead4;white-space:nowrap}
+.md-body blockquote{border-left:3px solid rgba(94,234,212,.2);padding:.5rem 0 .5rem 1.2rem;margin:1rem 0;color:rgba(232,234,239,.6)}
+.md-body ul,.md-body ol{padding-left:1.5rem;margin:.5rem 0}
+.md-body li{margin:.3rem 0;color:rgba(232,234,239,.7)}
+.md-body strong{color:#E8EAEF}
+.md-body hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:2rem 0}
+@media(max-width:640px){
+  .md-body{padding:0 1rem 3rem}
+  .md-body pre{font-size:.75rem;padding:.8rem}
+}
+</style>
+</head>
+<body style="background:#0d1117">
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<main class="md-body">
+<h1>Formats.md — Strings, Templates, and Format Tags in U</h1>
+<h2>The string model</h2>
+<p>U has three string forms and one reserved:</p>
+<pre><code>&quot;hello&quot;                                     → S (literal, no interpolation)
+`hello {{name}}`                            → S (interpolation, escapes)
+Tag`hello {{name}}`                         → template function → Formats.*
+&#39;...&#39;                                       → reserved (compile error)
+</code></pre>
+<p>One rule: double quotes are literal, backticks interpolate. Tags produce typed template functions. Single quotes are reserved for future use.</p>
+<h2>1. Literal strings: <code>&quot;...&quot;</code></h2>
+<p>Double-quoted strings are plain byte sequences. Escape sequences (<code>\n</code>, <code>\t</code>, <code>\\</code>, <code>\&quot;</code>) are processed. No interpolation — <code>{{</code> inside double quotes is literal text.</p>
+<pre><code>name = &quot;Greg&quot;                   // → S
+path = &quot;C:\\Users\\Greg&quot;        // → S (backslash-escaped)
+msg = &quot;price is {{amount}}&quot;     // → S literally containing &quot;price is {{amount}}&quot;
+</code></pre>
+<p>Literal strings are for fixed text: identifiers, paths, format strings passed to other systems, keys, labels. When you write <code>&quot;hello&quot;</code>, you get exactly <code>hello</code> — no surprises.</p>
+<h2>2. Interpolating strings: <code>`...`</code></h2>
+<p>Backtick strings process escapes AND interpolate <code>{{expr}}</code> slots:</p>
+<pre><code>greeting = `Hello, {{name}}!`                    // → S (name resolved from scope)
+report = `{{user.name}} has {{count}} items`     // → S
+</code></pre>
+<p>Each <code>{{expr}}</code> calls <code>.__string__()</code> on the value. The result is <code>S</code>.</p>
+<h3>Why backticks?</h3>
+<p>Backticks free up <code>&quot;</code> and <code>&#39;</code> as plain characters inside the string:</p>
+<pre><code>page = HTML`&lt;div class=&quot;container&quot; id=&#39;main&#39;&gt;
+    &lt;h1&gt;{{title}}&lt;/h1&gt;
+    &lt;p onclick=&#39;alert(&quot;hello&quot;)&#39;&gt;{{body}}&lt;/p&gt;
+&lt;/div&gt;`
+</code></pre>
+<p>No <code>\&quot;</code>, no <code>\&#39;</code>, no heredoc. Two levels of quoting for free. The only character that needs escaping inside backticks is the backtick itself (<code>\`</code>), which rarely appears in HTML, SQL, CSS, or prose.</p>
+<p>This solves the same problem PHP&#39;s <code>&lt;&lt;&lt;HEREDOC</code> was invented for — multi-line strings with embedded quotes — but with interpolation and type safety built in.</p>
+<h2>3. Tagged templates: <code>Tag</code>...``</h2>
+<p>A tag prefix produces a typed template function instead of a plain string:</p>
+<pre><code>q = SQL`SELECT * FROM users WHERE id = {{id}}`     // → ({id: I}) -&gt; Formats.SQL
+page = HTML`&lt;p&gt;{{text}}&lt;/p&gt;`                        // → ({text: S}) -&gt; Formats.HTML
+style = CSS`color: {{c}}`                           // → ({c: Color}) -&gt; Formats.CSS
+</code></pre>
+<h3>Stored vs invoked</h3>
+<p>Every tagged template is a function by default. Call it to get the value:</p>
+<pre><code>// Stored — compile once, call many times:
+q = SQL`SELECT * FROM users WHERE id = {{id}}`
+result1 = q({id: 5})
+result2 = q({id: 12})
+
+// Invoked — compile and call now (parens around backtick):
+id = 5
+result = SQL(`SELECT * FROM users WHERE id = {{id}}`)
+// id captured from scope
+</code></pre>
+<p>The rule: <code>Tag</code>...`` = function. <code>Tag(</code>...<code>)</code> = call.</p>
+<h3>Adapter qualification: <code>Tag[Conn]</code>...``</h3>
+<p>Some tags need to know the target at compile time:</p>
+<pre><code>q_pg   = SQL[pg]`SELECT * WHERE id = {{id}}`       // → $1
+q_my   = SQL[mysql]`SELECT * WHERE id = {{id}}`    // → ?
+q_lite = SQL[sqlite]`SELECT * WHERE id = {{id}}`   // → ?
+</code></pre>
+<p>The bracket selects the dialect. This is a compile-time decision — the placeholder syntax is baked into the SQL text.</p>
+<p>The adapter also validates dialect-specific features:</p>
+<pre><code>SQL[pg]`SELECT * WHERE name ILIKE {{pattern}}`      // ✅ Postgres has ILIKE
+SQL[mysql]`SELECT * WHERE name ILIKE {{pattern}}`   // ❌ compile error
+</code></pre>
+<h2>4. Byte literals: <code>&#39;...&#39;</code></h2>
+<p>Single-quoted strings produce bytes, not text. ASCII only.</p>
+<pre><code>&#39;A&#39;              // → N8     (65 — single character)
+&#39;\n&#39;             // → N8     (10 — newline byte)
+&#39;\xff&#39;           // → N8     (255 — hex byte)
+&#39;\0&#39;             // → N8     (0 — null byte)
+&#39;hello&#39;          // → [N8]   (5 bytes: 104, 101, 108, 108, 111)
+&#39;hello\0&#39;        // → [N8]   (6 bytes — null-terminated, C-ready)
+&#39;\x89PNG&#39;        // → [N8]   (4 bytes — PNG magic number)
+&#39;\x01\x00\xff&#39;   // → [N8]   (3 bytes — binary data)
+&#39;café&#39;           // → ❌ compile error: é is not ASCII
+&#39;\0&#39;             // → ❌ compile error: 0 is not a natural number (N8 starts from 1)
+</code></pre>
+<p>The rule: single quotes only accept ASCII (0x01–0x7F, no null byte) and escape sequences (<code>\n</code>, <code>\t</code>, <code>\xHH</code> (0x01–0xFF), <code>\\</code>, <code>\&#39;</code>). One character → <code>N8</code>. Multiple characters → <code>[N8]</code>.</p>
+<p>This is the byte world. <code>&quot;hello&quot;</code> is UTF-8 text (<code>S</code>). <code>&#39;hello&#39;</code> is raw bytes (<code>[N8]</code>). Functions that take <code>S</code> reject <code>[N8]</code>. Explicit conversion: <code>&quot;hello&quot;.bytes()</code> → <code>[N8]</code>, and <code>S.from_utf8(bytes)</code> → <code>S</code> (with validation).</p>
+<p>Use cases: C interop (null-terminated byte arrays), binary protocols (wire formats), file magic numbers, byte-level comparison (<code>memcmp</code> instead of Unicode-aware).</p>
+<h3>N8 and B: safe bytes vs raw bytes</h3>
+<p>U has two byte types:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Range</th>
+<th>Null bytes</th>
+<th>Use case</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>N8</code></td>
+<td>1–255</td>
+<td>❌ impossible</td>
+<td>ASCII chars, safe byte literals</td>
+</tr>
+<tr>
+<td><code>B</code></td>
+<td>0–255</td>
+<td>✅ allowed</td>
+<td>Raw binary buffers, wire formats</td>
+</tr>
+</tbody></table>
+<p>Conversion between them:</p>
+<pre><code>// N8 → B: always safe (widening, implicit)
+ch: N8 = &#39;A&#39;
+raw: B = ch                        // 65 → 65, no check needed
+
+// B → N8+N: per-value nullable (0 → none)
+raw: B = read_byte()
+ch: N8+N = raw.to_n8()              // → N8 if ≥ 1, none if 0
+
+// [N8] → [B]: always safe (same memory layout)
+ascii: [N8] = &#39;hello&#39;
+buf: [B] = ascii.to_bytes()         // zero-cost cast
+
+// [B] → [N8+N]: per-element nullable, ALWAYS succeeds
+buf: [B] = read_packet()
+safe: [N8+N] = buf.to_n8()          // each byte: 0→none, 1-255→N8
+
+// [B] → [N8]: assertion, THROWS if any byte is 0
+safe: [N8] = buf.assert_n8()        // throws on null bytes
+
+// Implicit [B] → [N8]: compile WARNING + runtime exception
+safe: [N8] = buf                   // ⚠️ compiler warns, runtime checks
+</code></pre>
+<p>Encoding and display:</p>
+<pre><code>buf.to_hex()                         // → &quot;89504e470d0a&quot;
+buf.to_base64()                      // → &quot;iVBORw0K...&quot;
+buf.to_base64url()                   // → URL-safe, no padding
+buf.to_utf8()                        // → S+N (none if invalid UTF-8)
+buf.display()                       // → &quot;[B](6 bytes: 8950…0d0a)&quot;
+
+S.from_hex(&quot;89504e47&quot;)              // → [B]+N
+S.from_base64(&quot;iVBORw0K&quot;)           // → [B]+N
+S.from_utf8(buf)                    // → S+N
+</code></pre>
+<p>The <code>&#39;...&#39;</code> literal syntax produces <code>N8</code>/<code>[N8]</code> — the safe form. Binary protocol code that needs null bytes uses <code>[B]</code> and constructs byte arrays numerically:</p>
+<pre><code>// PNG magic number (contains null byte at position 4):
+png_magic: [B] = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]
+
+// Null-terminated C string for interop:
+c_str: [B] = &#39;hello&#39;.to_bytes() + [0x00]
+</code></pre>
+<p>For raw text strings (no escape processing), use the <code>raw</code> tag:</p>
+<pre><code>raw`C:\Users\Greg\Documents`    // → S (backslashes are literal)
+regex`\d{4}-\d{2}-\d{2}`       // → Regex (backslashes are regex syntax)
+</code></pre>
+<h2>5. Escaping</h2>
+<p>Inside backtick strings and templates:</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Output</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>{{name}}</code></td>
+<td>interpolates <code>name</code></td>
+<td>normal interpolation</td>
+</tr>
+<tr>
+<td><code>\{{name}}</code></td>
+<td>literal <code>{{name}}</code></td>
+<td>backslash escapes opening <code>{{</code></td>
+</tr>
+<tr>
+<td><code>\}}</code></td>
+<td>literal <code>}}</code></td>
+<td>backslash escapes closing</td>
+</tr>
+<tr>
+<td><code>\`</code></td>
+<td>literal backtick</td>
+<td>backslash escapes backtick</td>
+</tr>
+<tr>
+<td><code>\n</code></td>
+<td>newline</td>
+<td>standard escape</td>
+</tr>
+<tr>
+<td><code>\t</code></td>
+<td>tab</td>
+<td>standard escape</td>
+</tr>
+<tr>
+<td><code>{name}</code></td>
+<td>literal <code>{name}</code></td>
+<td>single braces never interpolate</td>
+</tr>
+</tbody></table>
+<p>Single braces never interpolate because <code>{</code> collides with CSS rules, regex quantifiers, JSON, and every other format U templates embed.</p>
+<h2>6. Format specifications</h2>
+<p>Inside any interpolation, a colon applies Python-style formatting:</p>
+<pre><code>HTML`&lt;td&gt;{{price:.2f}}&lt;/td&gt;`     // &quot;42.50&quot; then HTML-escaped
+`Name: {{name:&gt;20}}`            // right-aligned, width 20
+`Count: {{n:04d}}`              // zero-padded to 4 digits
+</code></pre>
+<h2>7. The complete tag table</h2>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Input <code>S</code></th>
+<th>Same-type input</th>
+<th>Returns</th>
+<th>External file</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>(bare) <code>`...`</code></td>
+<td><code>.__string__()</code></td>
+<td>—</td>
+<td><code>S</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>HTML</code>...``</td>
+<td>HTML-escaped</td>
+<td><code>Formats.HTML</code> passed through</td>
+<td><code>Formats.HTML</code></td>
+<td><code>Formats.HTML.load(&quot;f.html&quot;, {...})</code></td>
+</tr>
+<tr>
+<td><code>SQL</code>...``</td>
+<td>Parameterized</td>
+<td><code>Formats.SQL</code> composed</td>
+<td><code>Formats.SQL</code></td>
+<td><code>Formats.SQL.load(&quot;f.sql&quot;, {...})</code></td>
+</tr>
+<tr>
+<td><code>CSS</code>...``</td>
+<td>Typed (Color, N…)</td>
+<td><code>Formats.CSS</code> composed</td>
+<td><code>Formats.CSS</code></td>
+<td><code>Formats.CSS.load(&quot;f.css&quot;, {...})</code></td>
+</tr>
+<tr>
+<td><code>URL</code>...``</td>
+<td>URL-encoded</td>
+<td><code>Formats.URL</code> composed</td>
+<td><code>Formats.URL</code></td>
+<td><code>Formats.URL.load(&quot;f.txt&quot;, {...})</code></td>
+</tr>
+<tr>
+<td><code>SVG</code>...``</td>
+<td>HTML-escaped</td>
+<td><code>Formats.HTML</code>/<code>Formats.SVG</code></td>
+<td><code>Formats.HTML</code></td>
+<td><code>Formats.SVG.load(&quot;f.svg&quot;, {...})</code></td>
+</tr>
+<tr>
+<td><code>Regex</code>...<code>flags</code></td>
+<td>Compile error</td>
+<td><code>Regex</code> composed</td>
+<td><code>Regex</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Markdown</code>...``</td>
+<td>Escaped then rendered</td>
+<td><code>Formats.HTML</code> passed through</td>
+<td><code>Formats.HTML</code></td>
+<td><code>Formats.Markdown.load(&quot;f.md&quot;, {...})</code></td>
+</tr>
+<tr>
+<td><code>JSON</code>...``</td>
+<td>JSON string-escaped</td>
+<td><code>Formats.JSON</code> composed</td>
+<td><code>Formats.JSON</code></td>
+<td><code>Formats.JSON.load(&quot;f.json&quot;, {...})</code></td>
+</tr>
+<tr>
+<td><code>JS</code>...``</td>
+<td>JS-escaped</td>
+<td><code>Formats.JS</code> composed</td>
+<td><code>Formats.JS</code></td>
+<td><code>Formats.JS.load(&quot;f.js&quot;, {...})</code></td>
+</tr>
+<tr>
+<td><code>Shell</code>...``</td>
+<td>Single-quoted</td>
+<td><code>Formats.Shell</code> composed</td>
+<td><code>Formats.Shell</code></td>
+<td><code>Formats.Shell.load(&quot;f.sh&quot;, {...})</code></td>
+</tr>
+<tr>
+<td><code>Command</code>...``</td>
+<td>Single-quoted</td>
+<td><code>Formats.Command</code> composed</td>
+<td><code>Formats.Command</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Handlebars</code>...``</td>
+<td>HTML-escaped</td>
+<td><code>Formats.HTML</code> passed through</td>
+<td><code>Formats.Handlebars</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>GraphQL</code>...``</td>
+<td>JSON string-escaped</td>
+<td><code>Formats.GraphQL</code> composed</td>
+<td><code>Formats.GraphQL</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Mermaid</code>...``</td>
+<td>Quoted label</td>
+<td><code>Formats.Mermaid</code> appended</td>
+<td><code>Formats.Mermaid</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Protobuf</code>...``</td>
+<td>—</td>
+<td><code>Formats.Protobuf</code> composed</td>
+<td><code>Formats.Protobuf</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Config[T]</code>path``</td>
+<td>—</td>
+<td>—</td>
+<td><code>T</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>raw</code>...``</td>
+<td>—</td>
+<td>—</td>
+<td><code>S</code> (no escapes)</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h2>8. Security model</h2>
+<p>Each tag is the sole point of responsibility for its domain. You cannot construct a <code>Formats.HTML</code> value without going through <code>HTML</code>...<code>. You cannot issue a parameterized query without going through `SQL`...</code>. The compiler enforces the chokepoint.</p>
+<p>A function that accepts <code>Formats.SQL</code> will reject plain <code>S</code> at compile time:</p>
+<pre><code>f safe_query(q: Formats.SQL) -&gt; [Row]
+
+safe_query(`SELECT * WHERE id = ` + id)          // ❌ compile error: S is not Formats.SQL
+safe_query(SQL`SELECT * WHERE id = {{id}}`)       // ✅ parameterized
+</code></pre>
+<h3>Capability gating</h3>
+<p>Template tags run at compile time but are capability-gated. A <code>SQL</code>...`` tag with no capabilities can parse and type-check queries — nothing else. No tag can modify another module&#39;s types, inject code, or escalate beyond its declared capabilities.</p>
+<h3>SQL statement type routing</h3>
+<p><code>SQL</code>INSERT INTO users ...<code> doesn&#39;t emit a generic `execute()`. The tag parses the SQL, determines the statement type, and emits `conn.insert()`. A function with only `+E(DbRead)` that writes `SQL`INSERT ...</code> gets a compile error — <code>DbRead</code> doesn&#39;t grant <code>DbWrite</code>.</p>
+<h3>Dangerous combination warnings</h3>
+<p>The compiler flags capability pairs that create attack vectors:</p>
+<ul>
+<li><code>DbRead + NetFetch</code> → data exfiltration via HTTP</li>
+<li><code>DbRead + Email</code> → data exfiltration via email</li>
+<li><code>CryptoSign + NetFetch</code> → key theft</li>
+</ul>
+<h2>9. External file loading</h2>
+<pre><code>page   = Formats.HTML.load(&quot;templates/page.html&quot;, { title, content, user })
+report = Formats.SQL.load(&quot;queries/report.sql&quot;, { start_date: D, end_date: D })
+theme  = Formats.CSS.load(&quot;styles/theme.css&quot;, { brand: Color, spacing: R })
+icon   = Formats.SVG.load(&quot;assets/star.svg&quot;, { size: R, fill: Color })
+Locale = Formats.Locale.load(&quot;i18n/&quot;)
+</code></pre>
+<p>Files are read and validated at compile time. Missing placeholders, type mismatches, and syntax errors are compile errors. The runtime has no file I/O — content is baked into the binary.</p>
+<h2>10. Summary</h2>
+<pre><code>&quot;hello&quot;                         // literal S — no interpolation
+`hello {{name}}`                // interpolating S — resolves from scope
+Tag`hello {{name}}`             // stored template function → Formats.*
+Tag(`hello {{name}}`)           // invoked template — resolves from scope, returns value
+Tag[adapter]`hello {{name}}`    // dialect-specific template function
+&#39;A&#39;                             // I8 (single ASCII byte — 65)
+&#39;hello&#39;                         // [I8] (ASCII byte array)
+&#39;\xff\x00&#39;                     // [I8] (binary data)
+raw`C:\path\to`                 // raw S — no escape processing
+</code></pre>
+<p>There is one way to write a literal string. There is one way to interpolate. There is one way to get a typed template. Four forms. <code>&quot;...&quot;</code> is text. <code>&#39;...&#39;</code> is bytes. Backtick interpolates. Tags produce typed templates. The type system enforces which is required.</p>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="redG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF6B6B"/>
+      <stop offset="100%" stop-color="#D94444"/>
+    </linearGradient>
+    <linearGradient id="blueG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6BA3FF"/>
+      <stop offset="100%" stop-color="#3B7BDE"/>
+    </linearGradient>
+    <linearGradient id="bodyG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A0B0C0"/>
+      <stop offset="100%" stop-color="#667788"/>
+    </linearGradient>
+    <linearGradient id="shineG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="white" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- U-shape magnet body (the curved part) -->
+  <path d="M 60 92 L 60 155
+           C 60 198, 90 224, 128 224
+           C 166 224, 196 198, 196 155
+           L 196 92"
+        fill="none" stroke="url(#bodyG)" stroke-width="44"
+        stroke-linecap="butt"/>
+
+  <!-- Shine on curve -->
+  <path d="M 60 92 L 60 155
+           C 60 198, 90 224, 128 224
+           C 166 224, 196 198, 196 155
+           L 196 92"
+        fill="none" stroke="url(#shineG)" stroke-width="44"
+        stroke-linecap="butt"/>
+
+  <!-- Red pole (left, minus) -->
+  <rect x="38" y="32" width="44" height="66" rx="5" fill="url(#redG)"/>
+  <!-- Minus symbol -->
+  <rect x="49" y="62" width="22" height="4" rx="2" fill="white" opacity="0.92"/>
+
+  <!-- Blue pole (right, plus) -->
+  <rect x="174" y="32" width="44" height="66" rx="5" fill="url(#blueG)"/>
+  <!-- Plus horizontal -->
+  <rect x="185" y="62" width="22" height="4" rx="2" fill="white" opacity="0.92"/>
+  <!-- Plus vertical -->
+  <rect x="194" y="53" width="4" height="22" rx="2" fill="white" opacity="0.92"/>
+</svg>

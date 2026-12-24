@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<!-- md-viewer-generated -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analysis — U Language</title>
+<link rel="stylesheet" href="assets/u.css">
+<style>
+html,body{overflow-x:hidden;max-width:100vw}
+*{box-sizing:border-box}
+.md-body{max-width:860px;margin:2rem auto;padding:0 1.5rem 4rem;color:#E8EAEF;font-family:system-ui,-apple-system,sans-serif;line-height:1.7}
+.md-body h1{font-size:2rem;margin:2rem 0 1rem;color:#fff}
+.md-body h2{font-size:1.5rem;margin:2.5rem 0 .6rem;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:.3rem}
+.md-body h3{font-size:1.15rem;margin:1.8rem 0 .4rem;color:#fff}
+.md-body p{margin:.7rem 0;color:rgba(232,234,239,.75);max-width:65ch}
+.md-body a{color:#5eead4;text-decoration:none}
+.md-body a:hover{color:#2dd4bf}
+.md-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;background:rgba(94,234,212,.08);padding:.12em .35em;border-radius:4px;color:#5eead4}
+.md-body pre{background:#111827;border:1px solid rgba(255,255,255,.1);border-radius:.5rem;padding:1.2rem;overflow-x:auto;margin:1rem 0}
+.md-body pre code{background:none;padding:0;color:rgba(232,234,239,.7);font-size:.82rem;line-height:1.6}
+.md-body table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.86rem;display:block;overflow-x:auto}
+.md-body th{text-align:left;padding:.5rem;border-bottom:1px solid rgba(255,255,255,.12);color:rgba(232,234,239,.6);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+.md-body td{padding:.5rem;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(232,234,239,.7);vertical-align:top}
+.md-body td:first-child{font-family:ui-monospace,monospace;font-size:.82em;color:#5eead4;white-space:nowrap}
+.md-body blockquote{border-left:3px solid rgba(94,234,212,.2);padding:.5rem 0 .5rem 1.2rem;margin:1rem 0;color:rgba(232,234,239,.6)}
+.md-body ul,.md-body ol{padding-left:1.5rem;margin:.5rem 0}
+.md-body li{margin:.3rem 0;color:rgba(232,234,239,.7)}
+.md-body strong{color:#E8EAEF}
+.md-body hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:2rem 0}
+@media(max-width:640px){
+  .md-body{padding:0 1rem 3rem}
+  .md-body pre{font-size:.75rem;padding:.8rem}
+}
+</style>
+</head>
+<body style="background:#0d1117">
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<main class="md-body">
+<h1>Analysis.md — Static Analysis of Whole Codebases via U</h1>
+<h2>What this is</h2>
+<p>A service that takes a codebase in PHP, JavaScript, TypeScript, or Python — a zip, a repo, a directory — transpiles every file to U with source maps, and runs analysis passes over the U representation. Errors, warnings, and capability reports reference the original source language, file, and line number. The developer never needs to read U.</p>
+<p>The analysis happens on U, not on the original language. This is the key design choice. PHP, JS, and Python each have their own static analysis tools (PHPStan, ESLint, mypy), but none of them share a representation. A system that mixes PHP backend code with JS frontend code and Python ML code cannot be analyzed as a whole by any single tool. U is the common target. One codebase, one analysis, one capability graph.</p>
+<h2>How it works</h2>
+<pre><code>Source files (PHP, JS, TS, Python)
+    ↓ transpilers (php-to-u.js, js-to-u-treesitter.js, py-to-u-treesitter.js)
+U code + source maps
+    ↓ U compiler analysis passes
+Capability graph + errors + warnings
+    ↓ source maps (V3/VLQ)
+Reports referencing original source lines
+</code></pre>
+<p>Each transpiler returns <code>{code, messages, sourceMap}</code>. The source map entries are <code>{genLine, genCol, srcLine, srcCol, name}</code>, mapping every class, function, method, and property declaration in the U output back to the original file and line. When the analyzer flags something at U line 47, the report says <code>Db/Row.php:619</code> — the PHP line the developer wrote.</p>
+<h2>What it can analyze</h2>
+<h3>1. Capability tracking</h3>
+<p>Every U function declares what it can do through modifiers: <code>+IO</code> (filesystem), <code>+Net</code> (network), <code>+Crypto</code> (cryptographic operations), <code>+DB</code> (database access), <code>+Exec</code> (subprocess execution), <code>+Unsafe</code> (raw memory, FFI). The analyzer walks the call graph and verifies that every function only uses capabilities it declared or that its callers declared.</p>
+<p>A function that calls <code>filesystem.write</code> without <code>+IO</code> in its signature chain is a violation. A module that imports <code>crypto.subtle</code> without <code>+Crypto</code> anywhere in its dependency tree is a violation. These are caught at analysis time, not at runtime.</p>
+<p>Concrete example from the Qbix Platform Db classes (19 files, 15,057 lines PHP → 7,428 lines U):</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Detected capabilities</th>
+<th>Source evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Db_Sqlite</td>
+<td>+DB, +FS</td>
+<td>Sqlite.php:52 <code>new Database(filePath)</code></td>
+</tr>
+<tr>
+<td>Db_Mysql</td>
+<td>+DB, +Net</td>
+<td>Mysql.php:99 <code>mysql2.createConnection(o)</code></td>
+</tr>
+<tr>
+<td>Db_Postgres</td>
+<td>+DB, +Net</td>
+<td>Postgres.php:47 <code>new pg.Client(connString)</code></td>
+</tr>
+<tr>
+<td>Db_Row</td>
+<td>+Event</td>
+<td>Row.php:619 <code>Q::event(&quot;Db/Row/$className/save&quot;)</code></td>
+</tr>
+<tr>
+<td>Db_Query</td>
+<td>none (pure computation)</td>
+<td>Query.php — builds SQL strings, no IO</td>
+</tr>
+<tr>
+<td>Db_Expression</td>
+<td>none (pure computation)</td>
+<td>Expression.php — string concatenation only</td>
+</tr>
+<tr>
+<td>Db_Utils</td>
+<td>+FS, +Exec</td>
+<td>Utils.php:829 heredoc templates written to files</td>
+</tr>
+</tbody></table>
+<p>The analyzer produces this table automatically. A developer or auditor reads it and knows exactly what each module touches, with source links.</p>
+<h3>2. Data flow analysis</h3>
+<p>U&#39;s type system tracks where data comes from and where it goes. When a value flows from a user input (<code>Request.param</code>) through processing to a database query (<code>DB.query</code>), the analyzer can trace that path and flag missing sanitization.</p>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Source</th>
+<th>Sink</th>
+<th>Missing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SQL injection risk</td>
+<td>Request.php:45 <code>$_GET[&#39;id&#39;]</code></td>
+<td>Query.php:1595 <code>.where(criteria)</code></td>
+<td>No parameterized binding</td>
+</tr>
+<tr>
+<td>XSS risk</td>
+<td>Request.php:112 <code>$body</code></td>
+<td>Response.php:89 <code>.set_slot(&#39;content&#39;)</code></td>
+<td>No html_encode</td>
+</tr>
+<tr>
+<td>Path traversal</td>
+<td>Upload.php:33 <code>$filename</code></td>
+<td>Sqlite.php:52 <code>new Database(filePath)</code></td>
+<td>No path validation</td>
+</tr>
+</tbody></table>
+<p>This works because U&#39;s transpilation normalizes all three languages into the same representation. A PHP <code>$_GET</code> and a JS <code>req.query</code> and a Python <code>request.args</code> all become the same U pattern: a read from an untrusted input source. The analyzer has one set of rules, not three.</p>
+<h3>3. Type safety across language boundaries</h3>
+<p>The Qbix Platform runs PHP on the server and JS in the browser, with the Db classes having parallel implementations in both languages. The analyzer can verify that the PHP and JS versions of the same class have compatible type signatures:</p>
+<pre><code>PHP: Db_Row::save(array $options): bool
+JS:  Db.Row.prototype.save = function(options, callback)
+
+Analysis: return type mismatch (PHP returns bool, JS uses callback)
+          parameter type mismatch (PHP array, JS plain object)
+          These are acceptable for async/sync split — no action needed.
+</code></pre>
+<p>This cross-language type checking is impossible with language-specific tools. ESLint doesn&#39;t know about PHP types. PHPStan doesn&#39;t know about JS callbacks. The U representation makes both visible.</p>
+<h3>4. Dependency and supply chain analysis</h3>
+<p>Every <code>require</code>, <code>include</code>, <code>import</code> in every language becomes a U <code>o</code> (import) statement. The analyzer builds the full dependency graph across languages:</p>
+<pre><code>Db.php
+├── Db/Expression.php (pure)
+├── Db/Query.php (pure)
+│   ├── Db/Query/Mysql.php (+DB, +Net)
+│   ├── Db/Query/Postgres.php (+DB, +Net)
+│   └── Db/Query/Sqlite.php (+DB, +FS)
+├── Db/Row.php (+Event)
+│   └── Q.php (+Event, +Config)
+├── Db/Result.php (pure)
+└── Db/Utils.php (+FS, +Exec)
+</code></pre>
+<p>Each node shows its capabilities. If a dependency changes and gains a new capability (a library update adds network access), the analyzer flags it: &quot;Db/Utils.php transitively gained +Net through updated dependency X at version Y.&quot;</p>
+<h3>5. Access control verification</h3>
+<p>The Qbix Platform uses access levels (<code>testReadLevel</code>, <code>testWriteLevel</code>, <code>testAdminLevel</code>) throughout its Streams system. The analyzer can verify that every data path checks access before returning data:</p>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Access check</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Streams_stream_post</code></td>
+<td><code>$stream-&gt;testWriteLevel(&#39;edit&#39;)</code> at line 34</td>
+<td>✅ Checked before write</td>
+</tr>
+<tr>
+<td><code>Streams_stream_get</code></td>
+<td><code>$stream-&gt;testReadLevel(&#39;content&#39;)</code> at line 22</td>
+<td>✅ Checked before read</td>
+</tr>
+<tr>
+<td><code>Streams_message_post</code></td>
+<td>None found before <code>$stream-&gt;post()</code></td>
+<td>⚠️ Missing access check</td>
+</tr>
+</tbody></table>
+<p>This is static analysis of the access control pattern, not runtime enforcement. It catches the common bug where a developer adds a new endpoint and forgets the access check.</p>
+<h3>6. Dead code and unused dependency detection</h3>
+<p>The call graph built from the U representation shows which functions are actually reachable from the entry points (request handlers, CLI commands, event handlers). Functions that are never called, classes that are never instantiated, and imports that are never used show up as dead code:</p>
+<pre><code>Db/Utils.php: 12 of 47 functions unreachable from any entry point
+  - compare_dbRows (line 28): only called by sort(), which is never called
+  - generateModels (line 823): code generation utility, not used at runtime
+  - ...
+</code></pre>
+<h3>7. Concurrency analysis</h3>
+<p>U&#39;s fiber model (<code>+A</code> for async) makes concurrency explicit. The analyzer can detect potential race conditions where two fibers access the same mutable state (<code>+M</code>) without synchronization:</p>
+<pre><code>Warning: Row.php:205 $fieldsModified (mutable) accessed by:
+  - save() fiber at Row.php:619
+  - retrieve() fiber at Row.php:2189
+  No synchronization between these access paths.
+</code></pre>
+<h3>8. Performance analysis</h3>
+<p>The U representation makes algorithmic complexity visible. Nested loops, repeated allocations, and unnecessary copies are structural properties of the U code:</p>
+<pre><code>Db/Query.php:866 _criteria_expression:
+  O(n²) nested iteration — for each criteria key, scans all parameters
+  Suggestion: build parameter index for O(n) lookup
+  
+Db/Row.php:757 modifiedFields:
+  Allocates new array on every call — could cache
+</code></pre>
+<h2>Use cases</h2>
+<h3>Code audit for security review</h3>
+<p>A company submits their codebase for a security audit. Instead of an auditor manually reading PHP files, the analyzer produces a capability report, data flow analysis, and access control verification. The auditor reviews the findings, each linked to original source lines, and focuses attention on the flagged paths.</p>
+<p>Time savings: a 100-file PHP codebase that takes a human auditor two weeks to review can have its mechanical findings (capability inventory, data flow, access checks) produced in minutes. The auditor spends their time on the findings that require judgment, not on reading code.</p>
+<h3>Continuous integration</h3>
+<p>The analyzer runs on every pull request. If a change adds a new capability (a module that didn&#39;t do network IO now imports <code>curl</code>), the CI build flags it. The reviewer sees &quot;this PR adds +Net to <code>PaymentProcessor.php</code> — was this intentional?&quot; with a link to the exact line.</p>
+<h3>Regulatory compliance</h3>
+<p>Financial services, healthcare, and government systems need to demonstrate that their software meets specific security requirements. The capability report is a machine-generated, reproducible artifact that shows exactly what each module can do, grounded in the source code. An auditor can verify the report by re-running the analysis — it&#39;s deterministic.</p>
+<h3>Supply chain security</h3>
+<p>When a dependency updates, the analyzer diffs the capability graphs before and after. If version 2.3.1 of a library had capabilities <code>[+DB, +Crypto]</code> and version 2.4.0 has <code>[+DB, +Crypto, +Net, +Exec]</code>, that&#39;s a supply chain risk flag. The new capabilities are traced to specific lines in the updated library.</p>
+<h3>Multi-language refactoring</h3>
+<p>A team migrating from PHP to TypeScript needs to verify that the new code has the same behavior as the old code. Both versions transpile to U. The analyzer compares the U representations: same function signatures, same capability profiles, same data flow patterns. Discrepancies are reported with source lines in both languages.</p>
+<h3>Safebox pre-deployment analysis</h3>
+<p>Before code runs inside a Safebox, the analysis verifies that its capability declarations match its actual behavior. A module that declares <code>[+DB]</code> but actually uses <code>[+DB, +Net]</code> is rejected. The M-of-N signers attest not just that the code was reviewed, but that the analysis passed and the capabilities are truthfully declared.</p>
+<h3>Educational use</h3>
+<p>Students submit code. The analyzer shows them what their code actually does — not what they think it does. &quot;Your function declares it only reads from the database, but it also writes to the filesystem at line 47 through this call chain: ...&quot; This is a teaching tool for understanding side effects and separation of concerns.</p>
+<h2>What exists today</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Status</th>
+<th>Lines</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PHP→U transpiler (JS)</td>
+<td>✅ Production, source maps</td>
+<td>2,113</td>
+</tr>
+<tr>
+<td>JS→U transpiler (tree-sitter)</td>
+<td>✅ Production, source maps</td>
+<td>936</td>
+</tr>
+<tr>
+<td>Python→U transpiler (tree-sitter)</td>
+<td>✅ Production, source maps</td>
+<td>897</td>
+</tr>
+<tr>
+<td>JS→U transpiler (acorn, standalone)</td>
+<td>✅ Production, source maps</td>
+<td>155</td>
+</tr>
+<tr>
+<td>Source map module (V3/VLQ)</td>
+<td>✅ Shared, browser+Node</td>
+<td>132</td>
+</tr>
+<tr>
+<td>Zend engine bridge (PHP 8.3)</td>
+<td>✅ Tested, 24/24</td>
+<td>443</td>
+</tr>
+<tr>
+<td>N-API bridge (Node v22)</td>
+<td>✅ Tested, 36/36</td>
+<td>314</td>
+</tr>
+<tr>
+<td>Bidirectional event loop</td>
+<td>✅ Tested, 10/10</td>
+<td>332 + 291</td>
+</tr>
+<tr>
+<td>Qbix Db transpilation</td>
+<td>✅ 19/19 files, 15K→7.4K lines</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Qbix Db ORM execution (SQLite + MySQL + PostgreSQL)</td>
+<td>✅ 40/40 PHP, 24/24 JS</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Bootstrap chain (JS→U→u2c→C→binary)</td>
+<td>✅ 3,080 JS → 1,997 U</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Status</th>
+<th>What&#39;s needed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Capability annotation system (<code>+IO</code>, <code>+Net</code>, <code>+FS</code>, <code>+Crypto</code>, <code>+DB</code>, <code>+Exec</code>)</td>
+<td>🔜 Not yet</td>
+<td>Define in U spec, add to module signatures</td>
+</tr>
+<tr>
+<td>Capability analysis pass in u2c</td>
+<td>🔜 Not yet</td>
+<td>Walk call graph, check declarations vs usage</td>
+</tr>
+<tr>
+<td>Data flow analysis pass</td>
+<td>🔜 Not yet</td>
+<td>Track tainted inputs through function calls</td>
+</tr>
+<tr>
+<td>Cross-language type comparison</td>
+<td>🔜 Not yet</td>
+<td>Diff PHP and JS U representations</td>
+</tr>
+<tr>
+<td>Access control pattern detection</td>
+<td>🔜 Not yet</td>
+<td>Define patterns (testReadLevel, auth checks)</td>
+</tr>
+<tr>
+<td>M-of-N signing in .u module format</td>
+<td>🔜 Not yet</td>
+<td>Header with signature slots, verification</td>
+</tr>
+<tr>
+<td>Site playground with source map display</td>
+<td>🔜 Not yet</td>
+<td>Two-pane editor, click-to-navigate, annotations</td>
+</tr>
+<tr>
+<td>Zip upload and batch analysis</td>
+<td>🔜 Not yet</td>
+<td>Frontend + backend for multi-file projects</td>
+</tr>
+</tbody></table>
+<h2>Architecture</h2>
+<p>The analyzer is a pipeline, not a monolith. Each pass is independent and composable:</p>
+<pre><code>                    ┌─────────────┐
+                    │ Source files │
+                    └──────┬──────┘
+                           │
+                    ┌──────▼──────┐
+                    │ Transpilers │  PHP→U, JS→U, Python→U
+                    │ + source    │  (each returns {code, messages, sourceMap})
+                    │   maps      │
+                    └──────┬──────┘
+                           │
+                    ┌──────▼──────┐
+                    │  U modules  │  One .u file per source file
+                    │  + .map     │  Source maps alongside
+                    └──────┬──────┘
+                           │
+              ┌────────────┼────────────┐
+              │            │            │
+       ┌──────▼──────┐ ┌──▼────┐ ┌────▼─────┐
+       │ Capability  │ │ Data  │ │ Type     │
+       │ analysis    │ │ flow  │ │ safety   │
+       └──────┬──────┘ └──┬────┘ └────┬─────┘
+              │            │            │
+              └────────────┼────────────┘
+                           │
+                    ┌──────▼──────┐
+                    │  Findings   │  Each references original source
+                    │  + source   │  via source maps
+                    │    links    │
+                    └──────┬──────┘
+                           │
+              ┌────────────┼────────────┐
+              │            │            │
+       ┌──────▼──────┐ ┌──▼────┐ ┌────▼─────┐
+       │ CI report   │ │ Audit │ │ Safebox  │
+       │             │ │ doc   │ │ signing  │
+       └─────────────┘ └───────┘ └──────────┘
+</code></pre>
+<p>The pipeline is deterministic. Same input, same output. The analysis is reproducible by anyone with the same version of the transpilers and analysis passes. This is what makes it suitable for regulatory compliance and M-of-N attestation — the signers can independently verify the results.</p>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U Performance — Why U is Fast</title>
+<meta name="description" content="A catalog of every performance advantage U provides over conventional languages — memory, compilation, concurrency, serialization, networking, data structures.">
+<meta name="author" content="Greg Magarshak">
+<meta property="og:type" content="article">
+<meta property="og:title" content="U Performance — Why U is Fast">
+<meta property="og:description" content="No GC pauses. Stack-default allocation. SIMD auto-vectorization. Rope-backed strings. Lock-free concurrency. All from the type system.">
+<meta property="og:image" content="assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="U Performance">
+<meta name="twitter:description" content="No GC pauses. Stack-default. SIMD. Ropes. Lock-free. All from the type system.">
+<meta name="twitter:image" content="assets/og-card.png">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+html,body{overflow-x:hidden;max-width:100vw}
+*{box-sizing:border-box}
+.perf-table{width:100%;border-collapse:collapse;font-size:.9rem;margin:16px 0}
+.perf-table th,.perf-table td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--border,#e5e7eb)}
+.perf-table th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.perf-table td:nth-child(n+2){font-variant-numeric:tabular-nums}
+.hl{font-weight:600;color:#2E7D53}
+.dim{color:var(--muted,#889)}
+.area-hdr{margin:48px 0 8px;padding:6px 0;border-bottom:2px solid #2E7D53;font-size:1.3rem;font-weight:600;letter-spacing:-.01em}
+.area-hdr:first-of-type{margin-top:24px}
+.perf-item{margin:0 0 20px}
+.perf-item h3{font-size:1rem;margin:0 0 4px}
+.perf-item p{margin:0;color:var(--muted,#889);font-size:.92rem;line-height:1.55}
+.cost-badge{display:inline-block;padding:1px 7px;border-radius:4px;font-size:.75rem;font-weight:600;font-family:var(--mono);margin-left:6px}
+.cost-zero{background:rgba(46,125,83,.15);color:#2E7D53}
+.cost-low{background:rgba(78,201,176,.1);color:#4ec9b0}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 16px;margin:16px 0 32px}
+.toc-grid a{color:var(--muted,#889);text-decoration:none;font-size:.9rem;padding:4px 0}
+.toc-grid a:hover{color:#4ec9b0}
+.toc-grid a .toc-n{color:#2E7D53;font-weight:600;margin-right:6px}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<section class="sec-tight">
+  <div class="wrap">
+    <p class="eyebrow">Performance catalog</p>
+    <h1 style="font-size:clamp(2rem,4vw,2.9rem)">Why U is fast</h1>
+    <p style="max-width:66ch;color:var(--muted)">U's performance comes from its defaults, not from heroic optimization. Every variable is stack-allocated, immutable, and non-null until you opt in to something more expensive. The compiler sees these constraints in the type system and uses them — no escape analysis, no alias analysis, no speculative optimization that a GC or a data race can invalidate.</p>
+    <p style="max-width:66ch;color:var(--muted)">This page catalogs every performance advantage that falls out of U's design, grouped by area. Each entry names the mechanism and its cost (or lack of one).</p>
+  </div>
+</section>
+
+<section class="sec-tight">
+<div class="wrap prose" style="max-width:860px">
+
+<!-- ─── TOC ─── -->
+<div class="toc-grid">
+  <a href="#memory"><span class="toc-n">1</span> Memory</a>
+  <a href="#compilation"><span class="toc-n">2</span> Compilation</a>
+  <a href="#concurrency"><span class="toc-n">3</span> Concurrency</a>
+  <a href="#serialization"><span class="toc-n">4</span> Serialization</a>
+  <a href="#networking"><span class="toc-n">5</span> Networking</a>
+  <a href="#data-structures"><span class="toc-n">6</span> Data structures</a>
+  <a href="#type-system"><span class="toc-n">7</span> Type system</a>
+  <a href="#benchmarks"><span class="toc-n">8</span> Measured results</a>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<h2 class="area-hdr" id="memory">1. Memory</h2>
+<!-- ════════════════════════════════════════════════════════════════ -->
+
+<p>U has no garbage collector. There are no GC pauses, no stop-the-world events, no generational promotion, no write barriers. Memory management is entirely compile-time — the compiler builds a directed graph of all <code>+R</code> (heap-allocated) field declarations, runs Tarjan's SCC to ensure strong references form a DAG, and generates deterministic deallocation. <code>+R(parent)</code> breaks any cycle.</p>
+
+<div class="perf-item">
+<h3>Stack-default allocation <span class="cost-badge cost-zero">zero cost</span></h3>
+<p>All locals and parameters default to <code>-R -M -N</code> — stack-allocated, immutable, non-null. The compiled output for a default function uses no heap allocation, no reference counting, no locks, no null checks. You get the safest and fastest possible code without writing a single modifier.</p>
+</div>
+
+<div class="perf-item">
+<h3>Non-atomic reference counting</h3>
+<p>U's single-threaded coroutine scheduler means reference counts are plain integers — no <code>atomic_fetch_add</code>, no memory fences, no cache coherence traffic. Swift and Objective-C pay for atomic ARC on every retain/release. U's refcount is a single <code>mov</code>+<code>inc</code>. Roughly 10–50× cheaper per operation.</p>
+</div>
+
+<div class="perf-item">
+<h3>Genesis nursery (bump-pointer)</h3>
+<p>Newly created <code>+R</code> objects start at refcount=1 in a per-coroutine nursery allocated with a bump pointer — O(1). The object promotes to a per-type slab only when its refcount exceeds 1. Most objects are created, used, and freed without ever leaving the nursery.</p>
+</div>
+
+<div class="perf-item">
+<h3>Per-type slab allocator</h3>
+<p>The compiler knows every type's size at compile time and emits one slab allocator per <code>+R</code> type: contiguous fixed-size slots with a two-level hierarchical bitmap. Allocation takes two <code>__builtin_ctzll</code> instructions — O(1), no free-list search, no fragmentation. Same-type objects are contiguous in memory, which the hardware prefetcher can stream.</p>
+</div>
+
+<div class="perf-item">
+<h3>Region/arena allocator <span class="cost-badge cost-zero">zero refcount</span></h3>
+<p><code>+R(pool)</code> bump-allocates into an arena. Region objects get refcount=−1 (sentinel), so <code>u_retain</code>/<code>u_release</code> skip them entirely. <code>u_region_free()</code> frees all chunks in one call. Measured at 406M alloc ops/s — 200× faster than <code>malloc</code>.</p>
+</div>
+
+<div class="perf-item">
+<h3>Copy-on-write (COW)</h3>
+<p><code>-R</code> properties use lazy COW: a copy shares the backing data until the first write forces a real copy. When <code>c</code> (copy) is called on a refcount=1 object, the compiler elides the copy entirely — the object is already unique, so no bytes move.</p>
+</div>
+
+<div class="perf-item">
+<h3>Destination-passing style (DPS) <span class="cost-badge cost-zero">zero-copy return</span></h3>
+<p><code>r.field = ...</code> writes directly into the caller's pre-allocated stack slot. No struct copy on return. The compiler guarantees this — it is not a fragile optimization the backend might or might not apply.</p>
+</div>
+
+<div class="perf-item">
+<h3>Contiguous element packing</h3>
+<p><code>[Foo]</code> stores <code>Foo</code> structs contiguously in memory like a C array of structs — no pointer chasing. <code>[[T]]</code> is a contiguous 2D block (matrix), not an array of arrays. Inner brackets are stride dimensions, not separate allocations.</p>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<h2 class="area-hdr" id="compilation">2. Compilation</h2>
+<!-- ════════════════════════════════════════════════════════════════ -->
+
+<div class="perf-item">
+<h3>C backend with full optimizer access</h3>
+<p>U compiles to C11, then GCC or Clang produce native binaries with <code>-O3 -mavx2</code>. Every optimization the C compiler provides — constant folding, loop unrolling, instruction scheduling, register allocation, auto-vectorization — applies to U's output. The transpiled C is structured to be optimizer-friendly (no opaque function pointers where direct calls work).</p>
+</div>
+
+<div class="perf-item">
+<h3>Auto-vectorization (+V)</h3>
+<p>The <code>+V</code> modifier tells the compiler to emit SIMD instructions: AVX2 on x86, NEON on ARM, WASM SIMD in browsers. If the operation can't safely vectorize, it's a compile error — not a silent performance regression. Measured at 3,000× faster than Python for array operations (69ms → 0.02ms).</p>
+</div>
+
+<div class="perf-item">
+<h3>GPU lowering (+R(GPU))</h3>
+<p><code>+R(GPU)</code> puts data on GPU device memory. The same <code>data.map(fn)</code> source code emits a GPU kernel — Metal on Apple, Vulkan on Android, CUDA on Nvidia. No separate shader language, no API boilerplate.</p>
+</div>
+
+<div class="perf-item">
+<h3>Compile-time evaluation (z f)</h3>
+<p><code>z f</code> runs functions at compile time. Pure functions with constant inputs are evaluated during compilation and their results embedded as constants. Range-derived lists with pure functions over constants are fully unrolled.</p>
+</div>
+
+<div class="perf-item">
+<h3>Range loop optimization <span class="cost-badge cost-zero">zero allocation</span></h3>
+<p>When <code>.on()</code> is called on a range-derived list like <code>[1..n]</code>, the compiler emits a tight counter loop — the same machine code as hand-written C. No list is allocated.</p>
+</div>
+
+<div class="perf-item">
+<h3>Dead code elimination from capabilities</h3>
+<p>The capability system (<code>o</code> declarations) means unused effects are visible at compile time. A handler declared <code>+E(db)</code> physically cannot make network calls — the code for them doesn't exist in the binary. This enables aggressive dead-code elimination that dynamic languages cannot perform.</p>
+</div>
+
+<div class="perf-item">
+<h3>Tiny binaries <span class="cost-badge cost-low">32–68KB</span></h3>
+<p>The compiled webserver is 32KB. Full applications run 17–22KB. A small binary fits in the instruction cache, starts in under 1ms, and leaves more L1/L2 for data. U's error model eliminates DWARF unwind tables (which add 10–20% to C++ binaries).</p>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<h2 class="area-hdr" id="concurrency">3. Concurrency</h2>
+<!-- ════════════════════════════════════════════════════════════════ -->
+
+<p>Data races are compile errors in U, not runtime crashes. Variables are immutable by default (<code>-M</code>). Mutable globals require two deliberate opt-ins (<code>+G +M</code> AND <code>&lt;&lt;</code>). The compiler rejects any code that modifies shared state without these.</p>
+
+<div class="perf-item">
+<h3>MVCC for globals <span class="cost-badge cost-zero">lock-free</span></h3>
+<p><code>+G +M</code> defaults to MVCC (multi-version concurrency control). <code>&lt;&lt;</code> is the only write path. Scalars use CAS; objects use version-swap. No mutex, no deadlock, no priority inversion.</p>
+</div>
+
+<div class="perf-item">
+<h3>Optimistic STM transactions</h3>
+<p><code>&lt;&lt; ( ... )</code> groups multiple patches into one atomic commit. All reads are snapshots, all writes are buffered. Only <code>-E -D</code> (pure, deterministic) code is allowed inside — the compiler enforces this. CAS-based commit or automatic retry.</p>
+</div>
+
+<div class="perf-item">
+<h3>Coroutines, not OS threads</h3>
+<p>U uses lean continuation closures — no stackful goroutine-style fibers with pre-allocated stacks. Production builds run closure chains with no preserved logical stack. A yield is a register save/restore, not a context switch. The model is the same as V8's.</p>
+</div>
+
+<div class="perf-item">
+<h3>No async function coloring</h3>
+<p>Any function can call <code>a fetch()</code>. The compiler auto-awaits when a <code>+A</code> value is used as a concrete value. No <code>async</code>/<code>await</code> infection through the call stack, no forgotten <code>await</code>, no red/blue function split.</p>
+</div>
+
+<div class="perf-item">
+<h3>Lean async state capture</h3>
+<p>At a yield point, the compiler captures only variables marked <code>+A</code> or actually used across the suspension. Stack-local buffers (<code>-A</code>) are not saved. This is decided at compile time from the type annotations, not by runtime stack scanning.</p>
+</div>
+
+<div class="perf-item">
+<h3>Shared immutable is free <span class="cost-badge cost-zero">no lock, no copy</span></h3>
+<p><code>+R -M</code> objects (shared, immutable) require zero synchronization. They can be broadcast to all workers with no copies and no coordination.</p>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<h2 class="area-hdr" id="serialization">4. Serialization</h2>
+<!-- ════════════════════════════════════════════════════════════════ -->
+
+<p>Serialization is where most dynamic API handlers spend their time. U eliminates overhead at every layer — from string representation through wire format.</p>
+
+<div class="perf-item">
+<h3>Rope-backed strings <span class="cost-badge cost-zero">O(1) concat</span></h3>
+<p>String concatenation during JSON encoding produces a <code>Rope.Branch</code> node — O(1), no bytes copied. The rope flattens only when the consumer needs contiguous bytes, or never: <code>System.write()</code> on a rope emits <code>writev()</code>, sending the leaves directly to the kernel as scatter-gather I/O. A 5KB response with 60 string joins copies ~5KB once instead of ~150KB (triangle sum). Estimated 3–5× faster encode for typical API responses.</p>
+</div>
+
+<div class="perf-item">
+<h3>Vectorized escape scanner (+V) <span class="cost-badge cost-low">32–64 bytes/cycle</span></h3>
+<p>The JSON escape scanner is <code>+V</code> — auto-vectorized to <code>vpshufb</code> on x86 and <code>tbl</code> on ARM. It classifies 32–64 bytes per cycle instead of one. The common case (no escapable bytes in the string) returns the input unchanged with zero copies. Estimated 8–16× faster on the escape scan phase.</p>
+</div>
+
+<div class="perf-item">
+<h3>Parallel JSON decode (>4KB)</h3>
+<p>Large inputs decode in three stages: (1) SIMD structural scan — classifies every byte into a bitmap, runs across chunks in parallel. (2) Boundary discovery — walks the bitmap to find matched <code>{ }</code> and <code>[ ]</code> pairs, sequential but O(structural characters), not O(input size). (3) Fan-out — independent subtrees decoded on the worker pool. Inputs under 4KB decode inline with no dispatch overhead. Estimated 3–4× speedup for large payloads.</p>
+</div>
+
+<div class="perf-item">
+<h3>EncodeOptions single-pass <span class="cost-badge cost-zero">zero overhead default</span></h3>
+<p><code>JSON.EncodeOptions</code> fields all default falsy. Compact JSON (the common case) takes zero overhead from having the options system. When options are active (indent, sort_keys, escape modes), everything runs in a single pass — no separate sort pass, no separate indent pass, no separate escape pass. Estimated 40–60% faster than multi-pass pretty-print.</p>
+</div>
+
+<div class="perf-item">
+<h3>Binary formats: CBOR and MsgPack</h3>
+<p>For machine-to-machine traffic, <code>CBOR.encode(tree)</code> and <code>MsgPack.encode(tree)</code> use the same Tree API as JSON — same <code>__pack__</code>/<code>__unpack__</code> protocol, no schema, no code generation. Binary formats eliminate string escaping, number↔text conversion, and O(input-size) structural scanning. Length-prefixed containers enable O(structural-items) prescan. Estimated 3–5× faster encode/decode, 15–30% smaller on the wire. Binary data avoids base64 entirely (JSON pays 33% size overhead plus escaping).</p>
+</div>
+
+<div class="perf-item">
+<h3>Zero-copy schema formats</h3>
+<p>Cap'n Proto and FlatBuffers bypass Tree entirely — <code>le`Schema/Type`(bytes)</code> does a raw layout cast with schema-validated templates. No serialization, no deserialization, no intermediate representation.</p>
+</div>
+
+<div class="perf-item">
+<h3>Auto-generated __pack__ / __unpack__ <span class="cost-badge cost-zero">zero boilerplate</span></h3>
+<p>The compiler generates serialization from field declarations. No annotations, no derive macros, no <code>@Serializable</code>. Correctly handles <code>+R</code> fields, nested types, and nullable values. Override only when you need custom field names or transformations.</p>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<h2 class="area-hdr" id="networking">5. Networking</h2>
+<!-- ════════════════════════════════════════════════════════════════ -->
+
+<div class="perf-item">
+<h3>Edge-triggered epoll/kqueue</h3>
+<p>The event loop uses edge-triggered epoll (Linux) or kqueue (macOS/BSD). The kernel tells the server exactly which file descriptors are ready — no scanning, no polling. The listener accepts all pending connections in a tight loop on each trigger.</p>
+</div>
+
+<div class="perf-item">
+<h3>Pre-built response cache <span class="cost-badge cost-zero">single write() per request</span></h3>
+<p>The entire HTTP response (headers + body) is assembled once into a single buffer. Subsequent requests for the same resource are a single <code>write()</code> call. No per-request header formatting, no string concatenation.</p>
+</div>
+
+<div class="perf-item">
+<h3>Zero per-connection allocation</h3>
+<p>Each request is served using only stack memory (8KB read buffer). No heap allocation, no connection object, no state map. RSS stays at 1.8MB regardless of connection count.</p>
+</div>
+
+<div class="perf-item">
+<h3>sendfile() zero-copy</h3>
+<p>Static files over 1MB are served via <code>sendfile()</code> — the kernel transfers data directly from the page cache to the socket buffer. No copy through userspace, no allocation. Measured at 187,675 req/s for static files.</p>
+</div>
+
+<div class="perf-item">
+<h3>Per-request cost: function call (~100ns)</h3>
+<p>PHP forks a process per request (~500μs + 15MB COW pages). nginx dispatches through FastCGI. U calls the handler as a compiled function — ~100ns, zero bytes allocated. The <code>-E</code> modifier provides the same isolation as fork through the type system.</p>
+</div>
+
+<div class="perf-item">
+<h3>Merkle-tree component cache</h3>
+<p>The server caches page components (header, feed, sidebar), not whole pages. A Merkle tree of content hashes (~200 bytes per page) tracks dependencies. When a dependency changes, only the affected component invalidates — sidebar and header stay cached. One server manages 100,000 rooms where PHP runs out of memory at 1,600.</p>
+</div>
+
+<div class="perf-item">
+<h3>Multi-core: SO_REUSEPORT</h3>
+<p>One event loop per core, each with its own listening socket. The kernel distributes connections across cores with no userspace coordination. Linear scaling.</p>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<h2 class="area-hdr" id="data-structures">6. Data structures</h2>
+<!-- ════════════════════════════════════════════════════════════════ -->
+
+<div class="perf-item">
+<h3>UMap: three-slab Swiss-table hybrid <span class="cost-badge cost-zero">O(1) everything</span></h3>
+<p>A map is three parallel slab-backed arrays — <code>hashes</code> (uint64), <code>keys</code> (UVal), <code>vals</code> (UVal) — stored in <strong>insertion order</strong>. This layout means iteration is a sequential memory scan: the hardware prefetcher streams it, and there are no pointer chases. Lookup uses a two-tier strategy: below 16 entries, a 16-byte SIMD fingerprint table searched in a single <code>_mm_cmpeq_epi8</code> instruction (~3 cycles for all 16 comparisons); above 16, a Swiss-table style index with open-addressing and h2 fingerprints in a dense control-byte array, probed 16 slots at a time via SSE2. The index is built lazily on the 17th insert — one O(n) pass — and never again until a rehash at 75% load factor.</p>
+</div>
+
+<table class="perf-table">
+<thead><tr><th>Operation</th><th>Complexity</th><th>Measured (10K entries)</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Lookup (get/has hit)</td><td class="hl">O(1)</td><td class="hl">~91–98 ns</td><td>Swiss-table SIMD probe; single cache line for ctrl[]</td></tr>
+<tr><td>Lookup (has miss)</td><td class="hl">O(1)</td><td class="hl">~69 ns</td><td>Faster: EMPTY slot found immediately, no key comparison</td></tr>
+<tr><td>Insert (set)</td><td class="hl">O(1) amortized</td><td class="hl">~114 ns</td><td>Append to three slabs + index insert</td></tr>
+<tr><td>Delete</td><td class="hl">O(1)</td><td class="hl">~132 ns</td><td>Tombstone hash; remove from index</td></tr>
+<tr><td>Iteration</td><td class="hl">O(n)</td><td class="hl">3–6 ns/entry</td><td>Sequential slab walk; tombstones add no measurable cost</td></tr>
+<tr><td>Memory per entry</td><td></td><td class="hl">40 bytes</td><td>8 (hash) + 16 (key UVal) + 16 (val UVal); index adds ~21 bytes amortized at 75% load</td></tr>
+</tbody>
+</table>
+
+<div class="perf-item">
+<h3>Why iteration is fast: no indexed access</h3>
+<p>The iterator walks the slab arrays linearly, reading hash/key/val at the same index. Tombstones (hash == 0) are skipped with a branch — since the branch is in the same cache line as the data, it adds no measurable overhead (measured: 1.03× with 30% tombstones vs clean). This is O(n) total. The alternative — indexing by live position, which must skip tombstones from the start each time — is O(n²). At 20K entries, the iterator is <strong>7,000× faster</strong> than indexed access.</p>
+</div>
+
+<div class="perf-item">
+<h3>SIMD fingerprint cache (≤16 entries) <span class="cost-badge cost-zero">3 cycles / 16 keys</span></h3>
+<p>Small maps (≤16 entries) skip the hash table entirely. A 16-byte fingerprint array — one byte per slot, <code>(hash >> 56) | 1</code> — fits in a single XMM register. Lookup broadcasts the needle, compares all 16 fingerprints in parallel via <code>_mm_cmpeq_epi8</code>, and bit-scans the match mask. The entire probe touches 80 bytes (fingerprints + positions array), fitting in 1.25 cache lines. For the majority of maps in a typical program (config objects, option bags, small lookup tables), lookup never touches the index table at all.</p>
+</div>
+
+<div class="perf-item">
+<h3>Zero-rehash guarantee</h3>
+<p>Slab entries never move once allocated. Pointers into the map remain valid forever. Only the lightweight index table (ctrl[] + hashes[] + indices[]) rehashes when growing, and it is a separate allocation from the data — the keys and values stay put. This means <code>.on()</code> iteration during mutation is safe: deletes tombstone in place, inserts append at the end.</p>
+</div>
+
+<div class="perf-item">
+<h3>Secondary indices for sorted iteration</h3>
+<p>A secondary index is a flat <code>int32_t[]</code> permutation array over slab positions, maintained by the compiler for each distinct <code>.on()</code> sort order. Insert appends O(1); a dirty flag triggers a lazy O(n log n) sort on first iteration after mutation. The permutation array is sequential memory — no linked-list threading, no dependent-load chains. The compiler picks which secondary index each <code>.on()</code> loop uses; the default (insertion order) needs no secondary index at all.</p>
+</div>
+
+<div class="perf-item">
+<h3>Rope-backed strings <span class="cost-badge cost-zero">O(1) concat</span></h3>
+<p>String concatenation produces a <code>Rope.Branch</code> node — O(1), zero bytes copied. The rope flattens only when the consumer needs contiguous bytes, or never: <code>System.write()</code> on a rope emits <code>writev()</code>, sending the leaves directly to the kernel as scatter-gather I/O. A 5KB response assembled from 60 string joins copies ~5KB once instead of ~150KB (the triangle sum of incremental copies). Substring is a view — zero copy, O(1). Equality comparison short-circuits on pointer identity (same rope node) before comparing bytes.</p>
+</div>
+
+<div class="perf-item">
+<h3>UList: contiguous slab with type-specialized accessors</h3>
+<p>Lists are a single contiguous slab with a stride matching the element size. <code>push</code> is amortized O(1) (geometric growth). <code>[i]</code> is direct indexed access — one multiply and one load, O(1). <code>[lo..hi]</code> range iteration compiles to a C <code>for</code> loop with no allocation — the compiler recognizes the pattern and emits: <code>for (int32_t i = lo; i &lt;= hi; i++)</code>. The monomorphized type name (<code>UList_int32_t</code>, <code>UList_char_ptr</code>) is a compile-time specialization, not a runtime dispatch.</p>
+</div>
+
+<div class="perf-item">
+<h3>Arena-based collections</h3>
+<p>Collections (LinkedList, Deque, Tree) own a flat <code>[Node]</code> arena. All links are indices into the arena, not pointers. One allocation for the arena, traversal walks contiguous memory, no refcount traffic on link updates.</p>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<h2 class="area-hdr" id="type-system">7. Type system</h2>
+<!-- ════════════════════════════════════════════════════════════════ -->
+
+<p>U's type system modifiers encode performance-relevant information that other languages leave to the optimizer to discover (or fail to discover).</p>
+
+<table class="perf-table">
+<thead><tr><th>Default</th><th>Meaning</th><th>What it eliminates</th></tr></thead>
+<tbody>
+<tr><td><code>-R</code></td><td>Stack-allocated</td><td class="hl">Heap allocation, refcount, GC</td></tr>
+<tr><td><code>-M</code></td><td>Immutable</td><td class="hl">Locks, write barriers, aliasing hazards</td></tr>
+<tr><td><code>-N</code></td><td>Non-null</td><td class="hl">Null checks</td></tr>
+<tr><td><code>-E</code></td><td>Effect-free</td><td class="hl">Prevents side effects → enables memoization, CSE, parallelization</td></tr>
+<tr><td><code>-D</code></td><td>Deterministic</td><td class="hl">Enables compile-time evaluation (z f)</td></tr>
+</tbody>
+</table>
+
+<p>Each <code>+</code> opt-in adds exactly one known cost. The compiler doesn't need escape analysis (<code>+R</code> is explicit), alias analysis (<code>+M</code> is explicit), or null analysis (<code>+N</code> is explicit). Seven modifiers replace seven heavyweight compiler analyses.</p>
+
+<div class="perf-item">
+<h3>Checked exceptions with zero-cost happy path</h3>
+<p>U builds static dispatch tables at compile time from <code>x.on()</code> calls. The happy path (no error) has zero runtime overhead — no stack scanning, no unwinding, no DWARF metadata. Error dispatch is a direct call, not a search. The absence of unwind tables also shrinks the binary by 10–20% compared to C++ exceptions.</p>
+</div>
+
+<div class="perf-item">
+<h3>Capability devirtualization</h3>
+<p>When a capability (<code>o</code> declaration) resolves to a single implementation at compile time, the compiler devirtualizes it to a direct call. When it can't, the vtable dispatch cost is one L2-cached load (~3–5ns) — irrelevant for any I/O-bound operation.</p>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<h2 class="area-hdr" id="benchmarks">8. Measured results</h2>
+<!-- ════════════════════════════════════════════════════════════════ -->
+
+<p>All numbers from actual benchmarks. Single-threaded, single binary, Ubuntu 24.04 unless noted.</p>
+
+<table class="perf-table">
+<thead><tr><th>Benchmark</th><th>U</th><th>Compared to</th><th>Speedup</th></tr></thead>
+<tbody>
+<tr><td>Static file serving (keep-alive)</td><td class="hl">177K req/s</td><td>nginx 1-worker: 80–120K</td><td class="hl">1.5–2.2×</td></tr>
+<tr><td>Dynamic JSON API (50 users × MD5 + filter)</td><td class="hl">4,959 req/s</td><td>PHP 8.3: 3,762</td><td class="hl">1.3×</td></tr>
+<tr><td>Dynamic JSON API</td><td class="hl">4,959 req/s</td><td>Node.js 22: 1,367</td><td class="hl">3.6×</td></tr>
+<tr><td>Dynamic JSON API</td><td class="hl">4,959 req/s</td><td>Python 3.12: 848</td><td class="hl">5.8×</td></tr>
+<tr><td>Array operations (+V vectorized)</td><td class="hl">0.02ms</td><td>Python 3.12: 69ms</td><td class="hl">3,000×</td></tr>
+<tr><td>Arena allocator</td><td class="hl">406M ops/s</td><td>malloc: ~2M ops/s</td><td class="hl">200×</td></tr>
+<tr><td>Per-request overhead</td><td class="hl">~100ns</td><td>PHP fork: ~500μs</td><td class="hl">5,000×</td></tr>
+<tr><td>Map iteration (10K entries)</td><td class="hl">3 ns/entry</td><td>Python dict: 20 ns/entry</td><td class="hl">6.6×</td></tr>
+</tbody>
+</table>
+
+<table class="perf-table">
+<thead><tr><th>Metric</th><th>U WebServer</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Binary size</td><td class="hl">32–68KB</td><td>Compared to nginx 1.3MB</td></tr>
+<tr><td>RSS under load</td><td class="hl">18MB stable</td><td>No growth under sustained traffic</td></tr>
+<tr><td>Heap at idle</td><td class="hl">224KB</td><td>1.8MB total RSS</td></tr>
+<tr><td>GC pauses</td><td class="hl">0</td><td>No garbage collector</td></tr>
+<tr><td>Startup time</td><td class="hl">&lt;1ms</td><td>Binary fits in icache</td></tr>
+</tbody>
+</table>
+
+<p style="color:var(--muted);font-size:.85rem;margin-top:24px">Benchmark methodology and raw numbers: <a href="BENCHMARKS.html">BENCHMARKS.html</a>. Dynamic JSON API benchmark: <a href="transpile.html">transpile.html</a>. Webserver benchmarks: <a href="server.html">server.html</a>.</p>
+
+</div>
+</section>
+
+<footer class="footer">
+  <div class="wrap" style="text-align:center;padding:32px 0;color:var(--muted);font-size:.85rem">
+    U Language · <a href="https://github.com/ULanguageOrg">GitHub</a> · <a href="index.html">Overview</a> · <a href="u_language.html">Spec</a> · <a href="server.html">Server</a>
+  </div>
+</footer>
+
+<script src="assets/u.js" defer></script>
+</body>
+</html>

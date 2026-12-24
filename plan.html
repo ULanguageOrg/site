@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<!-- md-viewer-generated -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>plan — U Language</title>
+<link rel="stylesheet" href="assets/u.css">
+<style>
+html,body{overflow-x:hidden;max-width:100vw}
+*{box-sizing:border-box}
+.md-body{max-width:860px;margin:2rem auto;padding:0 1.5rem 4rem;color:#E8EAEF;font-family:system-ui,-apple-system,sans-serif;line-height:1.7}
+.md-body h1{font-size:2rem;margin:2rem 0 1rem;color:#fff}
+.md-body h2{font-size:1.5rem;margin:2.5rem 0 .6rem;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:.3rem}
+.md-body h3{font-size:1.15rem;margin:1.8rem 0 .4rem;color:#fff}
+.md-body p{margin:.7rem 0;color:rgba(232,234,239,.75);max-width:65ch}
+.md-body a{color:#5eead4;text-decoration:none}
+.md-body a:hover{color:#2dd4bf}
+.md-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;background:rgba(94,234,212,.08);padding:.12em .35em;border-radius:4px;color:#5eead4}
+.md-body pre{background:#111827;border:1px solid rgba(255,255,255,.1);border-radius:.5rem;padding:1.2rem;overflow-x:auto;margin:1rem 0}
+.md-body pre code{background:none;padding:0;color:rgba(232,234,239,.7);font-size:.82rem;line-height:1.6}
+.md-body table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.86rem;display:block;overflow-x:auto}
+.md-body th{text-align:left;padding:.5rem;border-bottom:1px solid rgba(255,255,255,.12);color:rgba(232,234,239,.6);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+.md-body td{padding:.5rem;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(232,234,239,.7);vertical-align:top}
+.md-body td:first-child{font-family:ui-monospace,monospace;font-size:.82em;color:#5eead4;white-space:nowrap}
+.md-body blockquote{border-left:3px solid rgba(94,234,212,.2);padding:.5rem 0 .5rem 1.2rem;margin:1rem 0;color:rgba(232,234,239,.6)}
+.md-body ul,.md-body ol{padding-left:1.5rem;margin:.5rem 0}
+.md-body li{margin:.3rem 0;color:rgba(232,234,239,.7)}
+.md-body strong{color:#E8EAEF}
+.md-body hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:2rem 0}
+@media(max-width:640px){
+  .md-body{padding:0 1rem 3rem}
+  .md-body pre{font-size:.75rem;padding:.8rem}
+}
+</style>
+</head>
+<body style="background:#0d1117">
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<main class="md-body">
+<h1>U Model Runtime — Implementation Plan</h1>
+<p>The goal: U becomes a complete inference runtime for the Safebox Infrastructure, replacing Python-based runners (vLLM, etc.) with a single compiled binary that loads any model format, manages KV caches with copy-on-write forking, and supports adapter hot-swap (LoRA, soft prompts, steering vectors) without retraining.</p>
+<h2>What exists today</h2>
+<p>The runtime (11,656 lines of C) has:</p>
+<ul>
+<li>Tensor ops (42), activations (9), NN layers (8), attention, RoPE, KV cache</li>
+<li>Safetensors loader (F16/BF16/F32/F64)</li>
+<li><code>u_llama_forward()</code> — full transformer loop with SwiGLU, causal mask, top-p sampling</li>
+<li><code>u_safebox_runner.c</code> — Unix-socket runner speaking the Safebox protocol, compiles to 34KB</li>
+<li>Autograd, Adam optimizer, gradient functions (for training)</li>
+<li>Dataframe + Column ops (for data preprocessing)</li>
+</ul>
+<h2>The five pieces</h2>
+<h3>1. GGUF loader (~400 lines)</h3>
+<p>GGUF is llama.cpp&#39;s format. It&#39;s a flat binary: magic number, metadata key-value pairs (architecture, vocab, hyperparameters), then tensors with quantization type per tensor. The metadata tells you everything safetensors requires a separate config.json for — layer count, head count, vocab size, context length, rope frequency.</p>
+<p><strong>What to implement:</strong></p>
+<pre><code>// Header:
+[4 bytes] magic &quot;GGUF&quot;
+[4 bytes] version (3)
+[8 bytes] n_tensors
+[8 bytes] n_kv_pairs
+// KV pairs: each is type-tagged (string, uint32, float32, array, ...)
+// Tensors: name + ndim + shape + type + offset into data section
+</code></pre>
+<p>Quantization types that matter:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Bits/weight</th>
+<th>Block size</th>
+<th>How it works</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Q4_0</td>
+<td>4</td>
+<td>32</td>
+<td>1 f16 scale + 16 bytes (32 × 4-bit weights)</td>
+</tr>
+<tr>
+<td>Q4_K</td>
+<td>4.5</td>
+<td>256</td>
+<td>super-blocks with 2 scales + 4-bit weights</td>
+</tr>
+<tr>
+<td>Q5_K</td>
+<td>5.5</td>
+<td>256</td>
+<td>same structure, 5-bit weights</td>
+</tr>
+<tr>
+<td>Q8_0</td>
+<td>8</td>
+<td>32</td>
+<td>1 f32 scale + 32 × int8 weights</td>
+</tr>
+<tr>
+<td>F16</td>
+<td>16</td>
+<td>1</td>
+<td>standard half-float</td>
+</tr>
+<tr>
+<td>F32</td>
+<td>32</td>
+<td>1</td>
+<td>standard float</td>
+</tr>
+</tbody></table>
+<p><strong>The dequantize path is simple:</strong> for each block, multiply the stored integers by the block&#39;s scale factor to get floats. Q4_0 dequant is ~15 lines of C. Q8_0 is ~8 lines. The quantized matmul (keeping weights compressed during the multiply) is harder but optional — dequant-then-matmul works and is what most backends start with.</p>
+<p><strong>The metadata parser</strong> replaces config.json: read <code>n_layers</code>, <code>n_heads</code>, <code>n_kv_heads</code> (for GQA), <code>d_model</code>, <code>vocab_size</code>, <code>context_length</code>, <code>rope_freq_base</code> directly from the GGUF header. No separate file needed.</p>
+<p><strong>Effort:</strong> ~250 lines for the parser + metadata, ~150 lines for Q4_0/Q8_0/F16/F32 dequantization. The quantized-matmul optimization (keeping weights compressed during multiply) is a separate ~200-line pass that&#39;s worth doing later for performance but not required for correctness.</p>
+<h3>2. BitNet / ternary quantization (~80 lines)</h3>
+<p>BitNet 1.58b uses ternary weights: each weight is -1, 0, or +1. This transforms matmul from float multiply-accumulate into integer operations:</p>
+<pre><code class="language-c">// Standard matmul: y[i] += w[i][j] * x[j]     (float mul + add)
+// BitNet matmul:   y[i] += sign[i][j] * x[j]   (conditional add/sub)
+//                  which is just: if +1, add x[j]; if -1, sub x[j]; if 0, skip
+</code></pre>
+<p><strong>Packed representation:</strong> 2 bits per weight (00=0, 01=+1, 10=-1). A [4096, 4096] weight matrix that would be 64MB in F32 becomes 4MB in BitNet.</p>
+<p><strong>The kernel:</strong></p>
+<pre><code class="language-c">static inline void u_tensor_matmul_bitnet(
+    const uint8_t* packed_w,  // 2 bits per weight, row-major
+    const double* x,          // input vector [in_features]
+    double* y,                // output vector [out_features]
+    int32_t out_f, int32_t in_f) {
+    for (int32_t i = 0; i &lt; out_f; i++) {
+        double sum = 0.0;
+        for (int32_t j = 0; j &lt; in_f; j += 4) {
+            uint8_t byte = packed_w[(i * in_f + j) / 4];
+            for (int k = 0; k &lt; 4 &amp;&amp; j+k &lt; in_f; k++) {
+                int val = (byte &gt;&gt; (k * 2)) &amp; 3;  // 00, 01, 10
+                if (val == 1) sum += x[j+k];       // +1
+                else if (val == 2) sum -= x[j+k];  // -1
+                // val == 0: skip
+            }
+        }
+        y[i] = sum;
+    }
+}
+</code></pre>
+<p>With SIMD (AVX2/NEON), this becomes popcount-based and runs 10-20x faster than float matmul. The scalar version above is the starting point.</p>
+<p><strong>Where BitNet models come from:</strong> Microsoft&#39;s BitNet b1.58 paper, the 1-bit Llama variants on HuggingFace, and increasingly GGUF files with Q2_K quantization that approximate ternary. The loader detects the quantization type and dispatches to the right kernel.</p>
+<h3>3. Multi-KV-cache with CoW forking (~200 lines)</h3>
+<p>This is the most interesting piece architecturally. The insight: a loaded LLM&#39;s weights are read-only after loading. The KV cache is the only per-session mutable state. This means:</p>
+<p><strong>fork() gives you free KV cache copies.</strong></p>
+<pre><code>Parent process:
+  - Loads model weights (read-only, shared across all children)
+  - Pre-computes system prompt KV cache (the &quot;personality&quot; warmup)
+  - Listens on Unix socket
+
+On each request:
+  - fork()
+  - Child inherits:
+    - Model weights (CoW, never written → pages stay shared)
+    - System prompt KV cache (CoW, will be extended per-conversation)
+  - Child processes the user&#39;s tokens, extending its own KV cache copy
+  - Child responds and exits (or stays alive for multi-turn)
+  - Parent never touched → zero-copy model sharing
+</code></pre>
+<p>The memory savings are dramatic. A 4B parameter model at F16 is ~8GB. With fork(), 100 concurrent sessions share those 8GB (read-only pages). Each session&#39;s KV cache is ~50-200MB depending on context length. Without fork, 100 sessions would need 100 × 8GB = 800GB.</p>
+<p><strong>ZFS CoW for persistent KV caches.</strong></p>
+<p>The KV cache can be memory-mapped from a file on ZFS. ZFS clone gives instant copies:</p>
+<pre><code class="language-bash"># Save a &quot;system prompt&quot; KV cache:
+zfs snapshot pool/kv-caches/system-prompt@base
+
+# Clone per-session (instant, zero-copy):
+zfs clone pool/kv-caches/system-prompt@base pool/kv-caches/session-42
+
+# The session&#39;s KV cache extends from the snapshot
+# Only modified blocks are new — everything else is shared
+</code></pre>
+<p>This is how you&#39;d implement &quot;conversation memory&quot; — save the KV cache state at key points, clone it to branch conversations, roll back to an earlier point.</p>
+<p><strong>Implementation in the runner:</strong></p>
+<pre><code class="language-c">typedef struct USessionPool {
+    ULlamaWeights* model;        // shared, read-only after load
+    UKVCache*      system_kv;    // pre-computed system prompt cache
+    int32_t        max_sessions;
+    pid_t*         children;     // forked session processes
+    int32_t        n_active;
+} USessionPool;
+
+// On request:
+pid_t child = fork();
+if (child == 0) {
+    // Child: KV cache is CoW copy of system_kv
+    // Extend it with the user&#39;s prompt
+    // Generate response
+    // Exit (or keep alive for multi-turn)
+}
+</code></pre>
+<p><strong>What the Infrastructure already has:</strong> ZFS is the storage layer. The system component manages ZFS snapshots and clones. The runner just needs to use <code>mmap()</code> for the KV cache file and let ZFS handle the CoW.</p>
+<h3>4. LoRA adapter hot-swap (~150 lines)</h3>
+<p>LoRA (Low-Rank Adaptation) adds small matrices to frozen base weights:</p>
+<pre><code>W_effective = W_base + (A × B) × scale
+</code></pre>
+<p>Where <code>A</code> is [d_model, rank] and <code>B</code> is [rank, d_model], and rank is typically 4-64. A LoRA adapter for a 4B model is ~10-50MB (vs 8GB for the full model).</p>
+<p><strong>How it works at inference time:</strong></p>
+<pre><code class="language-c">// Instead of: output = input @ W^T
+// Do:         output = input @ W^T + (input @ B^T @ A^T) × scale
+
+static inline UTensor* u_linear_with_lora(
+    const UTensor* input, const UTensor* weight,
+    const UTensor* lora_a, const UTensor* lora_b,
+    const UTensor* bias, double lora_scale) {
+    
+    UTensor* base = u_tensor_linear(input, weight, bias);
+    if (!lora_a || !lora_b) return base;
+    
+    // LoRA path: input @ B^T @ A^T × scale
+    UTensor* lora_out = u_tensor_matmul(input, u_tensor_transpose(lora_b));
+    lora_out = u_tensor_matmul(lora_out, u_tensor_transpose(lora_a));
+    lora_out = u_tensor_scale(lora_out, lora_scale);
+    
+    return u_tensor_add(base, lora_out);
+}
+</code></pre>
+<p><strong>Hot-swap:</strong> LoRA adapters are just safetensors files. The runner loads a base model once, then loads/unloads LoRA adapters per-request from <code>/srv/safebox/models/&lt;adapter-hash&gt;/</code>. The base weights stay frozen in shared memory (via fork). Different users can have different adapters active simultaneously.</p>
+<p><strong>What LoRA adapters exist for:</strong></p>
+<ul>
+<li><strong>Voice/tone:</strong> fine-tuned to write in a specific style (formal, casual, technical)</li>
+<li><strong>Domain expertise:</strong> medical, legal, financial vocabulary and reasoning</li>
+<li><strong>Language:</strong> better performance in a specific language</li>
+<li><strong>Task:</strong> better at code, better at summarization, better at chat</li>
+<li><strong>Character:</strong> roleplay, persona, brand voice</li>
+</ul>
+<p><strong>LoRA adapter format (safetensors):</strong></p>
+<pre><code class="language-json">{
+  &quot;base_model_name_or_path&quot;: &quot;meta-llama/Llama-3.1-8B&quot;,
+  &quot;lora_alpha&quot;: 16,
+  &quot;lora_rank&quot;: 8,
+  &quot;target_modules&quot;: [&quot;q_proj&quot;, &quot;k_proj&quot;, &quot;v_proj&quot;, &quot;o_proj&quot;]
+}
+</code></pre>
+<p>Weight names follow the pattern: <code>base_model.model.layers.0.self_attn.q_proj.lora_A.weight</code> and <code>...lora_B.weight</code>. The loader matches these to the base model&#39;s layers.</p>
+<h3>5. Adaptation without retraining</h3>
+<p>Several techniques work at inference time with zero training:</p>
+<p><strong>a. Prompt caching (ready now)</strong></p>
+<p>Pre-compute the KV cache for a long system prompt once. Every subsequent request starts from the cached state instead of re-processing the system prompt. This is what the fork-based pool does — the system prompt KV cache is computed once in the parent, then CoW-cloned per-request.</p>
+<p>For a 2000-token system prompt at Llama-8B, this saves ~3 seconds per request.</p>
+<p><strong>b. Representation engineering / activation steering (~50 lines)</strong></p>
+<p>Add a &quot;steering vector&quot; to the residual stream at specific layers during inference. The vector is pre-computed (offline, once) and shifts the model&#39;s behavior without modifying weights:</p>
+<pre><code class="language-c">// During forward pass, after the residual addition at layer L:
+// xx = xx + steering_vector * strength
+
+static inline void u_apply_steering(UTensor* hidden, const UTensor* vector,
+    double strength, int32_t layer, int32_t target_layer) {
+    if (layer != target_layer || !vector) return;
+    for (int32_t i = 0; i &lt; hidden-&gt;size; i++)
+        hidden-&gt;data[i] += vector-&gt;data[i % vector-&gt;size] * strength;
+}
+</code></pre>
+<p>Steering vectors can encode: &quot;be more truthful&quot;, &quot;be more creative&quot;, &quot;refuse harmful requests more strongly&quot;, &quot;write in a formal tone&quot;. They&#39;re extracted by running the model on contrastive pairs (one formal, one casual) and taking the difference in hidden states.</p>
+<p><strong>c. Soft prompts / prefix tuning (~30 lines)</strong></p>
+<p>Instead of text tokens, prepend learned embedding vectors directly to the input. These are tiny (~1KB per soft prompt) and hot-swappable:</p>
+<pre><code class="language-c">// Prepend soft prompt embeddings before the token embeddings:
+static inline UTensor* u_apply_soft_prompt(
+    const UTensor* token_embeds,    // [seq_len, d_model]
+    const UTensor* soft_prompt) {   // [n_prefix, d_model]
+    return u_tensor_cat(soft_prompt, token_embeds);  // [n_prefix + seq_len, d_model]
+}
+</code></pre>
+<p><strong>d. LoRA (see item 4)</strong> — the standard approach for &quot;make the model sound like X&quot;. Pre-trained LoRA adapters for specific voices/styles are available on HuggingFace.</p>
+<p><strong>e. KV cache surgery (~80 lines)</strong></p>
+<p>Directly manipulate the KV cache to &quot;insert&quot; context the model didn&#39;t see. This is experimental but powerful: compute the KV cache for document A, then graft it into the KV cache for a conversation about document A — the model &quot;remembers&quot; the document without re-reading it.</p>
+<pre><code class="language-c">// Graft: copy KV entries from source_kv (document cache) into
+// target_kv (conversation cache) at a specific position:
+static inline void u_kv_cache_graft(UKVCache* target, const UKVCache* source,
+    int32_t layer, int32_t insert_pos, int32_t source_start, int32_t source_len) {
+    memcpy(target-&gt;k_cache[layer]-&gt;data + insert_pos * target-&gt;d_model,
+           source-&gt;k_cache[layer]-&gt;data + source_start * source-&gt;d_model,
+           source_len * target-&gt;d_model * sizeof(double));
+    // Same for v_cache
+}
+</code></pre>
+<h2>How it maps to Infrastructure</h2>
+<pre><code>Infrastructure layer          What U provides
+─────────────────────────     ─────────────────────────────────────
+/srv/safebox/models/&lt;hash&gt;/   Base model (safetensors or GGUF)
+                              LoRA adapters (safetensors, ~10-50MB)
+                              Steering vectors (safetensors, ~1MB)
+                              Soft prompts (safetensors, ~1KB)
+
+ZFS pool/kv-caches/           System prompt KV cache (snapshot)
+                              Per-session KV cache (clone)
+                              Document KV caches (reusable)
+
+Runner binary (34KB)          Loads model + adapters
+                              fork() per-session (CoW weights)
+                              Manages KV cache pool
+                              Speaks Safebox protocol on Unix socket
+                              Capability: o {} (no network, provable)
+
+.u.meta in binary             Compiler-proven capability surface
+                              No network → prompts can&#39;t leak
+                              No filesystem write → model can&#39;t be modified
+                              Deterministic → reproducible inference
+</code></pre>
+<h2>Implementation order</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Lines</th>
+<th>Depends on</th>
+<th>Unlocks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>GGUF parser + Q4_0/Q8_0 dequant</td>
+<td>~400</td>
+<td>nothing</td>
+<td>Load llama.cpp models</td>
+</tr>
+<tr>
+<td>2</td>
+<td>BitNet ternary matmul</td>
+<td>~80</td>
+<td>nothing</td>
+<td>10x faster inference for BitNet models</td>
+</tr>
+<tr>
+<td>3</td>
+<td>LoRA adapter loading + hot-swap</td>
+<td>~150</td>
+<td>safetensors (done)</td>
+<td>Style/voice/domain adaptation</td>
+</tr>
+<tr>
+<td>4</td>
+<td>fork()-based session pool</td>
+<td>~200</td>
+<td>KV cache (done)</td>
+<td>Multi-user with shared weights</td>
+</tr>
+<tr>
+<td>5a</td>
+<td>Prompt caching (pre-computed KV)</td>
+<td>~50</td>
+<td>KV cache (done)</td>
+<td>3s/request savings</td>
+</tr>
+<tr>
+<td>5b</td>
+<td>Steering vectors</td>
+<td>~50</td>
+<td>forward pass (done)</td>
+<td>Behavior control without adapters</td>
+</tr>
+<tr>
+<td>5c</td>
+<td>Soft prompts</td>
+<td>~30</td>
+<td>embedding (done)</td>
+<td>Per-user prompt tuning</td>
+</tr>
+<tr>
+<td>5d</td>
+<td>KV cache grafting</td>
+<td>~80</td>
+<td>KV cache (done)</td>
+<td>Document memory without re-reading</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ZFS-backed KV persistence</td>
+<td>~100</td>
+<td>fork pool, ZFS</td>
+<td>Persistent conversation memory</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Quantized matmul (Q4 in-place)</td>
+<td>~200</td>
+<td>GGUF parser</td>
+<td>4x memory reduction</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>~1340</strong></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<p>Steps 1-5 are independent and can be done in parallel. Step 6 requires the Infrastructure&#39;s ZFS layer. Step 7 is a performance optimization.</p>
+<h2>What this gets you</h2>
+<p><strong>With steps 1-3 done (~630 lines):</strong> U can load any model from HuggingFace (safetensors) or llama.cpp (GGUF), run inference with optional LoRA adapters for voice/style customization, and do it in a 34KB binary with provably no network access.</p>
+<p><strong>With steps 4-5 added (~410 lines):</strong> Multi-user inference where 100 sessions share one copy of the model weights, each with their own KV cache, pre-warmed system prompts, and per-user steering vectors. The whole thing runs inside the Safebox attestation boundary.</p>
+<p><strong>With steps 6-7 added (~300 lines):</strong> Persistent conversation memory via ZFS snapshots, and 4x memory reduction via quantized matmul. This is the full vision: a single binary that replaces vLLM + Python + CUDA with compiled C that runs anywhere, proves what it can do via <code>.u.meta</code>, and manages model state through the Infrastructure&#39;s existing ZFS and attestation layers.</p>
+<h2>What U does that llama.cpp doesn&#39;t</h2>
+<ol>
+<li><strong>Provable capability surface.</strong> <code>.u.meta</code> proves no network access. llama.cpp has no such guarantee.</li>
+<li><strong>Adapter hot-swap.</strong> Load/unload LoRA per-request without restarting. llama.cpp requires restart for adapter changes.</li>
+<li><strong>KV cache forking.</strong> fork() for zero-copy multi-session. llama.cpp&#39;s server mode copies KV caches.</li>
+<li><strong>ZFS-integrated persistence.</strong> KV cache lives on ZFS; snapshot/clone/rollback are first-class operations. llama.cpp has no persistence model.</li>
+<li><strong>Compile to WASM.</strong> Same code runs in the browser for small models. llama.cpp has a separate wasm build with significant limitations.</li>
+<li><strong>Safebox protocol native.</strong> The binary speaks the Infrastructure&#39;s Unix-socket HMAC protocol directly. No adapter layer, no Python wrapper.</li>
+<li><strong>Autograd.</strong> The same runtime that runs inference can also fine-tune with LoRA training. llama.cpp is inference-only.</li>
+</ol>
+
+</main>
+
+</body>
+</html>

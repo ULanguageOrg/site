@@ -1,0 +1,1997 @@
+// EmptyStatement
+
+(exports => (
+	"use strict"
+	TK = {STRING: "STRING", NUMBER: "NUMBER", IDENT: "IDENT", VARIABLE: "VARIABLE", OPEN_PAREN: "(", CLOSE_PAREN: ")", OPEN_BRACE: "{", CLOSE_BRACE: "}", OPEN_BRACKET: "[", CLOSE_BRACKET: "]", SEMICOLON: ";", COMMA: ",", OP: "OP", ARROW: "->", DOUBLE_ARROW: "=>", DOUBLE_COLON: "::", DOT: ".", CONCAT: ".", QUESTION: "?", COLON: ":", NULL_COALESCE: "??", SPACESHIP: "<=>", KEYWORD: "KEYWORD", EOF: "EOF"}
+	KEYWORDS = Set({["if", "else", "elseif", "while", "for", "foreach", "as", "do", "switch", "case", "default", "break", "continue", "return", "function", "class", "extends", "implements", "interface", "trait", "public", "private", "protected", "static", "abstract", "final", "new", "throw", "try", "catch", "finally", "use", "namespace", "const", "var", "echo", "print", "true", "false", "null", "isset", "unset", "empty", "array", "list", "yield", "match", "fn", "instanceof", "do", "and", "or", "xor", "yield", "int", "float", "string", "bool", "void", "mixed", "self", "parent"]})
+	f tokenize(src: Tree)
+		tokens = []
+		ii = 0
+		line = 1
+		col = 1
+		nn = src.length
+		src.startsWith("<?php") ? (
+			ii = 5
+			col = 6
+		) ! (
+			src.startsWith("<?=") ? (
+				ii = 3
+				col = 4
+				tokens.push({type: TK.KEYWORD, value: "echo", line: line, col: 1})
+			) ! (
+				src.startsWith("<?") ? (
+					ii = 2
+					col = 3
+				)
+			)
+		)
+		[0..999999].on(__ => (
+			ii < nn & r => (
+			ch = src[ii]
+			ch == " " || ch == "\t" || ch == "\r" ? (
+				ii = ii + 1
+				col = col + 1
+				// ContinueStatement
+			)
+			ch == "\n" ? (
+				ii = ii + 1
+				line = line + 1
+				col = 1
+				// ContinueStatement
+			)
+			ch == "/" && src[ii + 1] == "/" ? (
+				[0..999999].on(__ => (
+					ii < nn && src[ii] != "\n" & r => (
+					ii = ii + 1
+					)
+				))
+				// ContinueStatement
+			)
+			ch == "#" && src[ii + 1] != "[" ? (
+				[0..999999].on(__ => (
+					ii < nn && src[ii] != "\n" & r => (
+					ii = ii + 1
+					)
+				))
+				// ContinueStatement
+			)
+			ch == "/" && src[ii + 1] == "*" ? (
+				ii += 2
+				[0..999999].on(__ => (
+					ii < nn - 1 && !src[ii] == "*" && src[ii + 1] == "/" & r => (
+					src[ii] == "\n" ? (
+						line = line + 1
+						col = 0
+					)
+					ii = ii + 1
+					)
+				))
+				ii += 2
+				// ContinueStatement
+			)
+			ch == "#" && src[ii + 1] == "[" ? (
+				depth = 1
+				ii += 2
+				[0..999999].on(__ => (
+					ii < nn && depth > 0 & r => (
+					src[ii] == "[" ? (
+						depth = depth + 1
+					) ! (
+						src[ii] == "]" ? (
+							depth = depth - 1
+						)
+					)
+					ii = ii + 1
+					)
+				))
+				// ContinueStatement
+			)
+			start = {line: line, col: col}
+			ch == "$" ? (
+				jj = ii + 1
+				jj < nn && src[jj] == "$" ? (
+					jj = jj + 1
+					[0..999999].on(__ => (
+						jj < nn && /[a-zA-Z0-9_]/.test(src[jj]) & r => (
+						jj = jj + 1
+						)
+					))
+					tokens.push({type: TK.VARIABLE, value: src.slice(ii, jj), line: line, col: col, varvar: true})
+					col += jj - ii
+					ii = jj
+					// ContinueStatement
+				)
+				[0..999999].on(__ => (
+					jj < nn && /[a-zA-Z0-9_]/.test(src[jj]) & r => (
+					jj = jj + 1
+					)
+				))
+				tokens.push({type: TK.VARIABLE, value: src.slice(ii, jj), line: line, col: col})
+				col += jj - ii
+				ii = jj
+				// ContinueStatement
+			)
+			/[0-9]/.test(ch) || ch == "." && ii + 1 < nn && /[0-9]/.test(src[ii + 1]) ? (
+				jj = ii
+				src[jj] == "0" && src[jj + 1] == "x" ? (
+					jj += 2
+					[0..999999].on(__ => (
+						jj < nn && /[0-9a-fA-F]/.test(src[jj]) & r => (
+						jj = jj + 1
+						)
+					))
+				) ! (
+					[0..999999].on(__ => (
+						jj < nn && /[0-9.]/.test(src[jj]) & r => (
+						jj = jj + 1
+						)
+					))
+				)
+				jj < nn && src[jj] == "e" || src[jj] == "E" ? (
+					jj = jj + 1
+					jj < nn && src[jj] == "+" || src[jj] == "-" ? (
+						jj = jj + 1
+					)
+					[0..999999].on(__ => (
+						jj < nn && /[0-9]/.test(src[jj]) & r => (
+						jj = jj + 1
+						)
+					))
+				)
+				tokens.push({type: TK.NUMBER, value: src.slice(ii, jj), line: line, col: col})
+				col += jj - ii
+				ii = jj
+				// ContinueStatement
+			)
+			ch == "<" && ii + 2 < nn && src[ii + 1] == "<" && src[ii + 2] == "<" ? (
+				jj = ii + 3
+				[0..999999].on(__ => (
+					jj < nn && src[jj] == " " & r => (
+					jj = jj + 1
+					)
+				))
+				nowdoc = src[jj] == "'"
+				nowdoc ? (
+					jj = jj + 1
+				)
+				tag = ""
+				[0..999999].on(__ => (
+					jj < nn && /[a-zA-Z0-9_]/.test(src[jj]) & r => (
+					tag += src[jj]
+					jj = jj + 1
+					)
+				))
+				nowdoc && src[jj] == "'" ? (
+					jj = jj + 1
+				)
+				[0..999999].on(__ => (
+					jj < nn && src[jj] != "\n" & r => (
+					jj = jj + 1
+					)
+				))
+				jj < nn ? (
+					jj = jj + 1
+					line = line + 1
+				)
+				val = ""
+				[0..999999].on(__ => (
+					jj < nn & r => (
+					lt = ""
+					[0..999999].on(__ => (
+						jj < nn && src[jj] != "\n" & r => (
+						lt += src[jj]
+						jj = jj + 1
+						)
+					))
+					lt.trim() == tag || lt.trim() == tag + ";" ? (
+						jj < nn ? (
+							jj = jj + 1
+							line = line + 1
+						)
+						// BreakStatement
+					)
+					val += lt + "\n"
+					jj < nn ? (
+						jj = jj + 1
+						line = line + 1
+					)
+					)
+				))
+				val.endsWith("\n") ? (
+					val = val.slice(0, -1)
+				)
+				tokens.push({type: TK.STRING, value: val, quote: nowdoc ? "'" ! "\"", heredoc: true, line: line, col: col})
+				ii = jj
+				col = 1
+				// ContinueStatement
+			)
+			ch == "\"" ? (
+				jj = ii + 1
+				val = ""
+				hasInterp = false
+				[0..999999].on(__ => (
+					jj < nn && src[jj] != "\"" & r => (
+					src[jj] == "\\" ? (
+						val += src[jj] + src[jj + 1]
+						jj += 2
+					) ! (
+						src[jj] == "$" ? (
+							hasInterp = true
+							val += src[jj]
+							jj = jj + 1
+						) ! (
+							val += src[jj]
+							jj = jj + 1
+						)
+					)
+					)
+				))
+				jj = jj + 1
+				tokens.push({type: TK.STRING, value: val, quote: "\"", interpolated: hasInterp, line: line, col: col})
+				col += jj - ii
+				ii = jj
+				// ContinueStatement
+			)
+			ch == "'" ? (
+				jj = ii + 1
+				val = ""
+				[0..999999].on(__ => (
+					jj < nn && src[jj] != "'" & r => (
+					src[jj] == "\\" ? (
+						val += src[jj] + src[jj + 1]
+						jj += 2
+					) ! (
+						val += src[jj]
+						jj = jj + 1
+					)
+					)
+				))
+				jj = jj + 1
+				tokens.push({type: TK.STRING, value: val, quote: "'", line: line, col: col})
+				col += jj - ii
+				ii = jj
+				// ContinueStatement
+			)
+			/[a-zA-Z_]/.test(ch) ? (
+				jj = ii
+				[0..999999].on(__ => (
+					jj < nn && /[a-zA-Z0-9_]/.test(src[jj]) & r => (
+					jj = jj + 1
+					)
+				))
+				word = src.slice(ii, jj)
+				type = KEYWORDS.has(word) ? TK.KEYWORD ! TK.IDENT
+				tokens.push({type: type, value: word, line: line, col: col})
+				col += jj - ii
+				ii = jj
+				// ContinueStatement
+			)
+			two = src.slice(ii, ii + 2)
+			three = src.slice(ii, ii + 3)
+			three == "===" || three == "!==" || three == "<=>" ? (
+				tokens.push({type: TK.OP, value: three, line: line, col: col})
+				ii += 3
+				col += 3
+				// ContinueStatement
+			)
+			two == "<<" ? (
+				tokens.push({type: TK.OP, value: "<<", line: line, col: col})
+				ii += 2
+				col += 2
+				// ContinueStatement
+			)
+			two == ">>" ? (
+				tokens.push({type: TK.OP, value: ">>", line: line, col: col})
+				ii += 2
+				col += 2
+				// ContinueStatement
+			)
+			two == "++" ? (
+				tokens.push({type: TK.OP, value: "++", line: line, col: col})
+				ii += 2
+				col += 2
+				// ContinueStatement
+			)
+			two == "--" ? (
+				tokens.push({type: TK.OP, value: "--", line: line, col: col})
+				ii += 2
+				col += 2
+				// ContinueStatement
+			)
+			two == "->" ? (
+				tokens.push({type: TK.ARROW, value: "->", line: line, col: col})
+				ii += 2
+				col += 2
+				// ContinueStatement
+			)
+			two == "=>" ? (
+				tokens.push({type: TK.DOUBLE_ARROW, value: "=>", line: line, col: col})
+				ii += 2
+				col += 2
+				// ContinueStatement
+			)
+			two == "::" ? (
+				tokens.push({type: TK.DOUBLE_COLON, value: "::", line: line, col: col})
+				ii += 2
+				col += 2
+				// ContinueStatement
+			)
+			two == "??" ? (
+				tokens.push({type: TK.NULL_COALESCE, value: "??", line: line, col: col})
+				ii += 2
+				col += 2
+				// ContinueStatement
+			)
+			two == "==" || two == "!=" || two == "<=" || two == ">=" || two == "&&" || two == "||" || two == "+=" || two == "-=" || two == "*=" || two == "/=" || two == ".=" || two == "**" ? (
+				tokens.push({type: TK.OP, value: two, line: line, col: col})
+				ii += 2
+				col += 2
+				// ContinueStatement
+			)
+			single = {"(": TK.OPEN_PAREN, ")": TK.CLOSE_PAREN, "{": TK.OPEN_BRACE, "}": TK.CLOSE_BRACE, "[": TK.OPEN_BRACKET, "]": TK.CLOSE_BRACKET, ";": TK.SEMICOLON, ",": TK.COMMA, ".": TK.CONCAT, "?": TK.QUESTION, ":": TK.COLON}
+			single[ch] ? (
+				tokens.push({type: single[ch], value: ch, line: line, col: col})
+				ii = ii + 1
+				col = col + 1
+				// ContinueStatement
+			)
+			ch == "@" ? (
+				ii = ii + 1
+				col = col + 1
+				// ContinueStatement
+			)
+			"+-*/%=<>&|!^~".includes(ch) ? (
+				tokens.push({type: TK.OP, value: ch, line: line, col: col})
+				ii = ii + 1
+				col = col + 1
+				// ContinueStatement
+			)
+			ch == "?" && ii + 1 < nn && src[ii + 1] == ">" ? (
+				ii += 2
+				[0..999999].on(__ => (
+					ii < nn & r => (
+					src[ii] == "<" && src.slice(ii, ii + 5) == "<?php" ? (
+						ii += 5
+						// BreakStatement
+					)
+					src[ii] == "<" && src.slice(ii, ii + 3) == "<?=" ? (
+						ii += 3
+						tokens.push({type: TK.KEYWORD, value: "echo", line: line, col: col})
+						// BreakStatement
+					)
+					src[ii] == "<" && src.slice(ii, ii + 2) == "<?" ? (
+						ii += 2
+						// BreakStatement
+					)
+					src[ii] == "\n" ? (
+						line = line + 1
+						col = 0
+					)
+					ii = ii + 1
+					)
+				))
+				// ContinueStatement
+			)
+			ii = ii + 1
+			col = col + 1
+			)
+		))
+		tokens.push({type: TK.EOF, value: "", line: line, col: col})
+		r => tokens
+	exports.TK = TK
+	exports.tokenize = tokenize
+	exports.KEYWORDS = KEYWORDS
+))(typeofmodule != "undefined" ? module.exports ! window.PhpLexer = {})
+
+(exports => (
+	"use strict"
+	TK = typeofrequire != "undefined" ? require("./php-lexer") ! window.PhpLexer.TK
+	f parse(tokens: Tree)
+		pos = 0
+		peek = ( => tokens[pos] || {type: TK.EOF, value: ""})
+		advance = ( => tokens[pos = pos + 1])
+		expect = (type, val => (
+	tt = advance()
+	tt.type != type || val != none && tt.value != val ? (
+		x Error({"Expected " + val || type + " at line " + tt.line + ", got " + tt.value})
+	)
+	r => tt
+))
+		match = (type, val => (
+	tt = peek()
+	tt.type == type && val == none || tt.value == val ? (
+		advance()
+		r => true
+	)
+	r => false
+))
+		at = (type, val => (
+	tt = peek()
+	r => tt.type == type && val == none || tt.value == val
+))
+		f parseProgram()
+			body = []
+			[0..999999].on(__ => (
+				!at(TK.EOF) & r => (
+				(
+					body.push(parseStatement())
+				) x.on((ee: Tree) => (
+					advance()
+				))
+				)
+			))
+			r => {type: "Program", body: body}
+		f parseStatement()
+			tt = peek()
+			tt.type == TK.KEYWORD ? (
+				tt.value == "function" ? (
+					r => parseFunctionDecl()
+				)
+				tt.value == "class" ? (
+					r => parseClassDecl()
+				)
+				tt.value == "interface" ? (
+					r => parseClassDecl("interface")
+				)
+				tt.value == "abstract" ? (
+					advance()
+					r => parseClassDecl("abstract")
+				)
+				tt.value == "trait" ? (
+					r => parseClassDecl("trait")
+				)
+				tt.value == "if" ? (
+					r => parseIf()
+				)
+				tt.value == "do" ? (
+					r => parseDoWhile()
+				)
+				tt.value == "while" ? (
+					r => parseWhile()
+				)
+				tt.value == "for" ? (
+					r => parseFor()
+				)
+				tt.value == "foreach" ? (
+					r => parseForeach()
+				)
+				tt.value == "return" ? (
+					r => parseReturn()
+				)
+				tt.value == "echo" ? (
+
+				)
+				tt.value == "print" ? (
+					r => parseEcho()
+				)
+				tt.value == "throw" ? (
+					r => parseThrow()
+				)
+				tt.value == "try" ? (
+					r => parseTryCatch()
+				)
+				tt.value == "switch" ? (
+					r => parseSwitch()
+				)
+				tt.value == "use" ? (
+
+				)
+				tt.value == "namespace" ? (
+					r => parseUseNamespace()
+				)
+				tt.value == "const" ? (
+					r => parseConst()
+				)
+				tt.value == "public" ? (
+
+				)
+				tt.value == "private" ? (
+
+				)
+				tt.value == "protected" ? (
+
+				)
+				tt.value == "static" ? (
+					r => parseClassMember()
+				)
+				tt.value == "unset" ? (
+					advance()
+					args = parseArgList()
+					match(TK.SEMICOLON)
+					r => {type: "Unset", args: args}
+				)
+				tt.value == "yield" ? (
+					advance()
+					value = at(TK.SEMICOLON) ? none ! parseExpr()
+					match(TK.SEMICOLON)
+					r => {type: "Yield", value: value}
+				)
+				tt.value == "break" ? (
+					advance()
+					match(TK.SEMICOLON)
+					r => {type: "Break"}
+				)
+				tt.value == "continue" ? (
+					advance()
+					match(TK.SEMICOLON)
+					r => {type: "Continue"}
+				)
+			)
+			at(TK.CLOSE_BRACE) || at(TK.CLOSE_PAREN) || at(TK.CLOSE_BRACKET) ? (
+				advance()
+				r => {type: "Unknown"}
+			)
+			expr = parseExpr()
+			match(TK.SEMICOLON)
+			r => {type: "ExprStmt", expr: expr}
+		f parseFunctionDecl()
+			expect(TK.KEYWORD, "function")
+			name = advance().value
+			params = parseParams()
+			returnType = parseReturnType()
+			body = parseBlock()
+			r => {type: "FunctionDecl", name: name, params: params, returnType: returnType, body: body}
+		f parseParams()
+			expect(TK.OPEN_PAREN)
+			params = []
+			[0..999999].on(__ => (
+				!at(TK.CLOSE_PAREN) && !at(TK.EOF) & r => (
+				param = {}
+				at(TK.IDENT) || at(TK.KEYWORD) || at(TK.QUESTION) ? (
+					at(TK.QUESTION) ? (
+						advance()
+						param.nullable = true
+					)
+					at(TK.IDENT) || at(TK.KEYWORD) ? (
+						next = tokens[pos + 1]
+						next && next.type == TK.VARIABLE || next.type == TK.OP && next.value == "&" ? (
+							param.typeHint = advance().value
+						)
+					)
+				)
+				at(TK.OP, "&") ? (
+					advance()
+					param.byRef = true
+				)
+				at(TK.OP, ".") && tokens[pos + 1] && tokens[pos + 1].type == TK.OP && tokens[pos + 1].value == "." && tokens[pos + 2] && tokens[pos + 2].type == TK.OP && tokens[pos + 2].value == "." ? (
+					advance()
+					advance()
+					advance()
+					param.variadic = true
+				)
+				at(TK.VARIABLE) ? (
+					param.name = advance().value.slice(1)
+					match(TK.OP, "=") ? (
+						param.default = parseExpr()
+					)
+					params.push(param)
+				) ! (
+					advance()
+				)
+				match(TK.COMMA)
+				)
+			))
+			expect(TK.CLOSE_PAREN)
+			r => params
+		f parseReturnType()
+			match(TK.COLON) ? (
+				nullable = false
+				match(TK.QUESTION) ? (
+					nullable = true
+				)
+				type = advance().value
+				r => {type: type, nullable: nullable}
+			)
+			r => none
+		f parseBlock()
+			!match(TK.OPEN_BRACE) ? (
+				r => []
+			)
+			stmts = []
+			[0..999999].on(__ => (
+				!at(TK.CLOSE_BRACE) && !at(TK.EOF) & r => (
+				stmts.push(parseStatement())
+				)
+			))
+			expect(TK.CLOSE_BRACE)
+			r => stmts
+		f parseClassDecl(kind: Tree)
+			!kind ? (
+				kind = advance().value
+			) ! (
+				advance()
+			)
+			name = advance().value
+			parent = none
+			interfaces = []
+			match(TK.KEYWORD, "extends") ? (
+				parent = advance().value
+			)
+			match(TK.KEYWORD, "implements") ? (
+				// DoWhileStatement
+			)
+			body = parseClassBody()
+			r => {type: "ClassDecl", name: name, parent: parent, interfaces: interfaces, body: body, kind: kind}
+		f parseClassBody()
+			expect(TK.OPEN_BRACE)
+			members = []
+			[0..999999].on(__ => (
+				!at(TK.CLOSE_BRACE) && !at(TK.EOF) & r => (
+				(
+					members.push(parseClassMember())
+				) x.on((ee: Tree) => (
+					advance()
+				))
+				)
+			))
+			expect(TK.CLOSE_BRACE)
+			r => members
+		f parseClassMember()
+			mods = []
+			[0..999999].on(__ => (
+				at(TK.KEYWORD) && ["public", "private", "protected", "static", "abstract", "final", "const"].includes(peek().value) & r => (
+				mods.push(advance().value)
+				)
+			))
+			at(TK.KEYWORD, "function") ? (
+				advance()
+				name = advance().value
+				params = parseParams()
+				returnType = parseReturnType()
+				body = mods.includes("abstract") || at(TK.SEMICOLON) ? /* SequenceExpression */ ! parseBlock()
+				r => {type: "MethodDecl", name: name, params: params, returnType: returnType, body: body, mods: mods}
+			)
+			at(TK.KEYWORD, "const") ? (
+				advance()
+				name = advance().value
+				expect(TK.OP, "=")
+				value = parseExpr()
+				match(TK.SEMICOLON)
+				r => {type: "ClassConst", name: name, value: value, mods: mods}
+			)
+			typeHint = none
+			at(TK.OP, "&") ? (
+				advance()
+			)
+			at(TK.IDENT) || at(TK.KEYWORD, "int") || at(TK.KEYWORD, "float") || at(TK.KEYWORD, "string") || at(TK.KEYWORD, "bool") || at(TK.KEYWORD, "array") || at(TK.KEYWORD, "mixed") || at(TK.KEYWORD, "self") || at(TK.KEYWORD, "callable") || at(TK.KEYWORD, "callable") || at(TK.QUESTION) ? (
+				at(TK.QUESTION) ? (
+					advance()
+				)
+				lookAhead = pos
+				tokens[lookAhead + 1] && tokens[lookAhead + 1].type == TK.OP && tokens[lookAhead + 1].value == "&" ? (
+					lookAhead = lookAhead + 1
+				)
+				tokens[lookAhead + 1] && tokens[lookAhead + 1].type == TK.VARIABLE ? (
+					typeHint = advance().value
+					at(TK.OP, "&") ? (
+						advance()
+					)
+				)
+			)
+			at(TK.VARIABLE) ? (
+				name = advance().value.slice(1)
+				value = none
+				match(TK.OP, "=") ? (
+					value = parseExpr()
+				)
+				match(TK.SEMICOLON)
+				r => {type: "PropertyDecl", name: name, typeHint: typeHint, value: value, mods: mods}
+			)
+			at(TK.OPEN_BRACE) ? (
+				body = parseBlock()
+				r => {type: "Unknown"}
+			)
+			advance()
+			r => {type: "Unknown"}
+		f parseIf()
+			expect(TK.KEYWORD, "if")
+			expect(TK.OPEN_PAREN)
+			test = parseExpr()
+			expect(TK.CLOSE_PAREN)
+			body = at(TK.OPEN_BRACE) ? parseBlock() ! [parseStatement()]
+			elseBody = none
+			match(TK.KEYWORD, "else") ? (
+				at(TK.KEYWORD, "if") ? (
+					elseBody = [parseIf()]
+				) ! (
+					elseBody = at(TK.OPEN_BRACE) ? parseBlock() ! [parseStatement()]
+				)
+			)
+			match(TK.KEYWORD, "elseif") ? (
+				expect(TK.OPEN_PAREN)
+				elseifTest = parseExpr()
+				expect(TK.CLOSE_PAREN)
+				elseifBody = at(TK.OPEN_BRACE) ? parseBlock() ! [parseStatement()]
+				elseifElse = none
+				match(TK.KEYWORD, "else") ? (
+					at(TK.KEYWORD, "if") ? (
+						elseifElse = [parseIf()]
+					) ! (
+						elseifElse = at(TK.OPEN_BRACE) ? parseBlock() ! [parseStatement()]
+					)
+				)
+				match(TK.KEYWORD, "elseif") ? (
+					inner = {type: "If", test: parseExpr(), body: [], elseBody: none}
+				)
+				elseBody = [{type: "If", test: elseifTest, body: elseifBody, elseBody: elseifElse}]
+			)
+			r => {type: "If", test: test, body: body, elseBody: elseBody}
+		f parseDoWhile()
+			expect(TK.KEYWORD, "do")
+			body = at(TK.OPEN_BRACE) ? parseBlock() ! [parseStatement()]
+			expect(TK.KEYWORD, "while")
+			expect(TK.OPEN_PAREN)
+			test = parseExpr()
+			expect(TK.CLOSE_PAREN)
+			match(TK.SEMICOLON)
+			r => {type: "DoWhile", test: test, body: body}
+		f parseWhile()
+			expect(TK.KEYWORD, "while")
+			expect(TK.OPEN_PAREN)
+			test = parseExpr()
+			expect(TK.CLOSE_PAREN)
+			body = at(TK.OPEN_BRACE) ? parseBlock() ! [parseStatement()]
+			r => {type: "While", test: test, body: body}
+		f parseFor()
+			expect(TK.KEYWORD, "for")
+			expect(TK.OPEN_PAREN)
+			inits = []
+			[0..999999].on(__ => (
+				!at(TK.SEMICOLON) && !at(TK.EOF) & r => (
+				inits.push(parseExpr())
+				!match(TK.COMMA) ? (
+					// BreakStatement
+				)
+				)
+			))
+			init = inits.length <= 1 ? inits[0] || none ! {type: "CommaExpr", exprs: inits}
+			expect(TK.SEMICOLON)
+			test = at(TK.SEMICOLON) ? none ! parseExpr()
+			expect(TK.SEMICOLON)
+			update = at(TK.CLOSE_PAREN) ? none ! parseExpr()
+			expect(TK.CLOSE_PAREN)
+			body = at(TK.OPEN_BRACE) ? parseBlock() ! [parseStatement()]
+			r => {type: "For", init: init, test: test, update: update, body: body}
+		f parseForeach()
+			expect(TK.KEYWORD, "foreach")
+			expect(TK.OPEN_PAREN)
+			expr = parseExpr()
+			expect(TK.KEYWORD, "as")
+			key = none
+			value = none
+			at(TK.OP, "&") ? (
+				advance()
+			)
+			first = advance()
+			match(TK.DOUBLE_ARROW) ? (
+				key = first.value.replace("$", "")
+				at(TK.OP, "&") ? (
+					advance()
+				)
+				value = advance().value.replace("$", "")
+			) ! (
+				value = first.value.replace("$", "")
+			)
+			expect(TK.CLOSE_PAREN)
+			body = at(TK.OPEN_BRACE) ? parseBlock() ! [parseStatement()]
+			r => {type: "Foreach", expr: expr, key: key, value: value, body: body}
+		f parseReturn()
+			expect(TK.KEYWORD, "return")
+			at(TK.SEMICOLON) ? (
+				advance()
+				r => {type: "Return", value: none}
+			)
+			value = parseExpr()
+			match(TK.SEMICOLON)
+			r => {type: "Return", value: value}
+		f parseEcho()
+			kw = advance().value
+			args = [parseExpr()]
+			[0..999999].on(__ => (
+				match(TK.COMMA) & r => (
+				args.push(parseExpr())
+				)
+			))
+			match(TK.SEMICOLON)
+			r => {type: "Echo", args: args}
+		f parseThrow()
+			expect(TK.KEYWORD, "throw")
+			expr = parseExpr()
+			match(TK.SEMICOLON)
+			r => {type: "Throw", expr: expr}
+		f parseTryCatch()
+			expect(TK.KEYWORD, "try")
+			body = parseBlock()
+			catches = []
+			[0..999999].on(__ => (
+				match(TK.KEYWORD, "catch") & r => (
+				expect(TK.OPEN_PAREN)
+				type = advance().value
+				name = at(TK.VARIABLE) ? advance().value.slice(1) ! "_"
+				expect(TK.CLOSE_PAREN)
+				catchBody = parseBlock()
+				catches.push({type: type, name: name, body: catchBody})
+				)
+			))
+			fin = none
+			match(TK.KEYWORD, "finally") ? (
+				fin = parseBlock()
+			)
+			r => {type: "TryCatch", body: body, catches: catches, finally: fin}
+		f parseSwitch()
+			expect(TK.KEYWORD, "switch")
+			expect(TK.OPEN_PAREN)
+			expr = parseExpr()
+			expect(TK.CLOSE_PAREN)
+			expect(TK.OPEN_BRACE)
+			cases = []
+			[0..999999].on(__ => (
+				!at(TK.CLOSE_BRACE) && !at(TK.EOF) & r => (
+				match(TK.KEYWORD, "case") ? (
+					val = parseExpr()
+					expect(TK.COLON)
+					body = []
+					[0..999999].on(__ => (
+						!at(TK.KEYWORD, "case") && !at(TK.KEYWORD, "default") && !at(TK.CLOSE_BRACE) & r => (
+						body.push(parseStatement())
+						)
+					))
+					cases.push({type: "Case", value: val, body: body})
+				) ! (
+					match(TK.KEYWORD, "default") ? (
+						expect(TK.COLON)
+						body = []
+						[0..999999].on(__ => (
+							!at(TK.KEYWORD, "case") && !at(TK.CLOSE_BRACE) & r => (
+							body.push(parseStatement())
+							)
+						))
+						cases.push({type: "Default", body: body})
+					) ! (
+						advance()
+					)
+				)
+				)
+			))
+			expect(TK.CLOSE_BRACE)
+			r => {type: "Switch", expr: expr, cases: cases}
+		f parseUseNamespace()
+			kw = advance().value
+			kw == "namespace" && at(TK.OPEN_BRACE) ? (
+				body = parseBlock()
+				r => {type: "NamespaceBlock", body: body}
+			)
+			parts = []
+			[0..999999].on(__ => (
+				!at(TK.SEMICOLON) && !at(TK.OPEN_BRACE) && !at(TK.EOF) & r => (
+				parts.push(advance().value)
+				)
+			))
+			at(TK.OPEN_BRACE) ? (
+				body = parseBlock()
+				r => {type: "NamespaceBlock", path: parts.join(""), body: body}
+			)
+			match(TK.SEMICOLON)
+			r => {type: kw == "namespace" ? "Namespace" ! "Use", path: parts.join("")}
+		f parseConst()
+			expect(TK.KEYWORD, "const")
+			name = advance().value
+			expect(TK.OP, "=")
+			value = parseExpr()
+			match(TK.SEMICOLON)
+			r => {type: "ConstDecl", name: name, value: value}
+		f parseExpr()
+			r => parseAssignment()
+		f parseAssignment()
+			left = parseTernary()
+			at(TK.OP) && ["=", "+=", "-=", "*=", "/=", ".=", "??="].includes(peek().value) ? (
+				op = advance().value
+				right = parseAssignment()
+				r => {type: "Assign", left: left, op: op, right: right}
+			)
+			r => left
+		f parseTernary()
+			test = parseOr()
+			match(TK.QUESTION) ? (
+				match(TK.COLON) ? (
+					alt = parseTernary()
+					r => {type: "Ternary", test: test, consequent: test, alternate: alt}
+				)
+				consequent = parseExpr()
+				expect(TK.COLON)
+				alternate = parseTernary()
+				r => {type: "Ternary", test: test, consequent: consequent, alternate: alternate}
+			)
+			match(TK.NULL_COALESCE) ? (
+				right = parseTernary()
+				r => {type: "NullCoalesce", left: test, right: right}
+			)
+			r => test
+		f parseOr()
+			left = parseAnd()
+			[0..999999].on(__ => (
+				at(TK.OP, "||") || at(TK.KEYWORD, "or") & r => (
+				advance()
+				left = {type: "Binary", op: "||", left: left, right: parseAnd()}
+				)
+			))
+			r => left
+		f parseAnd()
+			left = parseEquality()
+			[0..999999].on(__ => (
+				at(TK.OP, "&&") || at(TK.KEYWORD, "and") & r => (
+				advance()
+				left = {type: "Binary", op: "&&", left: left, right: parseEquality()}
+				)
+			))
+			r => left
+		f parseEquality()
+			left = parseComparison()
+			at(TK.KEYWORD, "instanceof") ? (
+				advance()
+				right = advance()
+				left = {type: "InstanceOf", left: left, class: right.value}
+			)
+			[0..999999].on(__ => (
+				at(TK.OP) && ["==", "!=", "===", "!=="].includes(peek().value) & r => (
+				op = advance().value
+				left = {type: "Binary", op: op, left: left, right: parseComparison()}
+				)
+			))
+			r => left
+		f parseComparison()
+			left = parseBitwise()
+			at(TK.OP, "<=>") ? (
+				advance()
+				left = {type: "Binary", op: "<=>", left: left, right: parseBitwise()}
+			)
+			[0..999999].on(__ => (
+				at(TK.OP) && ["<", ">", "<=", ">="].includes(peek().value) & r => (
+				op = advance().value
+				left = {type: "Binary", op: op, left: left, right: parseAddSub()}
+				)
+			))
+			r => left
+		f parseBitwise()
+			left = parseAddSub()
+			[0..999999].on(__ => (
+				at(TK.OP) && ["&", "|", "^", "<<", ">>"].includes(peek().value) & r => (
+				op = advance().value
+				left = {type: "Binary", op: op, left: left, right: parseAddSub()}
+				)
+			))
+			r => left
+		f parseAddSub()
+			left = parseMulDiv()
+			[0..999999].on(__ => (
+				at(TK.OP) && ["+", "-"].includes(peek().value) || at(TK.CONCAT) & r => (
+				op = advance().value
+				left = {type: "Binary", op: op, left: left, right: parseMulDiv()}
+				)
+			))
+			r => left
+		f parseMulDiv()
+			left = parseUnary()
+			[0..999999].on(__ => (
+				at(TK.OP) && ["*", "/", "%", "**"].includes(peek().value) & r => (
+				op = advance().value
+				left = {type: "Binary", op: op, left: left, right: parseUnary()}
+				)
+			))
+			r => left
+		f parseUnary()
+			at(TK.OPEN_PAREN) ? (
+				next = tokens[pos + 1]
+				next && next.type == TK.KEYWORD && ["int", "integer", "string", "float", "double", "bool", "boolean", "array", "object", "unset"].includes(next.value) ? (
+					next2 = tokens[pos + 2]
+					next2 && next2.type == TK.CLOSE_PAREN ? (
+						advance()
+						castType = advance().value
+						advance()
+						r => {type: "Cast", castType: castType, expr: parseUnary()}
+					)
+				)
+			)
+			at(TK.OP, "!") ? (
+				advance()
+				r => {type: "Unary", op: "!", expr: parseUnary()}
+			)
+			at(TK.OP, "~") ? (
+				advance()
+				r => {type: "Unary", op: "~", expr: parseUnary()}
+			)
+			at(TK.OP, "-") ? (
+				advance()
+				r => {type: "Unary", op: "-", expr: parseUnary()}
+			)
+			at(TK.OP, "++") || at(TK.OP, "--") ? (
+				op = advance().value
+				r => {type: "Unary", op: op, expr: parsePostfix(), prefix: true}
+			)
+			at(TK.KEYWORD, "new") ? (
+				advance()
+				name = advance().value
+				args = at(TK.OPEN_PAREN) ? parseArgList() ! []
+				r => {type: "New", name: name, args: args}
+			)
+			at(TK.KEYWORD, "isset") ? (
+				advance()
+				args = parseArgList()
+				r => {type: "Isset", args: args}
+			)
+			at(TK.KEYWORD, "empty") ? (
+				advance()
+				args = parseArgList()
+				r => {type: "Empty", args: args}
+			)
+			r => parsePostfix()
+		f parsePostfix()
+			at(TK.OP, "&") ? (
+				advance()
+			)
+			left = parsePrimary()
+			[0..999999].on(__ => (
+				true & r => (
+				at(TK.ARROW) ? (
+					advance()
+					at(TK.OPEN_BRACE) ? (
+						advance()
+						dynProp = parseExpr()
+						expect(TK.CLOSE_BRACE)
+						left = {type: "DynamicAccess", object: left, property: dynProp}
+						// ContinueStatement
+					)
+					prop = advance().value
+					at(TK.OPEN_PAREN) ? (
+						left = {type: "MethodCall", object: left, method: prop, args: parseArgList()}
+					) ! (
+						left = {type: "PropertyAccess", object: left, property: prop}
+					)
+					// ContinueStatement
+				)
+				at(TK.DOUBLE_COLON) ? (
+					advance()
+					member = advance().value
+					at(TK.OPEN_PAREN) ? (
+						left = {type: "StaticCall", class: left, method: member, args: parseArgList()}
+					) ! (
+						left = {type: "StaticAccess", class: left, property: member}
+					)
+					// ContinueStatement
+				)
+				at(TK.OPEN_BRACKET) ? (
+					advance()
+					index = at(TK.CLOSE_BRACKET) ? none ! parseExpr()
+					expect(TK.CLOSE_BRACKET)
+					left = {type: "Index", object: left, index: index}
+					// ContinueStatement
+				)
+				at(TK.OPEN_PAREN) && left.type == "Var" ? (
+					left = {type: "Call", name: left.name, args: parseArgList()}
+					// ContinueStatement
+				)
+				at(TK.OP) && ["++", "--"].includes(peek().value) ? (
+					left = {type: "Unary", op: advance().value, expr: left, prefix: false}
+					// ContinueStatement
+				)
+				// BreakStatement
+				)
+			))
+			r => left
+		f parsePrimary()
+			tt = peek()
+			tt.type == TK.NUMBER ? (
+				advance()
+				r => {type: "Number", value: tt.value}
+			)
+			tt.type == TK.STRING ? (
+				advance()
+				r => {type: "String", value: tt.value, quote: tt.quote}
+			)
+			tt.type == TK.VARIABLE ? (
+				advance()
+				tt.value == "$this" ? (
+					r => {type: "This"}
+				)
+				tt.varvar || tt.value.startsWith("$$") ? (
+					r => {type: "VarVar", name: tt.value.replace(/^\$\$/, "")}
+				)
+				r => {type: "Var", name: tt.value.slice(1)}
+			)
+			tt.type == TK.KEYWORD && ["true", "false"].includes(tt.value) ? (
+				advance()
+				r => {type: "Bool", value: tt.value == "true"}
+			)
+			tt.type == TK.KEYWORD && tt.value == "null" ? (
+				advance()
+				r => {type: "Null"}
+			)
+			tt.type == TK.KEYWORD && tt.value == "array" ? (
+				advance()
+				!at(TK.OPEN_PAREN) ? (
+					r => {type: "Var", name: "array"}
+				)
+				expect(TK.OPEN_PAREN)
+				elements = []
+				[0..999999].on(__ => (
+					!at(TK.CLOSE_PAREN) && !at(TK.EOF) & r => (
+					val = parseExpr()
+					match(TK.DOUBLE_ARROW) ? (
+						elements.push({type: "KeyValue", key: val, value: parseExpr()})
+					) ! (
+						elements.push(val)
+					)
+					match(TK.COMMA)
+					)
+				))
+				expect(TK.CLOSE_PAREN)
+				r => {type: "Array", elements: elements}
+			)
+			tt.type == TK.IDENT || tt.type == TK.KEYWORD && ["self", "parent", "static"].includes(tt.value) ? (
+				advance()
+				at(TK.OPEN_PAREN) ? (
+					r => {type: "Call", name: tt.value, args: parseArgList()}
+				)
+				r => {type: "Var", name: tt.value}
+			)
+			tt.type == TK.KEYWORD && tt.value == "list" ? (
+				advance()
+				args = parseArgList()
+				r => {type: "ListExpr", args: args}
+			)
+			tt.type == TK.KEYWORD && tt.value == "match" ? (
+				advance()
+				expect(TK.OPEN_PAREN)
+				expr = parseExpr()
+				expect(TK.CLOSE_PAREN)
+				expect(TK.OPEN_BRACE)
+				arms = []
+				[0..999999].on(__ => (
+					!at(TK.CLOSE_BRACE) && !at(TK.EOF) & r => (
+					match(TK.KEYWORD, "default") ? (
+						expect(TK.DOUBLE_ARROW)
+						arms.push({type: "MatchDefault", value: parseExpr()})
+					) ! (
+						pattern = parseExpr()
+						expect(TK.DOUBLE_ARROW)
+						value = parseExpr()
+						arms.push({type: "MatchArm", pattern: pattern, value: value})
+					)
+					match(TK.COMMA)
+					)
+				))
+				expect(TK.CLOSE_BRACE)
+				r => {type: "Match", expr: expr, arms: arms}
+			)
+			tt.type == TK.KEYWORD && tt.value == "fn" ? (
+				advance()
+				params = parseParams()
+				expect(TK.DOUBLE_ARROW)
+				body = parseExpr()
+				r => {type: "ArrowFunc", params: params, body: body}
+			)
+			tt.type == TK.KEYWORD && tt.value == "function" ? (
+				advance()
+				params = parseParams()
+				uses = []
+				match(TK.KEYWORD, "use") ? (
+					expect(TK.OPEN_PAREN)
+					[0..999999].on(__ => (
+						!at(TK.CLOSE_PAREN) & r => (
+						byRef = match(TK.OP, "&")
+						uses.push({name: advance().value.replace("$", ""), byRef: byRef})
+						match(TK.COMMA)
+						)
+					))
+					expect(TK.CLOSE_PAREN)
+				)
+				returnType = parseReturnType()
+				body = parseBlock()
+				r => {type: "Closure", params: params, uses: uses, returnType: returnType, body: body}
+			)
+			match(TK.OPEN_PAREN) ? (
+				expr = parseExpr()
+				expect(TK.CLOSE_PAREN)
+				r => expr
+			)
+			match(TK.OPEN_BRACKET) ? (
+				elements = []
+				[0..999999].on(__ => (
+					!at(TK.CLOSE_BRACKET) && !at(TK.EOF) & r => (
+					val = parseExpr()
+					match(TK.DOUBLE_ARROW) ? (
+						elements.push({type: "KeyValue", key: val, value: parseExpr()})
+					) ! (
+						elements.push(val)
+					)
+					match(TK.COMMA)
+					)
+				))
+				expect(TK.CLOSE_BRACKET)
+				r => {type: "Array", elements: elements}
+			)
+			advance()
+			r => {type: "Unknown", value: tt.value}
+		f parseArgList()
+			expect(TK.OPEN_PAREN)
+			args = []
+			[0..999999].on(__ => (
+				!at(TK.CLOSE_PAREN) && !at(TK.EOF) & r => (
+				args.push(parseExpr())
+				match(TK.COMMA)
+				)
+			))
+			expect(TK.CLOSE_PAREN)
+			r => args
+		r => parseProgram()
+	exports.parse = parse
+))(typeofmodule != "undefined" ? module.exports ! window.PhpParser = {})
+
+(exports => (
+	"use strict"
+	TYPE_MAP = {"int": "I", "integer": "I", "float": "N", "double": "N", "string": "S", "bool": "L", "boolean": "L", "array": "{S: Tree}", "void": "none", "null": "none", "mixed": "Tree", "self": "t", "static": "t", "callable": "(Tree) -> Tree", "object": "Tree"}
+	f mapType(phpType: Tree)
+		!phpType ? (
+			r => none
+		)
+		tt = phpType.toLowerCase()
+		r => TYPE_MAP[tt] || phpType
+	f phpVarToU(name: Tree)
+		name.length == 1 ? (
+			r => name + name
+		)
+		r => name
+	f phpClassToU(name: Tree)
+		r => name.replace(/_/g, ".")
+	FUNC_MAP = {"strlen": {u: ".len", method: true}, "count": {u: ".len", method: true}, "substr": {u: ".slice", method: true}, "strpos": {u: ".index_of", method: true}, "str_replace": {u: ".replace", method: true, reorder: [2, 0, 1]}, "strtolower": {u: ".lower", method: true}, "strtoupper": {u: ".upper", method: true}, "trim": {u: ".trim", method: true}, "ltrim": {u: ".trim_start", method: true}, "rtrim": {u: ".trim_end", method: true}, "explode": {u: ".split", method: true, reorder: [1, 0]}, "implode": {u: ".join", method: true, reorder: [1, 0]}, "in_array": {u: ".contains", method: true, reorder: [1, 0]}, "array_push": {u: ".push", method: true, reorder: [0, 1]}, "array_pop": {u: ".pop", method: true}, "array_map": {u: ".map", method: true, reorder: [1, 0]}, "array_filter": {u: ".filter", method: true, reorder: [1, 0]}, "array_merge": {u: "+", binary: true}, "array_keys": {u: ".keys", method: true}, "array_values": {u: ".values", method: true}, "json_encode": {u: "json.encode", func: true}, "json_decode": {u: "json.decode", func: true}, "file_get_contents": {u: "filesystem.read", func: true}, "file_put_contents": {u: "filesystem.write", func: true}, "is_null": {u: "== none", postfix: true}, "is_string": {u: ":: S", postfix: true}, "is_int": {u: ":: I", postfix: true}, "is_array": {u: ":: {S: Tree}", postfix: true}, "is_numeric": {u: ":: N", postfix: true}, "intval": {u: ".__int__", method: true}, "floatval": {u: ".__float__", method: true}, "strval": {u: ".__string__", method: true}, "var_dump": {u: "log", func: true}, "print_r": {u: "log", func: true}, "sprintf": {u: none, custom: true}, "preg_match": {u: none, custom: true}, "preg_replace": {u: none, custom: true}, "preg_match_all": {u: none, custom: true}, "preg_split": {u: none, custom: true}, "array_walk": {u: ".on", method: true, note: "callback args are (val, key)"}, "array_walk_recursive": {u: ".on_recursive", method: true}, "array_key_exists": {u: ".has", method: true, reorder: [1, 0]}, "array_slice": {u: ".slice", method: true, reorder: [0, 1, 2]}, "array_unique": {u: ".unique", method: true}, "array_reverse": {u: ".reverse", method: true}, "array_column": {u: ".pluck", method: true, reorder: [0, 1]}, "array_combine": {u: none, custom: true}, "array_splice": {u: ".splice", method: true}, "array_shift": {u: ".shift", method: true}, "array_unshift": {u: ".unshift", method: true}, "array_chunk": {u: ".chunk", method: true, reorder: [0, 1]}, "array_search": {u: ".index_of", method: true, reorder: [1, 0]}, "array_diff": {u: ".diff", method: true}, "array_intersect": {u: ".intersect", method: true}, "array_flip": {u: ".flip", method: true}, "array_sum": {u: ".sum", method: true}, "sort": {u: ".sort", method: true}, "usort": {u: ".sort", method: true}, "ksort": {u: ".sort_keys", method: true}, "str_contains": {u: ".contains", method: true, reorder: [0, 1]}, "str_starts_with": {u: ".starts_with", method: true, reorder: [0, 1]}, "str_ends_with": {u: ".ends_with", method: true, reorder: [0, 1]}, "str_pad": {u: ".pad", method: true}, "str_repeat": {u: ".repeat", method: true, reorder: [0, 1]}, "substr_count": {u: ".count", method: true, reorder: [0, 1]}, "ucfirst": {u: ".capitalize", method: true}, "lcfirst": {u: ".uncapitalize", method: true}, "nl2br": {u: ".replace", method: true}, "htmlspecialchars": {u: ".html_encode", method: true}, "htmlentities": {u: ".html_encode", method: true}, "urlencode": {u: ".url_encode", method: true}, "urldecode": {u: ".url_decode", method: true}, "rawurlencode": {u: ".url_encode", method: true}, "rawurldecode": {u: ".url_decode", method: true}, "base64_encode": {u: "encoding.base64_encode", func: true}, "base64_decode": {u: "encoding.base64_decode", func: true}, "md5": {u: "Crypto.md5", func: true}, "sha1": {u: "Crypto.sha1", func: true}, "hash": {u: "Crypto.hash", func: true}, "hash_hmac": {u: "Crypto.hmac", func: true}, "crypt": {u: "Crypto.crypt", func: true}, "password_hash": {u: "Crypto.password_hash", func: true}, "password_verify": {u: "Crypto.password_verify", func: true}, "password_needs_rehash": {u: "Crypto.password_needs_rehash", func: true}, "openssl_random_pseudo_bytes": {u: "Crypto.random_bytes", func: true}, "openssl_encrypt": {u: "Crypto.encrypt", func: true}, "openssl_decrypt": {u: "Crypto.decrypt", func: true}, "openssl_sign": {u: "Crypto.sign", func: true}, "openssl_verify": {u: "Crypto.verify", func: true}, "mcrypt_create_iv": {u: "Crypto.random_bytes", func: true}, "chr": {u: "S.from_byte", func: true}, "ord": {u: ".byte", method: true}, "pack": {u: "encoding.pack", func: true}, "unpack": {u: "encoding.unpack", func: true}, "hex2bin": {u: "encoding.hex_decode", func: true}, "bin2hex": {u: "encoding.hex_encode", func: true}, "http_build_query": {u: "Q.Uri.encode_query", func: true}, "parse_url": {u: "Q.Uri.parse", func: true}, "parse_str": {u: "Q.Uri.parse_query", func: true}, "header": {u: "Q.Response.header", func: true}, "setcookie": {u: "Q.Response.set_cookie", func: true}, "session_start": {u: "Q.Session.start", func: true}, "session_id": {u: "Q.Session.id", func: true}, "function_exists": {u: "reflect.has_function", func: true}, "class_exists": {u: "reflect.has_class", func: true}, "defined": {u: "reflect.has_const", func: true}, "define": {u: none, custom: true}, "random_bytes": {u: "Crypto.random_bytes", func: true}, "time": {u: "time.now", func: true}, "microtime": {u: "time.now_ms", func: true}, "date": {u: "time.format", func: true}, "strtotime": {u: "time.parse", func: true}, "ceil": {u: "math.ceil", func: true}, "floor": {u: "math.floor", func: true}, "round": {u: "math.round", func: true}, "abs": {u: "math.abs", func: true}, "min": {u: "math.min", func: true}, "max": {u: "math.max", func: true}, "pow": {u: "math.pow", func: true}, "sqrt": {u: "math.sqrt", func: true}, "log": {u: "math.log", func: true}, "rand": {u: "math.rand", func: true}, "mt_rand": {u: "math.rand", func: true}, "number_format": {u: none, custom: true}, "class_exists": {u: none, comment: "// class_exists — use :: type check in U"}, "method_exists": {u: none, comment: "// method_exists — use :: or reflect in U"}, "property_exists": {u: none, comment: "// property_exists — use .has() or reflect in U"}, "get_class": {u: none, comment: "// get_class — use :: or reflect in U"}, "is_callable": {u: none, comment: "// is_callable — check type in U"}, "call_user_func": {u: none, custom: true}, "call_user_func_array": {u: none, custom: true}, "extract": {u: none, custom: true}, "class_alias": {u: "PHP.class_alias", func: true}, "debug_backtrace": {u: "PHP.debug_backtrace", func: true}, "debug_print_backtrace": {u: "PHP.debug_print_backtrace", func: true}, "enum_exists": {u: "PHP.enum_exists", func: true}, "error_reporting": {u: "PHP.error_reporting", func: true}, "extension_loaded": {u: "PHP.extension_loaded", func: true}, "gc_collect_cycles": {u: "PHP.gc_collect_cycles", func: true}, "gc_disable": {u: "PHP.gc_disable", func: true}, "gc_enable": {u: "PHP.gc_enable", func: true}, "gc_enabled": {u: "PHP.gc_enabled", func: true}, "gc_mem_caches": {u: "PHP.gc_mem_caches", func: true}, "gc_status": {u: "PHP.gc_status", func: true}, "get_called_class": {u: "PHP.get_called_class", func: true}, "get_class_methods": {u: "PHP.get_class_methods", func: true}, "get_class_vars": {u: "PHP.get_class_vars", func: true}, "get_declared_classes": {u: "PHP.get_declared_classes", func: true}, "get_declared_interfaces": {u: "PHP.get_declared_interfaces", func: true}, "get_declared_traits": {u: "PHP.get_declared_traits", func: true}, "get_defined_constants": {u: "PHP.get_defined_constants", func: true}, "get_defined_functions": {u: "PHP.get_defined_functions", func: true}, "get_defined_vars": {u: "PHP.get_defined_vars", func: true}, "get_extension_funcs": {u: "PHP.get_extension_funcs", func: true}, "get_included_files": {u: "PHP.get_included_files", func: true}, "get_loaded_extensions": {u: "PHP.get_loaded_extensions", func: true}, "get_mangled_object_vars": {u: "PHP.get_mangled_object_vars", func: true}, "get_object_vars": {u: "PHP.get_object_vars", func: true}, "get_parent_class": {u: "PHP.get_parent_class", func: true}, "get_required_files": {u: "PHP.get_required_files", func: true}, "get_resource_id": {u: "PHP.get_resource_id", func: true}, "get_resource_type": {u: "PHP.get_resource_type", func: true}, "get_resources": {u: "PHP.get_resources", func: true}, "interface_exists": {u: "PHP.interface_exists", func: true}, "is_a": {u: "PHP.is_a", func: true}, "is_subclass_of": {u: "PHP.is_subclass_of", func: true}, "restore_error_handler": {u: "PHP.restore_error_handler", func: true}, "restore_exception_handler": {u: "PHP.restore_exception_handler", func: true}, "set_error_handler": {u: "PHP.set_error_handler", func: true}, "set_exception_handler": {u: "PHP.set_exception_handler", func: true}, "strcasecmp": {u: "PHP.strcasecmp", func: true}, "strcmp": {u: "PHP.strcmp", func: true}, "strncasecmp": {u: "PHP.strncasecmp", func: true}, "strncmp": {u: "PHP.strncmp", func: true}, "trait_exists": {u: "PHP.trait_exists", func: true}, "trigger_error": {u: "PHP.trigger_error", func: true}, "user_error": {u: "PHP.user_error", func: true}, "zend_version": {u: "PHP.zend_version", func: true}, "pdo_drivers": {u: "PHP.pdo_drivers", func: true}, "class_implements": {u: "PHP.class_implements", func: true}, "class_parents": {u: "PHP.class_parents", func: true}, "class_uses": {u: "PHP.class_uses", func: true}, "iterator_apply": {u: "PHP.iterator_apply", func: true}, "iterator_count": {u: "PHP.iterator_count", func: true}, "iterator_to_array": {u: "PHP.iterator_to_array", func: true}, "spl_autoload": {u: "PHP.spl_autoload", func: true}, "spl_autoload_call": {u: "PHP.spl_autoload_call", func: true}, "spl_autoload_extensions": {u: "PHP.spl_autoload_extensions", func: true}, "spl_autoload_functions": {u: "PHP.spl_autoload_functions", func: true}, "spl_autoload_register": {u: "PHP.spl_autoload_register", func: true}, "spl_autoload_unregister": {u: "PHP.spl_autoload_unregister", func: true}, "spl_classes": {u: "PHP.spl_classes", func: true}, "spl_object_hash": {u: "PHP.spl_object_hash", func: true}, "spl_object_id": {u: "PHP.spl_object_id", func: true}, "simplexml_import_dom": {u: "PHP.simplexml_import_dom", func: true}, "simplexml_load_file": {u: "PHP.simplexml_load_file", func: true}, "simplexml_load_string": {u: "PHP.simplexml_load_string", func: true}, "opcache_compile_file": {u: "PHP.opcache_compile_file", func: true}, "opcache_get_configuration": {u: "PHP.opcache_get_configuration", func: true}, "opcache_get_status": {u: "PHP.opcache_get_status", func: true}, "opcache_invalidate": {u: "PHP.opcache_invalidate", func: true}, "opcache_is_script_cached": {u: "PHP.opcache_is_script_cached", func: true}, "opcache_reset": {u: "PHP.opcache_reset", func: true}, "cal_days_in_month": {u: "PHP.cal_days_in_month", func: true}, "cal_from_jd": {u: "PHP.cal_from_jd", func: true}, "cal_info": {u: "PHP.cal_info", func: true}, "cal_to_jd": {u: "PHP.cal_to_jd", func: true}, "easter_date": {u: "PHP.easter_date", func: true}, "easter_days": {u: "PHP.easter_days", func: true}, "frenchtojd": {u: "PHP.frenchtojd", func: true}, "gregoriantojd": {u: "PHP.gregoriantojd", func: true}, "jddayofweek": {u: "PHP.jddayofweek", func: true}, "jdmonthname": {u: "PHP.jdmonthname", func: true}, "jdtofrench": {u: "PHP.jdtofrench", func: true}, "jdtogregorian": {u: "PHP.jdtogregorian", func: true}, "jdtojewish": {u: "PHP.jdtojewish", func: true}, "jdtojulian": {u: "PHP.jdtojulian", func: true}, "jdtounix": {u: "PHP.jdtounix", func: true}, "jewishtojd": {u: "PHP.jewishtojd", func: true}, "juliantojd": {u: "PHP.juliantojd", func: true}, "unixtojd": {u: "PHP.unixtojd", func: true}, "ctype_alnum": {u: "PHP.ctype_alnum", func: true}, "ctype_alpha": {u: "PHP.ctype_alpha", func: true}, "ctype_cntrl": {u: "PHP.ctype_cntrl", func: true}, "ctype_digit": {u: "PHP.ctype_digit", func: true}, "ctype_graph": {u: "PHP.ctype_graph", func: true}, "ctype_lower": {u: "PHP.ctype_lower", func: true}, "ctype_print": {u: "PHP.ctype_print", func: true}, "ctype_punct": {u: "PHP.ctype_punct", func: true}, "ctype_space": {u: "PHP.ctype_space", func: true}, "ctype_upper": {u: "PHP.ctype_upper", func: true}, "ctype_xdigit": {u: "PHP.ctype_xdigit", func: true}, "checkdate": {u: "PHP.checkdate", func: true}, "date_add": {u: "PHP.date_add", func: true}, "date_create": {u: "PHP.date_create", func: true}, "date_create_from_format": {u: "PHP.date_create_from_format", func: true}, "date_create_immutable": {u: "PHP.date_create_immutable", func: true}, "date_create_immutable_from_format": {u: "PHP.date_create_immutable_from_format", func: true}, "date_date_set": {u: "PHP.date_date_set", func: true}, "date_default_timezone_get": {u: "PHP.date_default_timezone_get", func: true}, "date_default_timezone_set": {u: "PHP.date_default_timezone_set", func: true}, "date_diff": {u: "PHP.date_diff", func: true}, "date_format": {u: "PHP.date_format", func: true}, "date_get_last_errors": {u: "PHP.date_get_last_errors", func: true}, "date_interval_create_from_date_string": {u: "PHP.date_interval_create_from_date_string", func: true}, "date_interval_format": {u: "PHP.date_interval_format", func: true}, "date_isodate_set": {u: "PHP.date_isodate_set", func: true}, "date_modify": {u: "PHP.date_modify", func: true}, "date_offset_get": {u: "PHP.date_offset_get", func: true}, "date_parse": {u: "PHP.date_parse", func: true}, "date_parse_from_format": {u: "PHP.date_parse_from_format", func: true}, "date_sub": {u: "PHP.date_sub", func: true}, "date_sun_info": {u: "PHP.date_sun_info", func: true}, "date_sunrise": {u: "PHP.date_sunrise", func: true}, "date_sunset": {u: "PHP.date_sunset", func: true}, "date_time_set": {u: "PHP.date_time_set", func: true}, "date_timestamp_get": {u: "PHP.date_timestamp_get", func: true}, "date_timestamp_set": {u: "PHP.date_timestamp_set", func: true}, "date_timezone_get": {u: "PHP.date_timezone_get", func: true}, "date_timezone_set": {u: "PHP.date_timezone_set", func: true}, "getdate": {u: "PHP.getdate", func: true}, "gmdate": {u: "PHP.gmdate", func: true}, "gmmktime": {u: "PHP.gmmktime", func: true}, "gmstrftime": {u: "PHP.gmstrftime", func: true}, "idate": {u: "PHP.idate", func: true}, "localtime": {u: "PHP.localtime", func: true}, "mktime": {u: "PHP.mktime", func: true}, "strftime": {u: "PHP.strftime", func: true}, "timezone_abbreviations_list": {u: "PHP.timezone_abbreviations_list", func: true}, "timezone_identifiers_list": {u: "PHP.timezone_identifiers_list", func: true}, "timezone_location_get": {u: "PHP.timezone_location_get", func: true}, "timezone_name_from_abbr": {u: "PHP.timezone_name_from_abbr", func: true}, "timezone_name_get": {u: "PHP.timezone_name_get", func: true}, "timezone_offset_get": {u: "PHP.timezone_offset_get", func: true}, "timezone_open": {u: "PHP.timezone_open", func: true}, "timezone_transitions_get": {u: "PHP.timezone_transitions_get", func: true}, "timezone_version_get": {u: "PHP.timezone_version_get", func: true}, "dom_import_simplexml": {u: "PHP.dom_import_simplexml", func: true}, "exif_imagetype": {u: "PHP.exif_imagetype", func: true}, "exif_read_data": {u: "PHP.exif_read_data", func: true}, "exif_tagname": {u: "PHP.exif_tagname", func: true}, "exif_thumbnail": {u: "PHP.exif_thumbnail", func: true}, "finfo_buffer": {u: "PHP.finfo_buffer", func: true}, "finfo_close": {u: "PHP.finfo_close", func: true}, "finfo_file": {u: "PHP.finfo_file", func: true}, "finfo_open": {u: "PHP.finfo_open", func: true}, "finfo_set_flags": {u: "PHP.finfo_set_flags", func: true}, "mime_content_type": {u: "PHP.mime_content_type", func: true}, "filter_has_var": {u: "PHP.filter_has_var", func: true}, "filter_id": {u: "PHP.filter_id", func: true}, "filter_input": {u: "PHP.filter_input", func: true}, "filter_input_array": {u: "PHP.filter_input_array", func: true}, "filter_list": {u: "PHP.filter_list", func: true}, "filter_var": {u: "PHP.filter_var", func: true}, "filter_var_array": {u: "PHP.filter_var_array", func: true}, "ftp_alloc": {u: "PHP.ftp_alloc", func: true}, "ftp_append": {u: "PHP.ftp_append", func: true}, "ftp_cdup": {u: "PHP.ftp_cdup", func: true}, "ftp_chdir": {u: "PHP.ftp_chdir", func: true}, "ftp_chmod": {u: "PHP.ftp_chmod", func: true}, "ftp_close": {u: "PHP.ftp_close", func: true}, "ftp_connect": {u: "PHP.ftp_connect", func: true}, "ftp_delete": {u: "PHP.ftp_delete", func: true}, "ftp_exec": {u: "PHP.ftp_exec", func: true}, "ftp_fget": {u: "PHP.ftp_fget", func: true}, "ftp_fput": {u: "PHP.ftp_fput", func: true}, "ftp_get": {u: "PHP.ftp_get", func: true}, "ftp_get_option": {u: "PHP.ftp_get_option", func: true}, "ftp_login": {u: "PHP.ftp_login", func: true}, "ftp_mdtm": {u: "PHP.ftp_mdtm", func: true}, "ftp_mkdir": {u: "PHP.ftp_mkdir", func: true}, "ftp_mlsd": {u: "PHP.ftp_mlsd", func: true}, "ftp_nb_continue": {u: "PHP.ftp_nb_continue", func: true}, "ftp_nb_fget": {u: "PHP.ftp_nb_fget", func: true}, "ftp_nb_fput": {u: "PHP.ftp_nb_fput", func: true}, "ftp_nb_get": {u: "PHP.ftp_nb_get", func: true}, "ftp_nb_put": {u: "PHP.ftp_nb_put", func: true}, "ftp_nlist": {u: "PHP.ftp_nlist", func: true}, "ftp_pasv": {u: "PHP.ftp_pasv", func: true}, "ftp_put": {u: "PHP.ftp_put", func: true}, "ftp_pwd": {u: "PHP.ftp_pwd", func: true}, "ftp_quit": {u: "PHP.ftp_quit", func: true}, "ftp_raw": {u: "PHP.ftp_raw", func: true}, "ftp_rawlist": {u: "PHP.ftp_rawlist", func: true}, "ftp_rename": {u: "PHP.ftp_rename", func: true}, "ftp_rmdir": {u: "PHP.ftp_rmdir", func: true}, "ftp_set_option": {u: "PHP.ftp_set_option", func: true}, "ftp_site": {u: "PHP.ftp_site", func: true}, "ftp_size": {u: "PHP.ftp_size", func: true}, "ftp_ssl_connect": {u: "PHP.ftp_ssl_connect", func: true}, "ftp_systype": {u: "PHP.ftp_systype", func: true}, "_": {u: "PHP._", func: true}, "bind_textdomain_codeset": {u: "PHP.bind_textdomain_codeset", func: true}, "bindtextdomain": {u: "PHP.bindtextdomain", func: true}, "dcgettext": {u: "PHP.dcgettext", func: true}, "dcngettext": {u: "PHP.dcngettext", func: true}, "dgettext": {u: "PHP.dgettext", func: true}, "dngettext": {u: "PHP.dngettext", func: true}, "gettext": {u: "PHP.gettext", func: true}, "ngettext": {u: "PHP.ngettext", func: true}, "textdomain": {u: "PHP.textdomain", func: true}, "hash_algos": {u: "PHP.hash_algos", func: true}, "hash_copy": {u: "PHP.hash_copy", func: true}, "hash_equals": {u: "PHP.hash_equals", func: true}, "hash_file": {u: "PHP.hash_file", func: true}, "hash_final": {u: "PHP.hash_final", func: true}, "hash_hkdf": {u: "PHP.hash_hkdf", func: true}, "hash_hmac_algos": {u: "PHP.hash_hmac_algos", func: true}, "hash_hmac_file": {u: "PHP.hash_hmac_file", func: true}, "hash_init": {u: "PHP.hash_init", func: true}, "hash_pbkdf2": {u: "PHP.hash_pbkdf2", func: true}, "hash_update": {u: "PHP.hash_update", func: true}, "hash_update_file": {u: "PHP.hash_update_file", func: true}, "hash_update_stream": {u: "PHP.hash_update_stream", func: true}, "mhash": {u: "PHP.mhash", func: true}, "mhash_count": {u: "PHP.mhash_count", func: true}, "mhash_get_block_size": {u: "PHP.mhash_get_block_size", func: true}, "mhash_get_hash_name": {u: "PHP.mhash_get_hash_name", func: true}, "mhash_keygen_s2k": {u: "PHP.mhash_keygen_s2k", func: true}, "iconv": {u: "PHP.iconv", func: true}, "iconv_get_encoding": {u: "PHP.iconv_get_encoding", func: true}, "iconv_mime_decode": {u: "PHP.iconv_mime_decode", func: true}, "iconv_mime_decode_headers": {u: "PHP.iconv_mime_decode_headers", func: true}, "iconv_mime_encode": {u: "PHP.iconv_mime_encode", func: true}, "iconv_set_encoding": {u: "PHP.iconv_set_encoding", func: true}, "iconv_strlen": {u: "PHP.iconv_strlen", func: true}, "iconv_strpos": {u: "PHP.iconv_strpos", func: true}, "iconv_strrpos": {u: "PHP.iconv_strrpos", func: true}, "iconv_substr": {u: "PHP.iconv_substr", func: true}, "json_last_error": {u: "PHP.json_last_error", func: true}, "json_last_error_msg": {u: "PHP.json_last_error_msg", func: true}, "json_validate": {u: "PHP.json_validate", func: true}, "libxml_clear_errors": {u: "PHP.libxml_clear_errors", func: true}, "libxml_disable_entity_loader": {u: "PHP.libxml_disable_entity_loader", func: true}, "libxml_get_errors": {u: "PHP.libxml_get_errors", func: true}, "libxml_get_external_entity_loader": {u: "PHP.libxml_get_external_entity_loader", func: true}, "libxml_get_last_error": {u: "PHP.libxml_get_last_error", func: true}, "libxml_set_external_entity_loader": {u: "PHP.libxml_set_external_entity_loader", func: true}, "libxml_set_streams_context": {u: "PHP.libxml_set_streams_context", func: true}, "libxml_use_internal_errors": {u: "PHP.libxml_use_internal_errors", func: true}, "openssl_cipher_iv_length": {u: "PHP.openssl_cipher_iv_length", func: true}, "openssl_cipher_key_length": {u: "PHP.openssl_cipher_key_length", func: true}, "openssl_cms_decrypt": {u: "PHP.openssl_cms_decrypt", func: true}, "openssl_cms_encrypt": {u: "PHP.openssl_cms_encrypt", func: true}, "openssl_cms_read": {u: "PHP.openssl_cms_read", func: true}, "openssl_cms_sign": {u: "PHP.openssl_cms_sign", func: true}, "openssl_cms_verify": {u: "PHP.openssl_cms_verify", func: true}, "openssl_csr_export": {u: "PHP.openssl_csr_export", func: true}, "openssl_csr_export_to_file": {u: "PHP.openssl_csr_export_to_file", func: true}, "openssl_csr_get_public_key": {u: "PHP.openssl_csr_get_public_key", func: true}, "openssl_csr_get_subject": {u: "PHP.openssl_csr_get_subject", func: true}, "openssl_csr_new": {u: "PHP.openssl_csr_new", func: true}, "openssl_csr_sign": {u: "PHP.openssl_csr_sign", func: true}, "openssl_dh_compute_key": {u: "PHP.openssl_dh_compute_key", func: true}, "openssl_digest": {u: "PHP.openssl_digest", func: true}, "openssl_error_string": {u: "PHP.openssl_error_string", func: true}, "openssl_free_key": {u: "PHP.openssl_free_key", func: true}, "openssl_get_cert_locations": {u: "PHP.openssl_get_cert_locations", func: true}, "openssl_get_cipher_methods": {u: "PHP.openssl_get_cipher_methods", func: true}, "openssl_get_curve_names": {u: "PHP.openssl_get_curve_names", func: true}, "openssl_get_md_methods": {u: "PHP.openssl_get_md_methods", func: true}, "openssl_get_privatekey": {u: "PHP.openssl_get_privatekey", func: true}, "openssl_get_publickey": {u: "PHP.openssl_get_publickey", func: true}, "openssl_open": {u: "PHP.openssl_open", func: true}, "openssl_pbkdf2": {u: "PHP.openssl_pbkdf2", func: true}, "openssl_pkcs12_export": {u: "PHP.openssl_pkcs12_export", func: true}, "openssl_pkcs12_export_to_file": {u: "PHP.openssl_pkcs12_export_to_file", func: true}, "openssl_pkcs12_read": {u: "PHP.openssl_pkcs12_read", func: true}, "openssl_pkcs7_decrypt": {u: "PHP.openssl_pkcs7_decrypt", func: true}, "openssl_pkcs7_encrypt": {u: "PHP.openssl_pkcs7_encrypt", func: true}, "openssl_pkcs7_read": {u: "PHP.openssl_pkcs7_read", func: true}, "openssl_pkcs7_sign": {u: "PHP.openssl_pkcs7_sign", func: true}, "openssl_pkcs7_verify": {u: "PHP.openssl_pkcs7_verify", func: true}, "openssl_pkey_derive": {u: "PHP.openssl_pkey_derive", func: true}, "openssl_pkey_export": {u: "PHP.openssl_pkey_export", func: true}, "openssl_pkey_export_to_file": {u: "PHP.openssl_pkey_export_to_file", func: true}, "openssl_pkey_free": {u: "PHP.openssl_pkey_free", func: true}, "openssl_pkey_get_details": {u: "PHP.openssl_pkey_get_details", func: true}, "openssl_pkey_get_private": {u: "PHP.openssl_pkey_get_private", func: true}, "openssl_pkey_get_public": {u: "PHP.openssl_pkey_get_public", func: true}, "openssl_pkey_new": {u: "PHP.openssl_pkey_new", func: true}, "openssl_private_decrypt": {u: "PHP.openssl_private_decrypt", func: true}, "openssl_private_encrypt": {u: "PHP.openssl_private_encrypt", func: true}, "openssl_public_decrypt": {u: "PHP.openssl_public_decrypt", func: true}, "openssl_public_encrypt": {u: "PHP.openssl_public_encrypt", func: true}, "openssl_seal": {u: "PHP.openssl_seal", func: true}, "openssl_spki_export": {u: "PHP.openssl_spki_export", func: true}, "openssl_spki_export_challenge": {u: "PHP.openssl_spki_export_challenge", func: true}, "openssl_spki_new": {u: "PHP.openssl_spki_new", func: true}, "openssl_spki_verify": {u: "PHP.openssl_spki_verify", func: true}, "openssl_x509_check_private_key": {u: "PHP.openssl_x509_check_private_key", func: true}, "openssl_x509_checkpurpose": {u: "PHP.openssl_x509_checkpurpose", func: true}, "openssl_x509_export": {u: "PHP.openssl_x509_export", func: true}, "openssl_x509_export_to_file": {u: "PHP.openssl_x509_export_to_file", func: true}, "openssl_x509_fingerprint": {u: "PHP.openssl_x509_fingerprint", func: true}, "openssl_x509_free": {u: "PHP.openssl_x509_free", func: true}, "openssl_x509_parse": {u: "PHP.openssl_x509_parse", func: true}, "openssl_x509_read": {u: "PHP.openssl_x509_read", func: true}, "openssl_x509_verify": {u: "PHP.openssl_x509_verify", func: true}, "pcntl_alarm": {u: "PHP.pcntl_alarm", func: true}, "pcntl_async_signals": {u: "PHP.pcntl_async_signals", func: true}, "pcntl_errno": {u: "PHP.pcntl_errno", func: true}, "pcntl_exec": {u: "PHP.pcntl_exec", func: true}, "pcntl_fork": {u: "PHP.pcntl_fork", func: true}, "pcntl_get_last_error": {u: "PHP.pcntl_get_last_error", func: true}, "pcntl_getpriority": {u: "PHP.pcntl_getpriority", func: true}, "pcntl_setpriority": {u: "PHP.pcntl_setpriority", func: true}, "pcntl_signal": {u: "PHP.pcntl_signal", func: true}, "pcntl_signal_dispatch": {u: "PHP.pcntl_signal_dispatch", func: true}, "pcntl_signal_get_handler": {u: "PHP.pcntl_signal_get_handler", func: true}, "pcntl_sigprocmask": {u: "PHP.pcntl_sigprocmask", func: true}, "pcntl_sigtimedwait": {u: "PHP.pcntl_sigtimedwait", func: true}, "pcntl_sigwaitinfo": {u: "PHP.pcntl_sigwaitinfo", func: true}, "pcntl_strerror": {u: "PHP.pcntl_strerror", func: true}, "pcntl_unshare": {u: "PHP.pcntl_unshare", func: true}, "pcntl_wait": {u: "PHP.pcntl_wait", func: true}, "pcntl_waitpid": {u: "PHP.pcntl_waitpid", func: true}, "pcntl_wexitstatus": {u: "PHP.pcntl_wexitstatus", func: true}, "pcntl_wifcontinued": {u: "PHP.pcntl_wifcontinued", func: true}, "pcntl_wifexited": {u: "PHP.pcntl_wifexited", func: true}, "pcntl_wifsignaled": {u: "PHP.pcntl_wifsignaled", func: true}, "pcntl_wifstopped": {u: "PHP.pcntl_wifstopped", func: true}, "pcntl_wstopsig": {u: "PHP.pcntl_wstopsig", func: true}, "pcntl_wtermsig": {u: "PHP.pcntl_wtermsig", func: true}, "preg_filter": {u: "PHP.preg_filter", func: true}, "preg_grep": {u: "PHP.preg_grep", func: true}, "preg_last_error": {u: "PHP.preg_last_error", func: true}, "preg_last_error_msg": {u: "PHP.preg_last_error_msg", func: true}, "preg_quote": {u: "PHP.preg_quote", func: true}, "preg_replace_callback": {u: "PHP.preg_replace_callback", func: true}, "preg_replace_callback_array": {u: "PHP.preg_replace_callback_array", func: true}, "posix_access": {u: "PHP.posix_access", func: true}, "posix_ctermid": {u: "PHP.posix_ctermid", func: true}, "posix_eaccess": {u: "PHP.posix_eaccess", func: true}, "posix_errno": {u: "PHP.posix_errno", func: true}, "posix_fpathconf": {u: "PHP.posix_fpathconf", func: true}, "posix_get_last_error": {u: "PHP.posix_get_last_error", func: true}, "posix_getcwd": {u: "PHP.posix_getcwd", func: true}, "posix_getegid": {u: "PHP.posix_getegid", func: true}, "posix_geteuid": {u: "PHP.posix_geteuid", func: true}, "posix_getgid": {u: "PHP.posix_getgid", func: true}, "posix_getgrgid": {u: "PHP.posix_getgrgid", func: true}, "posix_getgrnam": {u: "PHP.posix_getgrnam", func: true}, "posix_getgroups": {u: "PHP.posix_getgroups", func: true}, "posix_getlogin": {u: "PHP.posix_getlogin", func: true}, "posix_getpgid": {u: "PHP.posix_getpgid", func: true}, "posix_getpgrp": {u: "PHP.posix_getpgrp", func: true}, "posix_getpid": {u: "PHP.posix_getpid", func: true}, "posix_getppid": {u: "PHP.posix_getppid", func: true}, "posix_getpwnam": {u: "PHP.posix_getpwnam", func: true}, "posix_getpwuid": {u: "PHP.posix_getpwuid", func: true}, "posix_getrlimit": {u: "PHP.posix_getrlimit", func: true}, "posix_getsid": {u: "PHP.posix_getsid", func: true}, "posix_getuid": {u: "PHP.posix_getuid", func: true}, "posix_initgroups": {u: "PHP.posix_initgroups", func: true}, "posix_isatty": {u: "PHP.posix_isatty", func: true}, "posix_kill": {u: "PHP.posix_kill", func: true}, "posix_mkfifo": {u: "PHP.posix_mkfifo", func: true}, "posix_mknod": {u: "PHP.posix_mknod", func: true}, "posix_pathconf": {u: "PHP.posix_pathconf", func: true}, "posix_setegid": {u: "PHP.posix_setegid", func: true}, "posix_seteuid": {u: "PHP.posix_seteuid", func: true}, "posix_setgid": {u: "PHP.posix_setgid", func: true}, "posix_setpgid": {u: "PHP.posix_setpgid", func: true}, "posix_setrlimit": {u: "PHP.posix_setrlimit", func: true}, "posix_setsid": {u: "PHP.posix_setsid", func: true}, "posix_setuid": {u: "PHP.posix_setuid", func: true}, "posix_strerror": {u: "PHP.posix_strerror", func: true}, "posix_sysconf": {u: "PHP.posix_sysconf", func: true}, "posix_times": {u: "PHP.posix_times", func: true}, "posix_ttyname": {u: "PHP.posix_ttyname", func: true}, "posix_uname": {u: "PHP.posix_uname", func: true}, "getrandmax": {u: "PHP.getrandmax", func: true}, "lcg_value": {u: "PHP.lcg_value", func: true}, "mt_getrandmax": {u: "PHP.mt_getrandmax", func: true}, "mt_srand": {u: "PHP.mt_srand", func: true}, "random_int": {u: "PHP.random_int", func: true}, "srand": {u: "PHP.srand", func: true}, "readline": {u: "PHP.readline", func: true}, "readline_add_history": {u: "PHP.readline_add_history", func: true}, "readline_callback_handler_install": {u: "PHP.readline_callback_handler_install", func: true}, "readline_callback_handler_remove": {u: "PHP.readline_callback_handler_remove", func: true}, "readline_callback_read_char": {u: "PHP.readline_callback_read_char", func: true}, "readline_clear_history": {u: "PHP.readline_clear_history", func: true}, "readline_completion_function": {u: "PHP.readline_completion_function", func: true}, "readline_info": {u: "PHP.readline_info", func: true}, "readline_list_history": {u: "PHP.readline_list_history", func: true}, "readline_on_new_line": {u: "PHP.readline_on_new_line", func: true}, "readline_read_history": {u: "PHP.readline_read_history", func: true}, "readline_redisplay": {u: "PHP.readline_redisplay", func: true}, "readline_write_history": {u: "PHP.readline_write_history", func: true}, "session_abort": {u: "PHP.session_abort", func: true}, "session_cache_expire": {u: "PHP.session_cache_expire", func: true}, "session_cache_limiter": {u: "PHP.session_cache_limiter", func: true}, "session_commit": {u: "PHP.session_commit", func: true}, "session_create_id": {u: "PHP.session_create_id", func: true}, "session_decode": {u: "PHP.session_decode", func: true}, "session_destroy": {u: "PHP.session_destroy", func: true}, "session_encode": {u: "PHP.session_encode", func: true}, "session_gc": {u: "PHP.session_gc", func: true}, "session_get_cookie_params": {u: "PHP.session_get_cookie_params", func: true}, "session_module_name": {u: "PHP.session_module_name", func: true}, "session_name": {u: "PHP.session_name", func: true}, "session_regenerate_id": {u: "PHP.session_regenerate_id", func: true}, "session_register_shutdown": {u: "PHP.session_register_shutdown", func: true}, "session_reset": {u: "PHP.session_reset", func: true}, "session_save_path": {u: "PHP.session_save_path", func: true}, "session_set_cookie_params": {u: "PHP.session_set_cookie_params", func: true}, "session_set_save_handler": {u: "PHP.session_set_save_handler", func: true}, "session_status": {u: "PHP.session_status", func: true}, "session_unset": {u: "PHP.session_unset", func: true}, "session_write_close": {u: "PHP.session_write_close", func: true}, "shmop_close": {u: "PHP.shmop_close", func: true}, "shmop_delete": {u: "PHP.shmop_delete", func: true}, "shmop_open": {u: "PHP.shmop_open", func: true}, "shmop_read": {u: "PHP.shmop_read", func: true}, "shmop_size": {u: "PHP.shmop_size", func: true}, "shmop_write": {u: "PHP.shmop_write", func: true}, "socket_accept": {u: "PHP.socket_accept", func: true}, "socket_addrinfo_bind": {u: "PHP.socket_addrinfo_bind", func: true}, "socket_addrinfo_connect": {u: "PHP.socket_addrinfo_connect", func: true}, "socket_addrinfo_explain": {u: "PHP.socket_addrinfo_explain", func: true}, "socket_addrinfo_lookup": {u: "PHP.socket_addrinfo_lookup", func: true}, "socket_atmark": {u: "PHP.socket_atmark", func: true}, "socket_bind": {u: "PHP.socket_bind", func: true}, "socket_clear_error": {u: "PHP.socket_clear_error", func: true}, "socket_close": {u: "PHP.socket_close", func: true}, "socket_cmsg_space": {u: "PHP.socket_cmsg_space", func: true}, "socket_connect": {u: "PHP.socket_connect", func: true}, "socket_create": {u: "PHP.socket_create", func: true}, "socket_create_listen": {u: "PHP.socket_create_listen", func: true}, "socket_create_pair": {u: "PHP.socket_create_pair", func: true}, "socket_export_stream": {u: "PHP.socket_export_stream", func: true}, "socket_get_option": {u: "PHP.socket_get_option", func: true}, "socket_getopt": {u: "PHP.socket_getopt", func: true}, "socket_getpeername": {u: "PHP.socket_getpeername", func: true}, "socket_getsockname": {u: "PHP.socket_getsockname", func: true}, "socket_import_stream": {u: "PHP.socket_import_stream", func: true}, "socket_last_error": {u: "PHP.socket_last_error", func: true}, "socket_listen": {u: "PHP.socket_listen", func: true}, "socket_read": {u: "PHP.socket_read", func: true}, "socket_recv": {u: "PHP.socket_recv", func: true}, "socket_recvfrom": {u: "PHP.socket_recvfrom", func: true}, "socket_recvmsg": {u: "PHP.socket_recvmsg", func: true}, "socket_select": {u: "PHP.socket_select", func: true}, "socket_send": {u: "PHP.socket_send", func: true}, "socket_sendmsg": {u: "PHP.socket_sendmsg", func: true}, "socket_sendto": {u: "PHP.socket_sendto", func: true}, "socket_set_block": {u: "PHP.socket_set_block", func: true}, "socket_set_nonblock": {u: "PHP.socket_set_nonblock", func: true}, "socket_set_option": {u: "PHP.socket_set_option", func: true}, "socket_setopt": {u: "PHP.socket_setopt", func: true}, "socket_shutdown": {u: "PHP.socket_shutdown", func: true}, "socket_strerror": {u: "PHP.socket_strerror", func: true}, "socket_write": {u: "PHP.socket_write", func: true}, "sodium_add": {u: "PHP.sodium_add", func: true}, "sodium_base642bin": {u: "PHP.sodium_base642bin", func: true}, "sodium_bin2base64": {u: "PHP.sodium_bin2base64", func: true}, "sodium_bin2hex": {u: "PHP.sodium_bin2hex", func: true}, "sodium_compare": {u: "PHP.sodium_compare", func: true}, "sodium_crypto_aead_aes256gcm_decrypt": {u: "PHP.sodium_crypto_aead_aes256gcm_decrypt", func: true}, "sodium_crypto_aead_aes256gcm_encrypt": {u: "PHP.sodium_crypto_aead_aes256gcm_encrypt", func: true}, "sodium_crypto_aead_aes256gcm_is_available": {u: "PHP.sodium_crypto_aead_aes256gcm_is_available", func: true}, "sodium_crypto_aead_aes256gcm_keygen": {u: "PHP.sodium_crypto_aead_aes256gcm_keygen", func: true}, "sodium_crypto_aead_chacha20poly1305_decrypt": {u: "PHP.sodium_crypto_aead_chacha20poly1305_decrypt", func: true}, "sodium_crypto_aead_chacha20poly1305_encrypt": {u: "PHP.sodium_crypto_aead_chacha20poly1305_encrypt", func: true}, "sodium_crypto_aead_chacha20poly1305_ietf_decrypt": {u: "PHP.sodium_crypto_aead_chacha20poly1305_ietf_decrypt", func: true}, "sodium_crypto_aead_chacha20poly1305_ietf_encrypt": {u: "PHP.sodium_crypto_aead_chacha20poly1305_ietf_encrypt", func: true}, "sodium_crypto_aead_chacha20poly1305_ietf_keygen": {u: "PHP.sodium_crypto_aead_chacha20poly1305_ietf_keygen", func: true}, "sodium_crypto_aead_chacha20poly1305_keygen": {u: "PHP.sodium_crypto_aead_chacha20poly1305_keygen", func: true}, "sodium_crypto_aead_xchacha20poly1305_ietf_decrypt": {u: "PHP.sodium_crypto_aead_xchacha20poly1305_ietf_decrypt", func: true}, "sodium_crypto_aead_xchacha20poly1305_ietf_encrypt": {u: "PHP.sodium_crypto_aead_xchacha20poly1305_ietf_encrypt", func: true}, "sodium_crypto_aead_xchacha20poly1305_ietf_keygen": {u: "PHP.sodium_crypto_aead_xchacha20poly1305_ietf_keygen", func: true}, "sodium_crypto_auth": {u: "PHP.sodium_crypto_auth", func: true}, "sodium_crypto_auth_keygen": {u: "PHP.sodium_crypto_auth_keygen", func: true}, "sodium_crypto_auth_verify": {u: "PHP.sodium_crypto_auth_verify", func: true}, "sodium_crypto_box": {u: "PHP.sodium_crypto_box", func: true}, "sodium_crypto_box_keypair": {u: "PHP.sodium_crypto_box_keypair", func: true}, "sodium_crypto_box_keypair_from_secretkey_and_publickey": {u: "PHP.sodium_crypto_box_keypair_from_secretkey_and_publickey", func: true}, "sodium_crypto_box_open": {u: "PHP.sodium_crypto_box_open", func: true}, "sodium_crypto_box_publickey": {u: "PHP.sodium_crypto_box_publickey", func: true}, "sodium_crypto_box_publickey_from_secretkey": {u: "PHP.sodium_crypto_box_publickey_from_secretkey", func: true}, "sodium_crypto_box_seal": {u: "PHP.sodium_crypto_box_seal", func: true}, "sodium_crypto_box_seal_open": {u: "PHP.sodium_crypto_box_seal_open", func: true}, "sodium_crypto_box_secretkey": {u: "PHP.sodium_crypto_box_secretkey", func: true}, "sodium_crypto_box_seed_keypair": {u: "PHP.sodium_crypto_box_seed_keypair", func: true}, "sodium_crypto_core_ristretto255_add": {u: "PHP.sodium_crypto_core_ristretto255_add", func: true}, "sodium_crypto_core_ristretto255_from_hash": {u: "PHP.sodium_crypto_core_ristretto255_from_hash", func: true}, "sodium_crypto_core_ristretto255_is_valid_point": {u: "PHP.sodium_crypto_core_ristretto255_is_valid_point", func: true}, "sodium_crypto_core_ristretto255_random": {u: "PHP.sodium_crypto_core_ristretto255_random", func: true}, "sodium_crypto_core_ristretto255_scalar_add": {u: "PHP.sodium_crypto_core_ristretto255_scalar_add", func: true}, "sodium_crypto_core_ristretto255_scalar_complement": {u: "PHP.sodium_crypto_core_ristretto255_scalar_complement", func: true}, "sodium_crypto_core_ristretto255_scalar_invert": {u: "PHP.sodium_crypto_core_ristretto255_scalar_invert", func: true}, "sodium_crypto_core_ristretto255_scalar_mul": {u: "PHP.sodium_crypto_core_ristretto255_scalar_mul", func: true}, "sodium_crypto_core_ristretto255_scalar_negate": {u: "PHP.sodium_crypto_core_ristretto255_scalar_negate", func: true}, "sodium_crypto_core_ristretto255_scalar_random": {u: "PHP.sodium_crypto_core_ristretto255_scalar_random", func: true}, "sodium_crypto_core_ristretto255_scalar_reduce": {u: "PHP.sodium_crypto_core_ristretto255_scalar_reduce", func: true}, "sodium_crypto_core_ristretto255_scalar_sub": {u: "PHP.sodium_crypto_core_ristretto255_scalar_sub", func: true}, "sodium_crypto_core_ristretto255_sub": {u: "PHP.sodium_crypto_core_ristretto255_sub", func: true}, "sodium_crypto_generichash": {u: "PHP.sodium_crypto_generichash", func: true}, "sodium_crypto_generichash_final": {u: "PHP.sodium_crypto_generichash_final", func: true}, "sodium_crypto_generichash_init": {u: "PHP.sodium_crypto_generichash_init", func: true}, "sodium_crypto_generichash_keygen": {u: "PHP.sodium_crypto_generichash_keygen", func: true}, "sodium_crypto_generichash_update": {u: "PHP.sodium_crypto_generichash_update", func: true}, "sodium_crypto_kdf_derive_from_key": {u: "PHP.sodium_crypto_kdf_derive_from_key", func: true}, "sodium_crypto_kdf_keygen": {u: "PHP.sodium_crypto_kdf_keygen", func: true}, "sodium_crypto_kx_client_session_keys": {u: "PHP.sodium_crypto_kx_client_session_keys", func: true}, "sodium_crypto_kx_keypair": {u: "PHP.sodium_crypto_kx_keypair", func: true}, "sodium_crypto_kx_publickey": {u: "PHP.sodium_crypto_kx_publickey", func: true}, "sodium_crypto_kx_secretkey": {u: "PHP.sodium_crypto_kx_secretkey", func: true}, "sodium_crypto_kx_seed_keypair": {u: "PHP.sodium_crypto_kx_seed_keypair", func: true}, "sodium_crypto_kx_server_session_keys": {u: "PHP.sodium_crypto_kx_server_session_keys", func: true}, "sodium_crypto_pwhash": {u: "PHP.sodium_crypto_pwhash", func: true}, "sodium_crypto_pwhash_scryptsalsa208sha256": {u: "PHP.sodium_crypto_pwhash_scryptsalsa208sha256", func: true}, "sodium_crypto_pwhash_scryptsalsa208sha256_str": {u: "PHP.sodium_crypto_pwhash_scryptsalsa208sha256_str", func: true}, "sodium_crypto_pwhash_scryptsalsa208sha256_str_verify": {u: "PHP.sodium_crypto_pwhash_scryptsalsa208sha256_str_verify", func: true}, "sodium_crypto_pwhash_str": {u: "PHP.sodium_crypto_pwhash_str", func: true}, "sodium_crypto_pwhash_str_needs_rehash": {u: "PHP.sodium_crypto_pwhash_str_needs_rehash", func: true}, "sodium_crypto_pwhash_str_verify": {u: "PHP.sodium_crypto_pwhash_str_verify", func: true}, "sodium_crypto_scalarmult": {u: "PHP.sodium_crypto_scalarmult", func: true}, "sodium_crypto_scalarmult_base": {u: "PHP.sodium_crypto_scalarmult_base", func: true}, "sodium_crypto_scalarmult_ristretto255": {u: "PHP.sodium_crypto_scalarmult_ristretto255", func: true}, "sodium_crypto_scalarmult_ristretto255_base": {u: "PHP.sodium_crypto_scalarmult_ristretto255_base", func: true}, "sodium_crypto_secretbox": {u: "PHP.sodium_crypto_secretbox", func: true}, "sodium_crypto_secretbox_keygen": {u: "PHP.sodium_crypto_secretbox_keygen", func: true}, "sodium_crypto_secretbox_open": {u: "PHP.sodium_crypto_secretbox_open", func: true}, "sodium_crypto_secretstream_xchacha20poly1305_init_pull": {u: "PHP.sodium_crypto_secretstream_xchacha20poly1305_init_pull", func: true}, "sodium_crypto_secretstream_xchacha20poly1305_init_push": {u: "PHP.sodium_crypto_secretstream_xchacha20poly1305_init_push", func: true}, "sodium_crypto_secretstream_xchacha20poly1305_keygen": {u: "PHP.sodium_crypto_secretstream_xchacha20poly1305_keygen", func: true}, "sodium_crypto_secretstream_xchacha20poly1305_pull": {u: "PHP.sodium_crypto_secretstream_xchacha20poly1305_pull", func: true}, "sodium_crypto_secretstream_xchacha20poly1305_push": {u: "PHP.sodium_crypto_secretstream_xchacha20poly1305_push", func: true}, "sodium_crypto_secretstream_xchacha20poly1305_rekey": {u: "PHP.sodium_crypto_secretstream_xchacha20poly1305_rekey", func: true}, "sodium_crypto_shorthash": {u: "PHP.sodium_crypto_shorthash", func: true}, "sodium_crypto_shorthash_keygen": {u: "PHP.sodium_crypto_shorthash_keygen", func: true}, "sodium_crypto_sign": {u: "PHP.sodium_crypto_sign", func: true}, "sodium_crypto_sign_detached": {u: "PHP.sodium_crypto_sign_detached", func: true}, "sodium_crypto_sign_ed25519_pk_to_curve25519": {u: "PHP.sodium_crypto_sign_ed25519_pk_to_curve25519", func: true}, "sodium_crypto_sign_ed25519_sk_to_curve25519": {u: "PHP.sodium_crypto_sign_ed25519_sk_to_curve25519", func: true}, "sodium_crypto_sign_keypair": {u: "PHP.sodium_crypto_sign_keypair", func: true}, "sodium_crypto_sign_keypair_from_secretkey_and_publickey": {u: "PHP.sodium_crypto_sign_keypair_from_secretkey_and_publickey", func: true}, "sodium_crypto_sign_open": {u: "PHP.sodium_crypto_sign_open", func: true}, "sodium_crypto_sign_publickey": {u: "PHP.sodium_crypto_sign_publickey", func: true}, "sodium_crypto_sign_publickey_from_secretkey": {u: "PHP.sodium_crypto_sign_publickey_from_secretkey", func: true}, "sodium_crypto_sign_secretkey": {u: "PHP.sodium_crypto_sign_secretkey", func: true}, "sodium_crypto_sign_seed_keypair": {u: "PHP.sodium_crypto_sign_seed_keypair", func: true}, "sodium_crypto_sign_verify_detached": {u: "PHP.sodium_crypto_sign_verify_detached", func: true}, "sodium_crypto_stream": {u: "PHP.sodium_crypto_stream", func: true}, "sodium_crypto_stream_keygen": {u: "PHP.sodium_crypto_stream_keygen", func: true}, "sodium_crypto_stream_xchacha20": {u: "PHP.sodium_crypto_stream_xchacha20", func: true}, "sodium_crypto_stream_xchacha20_keygen": {u: "PHP.sodium_crypto_stream_xchacha20_keygen", func: true}, "sodium_crypto_stream_xchacha20_xor": {u: "PHP.sodium_crypto_stream_xchacha20_xor", func: true}, "sodium_crypto_stream_xchacha20_xor_ic": {u: "PHP.sodium_crypto_stream_xchacha20_xor_ic", func: true}, "sodium_crypto_stream_xor": {u: "PHP.sodium_crypto_stream_xor", func: true}, "sodium_hex2bin": {u: "PHP.sodium_hex2bin", func: true}, "sodium_increment": {u: "PHP.sodium_increment", func: true}, "sodium_memcmp": {u: "PHP.sodium_memcmp", func: true}, "sodium_memzero": {u: "PHP.sodium_memzero", func: true}, "sodium_pad": {u: "PHP.sodium_pad", func: true}, "sodium_unpad": {u: "PHP.sodium_unpad", func: true}, "acos": {u: "PHP.acos", func: true}, "acosh": {u: "PHP.acosh", func: true}, "addcslashes": {u: "PHP.addcslashes", func: true}, "addslashes": {u: "PHP.addslashes", func: true}, "array_change_key_case": {u: "PHP.array_change_key_case", func: true}, "array_count_values": {u: "PHP.array_count_values", func: true}, "array_diff_assoc": {u: "PHP.array_diff_assoc", func: true}, "array_diff_key": {u: "PHP.array_diff_key", func: true}, "array_diff_uassoc": {u: "PHP.array_diff_uassoc", func: true}, "array_diff_ukey": {u: "PHP.array_diff_ukey", func: true}, "array_fill": {u: "PHP.array_fill", func: true}, "array_fill_keys": {u: "PHP.array_fill_keys", func: true}, "array_intersect_assoc": {u: "PHP.array_intersect_assoc", func: true}, "array_intersect_key": {u: "PHP.array_intersect_key", func: true}, "array_intersect_uassoc": {u: "PHP.array_intersect_uassoc", func: true}, "array_intersect_ukey": {u: "PHP.array_intersect_ukey", func: true}, "array_is_list": {u: "PHP.array_is_list", func: true}, "array_key_first": {u: "PHP.array_key_first", func: true}, "array_key_last": {u: "PHP.array_key_last", func: true}, "array_merge_recursive": {u: "PHP.array_merge_recursive", func: true}, "array_multisort": {u: "PHP.array_multisort", func: true}, "array_pad": {u: "PHP.array_pad", func: true}, "array_product": {u: "PHP.array_product", func: true}, "array_rand": {u: "PHP.array_rand", func: true}, "array_reduce": {u: "PHP.array_reduce", func: true}, "array_replace": {u: "PHP.array_replace", func: true}, "array_replace_recursive": {u: "PHP.array_replace_recursive", func: true}, "array_udiff": {u: "PHP.array_udiff", func: true}, "array_udiff_assoc": {u: "PHP.array_udiff_assoc", func: true}, "array_udiff_uassoc": {u: "PHP.array_udiff_uassoc", func: true}, "array_uintersect": {u: "PHP.array_uintersect", func: true}, "array_uintersect_assoc": {u: "PHP.array_uintersect_assoc", func: true}, "array_uintersect_uassoc": {u: "PHP.array_uintersect_uassoc", func: true}, "arsort": {u: "PHP.arsort", func: true}, "asin": {u: "PHP.asin", func: true}, "asinh": {u: "PHP.asinh", func: true}, "asort": {u: "PHP.asort", func: true}, "assert": {u: "PHP.assert", func: true}, "assert_options": {u: "PHP.assert_options", func: true}, "atan": {u: "PHP.atan", func: true}, "atan2": {u: "PHP.atan2", func: true}, "atanh": {u: "PHP.atanh", func: true}, "base_convert": {u: "PHP.base_convert", func: true}, "basename": {u: "PHP.basename", func: true}, "bindec": {u: "PHP.bindec", func: true}, "boolval": {u: "PHP.boolval", func: true}, "chdir": {u: "PHP.chdir", func: true}, "checkdnsrr": {u: "PHP.checkdnsrr", func: true}, "chgrp": {u: "PHP.chgrp", func: true}, "chmod": {u: "PHP.chmod", func: true}, "chop": {u: "PHP.chop", func: true}, "chown": {u: "PHP.chown", func: true}, "chroot": {u: "PHP.chroot", func: true}, "chunk_split": {u: "PHP.chunk_split", func: true}, "clearstatcache": {u: "PHP.clearstatcache", func: true}, "cli_get_process_title": {u: "PHP.cli_get_process_title", func: true}, "cli_set_process_title": {u: "PHP.cli_set_process_title", func: true}, "closedir": {u: "PHP.closedir", func: true}, "closelog": {u: "PHP.closelog", func: true}, "connection_aborted": {u: "PHP.connection_aborted", func: true}, "connection_status": {u: "PHP.connection_status", func: true}, "constant": {u: "PHP.constant", func: true}, "convert_uudecode": {u: "PHP.convert_uudecode", func: true}, "convert_uuencode": {u: "PHP.convert_uuencode", func: true}, "copy": {u: "PHP.copy", func: true}, "cos": {u: "PHP.cos", func: true}, "cosh": {u: "PHP.cosh", func: true}, "count_chars": {u: "PHP.count_chars", func: true}, "crc32": {u: "PHP.crc32", func: true}, "current": {u: "PHP.current", func: true}, "debug_zval_dump": {u: "PHP.debug_zval_dump", func: true}, "decbin": {u: "PHP.decbin", func: true}, "dechex": {u: "PHP.dechex", func: true}, "decoct": {u: "PHP.decoct", func: true}, "deg2rad": {u: "PHP.deg2rad", func: true}, "dir": {u: "PHP.dir", func: true}, "dirname": {u: "PHP.dirname", func: true}, "disk_free_space": {u: "PHP.disk_free_space", func: true}, "disk_total_space": {u: "PHP.disk_total_space", func: true}, "diskfreespace": {u: "PHP.diskfreespace", func: true}, "dl": {u: "PHP.dl", func: true}, "dns_check_record": {u: "PHP.dns_check_record", func: true}, "dns_get_mx": {u: "PHP.dns_get_mx", func: true}, "dns_get_record": {u: "PHP.dns_get_record", func: true}, "doubleval": {u: "PHP.doubleval", func: true}, "end": {u: "PHP.end", func: true}, "error_clear_last": {u: "PHP.error_clear_last", func: true}, "error_get_last": {u: "PHP.error_get_last", func: true}, "error_log": {u: "PHP.error_log", func: true}, "escapeshellarg": {u: "PHP.escapeshellarg", func: true}, "escapeshellcmd": {u: "PHP.escapeshellcmd", func: true}, "exec": {u: "PHP.exec", func: true}, "exp": {u: "PHP.exp", func: true}, "expm1": {u: "PHP.expm1", func: true}, "fclose": {u: "PHP.fclose", func: true}, "fdatasync": {u: "PHP.fdatasync", func: true}, "fdiv": {u: "PHP.fdiv", func: true}, "feof": {u: "PHP.feof", func: true}, "fflush": {u: "PHP.fflush", func: true}, "fgetc": {u: "PHP.fgetc", func: true}, "fgetcsv": {u: "PHP.fgetcsv", func: true}, "fgets": {u: "PHP.fgets", func: true}, "file": {u: "PHP.file", func: true}, "file_exists": {u: "PHP.file_exists", func: true}, "fileatime": {u: "PHP.fileatime", func: true}, "filectime": {u: "PHP.filectime", func: true}, "filegroup": {u: "PHP.filegroup", func: true}, "fileinode": {u: "PHP.fileinode", func: true}, "filemtime": {u: "PHP.filemtime", func: true}, "fileowner": {u: "PHP.fileowner", func: true}, "fileperms": {u: "PHP.fileperms", func: true}, "filesize": {u: "PHP.filesize", func: true}, "filetype": {u: "PHP.filetype", func: true}, "flock": {u: "PHP.flock", func: true}, "flush": {u: "PHP.flush", func: true}, "fmod": {u: "PHP.fmod", func: true}, "fnmatch": {u: "PHP.fnmatch", func: true}, "fopen": {u: "PHP.fopen", func: true}, "forward_static_call": {u: "PHP.forward_static_call", func: true}, "forward_static_call_array": {u: "PHP.forward_static_call_array", func: true}, "fpassthru": {u: "PHP.fpassthru", func: true}, "fprintf": {u: "PHP.fprintf", func: true}, "fputcsv": {u: "PHP.fputcsv", func: true}, "fputs": {u: "PHP.fputs", func: true}, "fread": {u: "PHP.fread", func: true}, "fscanf": {u: "PHP.fscanf", func: true}, "fseek": {u: "PHP.fseek", func: true}, "fsockopen": {u: "PHP.fsockopen", func: true}, "fstat": {u: "PHP.fstat", func: true}, "fsync": {u: "PHP.fsync", func: true}, "ftell": {u: "PHP.ftell", func: true}, "ftok": {u: "PHP.ftok", func: true}, "ftruncate": {u: "PHP.ftruncate", func: true}, "fwrite": {u: "PHP.fwrite", func: true}, "get_browser": {u: "PHP.get_browser", func: true}, "get_cfg_var": {u: "PHP.get_cfg_var", func: true}, "get_current_user": {u: "PHP.get_current_user", func: true}, "get_debug_type": {u: "PHP.get_debug_type", func: true}, "get_headers": {u: "PHP.get_headers", func: true}, "get_html_translation_table": {u: "PHP.get_html_translation_table", func: true}, "get_include_path": {u: "PHP.get_include_path", func: true}, "get_meta_tags": {u: "PHP.get_meta_tags", func: true}, "getcwd": {u: "PHP.getcwd", func: true}, "getenv": {u: "PHP.getenv", func: true}, "gethostbyaddr": {u: "PHP.gethostbyaddr", func: true}, "gethostbyname": {u: "PHP.gethostbyname", func: true}, "gethostbynamel": {u: "PHP.gethostbynamel", func: true}, "gethostname": {u: "PHP.gethostname", func: true}, "getimagesize": {u: "PHP.getimagesize", func: true}, "getimagesizefromstring": {u: "PHP.getimagesizefromstring", func: true}, "getlastmod": {u: "PHP.getlastmod", func: true}, "getmxrr": {u: "PHP.getmxrr", func: true}, "getmygid": {u: "PHP.getmygid", func: true}, "getmyinode": {u: "PHP.getmyinode", func: true}, "getmypid": {u: "PHP.getmypid", func: true}, "getmyuid": {u: "PHP.getmyuid", func: true}, "getopt": {u: "PHP.getopt", func: true}, "getprotobyname": {u: "PHP.getprotobyname", func: true}, "getprotobynumber": {u: "PHP.getprotobynumber", func: true}, "getrusage": {u: "PHP.getrusage", func: true}, "getservbyname": {u: "PHP.getservbyname", func: true}, "getservbyport": {u: "PHP.getservbyport", func: true}, "gettimeofday": {u: "PHP.gettimeofday", func: true}, "gettype": {u: "PHP.gettype", func: true}, "glob": {u: "PHP.glob", func: true}, "header_register_callback": {u: "PHP.header_register_callback", func: true}, "header_remove": {u: "PHP.header_remove", func: true}, "headers_list": {u: "PHP.headers_list", func: true}, "headers_sent": {u: "PHP.headers_sent", func: true}, "hebrev": {u: "PHP.hebrev", func: true}, "hexdec": {u: "PHP.hexdec", func: true}, "highlight_file": {u: "PHP.highlight_file", func: true}, "highlight_string": {u: "PHP.highlight_string", func: true}, "hrtime": {u: "PHP.hrtime", func: true}, "html_entity_decode": {u: "PHP.html_entity_decode", func: true}, "htmlspecialchars_decode": {u: "PHP.htmlspecialchars_decode", func: true}, "http_response_code": {u: "PHP.http_response_code", func: true}, "hypot": {u: "PHP.hypot", func: true}, "ignore_user_abort": {u: "PHP.ignore_user_abort", func: true}, "image_type_to_extension": {u: "PHP.image_type_to_extension", func: true}, "image_type_to_mime_type": {u: "PHP.image_type_to_mime_type", func: true}, "inet_ntop": {u: "PHP.inet_ntop", func: true}, "inet_pton": {u: "PHP.inet_pton", func: true}, "ini_alter": {u: "PHP.ini_alter", func: true}, "ini_get": {u: "PHP.ini_get", func: true}, "ini_get_all": {u: "PHP.ini_get_all", func: true}, "ini_parse_quantity": {u: "PHP.ini_parse_quantity", func: true}, "ini_restore": {u: "PHP.ini_restore", func: true}, "ini_set": {u: "PHP.ini_set", func: true}, "intdiv": {u: "PHP.intdiv", func: true}, "ip2long": {u: "PHP.ip2long", func: true}, "iptcembed": {u: "PHP.iptcembed", func: true}, "iptcparse": {u: "PHP.iptcparse", func: true}, "is_bool": {u: "PHP.is_bool", func: true}, "is_countable": {u: "PHP.is_countable", func: true}, "is_dir": {u: "PHP.is_dir", func: true}, "is_double": {u: "PHP.is_double", func: true}, "is_executable": {u: "PHP.is_executable", func: true}, "is_file": {u: "PHP.is_file", func: true}, "is_finite": {u: "PHP.is_finite", func: true}, "is_float": {u: "PHP.is_float", func: true}, "is_infinite": {u: "PHP.is_infinite", func: true}, "is_integer": {u: "PHP.is_integer", func: true}, "is_iterable": {u: "PHP.is_iterable", func: true}, "is_link": {u: "PHP.is_link", func: true}, "is_long": {u: "PHP.is_long", func: true}, "is_nan": {u: "PHP.is_nan", func: true}, "is_object": {u: "PHP.is_object", func: true}, "is_readable": {u: "PHP.is_readable", func: true}, "is_resource": {u: "PHP.is_resource", func: true}, "is_scalar": {u: "PHP.is_scalar", func: true}, "is_uploaded_file": {u: "PHP.is_uploaded_file", func: true}, "is_writable": {u: "PHP.is_writable", func: true}, "is_writeable": {u: "PHP.is_writeable", func: true}, "join": {u: "PHP.join", func: true}, "key": {u: "PHP.key", func: true}, "key_exists": {u: "PHP.key_exists", func: true}, "krsort": {u: "PHP.krsort", func: true}, "lchgrp": {u: "PHP.lchgrp", func: true}, "lchown": {u: "PHP.lchown", func: true}, "levenshtein": {u: "PHP.levenshtein", func: true}, "link": {u: "PHP.link", func: true}, "linkinfo": {u: "PHP.linkinfo", func: true}, "localeconv": {u: "PHP.localeconv", func: true}, "log10": {u: "PHP.log10", func: true}, "log1p": {u: "PHP.log1p", func: true}, "long2ip": {u: "PHP.long2ip", func: true}, "lstat": {u: "PHP.lstat", func: true}, "mail": {u: "PHP.mail", func: true}, "md5_file": {u: "PHP.md5_file", func: true}, "memory_get_peak_usage": {u: "PHP.memory_get_peak_usage", func: true}, "memory_get_usage": {u: "PHP.memory_get_usage", func: true}, "memory_reset_peak_usage": {u: "PHP.memory_reset_peak_usage", func: true}, "metaphone": {u: "PHP.metaphone", func: true}, "mkdir": {u: "PHP.mkdir", func: true}, "move_uploaded_file": {u: "PHP.move_uploaded_file", func: true}, "natcasesort": {u: "PHP.natcasesort", func: true}, "natsort": {u: "PHP.natsort", func: true}, "net_get_interfaces": {u: "PHP.net_get_interfaces", func: true}, "next": {u: "PHP.next", func: true}, "nl_langinfo": {u: "PHP.nl_langinfo", func: true}, "ob_clean": {u: "PHP.ob_clean", func: true}, "ob_end_clean": {u: "PHP.ob_end_clean", func: true}, "ob_end_flush": {u: "PHP.ob_end_flush", func: true}, "ob_flush": {u: "PHP.ob_flush", func: true}, "ob_get_clean": {u: "PHP.ob_get_clean", func: true}, "ob_get_contents": {u: "PHP.ob_get_contents", func: true}, "ob_get_flush": {u: "PHP.ob_get_flush", func: true}, "ob_get_length": {u: "PHP.ob_get_length", func: true}, "ob_get_level": {u: "PHP.ob_get_level", func: true}, "ob_get_status": {u: "PHP.ob_get_status", func: true}, "ob_implicit_flush": {u: "PHP.ob_implicit_flush", func: true}, "ob_list_handlers": {u: "PHP.ob_list_handlers", func: true}, "ob_start": {u: "PHP.ob_start", func: true}, "octdec": {u: "PHP.octdec", func: true}, "opendir": {u: "PHP.opendir", func: true}, "openlog": {u: "PHP.openlog", func: true}, "output_add_rewrite_var": {u: "PHP.output_add_rewrite_var", func: true}, "output_reset_rewrite_vars": {u: "PHP.output_reset_rewrite_vars", func: true}, "parse_ini_file": {u: "PHP.parse_ini_file", func: true}, "parse_ini_string": {u: "PHP.parse_ini_string", func: true}, "passthru": {u: "PHP.passthru", func: true}, "password_algos": {u: "PHP.password_algos", func: true}, "password_get_info": {u: "PHP.password_get_info", func: true}, "pathinfo": {u: "PHP.pathinfo", func: true}, "pclose": {u: "PHP.pclose", func: true}, "pfsockopen": {u: "PHP.pfsockopen", func: true}, "php_ini_loaded_file": {u: "PHP.php_ini_loaded_file", func: true}, "php_ini_scanned_files": {u: "PHP.php_ini_scanned_files", func: true}, "php_sapi_name": {u: "PHP.php_sapi_name", func: true}, "php_strip_whitespace": {u: "PHP.php_strip_whitespace", func: true}, "php_uname": {u: "PHP.php_uname", func: true}, "phpcredits": {u: "PHP.phpcredits", func: true}, "phpinfo": {u: "PHP.phpinfo", func: true}, "phpversion": {u: "PHP.phpversion", func: true}, "pi": {u: "PHP.pi", func: true}, "popen": {u: "PHP.popen", func: true}, "pos": {u: "PHP.pos", func: true}, "prev": {u: "PHP.prev", func: true}, "printf": {u: "PHP.printf", func: true}, "proc_close": {u: "PHP.proc_close", func: true}, "proc_get_status": {u: "PHP.proc_get_status", func: true}, "proc_nice": {u: "PHP.proc_nice", func: true}, "proc_open": {u: "PHP.proc_open", func: true}, "proc_terminate": {u: "PHP.proc_terminate", func: true}, "putenv": {u: "PHP.putenv", func: true}, "quoted_printable_decode": {u: "PHP.quoted_printable_decode", func: true}, "quoted_printable_encode": {u: "PHP.quoted_printable_encode", func: true}, "quotemeta": {u: "PHP.quotemeta", func: true}, "rad2deg": {u: "PHP.rad2deg", func: true}, "range": {u: "PHP.range", func: true}, "readdir": {u: "PHP.readdir", func: true}, "readfile": {u: "PHP.readfile", func: true}, "readlink": {u: "PHP.readlink", func: true}, "realpath": {u: "PHP.realpath", func: true}, "realpath_cache_get": {u: "PHP.realpath_cache_get", func: true}, "realpath_cache_size": {u: "PHP.realpath_cache_size", func: true}, "register_shutdown_function": {u: "PHP.register_shutdown_function", func: true}, "register_tick_function": {u: "PHP.register_tick_function", func: true}, "rename": {u: "PHP.rename", func: true}, "reset": {u: "PHP.reset", func: true}, "rewind": {u: "PHP.rewind", func: true}, "rewinddir": {u: "PHP.rewinddir", func: true}, "rmdir": {u: "PHP.rmdir", func: true}, "rsort": {u: "PHP.rsort", func: true}, "scandir": {u: "PHP.scandir", func: true}, "serialize": {u: "PHP.serialize", func: true}, "set_file_buffer": {u: "PHP.set_file_buffer", func: true}, "set_include_path": {u: "PHP.set_include_path", func: true}, "set_time_limit": {u: "PHP.set_time_limit", func: true}, "setlocale": {u: "PHP.setlocale", func: true}, "setrawcookie": {u: "PHP.setrawcookie", func: true}, "settype": {u: "PHP.settype", func: true}, "sha1_file": {u: "PHP.sha1_file", func: true}, "shell_exec": {u: "PHP.shell_exec", func: true}, "show_source": {u: "PHP.show_source", func: true}, "shuffle": {u: "PHP.shuffle", func: true}, "similar_text": {u: "PHP.similar_text", func: true}, "sin": {u: "PHP.sin", func: true}, "sinh": {u: "PHP.sinh", func: true}, "sizeof": {u: "PHP.sizeof", func: true}, "sleep": {u: "PHP.sleep", func: true}, "socket_get_status": {u: "PHP.socket_get_status", func: true}, "socket_set_blocking": {u: "PHP.socket_set_blocking", func: true}, "socket_set_timeout": {u: "PHP.socket_set_timeout", func: true}, "soundex": {u: "PHP.soundex", func: true}, "sscanf": {u: "PHP.sscanf", func: true}, "stat": {u: "PHP.stat", func: true}, "str_decrement": {u: "PHP.str_decrement", func: true}, "str_getcsv": {u: "PHP.str_getcsv", func: true}, "str_increment": {u: "PHP.str_increment", func: true}, "str_ireplace": {u: "PHP.str_ireplace", func: true}, "str_rot13": {u: "PHP.str_rot13", func: true}, "str_shuffle": {u: "PHP.str_shuffle", func: true}, "str_split": {u: "PHP.str_split", func: true}, "str_word_count": {u: "PHP.str_word_count", func: true}, "strchr": {u: "PHP.strchr", func: true}, "strcoll": {u: "PHP.strcoll", func: true}, "strcspn": {u: "PHP.strcspn", func: true}, "stream_bucket_append": {u: "PHP.stream_bucket_append", func: true}, "stream_bucket_make_writeable": {u: "PHP.stream_bucket_make_writeable", func: true}, "stream_bucket_new": {u: "PHP.stream_bucket_new", func: true}, "stream_bucket_prepend": {u: "PHP.stream_bucket_prepend", func: true}, "stream_context_create": {u: "PHP.stream_context_create", func: true}, "stream_context_get_default": {u: "PHP.stream_context_get_default", func: true}, "stream_context_get_options": {u: "PHP.stream_context_get_options", func: true}, "stream_context_get_params": {u: "PHP.stream_context_get_params", func: true}, "stream_context_set_default": {u: "PHP.stream_context_set_default", func: true}, "stream_context_set_option": {u: "PHP.stream_context_set_option", func: true}, "stream_context_set_options": {u: "PHP.stream_context_set_options", func: true}, "stream_context_set_params": {u: "PHP.stream_context_set_params", func: true}, "stream_copy_to_stream": {u: "PHP.stream_copy_to_stream", func: true}, "stream_filter_append": {u: "PHP.stream_filter_append", func: true}, "stream_filter_prepend": {u: "PHP.stream_filter_prepend", func: true}, "stream_filter_register": {u: "PHP.stream_filter_register", func: true}, "stream_filter_remove": {u: "PHP.stream_filter_remove", func: true}, "stream_get_contents": {u: "PHP.stream_get_contents", func: true}, "stream_get_filters": {u: "PHP.stream_get_filters", func: true}, "stream_get_line": {u: "PHP.stream_get_line", func: true}, "stream_get_meta_data": {u: "PHP.stream_get_meta_data", func: true}, "stream_get_transports": {u: "PHP.stream_get_transports", func: true}, "stream_get_wrappers": {u: "PHP.stream_get_wrappers", func: true}, "stream_is_local": {u: "PHP.stream_is_local", func: true}, "stream_isatty": {u: "PHP.stream_isatty", func: true}, "stream_register_wrapper": {u: "PHP.stream_register_wrapper", func: true}, "stream_resolve_include_path": {u: "PHP.stream_resolve_include_path", func: true}, "stream_select": {u: "PHP.stream_select", func: true}, "stream_set_blocking": {u: "PHP.stream_set_blocking", func: true}, "stream_set_chunk_size": {u: "PHP.stream_set_chunk_size", func: true}, "stream_set_read_buffer": {u: "PHP.stream_set_read_buffer", func: true}, "stream_set_timeout": {u: "PHP.stream_set_timeout", func: true}, "stream_set_write_buffer": {u: "PHP.stream_set_write_buffer", func: true}, "stream_socket_accept": {u: "PHP.stream_socket_accept", func: true}, "stream_socket_client": {u: "PHP.stream_socket_client", func: true}, "stream_socket_enable_crypto": {u: "PHP.stream_socket_enable_crypto", func: true}, "stream_socket_get_name": {u: "PHP.stream_socket_get_name", func: true}, "stream_socket_pair": {u: "PHP.stream_socket_pair", func: true}, "stream_socket_recvfrom": {u: "PHP.stream_socket_recvfrom", func: true}, "stream_socket_sendto": {u: "PHP.stream_socket_sendto", func: true}, "stream_socket_server": {u: "PHP.stream_socket_server", func: true}, "stream_socket_shutdown": {u: "PHP.stream_socket_shutdown", func: true}, "stream_supports_lock": {u: "PHP.stream_supports_lock", func: true}, "stream_wrapper_register": {u: "PHP.stream_wrapper_register", func: true}, "stream_wrapper_restore": {u: "PHP.stream_wrapper_restore", func: true}, "stream_wrapper_unregister": {u: "PHP.stream_wrapper_unregister", func: true}, "strip_tags": {u: "PHP.strip_tags", func: true}, "stripcslashes": {u: "PHP.stripcslashes", func: true}, "stripos": {u: "PHP.stripos", func: true}, "stripslashes": {u: "PHP.stripslashes", func: true}, "stristr": {u: "PHP.stristr", func: true}, "strnatcasecmp": {u: "PHP.strnatcasecmp", func: true}, "strnatcmp": {u: "PHP.strnatcmp", func: true}, "strpbrk": {u: "PHP.strpbrk", func: true}, "strptime": {u: "PHP.strptime", func: true}, "strrchr": {u: "PHP.strrchr", func: true}, "strrev": {u: "PHP.strrev", func: true}, "strripos": {u: "PHP.strripos", func: true}, "strrpos": {u: "PHP.strrpos", func: true}, "strspn": {u: "PHP.strspn", func: true}, "strstr": {u: "PHP.strstr", func: true}, "strtok": {u: "PHP.strtok", func: true}, "strtr": {u: "PHP.strtr", func: true}, "substr_compare": {u: "PHP.substr_compare", func: true}, "substr_replace": {u: "PHP.substr_replace", func: true}, "symlink": {u: "PHP.symlink", func: true}, "sys_get_temp_dir": {u: "PHP.sys_get_temp_dir", func: true}, "sys_getloadavg": {u: "PHP.sys_getloadavg", func: true}, "syslog": {u: "PHP.syslog", func: true}, "system": {u: "PHP.system", func: true}, "tan": {u: "PHP.tan", func: true}, "tanh": {u: "PHP.tanh", func: true}, "tempnam": {u: "PHP.tempnam", func: true}, "time_nanosleep": {u: "PHP.time_nanosleep", func: true}, "time_sleep_until": {u: "PHP.time_sleep_until", func: true}, "tmpfile": {u: "PHP.tmpfile", func: true}, "touch": {u: "PHP.touch", func: true}, "uasort": {u: "PHP.uasort", func: true}, "ucwords": {u: "PHP.ucwords", func: true}, "uksort": {u: "PHP.uksort", func: true}, "umask": {u: "PHP.umask", func: true}, "uniqid": {u: "PHP.uniqid", func: true}, "unlink": {u: "PHP.unlink", func: true}, "unregister_tick_function": {u: "PHP.unregister_tick_function", func: true}, "unserialize": {u: "PHP.unserialize", func: true}, "usleep": {u: "PHP.usleep", func: true}, "utf8_decode": {u: "PHP.utf8_decode", func: true}, "utf8_encode": {u: "PHP.utf8_encode", func: true}, "var_export": {u: "PHP.var_export", func: true}, "version_compare": {u: "PHP.version_compare", func: true}, "vfprintf": {u: "PHP.vfprintf", func: true}, "vprintf": {u: "PHP.vprintf", func: true}, "vsprintf": {u: "PHP.vsprintf", func: true}, "wordwrap": {u: "PHP.wordwrap", func: true}, "msg_get_queue": {u: "PHP.msg_get_queue", func: true}, "msg_queue_exists": {u: "PHP.msg_queue_exists", func: true}, "msg_receive": {u: "PHP.msg_receive", func: true}, "msg_remove_queue": {u: "PHP.msg_remove_queue", func: true}, "msg_send": {u: "PHP.msg_send", func: true}, "msg_set_queue": {u: "PHP.msg_set_queue", func: true}, "msg_stat_queue": {u: "PHP.msg_stat_queue", func: true}, "sem_acquire": {u: "PHP.sem_acquire", func: true}, "sem_get": {u: "PHP.sem_get", func: true}, "sem_release": {u: "PHP.sem_release", func: true}, "sem_remove": {u: "PHP.sem_remove", func: true}, "shm_attach": {u: "PHP.shm_attach", func: true}, "shm_detach": {u: "PHP.shm_detach", func: true}, "shm_get_var": {u: "PHP.shm_get_var", func: true}, "shm_has_var": {u: "PHP.shm_has_var", func: true}, "shm_put_var": {u: "PHP.shm_put_var", func: true}, "shm_remove": {u: "PHP.shm_remove", func: true}, "shm_remove_var": {u: "PHP.shm_remove_var", func: true}, "token_get_all": {u: "PHP.token_get_all", func: true}, "token_name": {u: "PHP.token_name", func: true}, "xml_error_string": {u: "PHP.xml_error_string", func: true}, "xml_get_current_byte_index": {u: "PHP.xml_get_current_byte_index", func: true}, "xml_get_current_column_number": {u: "PHP.xml_get_current_column_number", func: true}, "xml_get_current_line_number": {u: "PHP.xml_get_current_line_number", func: true}, "xml_get_error_code": {u: "PHP.xml_get_error_code", func: true}, "xml_parse": {u: "PHP.xml_parse", func: true}, "xml_parse_into_struct": {u: "PHP.xml_parse_into_struct", func: true}, "xml_parser_create": {u: "PHP.xml_parser_create", func: true}, "xml_parser_create_ns": {u: "PHP.xml_parser_create_ns", func: true}, "xml_parser_free": {u: "PHP.xml_parser_free", func: true}, "xml_parser_get_option": {u: "PHP.xml_parser_get_option", func: true}, "xml_parser_set_option": {u: "PHP.xml_parser_set_option", func: true}, "xml_set_character_data_handler": {u: "PHP.xml_set_character_data_handler", func: true}, "xml_set_default_handler": {u: "PHP.xml_set_default_handler", func: true}, "xml_set_element_handler": {u: "PHP.xml_set_element_handler", func: true}, "xml_set_end_namespace_decl_handler": {u: "PHP.xml_set_end_namespace_decl_handler", func: true}, "xml_set_external_entity_ref_handler": {u: "PHP.xml_set_external_entity_ref_handler", func: true}, "xml_set_notation_decl_handler": {u: "PHP.xml_set_notation_decl_handler", func: true}, "xml_set_object": {u: "PHP.xml_set_object", func: true}, "xml_set_processing_instruction_handler": {u: "PHP.xml_set_processing_instruction_handler", func: true}, "xml_set_start_namespace_decl_handler": {u: "PHP.xml_set_start_namespace_decl_handler", func: true}, "xml_set_unparsed_entity_decl_handler": {u: "PHP.xml_set_unparsed_entity_decl_handler", func: true}, "xmlwriter_end_attribute": {u: "PHP.xmlwriter_end_attribute", func: true}, "xmlwriter_end_cdata": {u: "PHP.xmlwriter_end_cdata", func: true}, "xmlwriter_end_comment": {u: "PHP.xmlwriter_end_comment", func: true}, "xmlwriter_end_document": {u: "PHP.xmlwriter_end_document", func: true}, "xmlwriter_end_dtd": {u: "PHP.xmlwriter_end_dtd", func: true}, "xmlwriter_end_dtd_attlist": {u: "PHP.xmlwriter_end_dtd_attlist", func: true}, "xmlwriter_end_dtd_element": {u: "PHP.xmlwriter_end_dtd_element", func: true}, "xmlwriter_end_dtd_entity": {u: "PHP.xmlwriter_end_dtd_entity", func: true}, "xmlwriter_end_element": {u: "PHP.xmlwriter_end_element", func: true}, "xmlwriter_end_pi": {u: "PHP.xmlwriter_end_pi", func: true}, "xmlwriter_flush": {u: "PHP.xmlwriter_flush", func: true}, "xmlwriter_full_end_element": {u: "PHP.xmlwriter_full_end_element", func: true}, "xmlwriter_open_memory": {u: "PHP.xmlwriter_open_memory", func: true}, "xmlwriter_open_uri": {u: "PHP.xmlwriter_open_uri", func: true}, "xmlwriter_output_memory": {u: "PHP.xmlwriter_output_memory", func: true}, "xmlwriter_set_indent": {u: "PHP.xmlwriter_set_indent", func: true}, "xmlwriter_set_indent_string": {u: "PHP.xmlwriter_set_indent_string", func: true}, "xmlwriter_start_attribute": {u: "PHP.xmlwriter_start_attribute", func: true}, "xmlwriter_start_attribute_ns": {u: "PHP.xmlwriter_start_attribute_ns", func: true}, "xmlwriter_start_cdata": {u: "PHP.xmlwriter_start_cdata", func: true}, "xmlwriter_start_comment": {u: "PHP.xmlwriter_start_comment", func: true}, "xmlwriter_start_document": {u: "PHP.xmlwriter_start_document", func: true}, "xmlwriter_start_dtd": {u: "PHP.xmlwriter_start_dtd", func: true}, "xmlwriter_start_dtd_attlist": {u: "PHP.xmlwriter_start_dtd_attlist", func: true}, "xmlwriter_start_dtd_element": {u: "PHP.xmlwriter_start_dtd_element", func: true}, "xmlwriter_start_dtd_entity": {u: "PHP.xmlwriter_start_dtd_entity", func: true}, "xmlwriter_start_element": {u: "PHP.xmlwriter_start_element", func: true}, "xmlwriter_start_element_ns": {u: "PHP.xmlwriter_start_element_ns", func: true}, "xmlwriter_start_pi": {u: "PHP.xmlwriter_start_pi", func: true}, "xmlwriter_text": {u: "PHP.xmlwriter_text", func: true}, "xmlwriter_write_attribute": {u: "PHP.xmlwriter_write_attribute", func: true}, "xmlwriter_write_attribute_ns": {u: "PHP.xmlwriter_write_attribute_ns", func: true}, "xmlwriter_write_cdata": {u: "PHP.xmlwriter_write_cdata", func: true}, "xmlwriter_write_comment": {u: "PHP.xmlwriter_write_comment", func: true}, "xmlwriter_write_dtd": {u: "PHP.xmlwriter_write_dtd", func: true}, "xmlwriter_write_dtd_attlist": {u: "PHP.xmlwriter_write_dtd_attlist", func: true}, "xmlwriter_write_dtd_element": {u: "PHP.xmlwriter_write_dtd_element", func: true}, "xmlwriter_write_dtd_entity": {u: "PHP.xmlwriter_write_dtd_entity", func: true}, "xmlwriter_write_element": {u: "PHP.xmlwriter_write_element", func: true}, "xmlwriter_write_element_ns": {u: "PHP.xmlwriter_write_element_ns", func: true}, "xmlwriter_write_pi": {u: "PHP.xmlwriter_write_pi", func: true}, "xmlwriter_write_raw": {u: "PHP.xmlwriter_write_raw", func: true}, "deflate_add": {u: "PHP.deflate_add", func: true}, "deflate_init": {u: "PHP.deflate_init", func: true}, "gzclose": {u: "PHP.gzclose", func: true}, "gzcompress": {u: "PHP.gzcompress", func: true}, "gzdecode": {u: "PHP.gzdecode", func: true}, "gzdeflate": {u: "PHP.gzdeflate", func: true}, "gzencode": {u: "PHP.gzencode", func: true}, "gzeof": {u: "PHP.gzeof", func: true}, "gzfile": {u: "PHP.gzfile", func: true}, "gzgetc": {u: "PHP.gzgetc", func: true}, "gzgets": {u: "PHP.gzgets", func: true}, "gzinflate": {u: "PHP.gzinflate", func: true}, "gzopen": {u: "PHP.gzopen", func: true}, "gzpassthru": {u: "PHP.gzpassthru", func: true}, "gzputs": {u: "PHP.gzputs", func: true}, "gzread": {u: "PHP.gzread", func: true}, "gzrewind": {u: "PHP.gzrewind", func: true}, "gzseek": {u: "PHP.gzseek", func: true}, "gztell": {u: "PHP.gztell", func: true}, "gzuncompress": {u: "PHP.gzuncompress", func: true}, "gzwrite": {u: "PHP.gzwrite", func: true}, "inflate_add": {u: "PHP.inflate_add", func: true}, "inflate_get_read_len": {u: "PHP.inflate_get_read_len", func: true}, "inflate_get_status": {u: "PHP.inflate_get_status", func: true}, "inflate_init": {u: "PHP.inflate_init", func: true}, "ob_gzhandler": {u: "PHP.ob_gzhandler", func: true}, "readgzfile": {u: "PHP.readgzfile", func: true}, "zlib_decode": {u: "PHP.zlib_decode", func: true}, "zlib_encode": {u: "PHP.zlib_encode", func: true}, "zlib_get_coding_type": {u: "PHP.zlib_get_coding_type", func: true}}
+	f parseRegexLiteral(node: Tree)
+		node && node.type == "String" ? (
+			raw = node.value
+			mm = raw.match(/^\/(.+)\/([gimsux]*)$/)
+			mm ? (
+				r => {pattern: mm[1], flags: mm[2]}
+			)
+			m2 = raw.match(/^#(.+)#([gimsux]*)$/)
+			m2 ? (
+				r => {pattern: m2[1], flags: m2[2]}
+			)
+			r => {pattern: raw, flags: ""}
+		)
+		r => {pattern: emitExpr(node), flags: ""}
+	f emit(node: Tree, indent: Tree)
+		!node ? (
+			r => ""
+		)
+		indent = indent || ""
+		tab = indent + "\t"
+		node.type == "Program" ? (
+			r => node.body.map((nn => emit(nn, ""))).filter(Boolean).join("\n\n")
+		)
+		node.type == "FunctionDecl" ? (
+			params = node.params.map((pp => (
+	tt = mapType(pp.typeHint)
+	name = phpVarToU(pp.name)
+	ss = tt ? name + ": " + tt ! name
+	pp.nullable ? (
+		ss = tt ? name + ": " + tt + " +N" ! name + " +N"
+	)
+	r => ss
+))).join(", ")
+			ret = node.returnType ? " -> " + mapType(node.returnType.type) ! ""
+			body = node.body.map((ss => emit(ss, tab))).filter(Boolean).join("\n")
+			r => "f " + node.name + "(" + params + ")" + ret + "\n" + body
+		)
+		node.type == "ClassDecl" ? (
+			name = phpClassToU(node.name)
+			parent = node.parent ? " : " + phpClassToU(node.parent) ! ""
+			members = node.body.map((mm => emit(mm, tab))).filter(Boolean).join("\n\n")
+			abs = node.mods && node.mods.includes("abstract") ? " // abstract" ! ""
+			ifaces = node.interfaces && node.interfaces.length ? " : " + node.interfaces.map(phpClassToU).join(" : ") ! ""
+			ext = parent || ifaces
+			r => "d " + name + ext + abs + "\n\n" + members
+		)
+		node.type == "MethodDecl" ? (
+			isStatic = node.mods.includes("static")
+			isPrivate = node.mods.includes("private")
+			mods = isStatic ? "+G" ! ""
+			prefix = isPrivate ? "_" ! ""
+			MAGIC = {"__toString": "to_string", "__invoke": "call", "__get": "get", "__set": "set", "__isset": "has", "__unset": "delete", "__clone": "clone", "__sleep": "serialize", "__wakeup": "deserialize"}
+			mappedName = MAGIC[node.name] || node.name
+			params = node.params.map((pp => (
+	tt = mapType(pp.typeHint)
+	name = phpVarToU(pp.name)
+	r => tt ? name + ": " + tt + " +M" ! name + ": Tree +M"
+))).join(", ")
+			ret = node.returnType ? " -> " + mapType(node.returnType.type) ! ""
+			body = node.body.map((ss => emit(ss, tab))).filter(Boolean).join("\n")
+			!body ? (
+				r => indent + "f" + mods + " " + prefix + mappedName || node.name + "(" + params + ")" + ret + "\n" + tab + "..."
+			)
+			r => indent + "f" + mods + " " + prefix + node.name + "(" + params + ")" + ret + "\n" + body
+		)
+		node.type == "PropertyDecl" ? (
+			tt = mapType(node.typeHint) || "Tree"
+			isStatic = node.mods.includes("static")
+			isPrivate = node.mods.includes("private")
+			mods = isStatic ? " +G +M" ! " +M"
+			prefix = isPrivate ? "_" ! ""
+			def = node.value ? " = " + emitExpr(node.value) ! ""
+			r => indent + prefix + node.name + ": " + tt + mods + def
+		)
+		node.type == "ClassConst" ? (
+			r => indent + node.name + ": Tree -M = " + emitExpr(node.value)
+		)
+		node.type == "If" ? (
+			test = emitExpr(node.test)
+			body = node.body.map((ss => emit(ss, tab))).filter(Boolean).join("\n")
+			out = indent + test + " ? (\n" + body + "\n" + indent + ")"
+			node.elseBody ? (
+				eb = node.elseBody.map((ss => emit(ss, tab))).filter(Boolean).join("\n")
+				out += " ! (\n" + eb + "\n" + indent + ")"
+			)
+			r => out
+		)
+		node.type == "While" ? (
+			test = emitExpr(node.test)
+			body = node.body.map((ss => emit(ss, tab))).filter(Boolean).join("\n")
+			r => indent + test + " ? *(\n" + body + "\n" + indent + ")"
+		)
+		node.type == "Foreach" ? (
+			expr = emitExpr(node.expr)
+			val = phpVarToU(node.value)
+			body = node.body.map((ss => emit(ss, tab + "\t"))).filter(Boolean).join("\n")
+			node.key ? (
+				r => indent + expr + ".on((" + phpVarToU(node.key) + ", " + val + ") => (\n" + body + "\n" + tab + "none\n" + indent + "))"
+			)
+			r => indent + expr + ".on(" + val + " => (\n" + body + "\n" + tab + "none\n" + indent + "))"
+		)
+		node.type == "For" ? (
+			init = node.init ? emitExpr(node.init) ! ""
+			test = node.test ? emitExpr(node.test) ! "true"
+			body = node.body.map((ss => emit(ss, tab))).filter(Boolean).join("\n")
+			r => indent + init + "\n" + indent + "// for loop: " + test + "\n" + indent + test + " ? (\n" + body + "\n" + indent + ")"
+		)
+		node.type == "Return" ? (
+			val = node.value ? emitExpr(node.value) ! "none"
+			r => indent + "r => " + val
+		)
+		node.type == "Echo" ? (
+			args = node.args.map(emitExpr).join(" + ")
+			r => indent + "log(" + args + ")"
+		)
+		node.type == "Throw" ? (
+			r => indent + "x " + emitExpr(node.expr)
+		)
+		node.type == "TryCatch" ? (
+			node.catches.length == 0 ? (
+				r => node.body.map((ss => emit(ss, indent))).filter(Boolean).join("\n")
+			)
+			tryStmts = node.body.filter((ss => ss.type != "Unknown"))
+			tryStmts.length == 1 && tryStmts[0].type == "ExprStmt" && tryStmts[0].expr.type == "Assign" ? (
+				assign = tryStmts[0].expr
+				lhs = emitExpr(assign.left)
+				rhs = emitExpr(assign.right)
+				node.catches.length == 1 && node.catches[0].body.length <= 2 ? (
+					cc = node.catches[0]
+					catchStmts = cc.body.filter((ss => ss.type != "Unknown"))
+					lastStmt = catchStmts[catchStmts.length - 1]
+					lastStmt && lastStmt.type == "ExprStmt" && lastStmt.expr.type == "Assign" && emitExpr(lastStmt.expr.left) == lhs ? (
+						fallback = emitExpr(lastStmt.expr.right)
+						r => indent + lhs + " = " + rhs + " x.on(\n" + tab + "(" + phpVarToU(cc.name) + ": " + phpClassToU(cc.type) + ") => " + fallback + "\n" + indent + ")"
+					)
+					lastStmt && lastStmt.type == "Return" ? (
+						fallback = emitExpr(lastStmt.value)
+						r => indent + lhs + " = " + rhs + " x.on(\n" + tab + "(" + phpVarToU(cc.name) + ": " + phpClassToU(cc.type) + ") => " + fallback + "\n" + indent + ")"
+					)
+				)
+				handlers = node.catches.map((cc => (
+	catchBody = cc.body.map((ss => emit(ss, tab + "\t"))).filter(Boolean).join("\n")
+	r => tab + "(" + phpVarToU(cc.name) + ": " + phpClassToU(cc.type) + ") => (\n" + catchBody + "\n" + tab + ")"
+))).join(",\n")
+				r => indent + lhs + " = " + rhs + " x.on(\n" + handlers + "\n" + indent + ")"
+			)
+			tryStmts.length == 1 && tryStmts[0].type == "Return" ? (
+				val = emitExpr(tryStmts[0].value)
+				handlers = node.catches.map((cc => (
+	catchBody = cc.body.map((ss => emit(ss, tab + "\t"))).filter(Boolean).join("\n")
+	r => tab + "(" + phpVarToU(cc.name) + ": " + phpClassToU(cc.type) + ") => (\n" + catchBody + "\n" + tab + ")"
+))).join(",\n")
+				r => indent + "r => " + val + " x.on(\n" + handlers + "\n" + indent + ")"
+			)
+			body = tryStmts.map((ss => emit(ss, tab))).filter(Boolean).join("\n")
+			handlers = node.catches.map((cc => (
+	catchBody = cc.body.map((ss => emit(ss, tab + "\t"))).filter(Boolean).join("\n")
+	r => tab + "(" + phpVarToU(cc.name) + ": " + phpClassToU(cc.type) + ") => (\n" + catchBody + "\n" + tab + ")"
+))).join(",\n")
+			r => indent + "(\n" + body + "\n" + indent + ") x.on(\n" + handlers + "\n" + indent + ")"
+		)
+		node.type == "Switch" ? (
+			expr = emitExpr(node.expr)
+			cases = node.cases.map((cc => (
+	cc.type == "Default" ? (
+		body = cc.body.filter((ss => ss.type != "Break")).map((ss => emit(ss, tab))).join("\n")
+		r => indent + "! (\n" + body + "\n" + indent + ")"
+	)
+	val = emitExpr(cc.value)
+	body = cc.body.filter((ss => ss.type != "Break")).map((ss => emit(ss, tab))).join("\n")
+	r => indent + expr + " == " + val + " ? (\n" + body + "\n" + indent + ")"
+))).join("\n")
+			r => indent + "// switch → conditional chain\n" + cases
+		)
+		node.type == "ExprStmt" ? (
+			r => indent + emitExpr(node.expr)
+		)
+		node.type == "NamespaceBlock" ? (
+			body = node.body || [].map((ss => emit(ss, indent))).filter(Boolean).join("\n\n")
+			r => body
+		)
+		node.type == "Use" ? (
+
+		)
+		node.type == "Namespace" ? (
+			r => indent + "// " + node.type.toLowerCase() + " " + node.path
+		)
+		node.type == "ConstDecl" ? (
+			r => indent + node.name + " = " + emitExpr(node.value)
+		)
+		node.type == "DoWhile" ? (
+			body = node.body.map((ss => emit(ss, tab))).filter(Boolean).join("\n")
+			test = emitExpr(node.test)
+			r => indent + "// do-while\n" + body + "\n" + indent + test + " ? (\n" + body + "\n" + indent + ")"
+		)
+		node.type == "Break" ? (
+			r => ""
+		)
+		node.type == "Unset" ? (
+			r => node.args.map((aa => indent + emitExpr(aa) + " = none")).join("\n")
+		)
+		node.type == "Yield" ? (
+			val = node.value ? emitExpr(node.value) ! "none"
+			r => indent + "w " + val + "  // yield"
+		)
+		node.type == "Continue" ? (
+			r => indent + "// continue"
+		)
+		node.type == "Unknown" ? (
+			r => ""
+		)
+		node.type == "VarVar" ? (
+			r => "_vars.get(" + emitExpr(node.expr || {type: "String", value: node.name}) + ")"
+		)
+		node.type == "Goto" ? (
+			r => indent + "// goto " + node.label || "?" + " — restructure as closure"
+		)
+		node.type == "Label" ? (
+			r => indent + "[1].on(_ => (" + node.body || [].map((ss => (
+	r => emit(ss, tab)
+))).filter(Boolean).join("\n") + "))"
+		)
+		node.type == default ? (
+			r => indent + "// TODO: " + node.type
+		)
+	f emitExpr(node: Tree)
+		!node ? (
+			r => "none"
+		)
+		node.type == "Number" ? (
+			r => node.value
+		)
+		node.type == "String" ? (
+			raw = node.value || ""
+			node.quote == "\"" || node.heredoc && raw.includes("$") ? (
+				result = raw
+				result = result.replace(/\{\$(\w+)\['([^']+)'\]\}/g, "{{$1.get(\"$2\")}}")
+				result = result.replace(/\{\$(\w+)\["([^"]+)"\]\}/g, "{{$1.get(\"$2\")}}")
+				result = result.replace(/\{\$(\w+)->(\w+)\}/g, "{{$1.$2}}")
+				result = result.replace(/\{\$(\w+)\}/g, "{{$1}}")
+				result = result.replace(/\$(\w+)\['([^']+)'\]/g, "{{$1.get(\"$2\")}}")
+				result = result.replace(/\$(\w+)\["([^"]+)"\]/g, "{{$1.get(\"$2\")}}")
+				result = result.replace(/\$(\w+)->(\w+)/g, "{{$1.$2}}")
+				result = result.replace(/\$(\w+)/g, "{{$1}}")
+				result = result.replace(/\{\{(\w)\}\}/g, (__, vv => "{{" + vv + vv + "}}"))
+				result.includes("{{") ? (
+					r => "`" + result + "`"
+				)
+			)
+			r => "\"" + raw + "\""
+		)
+		node.type == "Bool" ? (
+			r => node.value ? "true" ! "false"
+		)
+		node.type == "Null" ? (
+			r => "none"
+		)
+		node.type == "Var" ? (
+			r => phpVarToU(node.name)
+		)
+		node.type == "ListExpr" ? (
+			r => "[" + node.args.map(emitExpr).join(", ") + "]"
+		)
+		node.type == "Match" ? (
+			expr = emitExpr(node.expr)
+			arms = node.arms.map((aa => (
+	aa.type == "MatchDefault" ? (
+		r => "! " + emitExpr(aa.value)
+	)
+	r => expr + " == " + emitExpr(aa.pattern) + " ? " + emitExpr(aa.value)
+))).join(" ")
+			r => arms
+		)
+		node.type == "CommaExpr" ? (
+			r => node.exprs.map(emitExpr).join("\n")
+		)
+		node.type == "VarVar" ? (
+			r => "_vars.get(" + phpVarToU(node.name) + ")"
+		)
+		node.type == "This" ? (
+			r => "t"
+		)
+		node.type == "Assign" ? (
+			node.left && node.left.type == "Index" && node.left.index == none ? (
+				obj = emitExpr(node.left.object)
+				val = emitExpr(node.right)
+				r => obj + ".push(" + val + ")"
+			)
+			node.left && node.left.type == "Call" && node.left.name == "list" ? (
+				vars = node.left.args.map((aa => emitExpr(aa)))
+				right = emitExpr(node.right)
+				lines = vars.map((vv, ii => vv + " = " + right + "[" + ii + 1 + "]"))
+				r => lines.join("\n")
+			)
+			left = emitExpr(node.left)
+			right = emitExpr(node.right)
+			node.op == ".=" ? (
+				r => left + " = " + left + " + " + right
+			)
+			node.op == "??=" ? (
+				r => left + " = " + left + " ?? " + right
+			)
+			r => left + " " + node.op + " " + right
+		)
+		node.type == "Binary" ? (
+			left = emitExpr(node.left)
+			right = emitExpr(node.right)
+			node.op == "." ? (
+				r => left + " + " + right
+			)
+			node.op == "<=>" ? (
+				r => left + ".compare(" + right + ")"
+			)
+			node.op == "===" ? (
+				r => left + " == " + right
+			)
+			node.op == "!==" ? (
+				r => left + " != " + right
+			)
+			node.op == "&" ? (
+				r => left + ".bit_and(" + right + ")"
+			)
+			node.op == "|" ? (
+				r => left + ".bit_or(" + right + ")"
+			)
+			node.op == "^" ? (
+				r => left + ".bit_xor(" + right + ")"
+			)
+			node.op == "<<" ? (
+				r => left + ".bit_shl(" + right + ")"
+			)
+			node.op == ">>" ? (
+				r => left + ".bit_shr(" + right + ")"
+			)
+			node.op == "&&" ? (
+				r => left + " ? " + right + " ! false"
+			)
+			node.op == "||" ? (
+				r => left + " ? true ! " + right
+			)
+			r => left + " " + node.op + " " + right
+		)
+		node.type == "Unary" ? (
+			node.op == "~" ? (
+				r => emitExpr(node.expr) + ".bit_not()"
+			)
+			node.op == "!" ? (
+				r => emitExpr(node.expr) + " == false"
+			)
+			node.op == "++" ? (
+				r => emitExpr(node.expr) + " = " + emitExpr(node.expr) + " + 1"
+			)
+			node.op == "--" ? (
+				r => emitExpr(node.expr) + " = " + emitExpr(node.expr) + " - 1"
+			)
+			r => node.op + emitExpr(node.expr)
+		)
+		node.type == "Ternary" ? (
+			r => emitExpr(node.test) + " ? " + emitExpr(node.consequent) + " ! " + emitExpr(node.alternate)
+		)
+		node.type == "NullCoalesce" ? (
+			r => emitExpr(node.left) + " ?? " + emitExpr(node.right)
+		)
+		node.type == "PropertyAccess" ? (
+			obj = emitExpr(node.object)
+			r => obj + "." + node.property
+		)
+		node.type == "MethodCall" ? (
+			obj = emitExpr(node.object)
+			args = node.args.map(emitExpr).join(", ")
+			r => obj + "." + node.method + "(" + args + ")"
+		)
+		node.type == "StaticCall" ? (
+			cls = typeofnode.class == "string" ? phpClassToU(node.class) ! node.class.type == "Var" ? phpClassToU(node.class.name) ! emitExpr(node.class)
+			args = node.args.map(emitExpr).join(", ")
+			r => cls + "." + node.method + "(" + args + ")"
+		)
+		node.type == "StaticAccess" ? (
+			node.class == "static" || node.class && node.class.name == "static" ? (
+				r => "t." + node.property || node.name || "?"
+			)
+			cls = typeofnode.class == "string" ? phpClassToU(node.class) ! emitExpr(node.class)
+			cls == "self" || cls == "static" ? (
+				cls = "t"
+			)
+			prop = node.property
+			prop.startsWith("$") ? (
+				prop = prop.slice(1)
+			)
+			r => cls + "." + prop
+		)
+		node.type == "Call" ? (
+			mapped = FUNC_MAP[node.name]
+			mapped ? (
+				mapped.custom ? (
+					node.name == "compact" ? (
+						pairs = node.args.map((aa => (
+	name = aa.type == "String" ? aa.value ! emitExpr(aa)
+	varName = phpVarToU(name.replace(/"/g, ""))
+	r => """ + name.replace(/"/g, "") + "": " + varName
+))).join(", ")
+						r => "{ " + pairs + " }"
+					)
+					node.name == "extract" ? (
+						arg = emitExpr(node.args[0])
+						r => "/* extract(" + arg + ") */"
+					)
+					node.name == "array_combine" ? (
+						r => "Map.from_keys_values(" + emitExpr(node.args[0]) + ", " + emitExpr(node.args[1]) + ")"
+					)
+					node.name == "call_user_func" ? (
+						fn2 = emitExpr(node.args[0])
+						ca = node.args.slice(1).map(emitExpr).join(", ")
+						r => fn2 + "(" + ca + ")"
+					)
+					node.name == "call_user_func_array" ? (
+						node.args[0] && node.args[0].type == "Array" && node.args[0].elements && node.args[0].elements.length == 2 ? (
+							obj2 = emitExpr(node.args[0].elements[0])
+							meth = node.args[0].elements[1].type == "String" ? node.args[0].elements[1].value ! emitExpr(node.args[0].elements[1])
+							ca2 = node.args.length > 1 ? emitExpr(node.args[1]) ! ""
+							r => obj2 + "." + meth + "(" + ca2 + ")"
+						)
+						r => emitExpr(node.args[0]) + "(" + node.args.length > 1 ? emitExpr(node.args[1]) ! "" + ")"
+					)
+					node.name == "define" ? (
+						r => emitExpr(node.args[0]) + " = " + emitExpr(node.args[1])
+					)
+					node.name == "number_format" ? (
+						r => emitExpr(node.args[0]) + ".format(" + node.args[1] ? emitExpr(node.args[1]) ! "0" + ")"
+					)
+					node.name == "preg_match" ? (
+						patternArg = node.args[0]
+						strArg = node.args[1]
+						matchArg = node.args[2]
+						/* ObjectPattern */ = parseRegexLiteral(patternArg)
+						str = emitExpr(strArg)
+						matchArg ? (
+							mm = emitExpr(matchArg)
+							r => mm + " = regex\`" + pattern + "\`" + flags + ".match(" + str + ")"
+						)
+						r => "regex\`" + pattern + "\`" + flags + ".test(" + str + ")"
+					)
+					node.name == "preg_match_all" ? (
+						patternArg = node.args[0]
+						strArg = node.args[1]
+						matchArg = node.args[2]
+						/* ObjectPattern */ = parseRegexLiteral(patternArg)
+						str = emitExpr(strArg)
+						matchArg ? (
+							mm = emitExpr(matchArg)
+							r => mm + " = regex\`" + pattern + "\`" + flags + ".match_all(" + str + ")"
+						)
+						r => "regex\`" + pattern + "\`" + flags + ".match_all(" + str + ")"
+					)
+					node.name == "preg_replace" ? (
+						patternArg = node.args[0]
+						replArg = node.args[1]
+						subjectArg = node.args[2]
+						/* ObjectPattern */ = parseRegexLiteral(patternArg)
+						r => emitExpr(subjectArg) + ".replace(regex\`" + pattern + "\`" + flags + ", " + emitExpr(replArg) + ")"
+					)
+					node.name == "preg_split" ? (
+						patternArg = node.args[0]
+						strArg = node.args[1]
+						/* ObjectPattern */ = parseRegexLiteral(patternArg)
+						r => emitExpr(strArg) + ".split(regex\`" + pattern + "\`" + flags + ")"
+					)
+					node.name == "sprintf" ? (
+						node.args.length > 0 && node.args[0].type == "String" ? (
+							fmt = node.args[0].value
+							argIdx = 1
+							fmt = fmt.replace(/%[sdfu%]/g, (mm => (
+	mm == "%%" ? (
+		r => "%"
+	)
+	argIdx < node.args.length ? (
+		r => "{{" + emitExpr(node.args[argIdx = argIdx + 1]) + "}}"
+	)
+	r => mm
+)))
+							r => "`" + fmt + "`"
+						)
+						r => "/* sprintf */ " + node.args.map(emitExpr).join(", ")
+					)
+				)
+				args = mapped.reorder || node.args.map((__, ii => ii)).map((ii => emitExpr(node.args[ii])))
+				mapped.method ? (
+					r => args[0] + mapped.uu + "(" + args.slice(1).join(", ") + ")"
+				)
+				mapped.func ? (
+					r => mapped.uu + "(" + args.join(", ") + ")"
+				)
+				mapped.postfix ? (
+					r => args[0] + " " + mapped.uu
+				)
+				mapped.binary ? (
+					r => args[0] + " " + mapped.uu + " " + args[1]
+				)
+				mapped.comment ? (
+					r => mapped.comment
+				)
+			)
+			args = node.args.map(emitExpr).join(", ")
+			r => node.name + "(" + args + ")"
+		)
+		node.type == "New" ? (
+			name = phpClassToU(node.name)
+			args = node.args.map(emitExpr).join(", ")
+			r => name + "(" + args + ")"
+		)
+		node.type == "Index" ? (
+			obj = emitExpr(node.object)
+			node.index == none ? (
+				r => obj + ".push"
+			)
+			idx = emitExpr(node.index)
+			node.index.type == "String" ? (
+				r => obj + ".get("" + node.index.value + "")"
+			)
+			node.index.type == "Number" ? (
+				nn = parseInt(node.index.value)
+				nn < 0 ? (
+					nn == -1 ? (
+						r => obj + ".last()"
+					)
+					r => obj + "[" + obj + ".len()" + nn + 1 == 0 ? "" ! " + " + nn + 1 + "]"
+				)
+				r => obj + "[" + nn + 1 + "]"
+			)
+			negMatch = idx.match(/^-(\d+)$/)
+			negMatch ? (
+				nn = parseInt(negMatch[1])
+				nn == 1 ? (
+					r => obj + ".last()"
+				)
+				r => obj + "[" + obj + ".len() - " + nn - 1 + "]"
+			)
+			r => obj + "[" + idx + " + 1]"
+		)
+		node.type == "Array" ? (
+			isMap = node.elements.some((ee => ee.type == "KeyValue"))
+			isMap ? (
+				pairs = node.elements.map((ee => (
+	ee.type == "KeyValue" ? (
+		r => emitExpr(ee.key) + ": " + emitExpr(ee.value)
+	)
+	r => emitExpr(ee)
+))).join(", ")
+				r => "{ " + pairs + " }"
+			)
+			r => "[" + node.elements.map(emitExpr).join(", ") + "]"
+		)
+		node.type == "Closure" ? (
+			params = node.params.map((pp => phpVarToU(pp.name))).join(", ")
+			node.body.length == 1 && node.body[0].type == "Return" ? (
+				r => "(" + params + ") => " + emitExpr(node.body[0].value)
+			)
+			body = node.body.map((ss => emit(ss, "\t\t"))).filter(Boolean).join("\n")
+			r => "(" + params + ") => (\n" + body + "\n\t)"
+		)
+		node.type == "Isset" ? (
+			r => node.args.map((aa => emitExpr(aa) + " != none")).join(" ? ")
+		)
+		node.type == "Empty" ? (
+			arg = emitExpr(node.args[0])
+			r => "(" + arg + " == none ? true ! " + arg + ".len == 0)"
+		)
+		node.type == "Cast" ? (
+			expr = emitExpr(node.expr)
+			castMap = {"int": ".__int__()", "integer": ".__int__()", "float": ".__float__()", "double": ".__float__()", "string": ".__string__()", "bool": ".__bool__()", "boolean": ".__bool__()", "array": ""}
+			suffix = castMap[node.castType] || ""
+			r => suffix ? expr + suffix ! expr
+		)
+		node.type == "DynamicAccess" ? (
+			r => emitExpr(node.object) + ".get(" + emitExpr(node.property) + ")"
+		)
+		node.type == "InstanceOf" ? (
+			r => emitExpr(node.left) + " :: " + phpClassToU(node.class)
+		)
+		node.type == "ArrowFunc" ? (
+			params = node.params.map((pp => phpVarToU(pp.name))).join(", ")
+			r => "(" + params + ") => " + emitExpr(node.body)
+		)
+		node.type == "NullSafeMethodCall" ? (
+			obj = emitExpr(node.object)
+			args = node.args ? node.args.map(emitExpr).join(", ") ! ""
+			r => obj + "?." + node.method + "(" + args + ")"
+		)
+		node.type == "NullSafePropertyAccess" ? (
+			obj = emitExpr(node.object)
+			r => obj + "?." + node.property
+		)
+		node.type == default ? (
+			r => "/* TODO: " + node.type + " */"
+		)
+	f addSourceComments(code: Tree, filename: Tree)
+		!filename ? (
+			r => code
+		)
+		lines = code.split("\n")
+		r => lines.map((line, ii => (
+	line.trim() && !line.trim().startsWith("//") ? (
+		r => line + "  // @source " + filename + ":" + ii + 1
+	)
+	r => line
+))).join("\n")
+	f convertViewTemplate(source: Tree)
+		result = source
+		result = result.replace(/<\?=\s*(.+?)\s*\?>/g, (__, expr => (
+	cleaned = expr.replace(/\$/g, "").replace(/->/g, ".").replace(/::/g, ".").trim()
+	r => "{{" + cleaned + "}}"
+)))
+		result = result.replace(/<\?php\s+echo\s+(.+?)\s*;?\s*\?>/g, (__, expr => (
+	cleaned = expr.replace(/\$/g, "").replace(/->/g, ".").replace(/::/g, ".").trim()
+	r => "{{" + cleaned + "}}"
+)))
+		result = result.replace(/<\?php\s+(.+?)\s*\?>/gs, (__, code => (
+	r => "/* " + code.replace(/\*\//g, "* /").slice(0, 60) + " */"
+)))
+		result = result.replace(/<\?php/g, "").replace(/\?>/g, "")
+		r => "html`" + result.trim() + "`"
+	f convertPHP(source: Tree, filename: Tree)
+		lexer = typeofrequire != "undefined" ? require("./php-lexer") ! window.PhpLexer
+		parser = typeofrequire != "undefined" ? require("./php-parser") ! window.PhpParser
+		messages = []
+		trimmed = source.trim()
+		isView = trimmed.startsWith("<") && !trimmed.startsWith("<?php") || trimmed.startsWith("<?php") && trimmed.indexOf("?>") > 0 && trimmed.indexOf("?>") < 100 && trimmed.indexOf("<", trimmed.indexOf("?>")) > 0
+		isView ? (
+			(
+				code = convertViewTemplate(source)
+				_fc = code.replace(/\/\/ \(import\)\s+"([^"]+)"/g, (__, pp => (
+	r => "o \"" + pp.replace(/\.php$/, "") + "\""
+)))
+				r => {code: _fc, messages: messages}
+			) x.on((ee: Tree) => (
+
+			))
+		)
+		(
+			tokens = lexer.tokenize(source)
+			ast = parser.parse(tokens)
+			code = emit(ast, "")
+			sourceMap = []
+			outLines = code.trim().split("\n")
+			lines = code.split("\n")
+			assigned = {}
+			ii = 0
+			[0..999999].on(__ => (
+				ii < lines.length & r => (
+				mm = lines[ii].match(/^(\t+)(\w+) = (.+)/)
+				mm ? (
+					name = mm[2]
+					assigned[name] ? (
+
+					) ! (
+						assigned[name] = ii
+					)
+				)
+				m2 = lines[ii].match(/^(\t+)(\w+) = (\w+) \+ (.+)/)
+				m2 && lines[ii].includes("html = html +") ? (
+					!assigned[m2[2] + "_mut"] ? (
+						assigned[m2[2] + "_mut"] = true
+					)
+				)
+					ii = ii + 1
+				)
+			))
+			assigned.on(name => (
+				name.endsWith("_mut") ? (
+					// ContinueStatement
+				)
+				idx = assigned[name]
+				typeofidx != "number" ? (
+					// ContinueStatement
+				)
+				count = 0
+				ii = 0
+				[0..999999].on(__ => (
+					ii < lines.length & r => (
+					lines[ii].match(RegExp({"^\\t+" + name + " = "})) ? (
+						count = count + 1
+					)
+						ii = ii + 1
+					)
+				))
+				count > 1 ? (
+					lines[idx] = lines[idx].replace(name + " = ", name + ": Tree +M = ")
+				)
+			))
+			code = lines.join("\n")
+			code = code.replace(/\btime\.now_ms/g, "Time.now_ms")
+			code = code.replace(/\btime\.format/g, "Time.format")
+			code = code.replace(/\btime\.parse/g, "Time.parse")
+			code = code.replace(/\bmath\.round/g, "Math.round")
+			code = code.replace(/\bmath\.sqrt/g, "Math.sqrt")
+			code = code.replace(/\bmath\.ceil/g, "Math.ceil")
+			code = code.replace(/\bjson\.encode/g, "JSON.encode")
+			code = code.replace(/\bjson\.decode/g, "JSON.decode")
+			code = code.replace(/\bfilesystem\.read/g, "Files.read")
+			code = code.replace(/\bJSON_PRETTY_PRINT/g, "128")
+			code = code.replace(/_SERVER\.get\(/g, "req_env.get(")
+			code = code.replace(/^(\t)_status: Tree \+M = 200$/gm, "$1_status: I +M = 200")
+			code = code.replace(/^(\t)_body: Tree \+M = ""$/gm, "$1_body: S +M = \"\"")
+			code = code.replace(/^(\t)_headers: Tree \+M = \[\]$/gm, "$1_headers: {S: S} +M = {}")
+			code = code.replace(/^(\t)_routes: Tree \+M = \[\]$/gm, "$1_routes: {S: S} +M = {}")
+			code = code.replace(/__DIR__/g, "\".\"")
+			code = code.replace(/\bPHP_VERSION\b/g, "\"8.3\"")
+			code = code.replace(/\bPHP_EOL\b/g, "\"\\n\"")
+			code = code.replace(/\bPHP_INT_MAX\b/g, "2147483647")
+			code = code.replace(/\bFILTER_VALIDATE_EMAIL\b/g, "274")
+			code = code.replace(/\bPASSWORD_DEFAULT\b/g, "1")
+			code = code.replace(/^require_once$/gm, "// (import)")
+			code = code.replace(/^require$/gm, "// (import)")
+			code = code.replace(/^include_once$/gm, "// (import)")
+			code = code.replace(/^include$/gm, "// (import)")
+			r => {code: code.trim(), messages: messages, sourceMap: sourceMap, filename: filename || ""}
+		) x.on((ee: Tree) => (
+			messages.push({line: 0, text: "Parse error: " + ee.message, type: "err"})
+			r => {code: "// Parse error: " + ee.message, messages: messages}
+		))
+	exports.convertPHP = convertPHP
+	exports.emit = emit
+	exports.mapType = mapType
+	exports.FUNC_MAP = FUNC_MAP
+))(typeofmodule != "undefined" ? module.exports ! window.PhpToU = {})
+
+typeofmodule != "undefined" && module.exports && module.exports.convertPHP ? (
+	_origPHP = module.exports.convertPHP
+	module.exports.convertPHP = (src, fn => (
+	rr = _origPHP(src, fn)
+	rr && rr.code ? (
+		rr.code = rr.code.replace(/\/\/ \(import\)\s+"([^"]+)"/g, (__, pp => (
+	r => "o \"" + pp.replace(/\.php$/, "") + "\""
+)))
+	)
+	r => rr
+))
+)
+
+typeofwindow != "undefined" && window.PhpToU && window.PhpToU.convertPHP ? (
+	_origPHPw = window.PhpToU.convertPHP
+	window.PhpToU.convertPHP = (src, fn => (
+	rr = _origPHPw(src, fn)
+	rr && rr.code ? (
+		rr.code = rr.code.replace(/\/\/ \(import\)\s+"([^"]+)"/g, (__, pp => (
+	r => "o \"" + pp.replace(/\.php$/, "") + "\""
+)))
+	)
+	r => rr
+))
+)

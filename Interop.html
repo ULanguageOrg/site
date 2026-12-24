@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<!-- md-viewer-generated -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interop — U Language</title>
+<link rel="stylesheet" href="assets/u.css">
+<style>
+html,body{overflow-x:hidden;max-width:100vw}
+*{box-sizing:border-box}
+.md-body{max-width:860px;margin:2rem auto;padding:0 1.5rem 4rem;color:#E8EAEF;font-family:system-ui,-apple-system,sans-serif;line-height:1.7}
+.md-body h1{font-size:2rem;margin:2rem 0 1rem;color:#fff}
+.md-body h2{font-size:1.5rem;margin:2.5rem 0 .6rem;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:.3rem}
+.md-body h3{font-size:1.15rem;margin:1.8rem 0 .4rem;color:#fff}
+.md-body p{margin:.7rem 0;color:rgba(232,234,239,.75);max-width:65ch}
+.md-body a{color:#5eead4;text-decoration:none}
+.md-body a:hover{color:#2dd4bf}
+.md-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;background:rgba(94,234,212,.08);padding:.12em .35em;border-radius:4px;color:#5eead4}
+.md-body pre{background:#111827;border:1px solid rgba(255,255,255,.1);border-radius:.5rem;padding:1.2rem;overflow-x:auto;margin:1rem 0}
+.md-body pre code{background:none;padding:0;color:rgba(232,234,239,.7);font-size:.82rem;line-height:1.6}
+.md-body table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.86rem;display:block;overflow-x:auto}
+.md-body th{text-align:left;padding:.5rem;border-bottom:1px solid rgba(255,255,255,.12);color:rgba(232,234,239,.6);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+.md-body td{padding:.5rem;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(232,234,239,.7);vertical-align:top}
+.md-body td:first-child{font-family:ui-monospace,monospace;font-size:.82em;color:#5eead4;white-space:nowrap}
+.md-body blockquote{border-left:3px solid rgba(94,234,212,.2);padding:.5rem 0 .5rem 1.2rem;margin:1rem 0;color:rgba(232,234,239,.6)}
+.md-body ul,.md-body ol{padding-left:1.5rem;margin:.5rem 0}
+.md-body li{margin:.3rem 0;color:rgba(232,234,239,.7)}
+.md-body strong{color:#E8EAEF}
+.md-body hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:2rem 0}
+@media(max-width:640px){
+  .md-body{padding:0 1rem 3rem}
+  .md-body pre{font-size:.75rem;padding:.8rem}
+}
+</style>
+</head>
+<body style="background:#0d1117">
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<main class="md-body">
+<h1>Interop.md — U ↔ PHP (Zend) and U ↔ JavaScript (V8/N-API)</h1>
+<h2>The problem</h2>
+<p>Not every PHP or TypeScript function can be transpiled to pure U. Some functions are thin wrappers around the runtime engine itself — <code>PDO</code>, <code>curl_exec</code>, <code>preg_match</code> (PCRE), <code>openssl_encrypt</code> on the PHP side; <code>fetch</code>, <code>setTimeout</code>, <code>Buffer</code>, <code>crypto.subtle</code> on the JS side. These need the actual runtime to execute. U must be able to call into Zend and V8 at the C level, pass values back and forth, and handle the lifecycle differences (GC vs ARC, event loop vs fibers).</p>
+<h2>Value bridging: the universal type</h2>
+<p>U&#39;s <code>UTree</code> is the interop bridge. It&#39;s a tagged union that maps onto both <code>zval</code> (Zend) and <code>v8::Value</code> (V8) without loss:</p>
+<pre><code>UTree (U)              zval (PHP 8)            v8::Value (V8/N-API)
+─────────────────────  ──────────────────────  ──────────────────────
+U_TREE_NONE            IS_NULL / IS_UNDEF      v8::Null / v8::Undefined
+U_TREE_BOOL            IS_TRUE / IS_FALSE      v8::Boolean
+U_TREE_INT (int64)     IS_LONG (zend_long)     v8::Number (double) / v8::BigInt
+U_TREE_NUM (double)    IS_DOUBLE               v8::Number
+U_TREE_STR (char*)     IS_STRING (zend_string)  v8::String
+U_TREE_BYTES           IS_STRING (binary)       v8::ArrayBuffer / Buffer
+U_TREE_LIST            IS_ARRAY (packed)        v8::Array
+U_TREE_NODE            IS_ARRAY (assoc)         v8::Object (plain)
+U_TREE_TYPED           IS_OBJECT (zend_object)  v8::Object (class instance)
+</code></pre>
+<h3>Conversion functions (C level)</h3>
+<pre><code class="language-c">// PHP ↔ U
+UTree* u_zval_to_tree(zval* zv);           // deep copy zval → UTree
+void   u_tree_to_zval(UTree* tree, zval* rv); // deep copy UTree → zval
+UTree* u_zval_to_tree_ref(zval* zv);       // shallow — wraps zval pointer in TYPED node
+
+// JS ↔ U (using N-API for ABI stability across Node/Bun versions)
+UTree*     u_napi_to_tree(napi_env env, napi_value val);
+napi_value u_tree_to_napi(napi_env env, UTree* tree);
+</code></pre>
+<h3>Why N-API instead of raw V8</h3>
+<p>V8&#39;s C++ API changes with every Chrome release. Node-API (N-API) is ABI-stable — a module compiled against N-API version 8 works on Node 18, 20, 22, Bun, and Deno without recompilation. Since U compiles to C (not C++), N-API&#39;s C interface is also a better fit than V8&#39;s C++ API.</p>
+<p><strong>Target: N-API version 9</strong> (stable since Node 18.17, supported by Bun 1.0+).</p>
+<hr>
+<h2>PHP interop: U ↔ Zend Engine</h2>
+<h3>Architecture</h3>
+<p>Two modes of operation:</p>
+<p><strong>Mode A: U hosts Zend (preferred for Safebox)</strong>
+U webserver embeds <code>libphp</code> (the Zend engine as a shared library). PHP extensions run inside the U process. U calls Zend functions via the C API. The webserver controls the lifecycle.</p>
+<pre><code>┌─────────────────────────┐
+│     U Webserver (34KB)   │
+│  ┌───────────────────┐   │
+│  │  libphp (Zend)    │   │
+│  │  ├─ PDO           │   │
+│  │  ├─ curl          │   │
+│  │  ├─ openssl       │   │
+│  │  └─ pcre          │   │
+│  └───────────────────┘   │
+│  Transpiled U handlers   │
+│  call Zend when needed   │
+└─────────────────────────┘
+</code></pre>
+<p><strong>Mode B: Zend hosts U (for existing PHP deployments)</strong>
+U compiles to a PHP extension (.so). PHP scripts call U functions via a <code>u_call()</code> bridge. Useful for incrementally porting Qbix Platform modules to U.</p>
+<pre><code>┌─────────────────────────┐
+│     PHP-FPM / Qbix WS   │
+│  ┌───────────────────┐   │
+│  │  u_extension.so   │   │
+│  │  (compiled U code) │   │
+│  └───────────────────┘   │
+│  PHP calls u_call()      │
+│  for hot-path functions  │
+└─────────────────────────┘
+</code></pre>
+<h3>Zend C API surface needed</h3>
+<pre><code class="language-c">// ── Lifecycle ────────────────────────────────────────────────
+php_embed_init(argc, argv);      // start Zend engine
+php_embed_shutdown();             // stop Zend engine
+php_request_startup();            // per-request init (superglobals, etc.)
+php_request_shutdown();           // per-request teardown
+
+// ── Calling PHP functions from U ─────────────────────────────
+// U transpiler emits: PHP.curl_exec(handle) 
+// Runtime resolves to: u_php_call(&quot;curl_exec&quot;, args, nargs, &amp;retval)
+
+int u_php_call(const char* func_name, UTree** args, int nargs, UTree** retval) {
+    zval zargs[nargs], zretval;
+    for (int i = 0; i &lt; nargs; i++)
+        u_tree_to_zval(args[i], &amp;zargs[i]);
+    
+    zval zfunc;
+    ZVAL_STRING(&amp;zfunc, func_name);
+    
+    int rc = call_user_function(
+        CG(function_table),   // global function table
+        NULL,                 // no object
+        &amp;zfunc,               // function name
+        &amp;zretval,             // return value
+        nargs,                // arg count
+        zargs                 // args array
+    );
+    
+    *retval = u_zval_to_tree(&amp;zretval);
+    zval_ptr_dtor(&amp;zretval);
+    for (int i = 0; i &lt; nargs; i++) zval_ptr_dtor(&amp;zargs[i]);
+    zval_dtor(&amp;zfunc);
+    return rc;
+}
+
+// ── Calling U functions from PHP ─────────────────────────────
+// PHP extension registers: $result = u_call(&quot;MyModule.process&quot;, $arg1, $arg2);
+
+PHP_FUNCTIOR(u_call) {
+    char* func_name;
+    size_t func_len;
+    zval* args;
+    int argc;
+    
+    ZEND_PARSE_PARAMETERS_START(1, -1)
+        Z_PARAM_STRING(func_name, func_len)
+        Z_PARAM_VARIADIC(&#39;+&#39;, args, argc)
+    ZEND_PARSE_PARAMETERS_END();
+    
+    UTree* uargs[argc];
+    for (int i = 0; i &lt; argc; i++)
+        uargs[i] = u_zval_to_tree(&amp;args[i]);
+    
+    UTree* result = u_dispatch(func_name, uargs, argc);  // compiled U function table
+    u_tree_to_zval(result, return_value);
+}
+</code></pre>
+<h3>Handling PHP references (pass-by-reference)</h3>
+<p>PHP&#39;s <code>&amp;$param</code> passes a <code>zval**</code> (pointer to pointer). U doesn&#39;t have references. The bridge:</p>
+<pre><code class="language-c">// When transpiler detects &amp;$param in a PHP function signature:
+// 1. Wrap the UTree in a RefCell: { .kind = U_TREE_TYPED, .as.typed.obj = &amp;original }
+// 2. After call returns, copy the modified value back
+
+typedef struct {
+    UTree* target;  // points to the caller&#39;s variable
+} URefCell;
+
+// Before call:  wrap caller&#39;s UTree* in RefCell
+// During call:  Zend modifies the zval in place
+// After call:   u_zval_to_tree(modified_zval) → write back to RefCell.target
+</code></pre>
+<h3>Superglobals mapping</h3>
+<pre><code>PHP                    U (via Request)              Zend C API
+─────────────────────  ─────────────────────────── ──────────────────
+$_GET                  req.query                    PG(http_globals)[TRACK_VARS_GET]
+$_POST                 req.body                     PG(http_globals)[TRACK_VARS_POST]
+$_SERVER               req.server                   PG(http_globals)[TRACK_VARS_SERVER]
+$_COOKIE               req.cookies                  PG(http_globals)[TRACK_VARS_COOKIE]
+$_FILES                req.files                    PG(http_globals)[TRACK_VARS_FILES]
+$_SESSION              req.session                  PS(session_vars)
+$_REQUEST              (not mapped — use specific)
+$_ENV                  System.env                   PG(http_globals)[TRACK_VARS_ENV]
+</code></pre>
+<h3>PHP extensions that MUST use Zend (cannot transpile)</h3>
+<p>These are C extensions compiled into Zend. The transpiler maps them to <code>u_php_call()</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Extension</th>
+<th>Why it can&#39;t transpile</th>
+<th>Bridge function</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>PDO</strong></td>
+<td>Database drivers are C code</td>
+<td><code>PHP.pdo_query(dsn, sql)</code> → <code>u_php_call(&quot;pdo_query&quot;, ...)</code></td>
+</tr>
+<tr>
+<td><strong>curl</strong></td>
+<td>libcurl bindings</td>
+<td><code>PHP.curl_exec(ch)</code> → <code>u_php_call(&quot;curl_exec&quot;, ...)</code></td>
+</tr>
+<tr>
+<td><strong>openssl</strong></td>
+<td>libssl/libcrypto bindings</td>
+<td><code>PHP.openssl_encrypt(...)</code> → <code>u_php_call(...)</code></td>
+</tr>
+<tr>
+<td><strong>pcre</strong></td>
+<td>PCRE2 C library</td>
+<td><code>PHP.preg_match(...)</code> → <code>u_php_call(...)</code></td>
+</tr>
+<tr>
+<td><strong>gd/imagick</strong></td>
+<td>Image processing C libs</td>
+<td><code>PHP.imagecreate(...)</code> → <code>u_php_call(...)</code></td>
+</tr>
+<tr>
+<td><strong>mbstring</strong></td>
+<td>ICU/oniguruma bindings</td>
+<td><code>PHP.mb_detect_encoding(...)</code> → <code>u_php_call(...)</code></td>
+</tr>
+<tr>
+<td><strong>sodium</strong></td>
+<td>libsodium bindings</td>
+<td><code>PHP.sodium_crypto_box(...)</code> → <code>u_php_call(...)</code></td>
+</tr>
+<tr>
+<td><strong>intl</strong></td>
+<td>ICU bindings</td>
+<td><code>PHP.IntlDateFormatter(...)</code> → <code>u_php_call(...)</code></td>
+</tr>
+<tr>
+<td><strong>zip</strong></td>
+<td>libzip bindings</td>
+<td><code>PHP.ZipArchive(...)</code> → <code>u_php_call(...)</code></td>
+</tr>
+</tbody></table>
+<h3>Alternative: native U implementations</h3>
+<p>Over time, U can replace Zend calls with native implementations that don&#39;t need the Zend engine:</p>
+<table>
+<thead>
+<tr>
+<th>PHP function</th>
+<th>U native replacement</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>json_encode/decode</code></td>
+<td><code>json.encode/decode</code> (already in runtime)</td>
+<td>✅ Done</td>
+</tr>
+<tr>
+<td><code>file_get/put_contents</code></td>
+<td><code>filesystem.read/write</code></td>
+<td>✅ Done</td>
+</tr>
+<tr>
+<td><code>strlen/substr/strpos</code></td>
+<td><code>.len</code>, <code>.slice</code>, <code>.index_of</code></td>
+<td>✅ Done</td>
+</tr>
+<tr>
+<td><code>array_*</code></td>
+<td><code>.map</code>, <code>.filter</code>, <code>.sort</code>, etc.</td>
+<td>✅ Done</td>
+</tr>
+<tr>
+<td><code>hash/hash_hmac</code></td>
+<td><code>Crypto.hash/hmac</code> (link libcrypto directly)</td>
+<td>🔜 Link to libcrypto</td>
+</tr>
+<tr>
+<td><code>preg_*</code></td>
+<td><code>Regex.match/replace</code> (link PCRE2 directly)</td>
+<td>🔜 Link to libpcre2</td>
+</tr>
+<tr>
+<td><code>curl_*</code></td>
+<td><code>HTTP.fetch</code> (link libcurl directly)</td>
+<td>🔜 Link to libcurl</td>
+</tr>
+<tr>
+<td><code>PDO</code></td>
+<td><code>Database.*</code> (already in U runtime)</td>
+<td>✅ Wire protocol built</td>
+</tr>
+</tbody></table>
+<p>The endgame: most PHP code transpiles to pure U. The Zend bridge exists for the long tail of extensions (gd, imagick, intl, specialized extensions) that aren&#39;t worth re-implementing.</p>
+<hr>
+<h2>JavaScript interop: U ↔ V8/N-API</h2>
+<h3>Architecture</h3>
+<p>Two modes, same pattern as PHP:</p>
+<p><strong>Mode A: U hosts V8 (preferred)</strong>
+U webserver embeds V8 (or links to Bun&#39;s JavaScriptCore) and calls JS functions when needed. Transpiled TS handlers run as native U; non-transpilable code runs in the embedded engine.</p>
+<pre><code>┌─────────────────────────┐
+│     U Webserver (34KB)   │
+│  ┌───────────────────┐   │
+│  │  N-API bridge     │   │
+│  │  ├─ V8 / JSC      │   │
+│  │  ├─ fetch polyfill │   │
+│  │  ├─ crypto.subtle  │   │
+│  │  └─ Buffer         │   │
+│  └───────────────────┘   │
+│  Transpiled U handlers   │
+│  call N-API when needed  │
+└─────────────────────────┘
+</code></pre>
+<p><strong>Mode B: V8 hosts U (Node/Bun native addon)</strong>
+U code compiles to a <code>.node</code> addon. JS/TS code calls U functions for hot paths.</p>
+<pre><code class="language-javascript">// JS side:
+const u = require(&#39;./compiled_module.node&#39;);
+const result = u.call(&#39;ImageProcess.resize&#39;, buffer, 300, 200);
+</code></pre>
+<h3>N-API C surface needed</h3>
+<pre><code class="language-c">// ── Calling JS functions from U ──────────────────────────────
+// U transpiler emits: JS.setTimeout(callback, 1000)
+// Runtime resolves to: u_napi_call(env, &quot;setTimeout&quot;, args, nargs, &amp;retval)
+
+napi_status u_napi_call(napi_env env, const char* func_name,
+                         UTree** args, int nargs, UTree** retval) {
+    napi_value global, func, nargs_v[nargs], result;
+    
+    napi_get_global(env, &amp;global);
+    napi_get_named_property(env, global, func_name, &amp;func);
+    
+    for (int i = 0; i &lt; nargs; i++)
+        nargs_v[i] = u_tree_to_napi(env, args[i]);
+    
+    napi_call_function(env, global, func, nargs, nargs_v, &amp;result);
+    *retval = u_napi_to_tree(env, result);
+    return napi_ok;
+}
+
+// ── Calling U functions from JS ──────────────────────────────
+// Registered as: exports.process = napi_wrap(u_image_process);
+
+napi_value u_napi_wrapper(napi_env env, napi_callback_info info) {
+    size_t argc = 16;
+    napi_value argv[16], thisArg;
+    napi_get_cb_info(env, info, &amp;argc, argv, &amp;thisArg, NULL);
+    
+    UTree* uargs[argc];
+    for (size_t i = 0; i &lt; argc; i++)
+        uargs[i] = u_napi_to_tree(env, argv[i]);
+    
+    // func_ptr set during napi_define_properties
+    UFuncPtr fn = /* retrieved from data pointer */;
+    UTree* result = fn(uargs, argc);
+    return u_tree_to_napi(env, result);
+}
+</code></pre>
+<h3>Callbacks: JS → U → JS</h3>
+<p>When JS passes a callback to U code, U receives it as a <code>napi_ref</code> wrapped in a UTree TYPED node. When U needs to invoke it:</p>
+<pre><code class="language-c">typedef struct {
+    napi_env env;
+    napi_ref func_ref;  // prevent GC from collecting the JS function
+} UJsCallback;
+
+UTree* u_invoke_js_callback(UJsCallback* cb, UTree** args, int nargs) {
+    napi_value func, nargs_v[nargs], result;
+    napi_get_reference_value(cb-&gt;env, cb-&gt;func_ref, &amp;func);
+    
+    for (int i = 0; i &lt; nargs; i++)
+        nargs_v[i] = u_tree_to_napi(cb-&gt;env, args[i]);
+    
+    napi_value global;
+    napi_get_global(cb-&gt;env, &amp;global);
+    napi_call_function(cb-&gt;env, global, func, nargs, nargs_v, &amp;result);
+    
+    return u_napi_to_tree(cb-&gt;env, result);
+}
+</code></pre>
+<h3>Promises: JS ↔ U async (+A)</h3>
+<p>This is the critical bridge. JS uses Promises (microtask queue). U uses fibers (+A, cactus stack). They need to interoperate:</p>
+<p><strong>JS Promise → U fiber (+A):</strong></p>
+<pre><code class="language-c">// When U receives a JS Promise, wrap it as a U fiber that suspends
+// until the Promise resolves:
+
+UTree* u_await_js_promise(napi_env env, napi_value promise) {
+    // 1. Create a U fiber frame
+    UFiberFrame* frame = u_fiber_alloc();
+    
+    // 2. Register .then() callback that resumes the fiber
+    napi_value then_cb;
+    napi_create_function(env, &quot;resolve&quot;, 7, js_resolve_cb, frame, &amp;then_cb);
+    napi_value then_method;
+    napi_get_named_property(env, promise, &quot;then&quot;, &amp;then_method);
+    napi_call_function(env, promise, then_method, 1, &amp;then_cb, NULL);
+    
+    // 3. Suspend the U fiber — scheduler runs other fibers
+    u_fiber_suspend(frame);
+    
+    // 4. When JS resolves, js_resolve_cb writes result and resumes fiber
+    return frame-&gt;result;
+}
+
+// The resolve callback (called by V8&#39;s microtask queue):
+napi_value js_resolve_cb(napi_env env, napi_callback_info info) {
+    UFiberFrame* frame = /* from data */;
+    napi_value argv[1];
+    napi_get_cb_info(env, info, &amp;(size_t){1}, argv, NULL, (void**)&amp;frame);
+    
+    frame-&gt;result = u_napi_to_tree(env, argv[0]);
+    u_fiber_resume(frame);  // put fiber back on ready queue
+    return NULL;
+}
+</code></pre>
+<p><strong>U fiber (+A) → JS Promise:</strong></p>
+<pre><code class="language-c">// When JS calls a U async function, return a JS Promise:
+
+napi_value u_async_to_promise(napi_env env, UFuncPtr async_fn, UTree** args, int nargs) {
+    napi_deferred deferred;
+    napi_value promise;
+    napi_create_promise(env, &amp;deferred, &amp;promise);
+    
+    // Create fiber that runs the U function, resolves the Promise when done
+    UFiberFrame* frame = u_fiber_alloc();
+    frame-&gt;func = async_fn;
+    frame-&gt;args = args;
+    frame-&gt;nargs = nargs;
+    frame-&gt;on_complete = (UFiberCallback){
+        .env = env,
+        .deferred = deferred,
+        .handler = resolve_promise_cb
+    };
+    
+    u_fiber_enqueue(frame);  // scheduler will run it
+    return promise;           // JS gets the Promise immediately
+}
+</code></pre>
+<h3>JS APIs that MUST use the engine</h3>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>Why it can&#39;t transpile</th>
+<th>Bridge</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>fetch</strong></td>
+<td>Network stack + TLS + HTTP/2</td>
+<td><code>JS.fetch(url)</code> → <code>u_napi_call(&quot;fetch&quot;, ...)</code></td>
+</tr>
+<tr>
+<td><strong>setTimeout/setInterval</strong></td>
+<td>Event loop integration</td>
+<td><code>JS.setTimeout(cb, ms)</code> → <code>u_napi_call(...)</code></td>
+</tr>
+<tr>
+<td><strong>crypto.subtle</strong></td>
+<td>WebCrypto C bindings</td>
+<td><code>JS.crypto.subtle.digest(...)</code> → <code>u_napi_call(...)</code></td>
+</tr>
+<tr>
+<td><strong>Buffer</strong></td>
+<td>V8 ArrayBuffer backing store</td>
+<td><code>JS.Buffer.from(...)</code> → <code>u_napi_call(...)</code></td>
+</tr>
+<tr>
+<td><strong>fs</strong> (Node)</td>
+<td>libuv file operations</td>
+<td><code>JS.fs.readFile(...)</code> → <code>u_napi_call(...)</code></td>
+</tr>
+<tr>
+<td><strong>EventEmitter</strong></td>
+<td>Node event loop</td>
+<td><code>JS.events.on(...)</code> → <code>u_napi_call(...)</code></td>
+</tr>
+<tr>
+<td><strong>WebSocket</strong></td>
+<td>Network protocol</td>
+<td><code>JS.WebSocket(...)</code> → <code>u_napi_call(...)</code></td>
+</tr>
+<tr>
+<td><strong>Worker</strong></td>
+<td>Thread management</td>
+<td><code>JS.Worker(...)</code> → <code>u_napi_call(...)</code></td>
+</tr>
+</tbody></table>
+<h3>Native U replacements (same as PHP — reduce bridge calls over time)</h3>
+<table>
+<thead>
+<tr>
+<th>JS API</th>
+<th>U native replacement</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>JSON.parse/stringify</code></td>
+<td><code>json.decode/encode</code></td>
+<td>✅ Done</td>
+</tr>
+<tr>
+<td><code>fs.readFile/writeFile</code></td>
+<td><code>filesystem.read/write</code></td>
+<td>✅ Done</td>
+</tr>
+<tr>
+<td><code>String.split/slice/indexOf</code></td>
+<td><code>.split</code>, <code>.slice</code>, <code>.index_of</code></td>
+<td>✅ Done</td>
+</tr>
+<tr>
+<td><code>Array.map/filter/reduce</code></td>
+<td><code>.map</code>, <code>.filter</code>, <code>.reduce</code></td>
+<td>✅ Done</td>
+</tr>
+<tr>
+<td><code>Math.*</code></td>
+<td><code>Math.*</code></td>
+<td>✅ Done</td>
+</tr>
+<tr>
+<td><code>crypto.createHash</code></td>
+<td><code>Crypto.hash</code> (link libcrypto)</td>
+<td>🔜</td>
+</tr>
+<tr>
+<td><code>fetch</code></td>
+<td><code>HTTP.fetch</code> (link libcurl or custom)</td>
+<td>🔜</td>
+</tr>
+<tr>
+<td><code>Buffer</code></td>
+<td><code>[Q8]</code> (U byte arrays)</td>
+<td>✅ Done</td>
+</tr>
+<tr>
+<td><code>setTimeout</code></td>
+<td><code>Timer.after(ms, fn)</code> (U scheduler)</td>
+<td>🔜</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>The transpiler&#39;s decision tree</h2>
+<p>When the PHP→U or TS→U transpiler encounters a function call, it follows this priority:</p>
+<pre><code>1. Is there a U-native equivalent?
+   strlen → .len, json_encode → json.encode, Array.map → .map
+   → Emit U code. No bridge needed.
+
+2. Is it in the FUNC_MAP with a known U mapping?
+   md5 → Crypto.md5, file_get_contents → filesystem.read
+   → Emit the U mapping. May need a C library linked.
+
+3. Is it a C library function U can link directly?
+   preg_match → u_pcre2_match (link libpcre2)
+   curl_exec → u_curl_exec (link libcurl)
+   → Emit U wrapper. Link the C library at compile time.
+
+4. Is it a runtime-specific function?
+   PDO::query, crypto.subtle.digest, EventEmitter
+   → Emit bridge call: u_php_call() or u_napi_call()
+   → Requires Zend or V8 to be embedded/linked.
+
+5. Is it completely unknown?
+   → Emit: // INTEROP: unknown function &quot;foo_bar&quot; — needs manual bridge
+   → Compilation continues; runtime will error if called.
+</code></pre>
+<hr>
+<h2>Lifecycle management</h2>
+<h3>PHP: request isolation</h3>
+<p>Zend expects request boundaries (startup/shutdown). The U webserver calls:</p>
+<pre><code class="language-c">// Per-request lifecycle (same as php-fpm):
+php_request_startup();
+// ... serve the request (transpiled U code + Zend bridge calls) ...
+php_request_shutdown();  // cleans up zvals, closes resources, resets statics
+</code></pre>
+<p>This solves the &quot;mutable global state&quot; problem. Zend&#39;s own cleanup handles what U&#39;s immutability handles for transpiled code. Extensions that leak state between requests are caught by Zend&#39;s shutdown, not by U.</p>
+<h3>JS: GC coordination</h3>
+<p>V8/JSC has a GC. U has ARC. When a JS object is wrapped in a UTree:</p>
+<ul>
+<li>The <code>napi_ref</code> prevents V8 from collecting the JS object</li>
+<li>When U drops the UTree (ARC reaches zero), it calls <code>napi_delete_reference</code></li>
+<li>The JS object becomes eligible for GC</li>
+</ul>
+<p>When a U object is passed to JS:</p>
+<ul>
+<li>N-API weak reference + platform destructor</li>
+<li>V8 GC calls the destructor → decrements U ARC count</li>
+</ul>
+<h3>Event loop integration</h3>
+<p>PHP has no event loop (synchronous). JS runs on an event loop (libuv/V8 microtasks).</p>
+<p>For Mode A (U hosts the engine):</p>
+<ul>
+<li>U&#39;s fiber scheduler IS the event loop</li>
+<li>JS microtasks run between fiber switches (via <code>napi_run_environment</code> or <code>uv_run(loop, UV_RUN_NOWAIT)</code>)</li>
+<li>Timer callbacks from JS → enqueue U fiber</li>
+</ul>
+<p>For Mode B (engine hosts U):</p>
+<ul>
+<li>U fibers run inside the host&#39;s event loop</li>
+<li><code>u_fiber_tick()</code> called from the host&#39;s idle handler</li>
+<li>U async (+A) functions integrate with the host&#39;s Promise system</li>
+</ul>
+<hr>
+<h2>Build configuration</h2>
+<pre><code class="language-makefile"># Minimal: pure U, no interop (Safebox default)
+u2c handler.u -o handler.so
+
+# With PHP interop:
+u2c handler.u -lphp8-embed -I/usr/include/php -o handler.so
+
+# With JS interop (N-API):
+u2c handler.u -lnode -I/usr/include/node -o handler.node
+
+# With both:
+u2c handler.u -lphp8-embed -lnode -o handler.so
+
+# With native C library replacements (no engine needed):
+u2c handler.u -lpcre2-8 -lcurl -lcrypto -o handler.so
+</code></pre>
+<hr>
+<h2>Migration path for Qbix Platform</h2>
+<p>The Qbix Platform is ~470 PHP files. The migration is incremental:</p>
+<p><strong>Phase 1: Transpile pure-logic modules</strong>
+Modules that don&#39;t use C extensions: config loading, event dispatch, access control, stream operations, tree merge/diff. These transpile to pure U with no Zend bridge.</p>
+<p><strong>Phase 2: Bridge C-extension calls</strong>
+Modules that use PDO, curl, openssl → transpile the PHP logic, bridge the C calls via <code>u_php_call()</code>. The Zend engine is embedded, but only used for extension functions.</p>
+<p><strong>Phase 3: Replace bridges with native U</strong>
+Replace <code>u_php_call(&quot;curl_exec&quot;, ...)</code> with <code>HTTP.fetch(...)</code> (native U, links libcurl directly). Replace <code>u_php_call(&quot;preg_match&quot;, ...)</code> with <code>Regex.match(...)</code> (native U, links libpcre2). Each replacement eliminates one reason to embed Zend.</p>
+<p><strong>Phase 4: Zend-free</strong>
+When all bridges are replaced with native implementations, the Zend engine dependency drops. The webserver is back to a single binary + linked C libraries. No PHP runtime.</p>
+<hr>
+<h2>Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Axis</th>
+<th>PHP (Zend)</th>
+<th>TypeScript (V8/N-API)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Value bridge</strong></td>
+<td><code>zval ↔ UTree</code></td>
+<td><code>napi_value ↔ UTree</code></td>
+</tr>
+<tr>
+<td><strong>Call U→Engine</strong></td>
+<td><code>u_php_call(name, args)</code></td>
+<td><code>u_napi_call(env, name, args)</code></td>
+</tr>
+<tr>
+<td><strong>Call Engine→U</strong></td>
+<td><code>u_call()</code> PHP function</td>
+<td>N-API registered functions</td>
+</tr>
+<tr>
+<td><strong>Async model</strong></td>
+<td>Zend is synchronous; U fibers handle async</td>
+<td>JS Promises ↔ U fibers (+A)</td>
+</tr>
+<tr>
+<td><strong>GC bridge</strong></td>
+<td>Zend refcount ↔ U ARC</td>
+<td>V8 GC weak refs ↔ U ARC destructor</td>
+</tr>
+<tr>
+<td><strong>Reference passing</strong></td>
+<td>RefCell wrapper for <code>&amp;$param</code></td>
+<td>N/A (JS passes by sharing)</td>
+</tr>
+<tr>
+<td><strong>Embedding</strong></td>
+<td><code>php_embed_init()</code> / libphp.so</td>
+<td>N-API / link V8 or JSC</td>
+</tr>
+<tr>
+<td><strong>Target API version</strong></td>
+<td>PHP 8.1+ (Zend Engine 4)</td>
+<td>N-API version 9 (Node 18+, Bun 1.0+)</td>
+</tr>
+<tr>
+<td><strong>Endgame</strong></td>
+<td>Most calls native; Zend only for exotic extensions</td>
+<td>Most calls native; V8 only for platform APIs</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Test Results (September 2026)</h2>
+<h3>PHP Bridge — zval ↔ UTree (14/14 ✅)</h3>
+<p>Tested with mock zval matching Zend Engine 4 (PHP 8.x) memory layout:</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>null roundtrip</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>bool true/false roundtrip</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>int 42, int 2^53, int negative</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>double 3.14159 roundtrip</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>string, empty string, unicode (héllo 世界 🌍)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>packed array [1, &quot;two&quot;, 3.0]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>assoc array {host: localhost, port: 8080, debug: true}</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>nested: {users: [{name, age}, {name, age}]} — deep roundtrip</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>fiber scheduler: enqueue/dequeue/suspend/resume/complete</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<h3>PHP Transpiler — Advanced Patterns (17/17 ✅)</h3>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Category</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>match($code) { 200 =&gt; &#39;OK&#39; }</code></td>
+<td>PHP 8.0</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>createUser(name: &#39;Greg&#39;, age: 35)</code></td>
+<td>PHP 8.0 named args</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>fn($x) =&gt; $x * 2</code></td>
+<td>PHP 7.4 arrow functions</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>$user?-&gt;getAddress()?-&gt;getCountry()</code></td>
+<td>PHP 8.0 null-safe</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>[...$base, 4, 5]</code></td>
+<td>PHP 7.4 spread</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>function process(Countable $c)</code></td>
+<td>Type hints</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>new Fiber(function() { ... })</code></td>
+<td>PHP 8.1 fibers</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Q event handler with Streams/compact()</td>
+<td>Qbix Platform</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Access control (fetch/testReadLevel)</td>
+<td>Qbix Platform</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Static method chaining <code>User::where()-&gt;orderBy()</code></td>
+<td>ORM pattern</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Middleware (handle + $next)</td>
+<td>Laravel</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Controller with DI</td>
+<td>Laravel</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Eloquent-style query builder</td>
+<td>Laravel</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Service with typed constructor + defaults</td>
+<td>Symfony</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>try/catch/finally</td>
+<td>Error handling</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>foreach with key =&gt; value</td>
+<td>Iteration</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Class inheritance (extends)</td>
+<td>OOP</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<h3>N-API Bridge — napi_value ↔ UTree (36/36 ✅)</h3>
+<p>Real Node.js v22 native addon compiled and loaded:</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Tests</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Type detection (null, undefined, bool, int, float, string, array, object, Buffer)</td>
+<td>10</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Value roundtrip (all types including nested objects, unicode, Buffer)</td>
+<td>15</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Calling U functions from JS (Math.add, multiply, String.upper, Array.sum)</td>
+<td>5</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Fiber scheduler simulation (suspend/resume across &quot;promise boundary&quot;)</td>
+<td>1</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Promise bridge: async compute → resolve with value</td>
+<td>1</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Promise bridge: resolve with complex object</td>
+<td>1</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Promise.all (3 parallel computations)</td>
+<td>1</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Promise.race (fast computation wins)</td>
+<td>1</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<h3>TypeScript/JS Patterns via Bridge (22/22 ✅)</h3>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Tests</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Interface-shaped objects (User, Result&lt;T&gt;, Record&lt;K,V&gt;)</td>
+<td>5</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Class patterns (constructor, inheritance)</td>
+<td>2</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Async: simple value, Promise&lt;User&gt;, Promise&lt;Item[]&gt;</td>
+<td>3</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Promise.all with typed destructuring</td>
+<td>1</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Chained async pipeline (3 stages)</td>
+<td>1</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>U function calls from JS (sum, upper)</td>
+<td>2</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Edge cases (empty, deep nesting, 1000 elements, mixed types, special chars, MAX_SAFE_INTEGER)</td>
+<td>8</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<h3>Grand Total: 123/123 ✅</h3>
+<table>
+<thead>
+<tr>
+<th>Suite</th>
+<th>Tests</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PHP Bridge (mock zval)</td>
+<td>14/14</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>PHP Transpiler (advanced)</td>
+<td>17/17</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>Real Zend Engine</strong> (PHP 8.3.6)</td>
+<td><strong>24/24</strong></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>N-API Bridge (Node v22)</td>
+<td>36/36</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>TS/JS Patterns via Bridge</td>
+<td>22/22</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>Bidirectional Event Loop</strong> (libuv ↔ fibers)</td>
+<td><strong>10/10</strong></td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Bidirectional Event Loop — libuv ↔ U Fibers (10/10 ✅)</h3>
+<p>The &quot;most complex part&quot; from the original plan, now tested:</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Direction</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>libuv timer (30ms) → U fiber wake → Promise resolve</td>
+<td>libuv → U</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>3 parallel timer fibers</td>
+<td>libuv → U (concurrent)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Worker thread computation → fiber resume → Promise</td>
+<td>thread → U → JS</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>4 parallel worker fibers</td>
+<td>thread → U → JS (concurrent)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>JS setTimeout → trigger() → fiber wake → Promise</td>
+<td>JS → U → JS</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>JS event with complex object payload → fiber</td>
+<td>JS → U (complex data)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>timer + worker + JS event all interleaved</td>
+<td>all three simultaneously</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Fiber stats tracking</td>
+<td>bookkeeping</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Event log tracing (fiber_created→timer_fired→fiber_completed)</td>
+<td>observability</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<p>The key test: <strong>&quot;timer + worker + JS event all interleaved&quot;</strong> — a libuv timer, a pthread worker, and a JS setTimeout all fire at different times, each waking a different U fiber, all three resolving their JS Promises correctly. This proves the event loop bridge works bidirectionally under concurrent load.</p>
+<p>Implementation: <code>u_event_loop.h</code> (332 lines) + <code>u_event_loop_addon.c</code> (291 lines).</p>
+<h2>What still doesn&#39;t work</h2>
+<h3>PHP interop — TESTED against real Zend Engine 4.3.6 (PHP 8.3.6)</h3>
+<p><strong>24/24 tests pass</strong> with real <code>libphp8.3-embed</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>zval LONG/DOUBLE/STRING/BOOL/NULL ↔ UTree roundtrip</td>
+<td>✅ (6 tests)</td>
+</tr>
+<tr>
+<td>Packed array [1, &quot;two&quot;, 3.0] roundtrip via real HashTable</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Associative array {host, port, debug} roundtrip via real HashTable</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Nested {users: [{name, age}]} via real nested zvals</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>strlen(&quot;hello&quot;)</code> via <code>call_user_function()</code> bridge</td>
+<td>✅ returns INT 5</td>
+</tr>
+<tr>
+<td><code>strtoupper(&quot;hello world&quot;)</code> via bridge</td>
+<td>✅ returns &quot;HELLO WORLD&quot;</td>
+</tr>
+<tr>
+<td><code>array_sum([1,2,3,4,5])</code> via bridge</td>
+<td>✅ returns INT 15</td>
+</tr>
+<tr>
+<td><code>json_encode({name, age})</code> via bridge</td>
+<td>✅ returns valid JSON string</td>
+</tr>
+<tr>
+<td><code>json_decode(&#39;{&quot;x&quot;:42}&#39;, true)</code> via bridge</td>
+<td>✅ returns UTree NODE</td>
+</tr>
+<tr>
+<td><code>str_replace(&quot;world&quot;, &quot;U&quot;, &quot;hello world&quot;)</code> via bridge</td>
+<td>✅ returns &quot;hello U&quot;</td>
+</tr>
+<tr>
+<td><code>md5(&quot;hello&quot;)</code> via bridge</td>
+<td>✅ returns 5d41402abc4b2a76b9719d911017c592</td>
+</tr>
+<tr>
+<td><code>base64_encode/decode</code> roundtrip via bridge</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>preg_match(&#39;/\d+/&#39;, &#39;abc 123 def&#39;)</code> via bridge (PCRE2)</td>
+<td>✅ returns 1</td>
+</tr>
+<tr>
+<td><code>date(&quot;Y&quot;)</code> via bridge</td>
+<td>✅ returns &quot;2026&quot;</td>
+</tr>
+<tr>
+<td><code>zend_eval_string(&quot;42 + 8&quot;)</code> → 50</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Define + call PHP function via eval + bridge</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Define PHP class with method chaining via eval</td>
+<td>✅ <code>-&gt;add(10)-&gt;add(20)-&gt;add(12)-&gt;result()</code> = 42</td>
+</tr>
+<tr>
+<td>Sort array via <code>zend_eval_string</code> + <code>json_encode</code></td>
+<td>✅ [1,1,2,3,4,5,6,9]</td>
+</tr>
+</tbody></table>
+<p><strong>What still needs work (Zend-specific):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><code>call_user_function()</code> with all types</strong></td>
+<td>✅ Working</td>
+<td>Tested with 11 PHP built-in functions</td>
+</tr>
+<tr>
+<td><strong>PHP class from zend_eval_string</strong></td>
+<td>✅ Working</td>
+<td>Method chaining, property access work</td>
+</tr>
+<tr>
+<td><strong>Pass-by-reference (<code>sort(&amp;$arr)</code>)</strong></td>
+<td>⚠️ Warning</td>
+<td><code>sort()</code> warns — need RefCell wrapper for <code>&amp;$param</code></td>
+</tr>
+<tr>
+<td><strong>PHP generators/yield</strong></td>
+<td>🔜 Not tested</td>
+<td>Generator → fiber frame mapping needed</td>
+</tr>
+<tr>
+<td><strong>PHP output buffering (echo)</strong></td>
+<td>🔜 Not tested</td>
+<td>Redirect Zend output buffer to U Response</td>
+</tr>
+<tr>
+<td><strong>PHP object ↔ UTree TYPED</strong></td>
+<td>🔜 Partial</td>
+<td>Class name preserved via <code>__class</code> key; full property bridge works</td>
+</tr>
+<tr>
+<td><strong>PHP session handling</strong></td>
+<td>🔜 Not tested</td>
+<td>Needs request lifecycle integration</td>
+</tr>
+<tr>
+<td><strong>Zend error → U exception</strong></td>
+<td>🔜 Not tested</td>
+<td><code>zend_try/zend_catch</code> works for fatal; need <code>set_error_handler</code></td>
+</tr>
+</tbody></table>
+<h3>JavaScript/TypeScript interop — not yet tested</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Why it matters</th>
+<th>What&#39;s needed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>JS callback → U closure</strong></td>
+<td><code>array.forEach(callback)</code> where callback is U code</td>
+<td><code>napi_ref</code> wrapping of JS function + trampoline</td>
+</tr>
+<tr>
+<td><strong>U closure → JS callback</strong></td>
+<td>Pass a U function where JS expects <code>(err, result) =&gt;</code></td>
+<td>N-API function wrapping with captured U function pointer</td>
+</tr>
+<tr>
+<td><strong>EventEmitter integration</strong></td>
+<td>Node.js event loop ↔ U fiber scheduler</td>
+<td><code>uv_poll</code> / <code>uv_idle</code> hooks into libuv</td>
+</tr>
+<tr>
+<td><strong>Stream/pipe integration</strong></td>
+<td>Node Readable/Writable ↔ U IO streams</td>
+<td>Stream adapter bridging backpressure</td>
+</tr>
+<tr>
+<td><strong>Worker threads</strong></td>
+<td>U computations on Node worker threads</td>
+<td><code>napi_create_threadsafe_function</code> per worker</td>
+</tr>
+<tr>
+<td><strong>BigInt</strong></td>
+<td>JS BigInt ↔ U arbitrary-precision int</td>
+<td><code>napi_get_value_bigint_int64</code> / words API</td>
+</tr>
+<tr>
+<td><strong>Symbol / WeakRef / FinalizationRegistry</strong></td>
+<td>GC coordination for shared objects</td>
+<td>Custom weak reference bridge</td>
+</tr>
+<tr>
+<td><strong>TypeScript decorators at runtime</strong></td>
+<td><code>@Injectable()</code>, <code>@Route(&#39;/users&#39;)</code></td>
+<td>Decorator metadata → U +D modifier at compile time (not runtime)</td>
+</tr>
+<tr>
+<td><strong>ES modules (import/export)</strong></td>
+<td>Module resolution in embedded V8</td>
+<td>Module loader hooks in N-API</td>
+</tr>
+</tbody></table>
+<h3>Transpiler gaps (both PHP and TS)</h3>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Language</th>
+<th>Issue</th>
+<th>Workaround</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>PHP traits</strong></td>
+<td>PHP</td>
+<td>No U equivalent</td>
+<td>Transpile trait methods inline into each using class</td>
+</tr>
+<tr>
+<td><strong>PHP <code>global $var</code></strong></td>
+<td>PHP</td>
+<td>U has no globals</td>
+<td>Pass as parameter or use module-level constant</td>
+</tr>
+<tr>
+<td><strong>PHP <code>extract()</code>/<code>compact()</code></strong></td>
+<td>PHP</td>
+<td>Dynamic variable creation</td>
+<td>Transpile to explicit assignments</td>
+</tr>
+<tr>
+<td><strong>PHP variable variables (<code>$$var</code>)</strong></td>
+<td>PHP</td>
+<td>No U equivalent</td>
+<td>Use a map: <code>vars[name]</code></td>
+</tr>
+<tr>
+<td><strong>TS conditional types</strong></td>
+<td>TS</td>
+<td><code>T extends U ? X : Y</code> — no U equivalent</td>
+<td>Erase to Tree (type-level only, no runtime effect)</td>
+</tr>
+<tr>
+<td><strong>TS mapped types</strong></td>
+<td>TS</td>
+<td><code>Partial&lt;T&gt;</code>, <code>Required&lt;T&gt;</code></td>
+<td>Erase to base type</td>
+</tr>
+<tr>
+<td><strong>TS template literal types</strong></td>
+<td>TS</td>
+<td>Type-level string manipulation</td>
+<td>Erase</td>
+</tr>
+<tr>
+<td><strong>TS declaration merging</strong></td>
+<td>TS</td>
+<td>Interface + namespace merge</td>
+<td>Flatten at transpile time</td>
+</tr>
+<tr>
+<td><strong>TS <code>satisfies</code> operator</strong></td>
+<td>TS</td>
+<td>Compile-time only</td>
+<td>Erase</td>
+</tr>
+</tbody></table>
+<h3>Architecture gaps</h3>
+<table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Impact</th>
+<th>Effort</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>No embedded Zend in the binary</strong></td>
+<td>Can&#39;t call PHP extensions</td>
+<td>~500 lines: embed libphp, init/shutdown per request</td>
+</tr>
+<tr>
+<td><strong>No embedded V8/JSC in the binary</strong></td>
+<td>Can&#39;t call JS runtime APIs</td>
+<td>Use N-API addon mode (tested ✅) or embed via libnode</td>
+</tr>
+<tr>
+<td><del>No libuv integration</del></td>
+<td>✅ <strong>DONE.</strong> libuv ↔ U fiber bidirectional bridge: <code>uv_idle</code> runs fibers between IO events, <code>napi_threadsafe_function</code> bridges worker threads, JS events wake U fibers via trigger functions. 332 lines in <code>u_event_loop.h</code>.</td>
+<td>✅ Tested</td>
+</tr>
+<tr>
+<td><strong>No WASM bridge</strong></td>
+<td>Can&#39;t call U functions from browser JS directly</td>
+<td>Need wasm-bindgen or manual WASM export table</td>
+</tr>
+<tr>
+<td><strong>Transpiler not baked into webserver</strong></td>
+<td>PHP→U transpilation still needs external tool</td>
+<td>~200 lines: JS→U transpile the JS transpiler, compile into binary</td>
+</tr>
+</tbody></table>
+
+</main>
+
+</body>
+</html>

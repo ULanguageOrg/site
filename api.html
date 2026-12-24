@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U Compiler API</title>
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+.api-section{padding:32px 0}
+.api-section h2{font-size:clamp(1.3rem,3vw,1.7rem);margin-bottom:.3em}
+.api-section h3{font-size:1rem;margin:24px 0 8px;color:var(--pos)}
+.ep{background:var(--ink-2);border:1px solid var(--line-dark);border-radius:var(--r);padding:20px;margin:16px 0;color:#d4d4d4}
+.ep .method{display:inline-block;font:700 .8rem/1 var(--mono);padding:4px 10px;border-radius:4px;margin-right:8px}
+.ep .method.post{background:var(--pos);color:#fff}
+.ep .method.get{background:var(--neg);color:#fff}
+.ep .path{font:500 1rem/1 var(--mono);color:#e0e0e0}
+.ep p{font-size:.9rem;color:#a0a8b8;margin:10px 0 0}
+.param-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.88rem}
+.param-table th{text-align:left;padding:8px;color:#6c7281;border-bottom:1px solid var(--line-dark);font-weight:500}
+.param-table td{padding:8px;border-bottom:1px solid var(--line-dark);color:#a0a8b8}
+.param-table code{color:#4ec9b0;font-size:.85rem}
+.curl{background:var(--ink-3);border-radius:8px;padding:14px 16px;margin:12px 0;font:.85rem/1.6 var(--mono);color:#d4d4d4;overflow-x:auto;white-space:pre}
+.curl .cm{color:#6a9955}
+.response{background:var(--ink-3);border-radius:8px;padding:14px 16px;margin:8px 0;font:.82rem/1.5 var(--mono);color:#a0a8b8;overflow-x:auto;white-space:pre}
+</style>
+</head>
+<body>
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+
+<div class="wrap">
+
+<section class="api-section">
+  <h2>Compiler API</h2>
+  <p>One endpoint, six output formats. Send U source, get back C code, WebAssembly, AST, tokens, or just lint results.</p>
+  <p>Base URL: <code>https://compiler.ulanguage.org</code></p>
+  <p>Machine-readable specs: <a href="https://compiler.ulanguage.org/openapi.json">OpenAPI 3.1</a> · <a href="https://compiler.ulanguage.org/mcp.json">MCP tools</a></p>
+</section>
+
+<section class="api-section">
+  <h3>POST /compile</h3>
+  <div class="ep">
+    <span class="method post">POST</span><span class="path">/compile</span>
+    <p>Compile U source code. The <code>format</code> query parameter controls what comes back.</p>
+  </div>
+
+  <h3>Query parameters</h3>
+  <table class="param-table">
+    <thead><tr><th>Param</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>format</code></td><td><code>c</code> <code>wasm</code> <code>wat</code> <code>ast</code> <code>lint</code> <code>tokens</code></td><td><code>c</code></td><td>Output format</td></tr>
+      <tr><td><code>source_type</code></td><td><code>u</code> <code>python</code></td><td><code>u</code></td><td>Input language (Python transpiles to U server-side)</td></tr>
+      <tr><td><code>optimize</code></td><td><code>0</code> <code>1</code> <code>2</code> <code>3</code></td><td><code>2</code></td><td>Optimization level (WASM only)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Request body</h3>
+  <p>Send raw source as <code>text/plain</code>, or wrap in JSON: <code>{"source": "..."}</code>.</p>
+
+  <h3>Examples</h3>
+
+  <p><strong>Compile to C</strong></p>
+  <div class="curl"><span class="cm"># Returns JSON with generated C code</span>
+curl -X POST https://compiler.ulanguage.org/compile \
+  -H "Content-Type: text/plain" \
+  -d 'f main() -> I
+	r => 42'</div>
+  <div class="response">{"ok": true, "errors": [], "warnings": [], "c": "/* Generated by u2c ... */\n#include \"u_runtime.h\"..."}</div>
+
+  <p><strong>Compile to WebAssembly</strong></p>
+  <div class="curl"><span class="cm"># Returns raw .wasm binary (application/wasm)</span>
+curl -X POST https://compiler.ulanguage.org/compile?format=wasm \
+  -H "Content-Type: text/plain" \
+  -d 'f main() -> I
+	r => 42' -o output.wasm</div>
+
+  <p><strong>Lint only</strong></p>
+  <div class="curl"><span class="cm"># Check for errors without generating code</span>
+curl -X POST https://compiler.ulanguage.org/compile?format=lint \
+  -H "Content-Type: text/plain" \
+  -d 'f main() -> I
+	r => 42'</div>
+  <div class="response">{"ok": true, "errors": [], "warnings": []}</div>
+
+  <p><strong>Get AST</strong></p>
+  <div class="curl"><span class="cm"># Returns the parsed abstract syntax tree</span>
+curl -X POST https://compiler.ulanguage.org/compile?format=ast \
+  -H "Content-Type: text/plain" \
+  -d 'f main() -> I
+	r => 42'</div>
+
+  <p><strong>Get token stream</strong></p>
+  <div class="curl"><span class="cm"># Returns tokenized source</span>
+curl -X POST https://compiler.ulanguage.org/compile?format=tokens \
+  -H "Content-Type: text/plain" \
+  -d 'f main() -> I
+	r => 42'</div>
+
+  <p><strong>Transpile Python to U, then compile</strong></p>
+  <div class="curl"><span class="cm"># Server-side Python → U transpilation + compile</span>
+curl -X POST 'https://compiler.ulanguage.org/compile?source_type=python' \
+  -H "Content-Type: text/plain" \
+  -d 'def fib(n):
+    if n <= 1: return n
+    return fib(n-1) + fib(n-2)'</div>
+
+  <p><strong>JSON body</strong></p>
+  <div class="curl">curl -X POST https://compiler.ulanguage.org/compile \
+  -H "Content-Type: application/json" \
+  -d '{"source": "f main() -> I\n\tr => 42"}'</div>
+</section>
+
+<section class="api-section">
+  <h3>GET /health</h3>
+  <div class="ep">
+    <span class="method get">GET</span><span class="path">/health</span>
+    <p>Returns service status and available capabilities.</p>
+  </div>
+  <div class="curl">curl https://compiler.ulanguage.org/health</div>
+  <div class="response">{"status": "ok", "compiler": "python-u2c", "capabilities": {"formats": ["c","wasm","wat","ast","lint","tokens"], "gcc": true, "wasi_sdk": true}}</div>
+</section>
+
+<section class="api-section">
+  <h3>MCP Integration</h3>
+  <p>The compiler exposes <a href="https://modelcontextprotocol.io">MCP</a> tool definitions at <code>/mcp.json</code>. AI assistants can compile, lint, and transpile U code by calling these tools.</p>
+  <div class="curl">curl https://compiler.ulanguage.org/mcp.json</div>
+  <p>Available tools: <code>compile</code>, <code>compile_wasm</code>, <code>lint</code>, <code>transpile_python</code>, <code>ast</code>, <code>tokens</code>.</p>
+</section>
+
+<section class="api-section" style="padding-bottom:60px">
+  <h3>Error format</h3>
+  <p>Errors include source context with line numbers and column markers:</p>
+  <div class="response">{"ok": false, "errors": ["input.u:2: error: 'xx' is not defined\n      r => xx\n      ^~~~"], "warnings": []}</div>
+</section>
+
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p style="color:var(--muted);font-size:.85rem">&copy; 2024 Greg Magarshak. U is open source.</p>
+  </div>
+</footer>
+
+</body>
+</html>

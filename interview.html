@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview Questions — Python vs U</title>
+<style>
+:root {
+  --bg:         #1e1e1e;
+  --bg2:        #252526;
+  --bg3:        #2d2d30;
+  --bg-active:  #37373d;
+  --border:     #3e3e42;
+  --accent:     #007acc;
+  --text:       #d4d4d4;
+  --dim:        #858585;
+  --hi:         #ffffff;
+  --kw:    #569cd6;
+  --type:  #4ec9b0;
+  --fn:    #dcdcaa;
+  --str:   #ce9178;
+  --num:   #b5cea8;
+  --cmt:   #6a9955;
+  --mod:   #c586c0;
+  --good:  #4ec9b0;
+  --bad:   #f44747;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:14px/1.65 'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh}
+
+/* Header */
+.hdr{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 40px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+.logo{width:28px;height:28px;background:var(--accent);border-radius:5px;display:flex;align-items:center;justify-content:center;font:700 16px/1 'Consolas',monospace;color:#fff}
+.hdr h1{font:600 15px/1 'Segoe UI',sans-serif;color:var(--hi);letter-spacing:-.2px}
+.hdr .sub{font-size:12px;color:var(--dim);margin-left:auto}
+
+/* Layout */
+.wrap{max-width:920px;margin:0 auto;padding:32px 40px}
+h2{font:600 22px/1.3 'Segoe UI',sans-serif;color:var(--hi);margin-bottom:6px;letter-spacing:-.3px}
+.eyebrow{font:700 11px/1 'Segoe UI',sans-serif;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.intro{color:var(--dim);max-width:66ch;margin-bottom:36px;line-height:1.7}
+
+/* Question cards */
+.q{margin-bottom:44px;padding-bottom:40px;border-bottom:1px solid var(--border)}
+.q:last-child{border-bottom:none}
+.q-num{font:700 11px/1 'Consolas',monospace;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.q p{color:var(--dim);margin:4px 0 16px;line-height:1.65}
+
+/* Toggle */
+.tabs{display:flex;gap:2px;margin-bottom:0}
+.tab{padding:7px 18px;border:1px solid var(--border);border-bottom:none;border-radius:6px 6px 0 0;background:var(--bg2);color:var(--dim);font:600 12.5px/1 'Segoe UI',sans-serif;cursor:pointer;transition:all .12s}
+.tab.on{background:var(--bg3);color:var(--hi);border-color:var(--accent);border-bottom:1px solid var(--bg3)}
+
+/* Code */
+.code-wrap{border:1px solid var(--border);border-radius:0 6px 6px 6px;overflow:hidden;margin-bottom:16px}
+.code-bar{background:var(--bg-active);padding:6px 14px;font:500 11px/1 'Segoe UI',sans-serif;color:var(--dim);display:flex;align-items:center;gap:8px}
+.code-bar::before{content:'';width:10px;height:10px;border-radius:50%;background:#f44747;box-shadow:16px 0 0 #dcdcaa,32px 0 0 #4ec9b0}
+.code-bar .lbl{margin-left:40px}
+pre{background:var(--bg3);padding:16px 18px;overflow-x:auto;font:13px/1.55 'Consolas','JetBrains Mono',monospace;color:var(--text);white-space:pre;tab-size:4}
+.panel{display:none}
+.panel.on{display:block}
+
+/* Verdict */
+.verdict{margin:0 0 0;padding:14px 18px;border-radius:6px;border-left:3px solid var(--accent);background:var(--bg2);font-size:13.5px;line-height:1.7;color:var(--text)}
+.verdict strong{color:var(--accent)}
+
+/* Summary */
+.summary{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:24px 28px;margin:8px 0 0;line-height:1.75}
+.summary p{margin-bottom:10px}
+.summary p:last-child{margin-bottom:0}
+
+/* Footer */
+.foot{border-top:1px solid var(--border);padding:20px 40px;text-align:center;color:var(--dim);font-size:12px;margin-top:32px}
+.foot a{color:var(--accent);text-decoration:none}
+
+/* Syntax highlights (manual classes) */
+.k{color:var(--kw)} .t{color:var(--type)} .f{color:var(--fn)}
+.s{color:var(--str)} .n{color:var(--num)} .c{color:var(--cmt)}
+.m{color:var(--mod)} .v{color:var(--dim)}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html" class="active">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+
+<div id="u-sitebar" style="position:sticky;top:0;z-index:9999;background:#12141C;
+ border-bottom:1px solid #2B3040;font:500 14px/1 'IBM Plex Sans',system-ui,sans-serif">
+ <div style="max-width:1140px;margin:0 auto;padding:11px 24px;display:flex;
+   align-items:center;gap:22px;flex-wrap:wrap">
+  <a href="index.html" style="display:flex;align-items:center;gap:9px;color:#fff;
+    text-decoration:none;font-weight:700;font-size:16px;margin-right:auto">
+    <img src="assets/u-logo.png" alt="" style="width:22px;height:22px">U</a>
+  <a href="index.html" style="color:#9AA2B4;text-decoration:none">Overview</a>
+  <span style="position:relative;display:inline-block" class="dark-dd">
+    <a href="learn.html" style="color:#9AA2B4;text-decoration:none">Learn ▾</a>
+    <span class="dark-dd-menu">
+      <a href="learn.html">Tutorial</a>
+      <a href="playground.html">Playground</a>
+      <a href="snippets.html">Snippets</a>
+      <a href="interview.html">Interview</a>
+    </span>
+  </span>
+  <span style="position:relative;display:inline-block" class="dark-dd">
+    <a href="u_language.html" style="color:#9AA2B4;text-decoration:none">Docs ▾</a>
+    <span class="dark-dd-menu">
+      <a href="u_language.html">Spec</a>
+      <a href="u-keyword.html">u keyword</a>
+      <a href="orthodoxies.html">Orthodoxies</a>
+      <a href="FEATURE_MATRIX.html">Status</a>
+    </span>
+  </span>
+  <span style="position:relative;display:inline-block" class="dark-dd">
+    <a href="server.html" style="color:#9AA2B4;text-decoration:none">Platform ▾</a>
+    <span class="dark-dd-menu">
+      <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="python.html">Python</a>
+      <a href="web.html">Web &amp; Templates</a>
+      <a href="performance.html">Performance</a>
+      <a href="webview.html">WebViews</a>
+      <a href="qbix.html">Qbix</a>
+    </span>
+  </span>
+ </div>
+</div>
+<style>
+.dark-dd-menu{display:none;position:absolute;top:100%;left:-12px;margin-top:8px;
+  background:#1a1c28;border:1px solid #2B3040;border-radius:8px;padding:6px 0;
+  min-width:150px;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.dark-dd:hover .dark-dd-menu{display:block}
+.dark-dd-menu a{display:block;padding:8px 16px;color:#9AA2B4;text-decoration:none;font-size:13px;white-space:nowrap}
+.dark-dd-menu a:hover{background:#252836;color:#fff}
+</style>
+
+
+
+<div class="hdr">
+  <div class="logo">U</div>
+  <h1>Interview Questions &mdash; Python vs U</h1>
+  <span class="sub">The same problems, two languages</span>
+</div>
+
+<div class="wrap">
+<p class="intro">Classic software engineering interview questions &mdash; the kind that test concurrency, data structures, and system thinking &mdash; solved in Python and in U. Toggle between them to see what the pit of success looks like when the compiler enforces what Python leaves to discipline.</p>
+
+<!-- ═══════════════════ Q1: THREAD-SAFE LRU CACHE ═══════════════════ -->
+<div class="q" id="q1">
+<div class="q-num">Question 1</div>
+<h2>Thread-safe LRU Cache</h2>
+<p>Implement a cache with a maximum size that evicts the least-recently-used entry when full. It must be safe under concurrent access.</p>
+
+<div class="tabs">
+  <div class="tab on" onclick="sw(this,0)">Python</div>
+  <div class="tab" onclick="sw(this,1)">U</div>
+</div>
+<div class="code-wrap">
+<div class="panel on">
+<div class="code-bar"><span class="lbl">Python &mdash; 38 lines</span></div>
+<pre>import threading
+from collections import OrderedDict
+
+class LRUCache:
+    def __init__(self, capacity: int):
+        self.capacity = capacity
+        self.cache = OrderedDict()
+        self.lock = threading.Lock()
+
+    def get(self, key: str):
+        with self.lock:
+            if key not in self.cache:
+                return None
+            self.cache.move_to_end(key)
+            return self.cache[key]
+
+    def put(self, key: str, value):
+        with self.lock:
+            if key in self.cache:
+                self.cache.move_to_end(key)
+                self.cache[key] = value
+            else:
+                if len(self.cache) >= self.capacity:
+                    self.cache.popitem(last=False)
+                self.cache[key] = value
+
+# Usage
+cache = LRUCache(100)
+# Thread A                     Thread B
+cache.put("x", 1)            # cache.put("y", 2)
+val = cache.get("x")         # val = cache.get("x")
+
+# Problems:
+# - Lock is manual — forget it and you get a data race
+# - Nothing prevents cache.cache[k] = v bypassing the lock
+# - OrderedDict is not thread-safe on its own
+# - The lock is pessimistic — all readers block each other
+# - A new developer can add a method without the lock
+#   and it compiles, tests pass, prod breaks</pre>
+</div>
+<div class="panel">
+<div class="code-bar"><span class="lbl">U &mdash; 25 lines</span></div>
+<pre><span class="k">d</span> <span class="t">LRUCache</span>
+    capacity: <span class="t">I</span> <span class="m">-M</span>
+    entries:  {<span class="t">S</span>: <span class="t">Tree</span>} <span class="m">+G +M</span> = {}
+    order:    [<span class="t">S</span>] <span class="m">+G +M</span> = []
+
+    <span class="k">f</span> <span class="f">get</span>(key: <span class="t">S</span>) -> <span class="t">Tree</span> <span class="m">+N</span>
+        key_idx = t.order.find(key)
+        key_idx == none ? <span class="k">r</span> => none
+        <span class="c">// Touch: move to end (MVCC — atomic)</span>
+        LRUCache &lt;&lt; { order: t.order.without(key_idx).with(key) }
+        <span class="k">r</span> => t.entries[key]
+
+    <span class="k">f</span> <span class="f">put</span>(key: <span class="t">S</span>, val: <span class="t">Tree</span>) -> <span class="t">none</span>
+        t.order.find(key) != none ? (
+            LRUCache &lt;&lt; { entries: t.entries.set(key, val),
+                          order: t.order.without(t.order.find(key)).with(key) }
+            <span class="k">r</span> => none
+        )
+        t.order.len >= t.capacity ? (
+            oldest = t.order[<span class="n">1</span>]
+            LRUCache &lt;&lt; { entries: t.entries.remove(oldest).set(key, val),
+                          order: t.order.without(<span class="n">1</span>).with(key) }
+            <span class="k">r</span> => none
+        )
+        LRUCache &lt;&lt; { entries: t.entries.set(key, val),
+                      order: t.order.with(key) }</pre>
+</div>
+</div>
+<div class="verdict">
+<strong>What U eliminates:</strong> No lock, no mutex, no threading import. <code>&lt;&lt;</code> is MVCC &mdash; readers never block, writers CAS-retry automatically. You cannot forget the lock because there is no lock &mdash; direct assignment to <code>+G +M</code> fields is a compile error. A new developer adding a method MUST use <code>&lt;&lt;</code> or the compiler rejects the code.
+</div>
+</div>
+
+<!-- ═══════════════════ Q2: CONCURRENT WEB CRAWLER ═══════════════════ -->
+<div class="q" id="q2">
+<div class="q-num">Question 2</div>
+<h2>Concurrent Web Crawler</h2>
+<p>BFS from a seed URL, discovering all links on the same domain. Start synchronous, then make it concurrent.</p>
+
+<div class="tabs">
+  <div class="tab on" onclick="sw(this,0)">Python</div>
+  <div class="tab" onclick="sw(this,1)">U</div>
+</div>
+<div class="code-wrap">
+<div class="panel on">
+<div class="code-bar"><span class="lbl">Python &mdash; 30 lines</span></div>
+<pre>from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlparse, urldefrag
+
+def crawl(seed_url, get_urls, max_workers=10):
+    domain = urlparse(seed_url).netloc
+    visited = set()
+    visited.add(seed_url)
+    queue = [seed_url]
+    results = []
+
+    def process(url):
+        links = get_urls(url)
+        return [urldefrag(l)[0] for l in links
+                if urlparse(urldefrag(l)[0]).netloc == domain]
+
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        while queue:
+            futures = {pool.submit(process, u): u
+                       for u in queue}
+            queue = []
+            for future in futures:
+                for link in future.result():
+                    if link not in visited:
+                        visited.add(link)
+                        queue.append(link)
+                        results.append(link)
+    return results
+
+# Problems:
+# - visited set is shared mutable state with no protection
+# - ThreadPoolExecutor hides the GIL limitation
+# - get_urls could throw — no error boundary visible
+# - Nothing in the type system says "this is concurrent"</pre>
+</div>
+<div class="panel">
+<div class="code-bar"><span class="lbl">U &mdash; 28 lines</span></div>
+<pre><span class="k">d</span> <span class="t">Crawl</span>
+    visited: {<span class="t">S</span>} <span class="m">+G +M</span> = {}
+    results: [<span class="t">S</span>] <span class="m">+G +M</span> = []
+
+<span class="k">f</span> <span class="f">same_domain</span>(seed: <span class="t">S</span>, link: <span class="t">S</span>) -> <span class="t">L</span>
+    URL.parse(seed).host == URL.parse(link).host ? <span class="k">r</span> => true
+    <span class="k">r</span> => false
+
+<span class="k">a</span> <span class="k">f</span> <span class="f">process</span>(url: <span class="t">S</span>) -> [<span class="t">S</span>]
+    links = <span class="k">a</span> HTTP.get(url)
+    <span class="k">r</span> => links
+
+<span class="k">f</span> <span class="f">crawl</span>(seed: <span class="t">S</span>) -> [<span class="t">S</span>]
+    queue: [<span class="t">S</span>] <span class="m">+M</span> = [seed]
+    Crawl &lt;&lt; { visited: Crawl.visited.add(seed) }
+    queue.len > <span class="n">0</span> ? (
+        tasks = queue.map(url => <span class="k">a</span> process(url))
+        queue = []
+        tasks.on(task => (
+            links = task
+            links.on(link => (
+                clean = URL.defrag(link)
+                same_domain(seed, clean) == true ? (
+                    Crawl.visited.has(clean) == false ? (
+                        &lt;&lt; (
+                            Crawl &lt;&lt; { visited: Crawl.visited.add(clean),
+                                       results: Crawl.results.with(clean) }
+                        )
+                        queue = queue.with(clean)
+                    ))))))))
+    <span class="k">r</span> => Crawl.results</pre>
+</div>
+</div>
+<div class="verdict">
+<strong>What U eliminates:</strong> No ThreadPoolExecutor, no GIL workaround, no manual futures. <code>a</code> before a call makes it async &mdash; U's fiber scheduler handles concurrency on a single thread with epoll. The visited set uses <code>&lt;&lt;</code> (MVCC) so concurrent adds never race. <code>HTTP.get</code> is declared <code>+A +E</code> in the stdlib &mdash; the compiler knows it's async and effectful.
+</div>
+</div>
+
+<!-- ═══════════════════ Q3: ATOMIC BANK TRANSFER ═══════════════════ -->
+<div class="q" id="q3">
+<div class="q-num">Question 3</div>
+<h2>Atomic Bank Transfer</h2>
+<p>Transfer money between two accounts atomically. If one fails, neither should change.</p>
+
+<div class="tabs">
+  <div class="tab on" onclick="sw(this,0)">Python</div>
+  <div class="tab" onclick="sw(this,1)">U</div>
+</div>
+<div class="code-wrap">
+<div class="panel on">
+<div class="code-bar"><span class="lbl">Python &mdash; 26 lines</span></div>
+<pre>import threading
+
+class Account:
+    def __init__(self, balance):
+        self.balance = balance
+        self.lock = threading.Lock()
+
+def transfer(src, dst, amount):
+    # Must lock in consistent order to avoid deadlock
+    first, second = sorted([src, dst], key=id)
+    with first.lock:
+        with second.lock:
+            if src.balance &lt; amount:
+                raise ValueError("Insufficient funds")
+            src.balance -= amount
+            dst.balance += amount
+
+# Problems:
+# - Two locks, manually ordered by id() to avoid deadlock
+# - If you forget the ordering, deadlock under contention
+# - Nothing prevents src.balance = 0 outside the lock
+# - The ValueError is untyped — caller doesn't know what fails
+# - A log() call inside the lock holds it longer
+# - If process crashes between writes, money vanishes
+# - None of this is visible in the function signature</pre>
+</div>
+<div class="panel">
+<div class="code-bar"><span class="lbl">U &mdash; 14 lines</span></div>
+<pre><span class="k">d</span> <span class="t">AccSrc</span>
+    bal: <span class="t">Q</span> <span class="m">+G +M</span> = <span class="n">0.0</span>
+<span class="k">d</span> <span class="t">AccDst</span>
+    bal: <span class="t">Q</span> <span class="m">+G +M</span> = <span class="n">0.0</span>
+
+<span class="k">f</span> <span class="f">transfer</span>(amount: <span class="t">Q</span>) -> <span class="t">none</span> ! InsufficientFunds
+    rate = get_fee_rate()              <span class="c">// +D — before the block</span>
+    &lt;&lt; (
+        fee = compute_fee(AccSrc.bal, rate)  <span class="c">// -E -D ✓</span>
+        AccSrc.bal &lt; amount + fee ? <span class="k">x</span> Rollback(<span class="s">"insufficient"</span>)
+        AccSrc &lt;&lt; { bal: AccSrc.bal - amount - fee }
+        AccDst &lt;&lt; { bal: AccDst.bal + amount }
+    )                                  <span class="c">// atomic commit or retry</span>
+    log(<span class="s">"transferred"</span>)               <span class="c">// +E — after the block</span></pre>
+</div>
+</div>
+<div class="verdict">
+<strong>What U eliminates:</strong> No locks, no lock ordering, no deadlock. <code>&lt;&lt; ( ... )</code> is an optimistic transaction &mdash; all patches buffer, all versions check, all-or-nothing. The compiler enforces only pure, deterministic code inside: try <code>log()</code> inside the block and the compiler rejects it (<code>+E</code>). The error type (<code>! InsufficientFunds</code>) is in the signature.
+</div>
+</div>
+
+<!-- ═══════════════════ Q4: TOKENIZER ═══════════════════ -->
+<div class="q" id="q4">
+<div class="q-num">Question 4</div>
+<h2>Greedy Tokenizer</h2>
+<p>Given a vocabulary, tokenize input text using greedy matching. Handle unknown characters. Ensure round-trip.</p>
+
+<div class="tabs">
+  <div class="tab on" onclick="sw(this,0)">Python</div>
+  <div class="tab" onclick="sw(this,1)">U</div>
+</div>
+<div class="code-wrap">
+<div class="panel on">
+<div class="code-bar"><span class="lbl">Python &mdash; 24 lines</span></div>
+<pre>def tokenize(text: str, vocab: dict) -&gt; list:
+    tokens = []
+    key = ""
+    for ch in text:
+        key += ch
+        if key in vocab:
+            tokens.append(vocab[key])
+            key = ""
+        elif not any(k.startswith(key) for k in vocab):
+            tokens.append(vocab.get("UNK", -1))
+            key = ""
+    if key:
+        tokens.append(vocab.get("UNK", -1))
+    return tokens
+
+def detokenize(tokens: list, vocab: dict) -&gt; str:
+    rev = {v: k for k, v in vocab.items()}
+    return "".join(rev.get(t, "?") for t in tokens)
+
+# Problems:
+# - any(k.startswith(key)...) is O(n) per char — O(n*m) total
+# - vocab is dict[str,int] — nothing stops {1: "a"}
+# - UNK sentinel is stringly-typed
+# - Return type is list (of what?)</pre>
+</div>
+<div class="panel">
+<div class="code-bar"><span class="lbl">U &mdash; 24 lines</span></div>
+<pre><span class="k">d</span> <span class="t">Token</span>
+    UNK: <span class="t">I</span> <span class="m">+G</span> = <span class="n">-1</span>
+
+<span class="k">f</span> <span class="f">tokenize</span>(text: <span class="t">S</span>, vocab: {<span class="t">S</span>: <span class="t">I</span>}) -> [<span class="t">I</span>]
+    tokens: [<span class="t">I</span>] <span class="m">+M</span> = []
+    key: <span class="t">S</span> <span class="m">+M</span> = <span class="s">""</span>
+    [<span class="n">1</span>..text.len].on(ii => (
+        key = key + text[ii]
+        vocab.has(key) ? (
+            tokens.push(vocab[key])
+            key = <span class="s">""</span>
+            none
+        ) ! (
+            has_prefix = vocab.keys.any(kk => kk.starts_with(key))
+            has_prefix == false ? (
+                tokens.push(Token.UNK)
+                key = <span class="s">""</span>
+            )
+            none
+        )
+    ))
+    key.len > <span class="n">0</span> ? tokens.push(Token.UNK)
+    <span class="k">r</span> => tokens
+
+<span class="k">f</span> <span class="f">detokenize</span>(tokens: [<span class="t">I</span>], vocab: {<span class="t">S</span>: <span class="t">I</span>}) -> <span class="t">S</span>
+    rev: {<span class="t">I</span>: <span class="t">S</span>} = vocab.invert()
+    <span class="k">r</span> => tokens.map(tt => rev.has(tt) ? rev[tt] ! <span class="s">"?"</span>).join(<span class="s">""</span>)</pre>
+</div>
+</div>
+<div class="verdict">
+<strong>What U eliminates:</strong> Types are exact: <code>{S: I}</code> not untyped dict. <code>vocab</code> is -M &mdash; the function cannot mutate it. <code>Token.UNK</code> is a <code>+G</code> constant, not a magic string. The two <code>+M</code> annotations mark exactly which state changes in the loop.
+</div>
+</div>
+
+<!-- ═══════════════════ Q5: STACK TRACE PROFILER ═══════════════════ -->
+<div class="q" id="q5">
+<div class="q-num">Question 5</div>
+<h2>Stack Samples to Trace Events</h2>
+<p>Convert periodic call-stack samples into a timeline of start/end events for a profiler visualization.</p>
+
+<div class="tabs">
+  <div class="tab on" onclick="sw(this,0)">Python</div>
+  <div class="tab" onclick="sw(this,1)">U</div>
+</div>
+<div class="code-wrap">
+<div class="panel on">
+<div class="code-bar"><span class="lbl">Python &mdash; 24 lines</span></div>
+<pre>def convert_to_trace(samples):
+    events = []
+    prev_stack = []
+    for sample in samples:
+        ts, stack = sample["ts"], sample["stack"]
+        common = 0
+        while (common &lt; len(prev_stack)
+               and common &lt; len(stack)
+               and prev_stack[common] == stack[common]):
+            common += 1
+        # End departed frames (innermost first)
+        for i in range(len(prev_stack) - 1, common - 1, -1):
+            events.append({"kind": "end", "ts": ts,
+                           "name": prev_stack[i]})
+        # Start new frames
+        for i in range(common, len(stack)):
+            events.append({"kind": "start", "ts": ts,
+                           "name": stack[i]})
+        prev_stack = stack
+    return events
+
+# Problems:
+# - sample is untyped dict — no guarantee "ts" exists
+# - events is list of dicts — no schema, keys can be misspelled
+# - Nothing distinguishes recursive calls at the same depth</pre>
+</div>
+<div class="panel">
+<div class="code-bar"><span class="lbl">U &mdash; 28 lines</span></div>
+<pre><span class="k">d</span> <span class="t">Sample</span>
+    ts: <span class="t">N</span> <span class="m">-M</span>
+    stack: [<span class="t">S</span>] <span class="m">-M</span>
+
+<span class="k">d</span> <span class="t">Event</span>
+    kind: <span class="t">S</span> <span class="m">-M</span>
+    ts: <span class="t">N</span> <span class="m">-M</span>
+    name: <span class="t">S</span> <span class="m">-M</span>
+
+<span class="k">f</span> <span class="f">convert_to_trace</span>(samples: [<span class="t">Sample</span>]) -> [<span class="t">Event</span>]
+    events: [<span class="t">Event</span>] <span class="m">+M</span> = []
+    prev: [<span class="t">S</span>] <span class="m">+M</span> = []
+
+    samples.on(sample => (
+        common: <span class="t">I</span> <span class="m">+M</span> = <span class="n">0</span>
+        common &lt; prev.len ? common &lt; sample.stack.len ? (
+            prev[common + <span class="n">1</span>] == sample.stack[common + <span class="n">1</span>] ? (
+                common = common + <span class="n">1</span>
+                none
+            ))
+        <span class="c">// End departed frames (innermost first)</span>
+        [prev.len..common + <span class="n">1</span>].on(ii => (
+            events.push(Event({ kind: <span class="s">"end"</span>, ts: sample.ts,
+                                name: prev[ii] }))
+        ))
+        <span class="c">// Start new frames</span>
+        [common + <span class="n">1</span>..sample.stack.len].on(ii => (
+            events.push(Event({ kind: <span class="s">"start"</span>, ts: sample.ts,
+                                name: sample.stack[ii] }))
+        ))
+        prev = sample.stack
+        none
+    ))
+    <span class="k">r</span> => events</pre>
+</div>
+</div>
+<div class="verdict">
+<strong>What U eliminates:</strong> <code>Sample</code> and <code>Event</code> are typed &mdash; no misspelled keys. Fields are <code>-M</code> (records, not mutable bags). <code>samples</code> is a -M parameter &mdash; the function can't corrupt it. The three <code>+M</code> accumulators are visible. Every other binding is frozen.
+</div>
+</div>
+
+</div>
+
+<!-- ═══════════════════ SUMMARY ═══════════════════ -->
+<div class="wrap" style="padding-top:0">
+<div class="summary">
+<p><strong style="color:var(--accent)">The pattern across all five.</strong></p>
+<p>Every Python solution requires the developer to <em>remember</em> the right thing: remember the lock, remember the lock ordering, remember not to mutate shared state, remember to type-check the dict keys. Every U solution makes the wrong thing <em>unwritable</em>: direct assignment to MVCC state is a compile error, <code>+E</code> calls inside transactions are rejected, <code>-M</code> parameters can't be mutated.</p>
+<p>The Python solutions are 24&ndash;38 lines each. The U solutions are 14&ndash;28 lines. But the line count isn't the point &mdash; what's <em>missing</em> is. No <code>import threading</code>. No <code>Lock()</code>. No <code>with self.lock:</code>. No lock ordering. No <code>ThreadPoolExecutor</code>. No GIL.</p>
+<p>For an LLM generating code, this is the difference between &ldquo;hope the model remembers the lock&rdquo; and &ldquo;the compiler catches it if it doesn't.&rdquo; The pit of success means the model that writes the obvious code writes the correct code.</p>
+</div>
+</div>
+
+<div class="foot">
+  <a href="index.html">U Language</a> &middot; <a href="u_language.html">Spec</a> &middot; <a href="snippets.html">Snippets</a> &middot; <a href="playground.html">Playground</a>
+</div>
+
+<script>
+function sw(btn, idx) {
+  const q = btn.closest('.q');
+  q.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  btn.classList.add('on');
+  const panels = q.querySelectorAll('.panel');
+  panels.forEach(p => p.classList.remove('on'));
+  panels[idx].classList.add('on');
+}
+</script>
+</body>
+</html>

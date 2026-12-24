@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head><title>Transpiler Test</title></head>
+<body>
+<h1>U Transpiler Test Harness</h1>
+<pre id="output">Loading...</pre>
+<script src="assets/acorn.js"></script>
+<script src="assets/transpilers/php-lexer.js"></script>
+<script src="assets/transpilers/php-parser.js"></script>
+<script src="assets/transpilers/php-to-u.js"></script>
+<script src="assets/translate.js"></script>
+<script>
+// Make convertPHP available globally (it's under PhpToU)
+if (typeof convertPHP === 'undefined' && window.PhpToU)
+  window.convertPHP = window.PhpToU.convertPHP;
+
+const out = document.getElementById('output');
+function log(s) { out.textContent += s + '\n'; }
+
+log('=== Transpiler Availability ===');
+log('acorn: ' + typeof acorn);
+log('convertPHP: ' + typeof convertPHP);
+log('convertJS: ' + typeof convertJS);
+log('convertTS: ' + typeof convertTS);
+log('convertPy: ' + typeof convertPy);
+
+// Store results for Playwright to read
+window.__testResults = {};
+</script>
+</body>
+</html>

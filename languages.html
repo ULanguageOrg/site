@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U vs Other Languages — side-by-side comparisons</title>
+<meta name="description" content="Compare U to C, C++, Rust, Go, PHP, JavaScript, and Python. Side-by-side code, type safety, capability tracking, and what each language can't express.">
+<meta name="author" content="Greg Magarshak">
+<link rel="canonical" href="https://ulanguage.org/languages.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="U vs Other Languages">
+<meta property="og:description" content="Side-by-side comparisons: syntax, safety, capabilities, and what LLMs can understand about your code.">
+<meta property="og:image" content="assets/og-card.png">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+:root{--nav-bg:rgba(18,20,28,.95);--line:#2d2d30}
+html,body{overflow-x:hidden;max-width:100vw}
+*{box-sizing:border-box}
+
+.page{max-width:920px;margin:0 auto;padding:32px 24px 80px}
+.page h1{font:700 2.4rem/1.1 var(--disp);color:#fff;margin:0 0 8px;letter-spacing:-.03em}
+.page .lead{color:#8b92a8;font-size:1.05rem;margin:0 0 32px;max-width:56ch}
+
+/* Tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 28px;border-bottom:1px solid #2d2d30;padding-bottom:12px}
+.tab{padding:7px 16px;border-radius:6px;background:none;border:1px solid #2d2d30;color:#8b92a8;font:500 .85rem/1 var(--body);cursor:pointer;transition:all .15s}
+.tab:hover{color:#c0c8d8;border-color:#4a4e5a}
+.tab.active{background:#1e2235;color:#5eead4;border-color:#5eead4}
+
+/* Comparison sections */
+.lang-panel{display:none}
+.lang-panel.active{display:block}
+
+.cmp{margin:0 0 36px}
+.cmp h2{font:600 1.3rem/1.2 var(--disp);color:#fff;margin:0 0 6px;letter-spacing:-.02em}
+.cmp h3{font:600 1rem/1.3 var(--disp);color:#c0c8d8;margin:20px 0 6px}
+.cmp p{color:#8b92a8;margin:0 0 12px;max-width:62ch;font-size:.92rem;line-height:1.65}
+.cmp strong{color:#c0c8d8}
+
+/* Side by side code */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 16px}
+@media(max-width:700px){.vs{grid-template-columns:1fr}}
+.vs-block{background:#12141c;border:1px solid #1e2230;border-radius:8px;overflow:hidden}
+.vs-label{padding:6px 12px;font:600 .68rem/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid #1e2230}
+.vs-label.other{color:#f87171;background:rgba(248,113,113,.05)}
+.vs-label.u{color:#5eead4;background:rgba(94,234,212,.05)}
+.vs-block pre{margin:0;padding:12px;font:400 .78rem/1.6 var(--mono);color:#b0b8c4;overflow-x:auto;white-space:pre;-webkit-overflow-scrolling:touch}
+
+/* Feature table */
+.feat{width:100%;border-collapse:collapse;margin:16px 0;font-size:.82rem}
+.feat th{font:600 .65rem/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#8b92a8;text-align:left;padding:8px 6px;border-bottom:1px solid #2d2d30}
+.feat td{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.04);color:#8b92a8}
+.feat td:first-child{color:#c0c8d8;font-weight:500}
+.y{color:#4ade80}
+.n{color:#f87171;opacity:.7}
+.p{color:#fbbf24}
+
+.callout{background:#111827;border:1px solid #1e2230;border-radius:8px;padding:16px 18px;margin:16px 0}
+.callout p{margin:0}
+.callout strong{color:#5eead4}
+</style>
+</head>
+<body>
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+
+  </div>
+</nav>
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
+<div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="index.html">Overview</a>
+        <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+        <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Build</div>
+        <a href="editor.html">Editor</a>
+        <a href="playground.html">Playground</a>
+        <a href="api.html">Compiler API</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="Formats.html">Formats</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="Dataframe.html">Dataframe</a>
+        <a href="AI.html">AI</a>
+        <a href="Library.html">Library</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+        <a href="packages.html">Packages</a>
+          <a href="implemented.html">What's Implemented</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">About Transpilation</a>
+        <a href="web.html">Web & Templates</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Safebox</div>
+        <a href="ULanguage.html">Why U</a>
+        <a href="analysis.html">Analysis Engine</a>
+        <a href="comparison.html">Comparison</a>
+        <a href="possibilities.html">Possibilities</a>
+      </div>
+    </div>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<div class="mob-panel" id="mobPanel">
+  <div class="mob-panel-head"><span>Menu</span><button class="mob-close" id="mobClose" aria-label="Close">✕</button></div>
+  <div class="mob-section"><div class="mob-section-title">Learn</div>
+    <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a><a href="snippets.html">Snippets</a><a href="languages.html">vs Other Languages</a></div>
+  <div class="mob-section"><div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a><a href="playground.html">Playground</a></div>
+  <div class="mob-section"><div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a><a href="FEATURE_MATRIX.html">Status</a></div>
+  <div class="mob-section"><div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a><a href="transpile.html">About Transpilation</a></div>
+  <div class="mob-section"><div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a><a href="analysis.html">Analysis</a><a href="possibilities.html">Possibilities</a></div>
+</div>
+<div class="page">
+
+<h1>U vs other languages</h1>
+<p class="lead">Pick a language. See what changes. Every comparison covers syntax, safety, capabilities, and what an LLM can understand about the code.</p>
+
+<div class="tabs" id="langTabs">
+  <button class="tab active" data-lang="c">C</button>
+  <button class="tab" data-lang="cpp">C++</button>
+  <button class="tab" data-lang="rust">Rust</button>
+  <button class="tab" data-lang="go">Go</button>
+  <button class="tab" data-lang="php">PHP</button>
+  <button class="tab" data-lang="js">JavaScript</button>
+  <button class="tab" data-lang="python">Python</button>
+</div>
+
+<!-- ═══════════════════════════════════════ C ═══════════════════════════════════════ -->
+<div class="lang-panel active" id="panel-c">
+
+<div class="cmp">
+<h2>Type declarations</h2>
+<p>C reads inside-out. U reads left to right.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C</div>
+<pre>void (*(*compose(
+    void (*(*f)(int))(char),
+    void (*(*g)(char))(float)
+))(float))(int);</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f compose(
+    f: (I) -> ((N8) -> ()),
+    g: (N8) -> ((R) -> ())
+) -> (R) -> ((I) -> ())</pre></div>
+</div>
+
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C</div>
+<pre>// array of 10 pointers to functions
+// returning pointer to array of 5 ints
+int (*(*handlers[10])(const char *))[5];</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>handlers: [(S) -> [I; 5]; 10]</pre></div>
+</div>
+
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C</div>
+<pre>// the classic signal() declaration
+void (*signal(int sig,
+    void (*handler)(int)))(int);</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f signal(sig: I, handler: (I) -> ())
+    -> (I) -> ()</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Memory safety</h2>
+<p>C trusts the programmer. U trusts the compiler.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C</div>
+<pre>char *buf = malloc(10);
+strcpy(buf, user_input);  // buffer overflow?
+free(buf);
+printf("%s", buf);        // use-after-free
+// compiles fine, crashes at runtime</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>buf = user_input.slice(1, 10)
+// S is length-tracked, UTF-8
+// no malloc, no free, no overflow
+// reference counting handles lifetime
+// use-after-free is structurally impossible</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Null-terminated strings</h2>
+<p>Every buffer overflow in C starts with a missing null terminator or a miscounted length. U strings are length-tracked, and the byte literal type <code>N8</code> (1–255) makes null bytes unrepresentable.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C</div>
+<pre>char name[5] = "hello"; // no room for \0
+strlen(name);            // undefined behavior
+strcat(name, "!");       // heap corruption</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>name = "hello"           // S, length-tracked
+name.length              // 5 (characters, not bytes)
+name + "!"               // "hello!" — safe concat
+bytes: [N8] = 'hello'   // no \0 possible (N8 ≥ 1)</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Capability tracking</h2>
+<p>C has no concept of what a function does to the outside world. U tracks it in the type system.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C</div>
+<pre>// what does this function do?
+// read the implementation to find out
+int process(Request *req);
+
+// could do anything: files, network,
+// database, exec, crypto — no way to
+// know without reading every line</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>// the signature tells you everything:
+f process(req: Request) -> I +DB +Net
+
+// +DB: touches the database
+// +Net: makes network calls
+// no +IO: doesn't touch filesystem
+// no +Exec: doesn't spawn processes
+// compiler-verified, not a comment</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Invisible side effects</h2>
+<p>In C, any function might do I/O, write to a database, send an email, or launch a process. You can't tell from the signature. You discover what a function does by reading it — or by running it and watching.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C</div>
+<pre>int process(Request *req);
+// What does this do? Read the
+// implementation. Follow every call.
+// Hope you don't miss the system()
+// buried in a helper three levels deep.</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f process(req: Request) -> I +DB +Net
+// The +DB and +Net are compiler-verified.
+// If the function calls system(), it needs
+// +Exec — and the compiler rejects it
+// without that modifier.</pre></div>
+</div>
+<p>U's default is <code>-E</code>: functions are pure. Side effects require <code>+E</code>. One modifier, not a monadic wrapper. Effects propagate upward through call chains — every signature tells you the truth.</p>
+</div>
+
+<div class="cmp">
+<h2>Data races</h2>
+<p>Two threads write to the same memory without synchronization. Undefined behavior in C. The cause of Therac-25 (radiation overdose), the Mars Pathfinder reboot loop, and countless production outages. U makes races a compile error.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C</div>
+<pre>// Thread 1:
+account->balance -= amount;
+// Thread 2:
+account->balance += deposit;
+// Data race — undefined behavior.
+// Might corrupt memory, might "work,"
+// might produce wrong results silently.</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>// MVCC — new version, no in-place mutation:
+<< (
+    sender << {balance: sender.balance - amount}
+    recipient << {balance: recipient.balance + amount}
+)  // atomic: both succeed or neither does
+// No locks, no CAS, no deadlocks.</pre></div>
+</div>
+</div>
+
+
+<div class="cmp">
+<h2>Undefined behavior — the silent contract</h2>
+<p>C has over 200 categories of undefined behavior. Signed integer overflow, null dereference, out-of-bounds access, use-after-free, uninitialized reads, strict aliasing violations — all compile without warnings, all produce "correct" results in testing, all explode in production. The compiler is <em>allowed to do anything</em>, including optimizing away your safety checks.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C</div>
+<pre>// The compiler can REMOVE this null check:
+int deref(int *p) {
+    if (p == NULL) return -1;
+    return *p;
+    // GCC -O2: "p is dereferenced, so p
+    // can't be NULL, so the check is dead
+    // code." Deletes your safety check.</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f deref(p: I+N) -> I
+    p == none ? r => -1
+    r => p
+// +N is a compiler-checked contract.
+// The check cannot be optimized away
+// because none IS a valid state of I+N.</pre></div>
+</div>
+<p>Signed integer overflow in C is UB. <code>INT_MAX + 1</code> can do anything. U's integers are defined on overflow — wrapping for fixed-width, arbitrary precision for <code>I</code>. No UB category exists in U.</p>
+</div>
+
+<div class="cmp">
+<h2>Format string attacks</h2>
+<p>C's <code>printf(user_input)</code> is a remote code execution vulnerability. The format string reads the stack. <code>%n</code> writes to memory. This is because C conflates the template and the data in one function call.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C</div>
+<pre>printf(username);  // if username contains
+                   // %x%x%x%n — stack leak
+                   // + arbitrary write</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>System.out(username)  // S, not a format
+// Templates are a separate type:
+System.out(`Hello, {{username}}`)
+// username.to_string() — no format codes</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>SIMD — platform intrinsics vs one modifier</h2>
+<p>Vectorizing a loop in C means <code>_mm256_mullo_epi32</code> (x86) or <code>vmulq_s32</code> (ARM). Non-portable, unreadable, expert-only. Auto-vectorization is unreliable — slight code changes break it silently.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C (x86 SIMD)</div>
+<pre>__m256i a = _mm256_loadu_si256(src);
+__m256i b = _mm256_set1_epi32(3);
+__m256i r = _mm256_mullo_epi32(a, b);
+_mm256_storeu_si256(dst, r);
+// x86 only. ARM needs different code.</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>data: [I +V] = load(src)
+result = data.map(val => val * 3)
+// +V: compiler emits SSE/AVX on x86,
+//     NEON on ARM, WASM SIMD in browser.
+// Same source. Same types.</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Memory management — no GC, no manual malloc</h2>
+<p>C makes you manage memory manually. GC languages (Java, Go, Python) take it away but introduce pauses. U's approach: stack by default, reference counting for heap objects, compile-time cycle prevention, and <strong>arena allocators for request-based workloads</strong> — like PHP's per-request memory, but without restarting the process.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C</div>
+<pre>// Manual — your problem:
+char *buf = malloc(4096);
+// ... 200 lines of code ...
+free(buf); // forgot? memory leak
+           // double free? corruption
+           // use after? crash</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>// Stack by default — no allocation:
+buf = process(input)
+
+// Heap when needed — refcounted:
+data = load_config() +R  // heap, ARC
+
+// Webserver arena — reset per request:
+// entire request's memory freed in one
+// operation. No GC pause. No leak.
+// Long-running process, zero accumulation.</pre></div>
+</div>
+<p>U's webserver uses arena allocation per request — like PHP's per-request memory model, but the process stays alive across requests. No GC pauses. No memory accumulation. The arena resets in microseconds. Long-running servers run for months without memory growth.</p>
+</div>
+
+<div class="cmp">
+<h2>LLMs can't audit C safely</h2>
+<p>An LLM reading C must follow every pointer, track every allocation, understand every macro expansion, and detect every undefined behavior — across every file in the project. It misses things. Buffer overflows hide in helper functions three levels deep. Use-after-free hides behind opaque typedefs. U's transpiled form makes every capability and every type visible in the function signature. The LLM reads signatures, not implementations.</p>
+</div>
+<table class="feat">
+<tr><th>Feature</th><th>C</th><th>U</th></tr>
+<tr><td>Memory safety</td><td class="n">manual malloc/free</td><td class="y">reference counting, no dangling pointers</td></tr>
+<tr><td>Null safety</td><td class="n">NULL everywhere</td><td class="y">+N explicit, compiler-checked</td></tr>
+<tr><td>Buffer overflow</td><td class="n">strcpy, strcat, gets</td><td class="y">length-tracked S, bounds-checked [T]</td></tr>
+<tr><td>Capability tracking</td><td class="n">none</td><td class="y">+IO, +Net, +DB, +Crypto, +Exec, +Unsafe</td></tr>
+<tr><td>String encoding</td><td class="n">char* (no encoding)</td><td class="y">S is UTF-8, always</td></tr>
+<tr><td>LLM can audit capabilities</td><td class="n">must read entire codebase</td><td class="y">read the function signatures</td></tr>
+<tr><td>Compiles to C</td><td>—</td><td class="y">U → C → GCC → native binary</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════ C++ ═══════════════════════════════════════ -->
+<div class="lang-panel" id="panel-cpp">
+
+<div class="cmp">
+<h2>Smart pointer hell</h2>
+<p>C++ solved C's memory problem by adding five pointer types, three of which interact badly with templates. U solved it with one modifier.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C++</div>
+<pre>std::shared_ptr&lt;std::vector&lt;
+  std::unique_ptr&lt;std::unordered_map&lt;
+    std::string,
+    std::variant&lt;int,
+      std::shared_ptr&lt;
+        std::vector&lt;double&gt;&gt;&gt;&gt;&gt;&gt;&gt; data;</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>data: [{S: I | [R] +R}] +R</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Template metaprogramming</h2>
+<p>C++ SFINAE is a Turing-complete compile-time language that nobody asked for. U has type constraints with one keyword.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C++</div>
+<pre>template&lt;typename T,
+  typename = std::enable_if_t&lt;
+    std::is_base_of_v&lt;Serializable, T&gt; &&
+    std::is_move_constructible_v&lt;T&gt; &&
+    !std::is_same_v&lt;std::decay_t&lt;T&gt;,
+      std::string&gt;&gt;&gt;
+std::optional&lt;std::vector&lt;
+  std::pair&lt;std::string, T&gt;&gt;&gt;
+deserialize_all(std::istream& input,
+  std::function&lt;bool(const T&)&gt; filter);</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f deserialize_all(
+    input: Stream,
+    filter: (T) -> L
+) -> [{S, T}]+N
+    x T: Serializable</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>The Boost.Asio monstrosity</h2>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C++</div>
+<pre>boost::asio::awaitable&lt;
+  std::expected&lt;
+    std::vector&lt;std::pair&lt;
+      std::string,
+      boost::json::value&gt;&gt;,
+    boost::system::error_code&gt;&gt;
+async_fetch_all(
+  boost::asio::io_context::strand& strand,
+  std::span&lt;const boost::urls::url&gt; urls,
+  boost::asio::ssl::context& ssl_ctx,
+  std::chrono::milliseconds timeout);</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>a f fetch_all(
+    urls: [URL],
+    timeout: I
+) -> [{S, JSON.Value}] +Net</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>CRTP and virtual dispatch</h2>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C++</div>
+<pre>template&lt;typename Derived&gt;
+class Base {
+    template&lt;typename... Args&gt;
+    auto invoke(Args&&... args)
+      -> decltype(
+        static_cast&lt;Derived*&gt;(this)
+          ->impl(std::forward&lt;Args&gt;(
+              args)...))
+    {
+      return static_cast&lt;Derived*&gt;
+        (this)->impl(
+          std::forward&lt;Args&gt;(args)...);
+    }
+};</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>d Base
+    f invoke(...args) -> T
+        r => t.impl(...args)</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Async function coloring</h2>
+<p>In C++20, if a function is a coroutine, every caller must handle the coroutine return type. Your codebase splits into async and sync halves that can't freely interoperate. Refactoring a deep function to async forces changes up the entire call chain.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C++</div>
+<pre>// Must choose: sync or async?
+std::string process(Data d);
+// vs
+task<std::string> process(Data d);
+// Changing one forces changes everywhere
+// that calls it.</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>// One function. a marks the CALL site:
+f process(data: S) -> Result
+    r => parse(data)
+
+result = process(local_data)     // sync
+result = a process(remote_data)  // async
+// Same function, both uses.</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>67 keywords and counting</h2>
+<p>C++ has 97 reserved words. Every new standard adds more: <code>co_await</code>, <code>co_yield</code>, <code>co_return</code>, <code>concept</code>, <code>requires</code>, <code>consteval</code>, <code>constinit</code>. U has 13 single-letter keywords that compose: <code>a f</code> = async function, <code>z f</code> = compile-time, <code>u f</code> = AI-managed. The modifier system (<code>+M</code>, <code>-E</code>, <code>+R</code>) handles what C++ adds keywords for.</p>
+</div>
+
+
+<div class="cmp">
+<h2>GPU programming is a separate language</h2>
+<p>CUDA is C++ but not C++. Different compiler, different rules, different memory model. You maintain two codebases. Metal, OpenCL, WGSL — same story. Every GPU target is a separate language with separate tooling.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C++ / CUDA</div>
+<pre>// Host code (C++):
+float *d_data;
+cudaMalloc(&d_data, n * sizeof(float));
+cudaMemcpy(d_data, h_data, n*sizeof(float),
+    cudaMemcpyHostToDevice);
+// Device code (CUDA — separate file):
+__global__ void scale(float *d, int n) {
+    int i = blockIdx.x * blockDim.x
+          + threadIdx.x;
+    if (i < n) d[i] *= 3.0f;
+}
+scale<<<blocks, threads>>>(d_data, n);
+cudaMemcpy(h_data, d_data, ...);</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>data: [R] +R(GPU) = load(input)
+result = data.map(val => val * 3.0)
+// +R(GPU): data lives on GPU.
+// .map() compiles to WGSL compute shader.
+// Compiler checks handler is pure (+V).
+// Same source, same types, GPU target.
+// No cudaMalloc. No memcpy. No kernel.</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Copy, move, or reference? Five choices</h2>
+<p>C++ has copy constructors, move constructors, copy assignment, move assignment, and references (lvalue and rvalue). The Rule of Five says: if you define one, you must define all five. Get one wrong and you have a silent bug. U has one: <code>c</code> copies, everything else is a borrow.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C++</div>
+<pre>class Widget {
+    Widget(const Widget&);             // copy ctor
+    Widget(Widget&&);                  // move ctor
+    Widget& operator=(const Widget&);  // copy assign
+    Widget& operator=(Widget&&);       // move assign
+    ~Widget();                         // destructor
+    // Forget one? Silent double-free
+    // or leaked resource.</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>d Widget
+    data: [I] +R
+
+original = Widget({data: [1, 2, 3]})
+copy = c original       // explicit copy
+// No move semantics. No Rule of Five.
+// Refcounting handles lifetime.
+// Default is borrow (-M, read-only).</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Exceptions — invisible control flow</h2>
+<p>Any C++ function can throw. The signature doesn't say what. <code>noexcept</code> is opt-in and easy to forget. Exception safety (basic, strong, nothrow) is a <em>convention</em>, not a compiler check. <code>catch(...) {}</code> — silent swallowing — compiles without warning.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">C++</div>
+<pre>Widget load(string path); // throws what?
+// std::runtime_error? std::bad_alloc?
+// A custom exception? All three?
+// Read the implementation to find out.</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f load(path: S) -> Widget ! IOError +IO
+// ! IOError: this is what can go wrong
+// +IO: this touches the filesystem
+// Both compiler-checked. No silent throw.</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>LLMs drown in C++ complexity</h2>
+<p>C++ has the largest grammar of any mainstream language. Template instantiation, SFINAE, ADL (argument-dependent lookup), implicit conversions, operator overloading, multiple inheritance with virtual bases — an LLM reading C++ is guessing at overload resolution, not understanding it. U's 13 keywords and modifier system mean the LLM understands the entire language from a 1,600-token primer. The same code that's readable to humans is readable to machines.</p>
+</div>
+<table class="feat">
+<tr><th>Feature</th><th>C++</th><th>U</th></tr>
+<tr><td>Smart pointers</td><td class="p">shared_ptr, unique_ptr, weak_ptr</td><td class="y">+R (heap), default is stack — one annotation</td></tr>
+<tr><td>Templates</td><td class="p">Turing-complete, error novels</td><td class="y">type constraints with <code>x T: Bound</code></td></tr>
+<tr><td>Async</td><td class="p">coroutines (C++20), complex</td><td class="y"><code>a</code> keyword, compiler-managed fibers</td></tr>
+<tr><td>Error handling</td><td class="p">exceptions + error codes + optional</td><td class="y"><code>+N</code> for nullable, structured errors</td></tr>
+<tr><td>Build system</td><td class="n">CMake, Meson, Bazel, vcpkg...</td><td class="y">single compiler, no build config</td></tr>
+<tr><td>Capability tracking</td><td class="n">none</td><td class="y">six categories, compiler-verified</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════ Rust ═══════════════════════════════════════ -->
+<div class="lang-panel" id="panel-rust">
+
+<div class="cmp">
+<h2>Lifetime annotations</h2>
+<p>Rust gives you memory safety at the cost of lifetime annotations that infect every function signature. U uses reference counting — no lifetimes, no borrow checker, no fighting the compiler.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">Rust</div>
+<pre>fn longest&lt;'a&gt;(
+    x: &'a str,
+    y: &'a str
+) -> &'a str {
+    if x.len() > y.len() { x } else { y }
+}
+
+// try returning a reference to a local:
+fn broken&lt;'a&gt;() -> &'a str {
+    let s = String::from("hello");
+    &s  // ERROR: borrowed value
+        // does not live long enough
+}</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f longest(x: S, y: S) -> S
+    r => x.length > y.length ? x ! y
+
+// returning a local is fine:
+f not_broken() -> S
+    r => "hello"  // ref-counted, no lifetime</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Error handling</h2>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">Rust</div>
+<pre>fn read_config(path: &str)
+    -> Result&lt;Config, Box&lt;dyn Error&gt;&gt;
+{
+    let content = fs::read_to_string(path)?;
+    let config: Config =
+        serde_json::from_str(&content)?;
+    Ok(config)
+}</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f read_config(path: S) -> Config +IO
+    content = File.read(path)
+    r => JSON.parse(content)</pre></div>
+</div>
+<p>U's <code>+IO</code> tells you the function touches the filesystem. Rust's signature says nothing about capabilities — you need to read the body.</p>
+</div>
+
+<div class="cmp">
+<h2>No garbage collector — but different tradeoffs</h2>
+<p>Rust achieves memory safety with zero runtime cost through the borrow checker. U achieves it with reference counting (small runtime cost) plus compile-time cycle prevention. Rust rejects valid programs the borrow checker can't prove safe. U never rejects valid programs — the cost is a few nanoseconds per reference count operation.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">Rust</div>
+<pre>// Borrow checker rejects this:
+let mut v = vec![1, 2, 3];
+let first = &v[0];
+v.push(4);  // ERROR: cannot borrow
+            // `v` as mutable because
+            // it's borrowed as immutable
+println!("{}", first);</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>// U handles this naturally:
+v = [1, 2, 3] +M +R
+first = v[1]          // copy (I is stack)
+v.append(4)           // fine
+System.out(S(first))  // 1 — no conflict</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Async coloring — Rust has it too</h2>
+<p>Rust's <code>async fn</code> returns a <code>Future</code>. Every caller must <code>.await</code> it. The async/sync split infects the entire codebase. U marks the call site, not the function definition.</p>
+</div>
+
+
+<div class="cmp">
+<h2>Invisible side effects — Rust has them too</h2>
+<p>Rust's type system tracks ownership and lifetimes but not <em>what a function does to the outside world</em>. A Rust function that reads a file, queries a database, and sends an HTTP request looks the same in the signature as one that adds two numbers. U's capability modifiers make effects visible.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">Rust</div>
+<pre>fn process(req: &Request) -> Response {
+    // reads config from disk (+IO)
+    // queries postgres (+DB)
+    // calls external API (+Net)
+    // the signature reveals: nothing.
+}</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f process(req: Request) -> Response
+    +IO +DB +Net
+// Every capability declared. Compiler
+// verifies. Remove +Net and any HTTP
+// call inside becomes a compile error.</pre></div>
+</div>
+</div>
+<div class="callout">
+<p><strong>Where Rust wins:</strong> zero-cost abstractions with zero runtime overhead, no garbage collector, and a mature ecosystem. U uses reference counting (small runtime cost) and is a younger language. Where U wins: readability, capability tracking, cross-language analysis via transpilation, and the ability to analyze existing PHP/JS/Python codebases without rewriting them.</p>
+</div>
+
+<table class="feat">
+<tr><th>Feature</th><th>Rust</th><th>U</th></tr>
+<tr><td>Memory safety</td><td class="y">borrow checker (zero-cost)</td><td class="y">ref counting (small runtime cost)</td></tr>
+<tr><td>Lifetimes</td><td class="p">'a annotations everywhere</td><td class="y">not needed — ref counting</td></tr>
+<tr><td>Learning curve</td><td class="n">steep (borrow checker)</td><td class="y">reads like pseudocode</td></tr>
+<tr><td>Capability tracking</td><td class="n">none in the type system</td><td class="y">+IO, +Net, +DB, etc.</td></tr>
+<tr><td>Existing code analysis</td><td class="n">Rust only</td><td class="y">transpile PHP/JS/Python → U</td></tr>
+<tr><td>Unsafe escape hatch</td><td class="p">unsafe {} blocks</td><td class="y">+Unsafe modifier, tracked</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════ Go ═══════════════════════════════════════ -->
+<div class="lang-panel" id="panel-go">
+
+<div class="cmp">
+<h2>Error handling</h2>
+<p>Go's <code>if err != nil</code> on every other line. U's <code>+N</code> makes the compiler enforce it.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">Go</div>
+<pre>func loadUser(id int) (*User, error) {
+    row, err := db.Query("SELECT...", id)
+    if err != nil {
+        return nil, err
+    }
+    user, err := parseRow(row)
+    if err != nil {
+        return nil, err
+    }
+    avatar, err := fetchAvatar(user.AvatarURL)
+    if err != nil {
+        return nil, err // forgot to close row?
+    }
+    return user, nil
+}</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f load_user(id: I) -> User +DB +Net
+    row = DB.query(
+        SQL`SELECT * WHERE id={{id}}`
+    )
+    user = parse_row(row)
+    user.avatar = fetch_avatar(user.avatar_url)
+    r => user</pre></div>
+</div>
+<p>U's signature declares <code>+DB</code> and <code>+Net</code>. Go's signature says <code>error</code> — it doesn't tell you whether the error comes from the database, the network, or a parse failure.</p>
+</div>
+
+<div class="cmp">
+<h2>Generics</h2>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">Go</div>
+<pre>func Map[T any, U any](
+    s []T, f func(T) U,
+) []U {
+    result := make([]U, len(s))
+    for i, v := range s {
+        result[i] = f(v)
+    }
+    return result
+}</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>// built-in — no need to define:
+result = items.map(item => transform(item))</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Nil panics at runtime</h2>
+<p>Go has nil. It panics at runtime when you dereference it. There's no compile-time check. Go's designers chose simplicity over safety — and every Go program pays for it with defensive nil checks or production panics.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">Go</div>
+<pre>func getUser(id int) *User {
+    return nil // legal return value
+}
+
+user := getUser(42)
+fmt.Println(user.Name) // PANIC at runtime</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f get_user(id: I) -> User +DB
+    // must return User, not none
+
+f get_user(id: I) -> User+N +DB
+    // +N: caller MUST handle none
+    // compiler rejects .name without check</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>No generics for a decade — and limited now</h2>
+<p>Go shipped without generics in 2009. Added them in 2022 (Go 1.18) with constraints that are still more limited than what Rust, Haskell, or U offer. The result: years of code using <code>interface{}</code> and type assertions — runtime type checks masquerading as type safety.</p>
+</div>
+
+
+<div class="cmp">
+<h2>GC pauses — the latency tax</h2>
+<p>Go's garbage collector is good — 1-3ms pauses. But for latency-sensitive systems (trading, real-time audio, game servers), any pause is too much. U has no garbage collector. Reference counting is deterministic — O(1) per operation, no pauses, no stop-the-world. Arena allocation for request-based workloads gives you PHP-style per-request cleanup without restarting the process.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">Go</div>
+<pre>// GC runs periodically:
+// - 1-3ms pause (typical)
+// - 10ms+ under memory pressure
+// - GOGC tuning is a dark art
+// - runtime.GC() forces collection
+// Your p99 latency includes GC pauses.</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>// No GC. Deterministic cleanup:
+// Stack values: freed on scope exit
+// +R heap values: refcount → 0 → freed
+// Webserver arena: reset per request
+//   (microseconds, not milliseconds)
+// p99 = your code's actual latency.</pre></div>
+</div>
+</div>
+<table class="feat">
+<tr><th>Feature</th><th>Go</th><th>U</th></tr>
+<tr><td>Error handling</td><td class="p">if err != nil (verbose)</td><td class="y">+N nullable, structured</td></tr>
+<tr><td>Generics</td><td class="p">added in 1.18, basic</td><td class="y">full parametric types</td></tr>
+<tr><td>Capability tracking</td><td class="n">none</td><td class="y">six categories</td></tr>
+<tr><td>Concurrency</td><td class="y">goroutines + channels</td><td class="y">fibers + <code>a</code> keyword</td></tr>
+<tr><td>Compile speed</td><td class="y">fast</td><td class="y">U → C → GCC</td></tr>
+<tr><td>Null safety</td><td class="n">nil panics at runtime</td><td class="y">+N compile-time checked</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════ PHP ═══════════════════════════════════════ -->
+<div class="lang-panel" id="panel-php">
+
+<div class="cmp">
+<h2>The transpilation target</h2>
+<p>U was designed to analyze PHP codebases. The transpiler converts PHP to U with source maps, so every finding references the original PHP line.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">PHP</div>
+<pre>&lt;?php
+class UserController {
+    public function uploadAvatar(
+        Request $request
+    ): JsonResponse {
+        $file = $request->file('avatar');
+        Storage::disk('s3')->put(
+            'avatars/'.$request->user()->id,
+            $file
+        );
+        Mail::to($request->user())
+            ->send(new AvatarUploaded);
+        return response()->json(['ok'=>true]);
+    }
+}</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>d UserController
+    f upload_avatar(req: Request)
+        -> JsonResponse +IO +Net
+        file = req.file("avatar")
+        Storage.disk("s3").put(
+            `avatars/{{req.user().id}}`,
+            file
+        )
+        Mail.to(req.user())
+            .send(AvatarUploaded())
+        r => response().json({ok: true})</pre></div>
+</div>
+<p>The U version reveals <code>+IO</code> (Storage) and <code>+Net</code> (Mail) in the signature. PHPStan can't see this — the capabilities flow through Laravel facades.</p>
+</div>
+
+<div class="cmp">
+<h2>Strings — PHP's three-way confusion</h2>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">PHP</div>
+<pre>$name = 'Greg';           // no interpolation
+$msg = "Hello, $name!";   // interpolation
+$html = "&lt;&lt;&lt;HTML
+&lt;div class="box"&gt;$name&lt;/div&gt;
+HTML;                      // heredoc
+// which one escapes HTML? none of them</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>name = "Greg"                // S, literal
+msg = `Hello, {{name}}!`     // S, interpolation
+html = HTML`&lt;div class="box"&gt;
+    {{name}}
+&lt;/div&gt;`                      // Formats.HTML — escaped</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Floating-point money</h2>
+<p><code>0.1 + 0.2 != 0.3</code> in PHP. Every e-commerce site using <code>float</code> for prices has rounding bugs. The workaround (integer cents) loses expressiveness. U's <code>Q</code> type stores exact rationals.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">PHP</div>
+<pre>$a = 0.1 + 0.2;
+var_dump($a == 0.3); // bool(false)
+// Workaround: use integer cents everywhere
+$price = 1999; // $19.99 as cents</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>a: Q = 0.1 + 0.2
+a == 0.3              // true — exact rational
+price: Q = 19.99
+price / 3             // exact: 6.663333... (stored as ratio)</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>SQL injection is a type error</h2>
+<p>The Equifax breach (147 million records) was SQL injection. PHP still lets you concatenate strings into queries. Prepared statements help, but nothing stops the developer from using string concat. U makes it a compile error — the type system rejects <code>S</code> where <code>Formats.SQL</code> is required.</p>
+</div>
+
+
+<div class="cmp">
+<h2>strlen vs mb_strlen — the encoding trap</h2>
+<p>PHP has two string worlds: byte-oriented (<code>strlen</code>, <code>substr</code>, <code>strpos</code>) and Unicode-aware (<code>mb_strlen</code>, <code>mb_substr</code>, <code>mb_strpos</code>). Use the wrong one and your app breaks on non-ASCII input. Every function call is a choice, and the wrong choice is always silent.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">PHP</div>
+<pre>$s = "café";
+strlen($s);     // 5 (bytes, wrong!)
+mb_strlen($s);  // 4 (characters, right)
+substr($s, 0, 4);    // "cafÃ" (broken!)
+mb_substr($s, 0, 4); // "café" (correct)</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>s = "café"
+s.length          // 4 (characters, always)
+s.slice(1, 4)     // "café" (always correct)
+// One function. Always Unicode-aware.
+// No mb_ prefix. No choice to get wrong.</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Memory model — U is what PHP should have been</h2>
+<p>PHP's killer feature: per-request memory. The process handles a request, frees everything, handles the next. No memory leaks. No accumulation. The downside: the process restarts or at least reinitializes for each request — expensive connection setup, no shared state, no long-running workers.</p>
+<p>U's webserver uses <strong>arena allocation</strong> per request — the same model, but the process stays alive. Connections stay open. State persists across requests. The arena (request-scoped allocations) resets in microseconds between requests. You get PHP's memory safety with a long-running server's performance.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">PHP</div>
+<pre>// Per-request lifecycle:
+// 1. New process/thread
+// 2. Load framework (50-200ms cold)
+// 3. Handle request
+// 4. Free everything
+// 5. Repeat
+// No memory leak — but no shared state,
+// no persistent connections, expensive.</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>// Arena per request:
+// 1. Process stays alive (connections warm)
+// 2. Arena: request-scoped allocations
+// 3. Handle request (arena + stack)
+// 4. Arena.reset() — microseconds
+// 5. Shared state persists across requests
+// PHP's safety + server's performance.</pre></div>
+</div>
+</div>
+
+<div class="callout" style="border-color:#5eead4">
+<p><strong>PHP transpiles to U today.</strong> Upload your PHP codebase — the transpiler converts it with source maps. Every finding references your original PHP line. <a href="playground.html" style="color:#5eead4;font-weight:600">Try it in the playground →</a></p>
+</div>
+
+<div class="cmp">
+<h2>What transpilation gives you — without rewriting</h2>
+<h3>1. Capability inventory</h3>
+<p>The analyzer walks your entire codebase and tells you what each module does: which files touch the database, which make network calls, which use the filesystem. PHPStan can't do this — the capabilities flow through facades and service containers that are opaque at the PHP syntax level. The transpiler flattens them. <code>Storage::disk('s3')->put(...)</code> becomes <code>Storage.disk("s3").put(...)</code> and the analyzer tags it <code>+IO</code>.</p>
+
+<h3>2. Cross-file data flow</h3>
+<p>A value enters through <code>$_GET['id']</code>, passes through three controllers, and ends up in a query. Is it sanitized? The analyzer traces it through the transpiled U graph with source maps back to every PHP line it touches. One report, not hours of manual tracing.</p>
+
+<h3>3. Supply chain diffing</h3>
+<p>When a Composer dependency updates, the analyzer diffs the capability graphs. If version 2.3 had <code>[+DB]</code> and version 2.4 has <code>[+DB, +Net, +Exec]</code>, that's a red flag — traced to specific lines in the new version.</p>
+
+<h3>4. LLM-readable audit surface</h3>
+<p>An LLM reading your PHP sees <code>$this->repository->save($entity)</code> and has to infer that it touches a database. The same code in U has <code>+DB</code> on the function signature. The LLM reads the signature, not the implementation. Audit time drops from hours to minutes.</p>
+
+<h3>5. Proven at scale</h3>
+<p>The full Qbix Platform — 2,359 PHP files, 389,083 lines — transpiles to U at 100% success. Zero errors. 75.5% of modules are pure computation. The capability breakdown is a one-page summary of what 389K lines of PHP actually do.</p>
+</div>
+<table class="feat">
+<tr><th>Feature</th><th>PHP</th><th>U</th></tr>
+<tr><td>Type safety</td><td class="p">gradual typing (PHPStan)</td><td class="y">full static types</td></tr>
+<tr><td>SQL injection</td><td class="n">string concat still common</td><td class="y">SQL`` parameterizes, S rejected</td></tr>
+<tr><td>XSS</td><td class="n">manual htmlspecialchars()</td><td class="y">HTML`` auto-escapes</td></tr>
+<tr><td>Capability tracking</td><td class="n">none (PHPStan can't do it)</td><td class="y">transpile → analyze → report</td></tr>
+<tr><td>Unicode strings</td><td class="p">mb_* functions (optional)</td><td class="y">always UTF-8, all methods</td></tr>
+<tr><td>Null safety</td><td class="p">?Type (PHP 8.0+)</td><td class="y">+N on any type, no NPE</td></tr>
+<tr><td>Transpile to U</td><td>—</td><td class="y">2,359 files, 389K lines, 100%</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════ JS ═══════════════════════════════════════ -->
+<div class="lang-panel" id="panel-js">
+
+<div class="cmp">
+<h2>Type safety</h2>
+<p>JavaScript has no types. TypeScript adds them but they're erased at runtime. U's types compile to real C types.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">JavaScript</div>
+<pre>function add(a, b) { return a + b; }
+
+add(1, 2)         // 3
+add("1", 2)       // "12" (silent coercion)
+add(null, [])     // 0 (wat)
+add({}, [])       // "[object Object]"</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f add(a: I, b: I) -> I
+    r => a + b
+
+add(1, 2)         // 3
+add("1", 2)       // compile error
+add(none, [])     // compile error</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Async/await</h2>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">JavaScript</div>
+<pre>async function fetchAll(urls) {
+    const results = await Promise.all(
+        urls.map(async (url) => {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(
+                `HTTP ${res.status}`
+            );
+            return await res.json();
+        })
+    );
+    return results;
+}</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>a f fetch_all(urls: [S]) -> [Tree] +Net
+    r => urls
+        .map(url => a Http.get(url).json())
+        .all()</pre></div>
+</div>
+<p>U's <code>a</code> keyword replaces <code>async</code>/<code>await</code>/<code>Promise</code>. The compiler manages fibers. <code>.all()</code> joins concurrent results.</p>
+</div>
+
+<div class="cmp">
+<h2>Template strings</h2>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">JavaScript</div>
+<pre>// JS template literals: no type safety
+const query = `SELECT * WHERE id = ${id}`;
+// SQL injection — id is string-concatenated
+
+const html = `&lt;p&gt;${userInput}&lt;/p&gt;`;
+// XSS — userInput is not escaped</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>// U tagged templates: type-safe by construction
+query = SQL`SELECT * WHERE id = {{id}}`
+// id is a parameter, never in the SQL string
+
+html = HTML`&lt;p&gt;{{user_input}}&lt;/p&gt;`
+// user_input is HTML-escaped automatically</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Event listeners leak memory</h2>
+<p>React needs <code>useEffect</code> cleanup. jQuery needs <code>.off()</code>. Angular needs <code>ngOnDestroy</code>. Forget once, memory leak. U ties subscriptions to an owner lifecycle — when the owner dies, all its subscriptions are automatically removed.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">JavaScript (React)</div>
+<pre>useEffect(() => {
+    const handler = () => update();
+    window.addEventListener('resize', handler);
+    return () => {
+        window.removeEventListener(
+            'resize', handler
+        ); // forget this = memory leak
+    };
+}, []);</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>e(window).on(
+    (ev: ResizeEvent) => update(),
+    { owner: t }
+)
+// When t dies, subscription removed.
+// No cleanup. No ceremony.</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>State management without Redux</h2>
+<p>React needs Redux, Zustand, or Jotai. Vue needs Pinia. Every framework has a state management ecosystem. U's MVCC operator (<code>&lt;&lt;</code>) IS the state management — language primitive, not a library.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">JavaScript (Redux)</div>
+<pre>// 2,000 lines of Redux boilerplate:
+const slice = createSlice({
+    name: 'user',
+    initialState: { name: '', loading: false },
+    reducers: {
+        setName: (state, action) => {
+            state.name = action.payload;
+        },
+        setLoading: (state, action) => {
+            state.loading = action.payload;
+        }
+    }
+});</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>// Built into the language:
+state << { name: new_name, loading: false }
+
+// Subscribe:
+e(state).on(
+    (st: AppState) => render(st),
+    { owner: t }
+)</pre></div>
+</div>
+</div>
+
+
+<div class="cmp">
+<h2>GC pauses in the browser and in Node</h2>
+<p>V8's garbage collector pauses JavaScript execution. In the browser: dropped frames, janky scroll. In Node: p99 latency spikes. The workaround (object pooling, manual cleanup) is exactly the manual memory management JavaScript was supposed to free you from.</p>
+</div>
+
+<div class="cmp">
+<h2>AI-generated code — trust but can't verify</h2>
+<p>Copilot writes JavaScript that looks correct. No type system catches the bugs. U's <code>u f</code> keyword marks AI-generated function bodies — the compiler verifies them against the full typed contract. Types, capabilities, error types, intent tags. If the body violates the contract, it doesn't compile. The type system IS the review.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">JavaScript</div>
+<pre>// Copilot suggests:
+function search(query, items) {
+    return items.filter(i =>
+        i.name.includes(query));
+}
+// Looks fine. But: query could be null.
+// items could be undefined. i.name could
+// be missing. No type system catches it.</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>/// @intent Rank by relevance
+/// @constraint Handle empty query
+/// @security Never expose internal IDs
+u f search(query: S, items: [Product])
+    -> [Product]
+// LLM generates body. Compiler verifies
+// types, capabilities, error handling.
+// Contract violation = compile error.</pre></div>
+</div>
+</div>
+
+<div class="callout" style="border-color:#5eead4">
+<p><strong>JavaScript transpiles to U today.</strong> The tree-sitter based transpiler handles modern JS with source maps. <a href="playground.html" style="color:#5eead4;font-weight:600">Try it in the playground →</a></p>
+</div>
+
+<div class="cmp">
+<h2>What transpilation gives you</h2>
+<h3>1. Types your TypeScript can't check</h3>
+<p>TypeScript checks types but erases them at runtime. It can't check capabilities — whether a function touches the network, the filesystem, or the DOM. Transpile to U and the capability analysis fills the gap TypeScript leaves.</p>
+
+<h3>2. Cross-language consistency</h3>
+<p>A full-stack app has JS on the frontend and PHP (or Python) on the backend. Today, each is analyzed separately — ESLint for JS, PHPStan for PHP. Transpile both to U and the analyzer builds one graph: a value flowing from a JS <code>fetch()</code> through a PHP API endpoint to a database query is one data-flow path, traceable in both languages.</p>
+
+<h3>3. Every npm dependency, analyzed</h3>
+<p>When you <code>npm install</code> a package, you trust it. The analyzer transpiles the package to U and produces a capability report: this package uses <code>[+Net, +IO]</code> — or it doesn't. A package that claims to be a "string utility" but has <code>+Net</code> in its capability graph is suspicious. The analysis catches it before your code review does.</p>
+
+<h3>4. LLM audits see structure, not callbacks</h3>
+<p>JavaScript's callback chains, promise chains, and event-driven patterns make code hard for LLMs to follow. Transpiled U is flat: function signatures declare capabilities, types are explicit, control flow is visible. An LLM auditing the transpiled form catches issues the original callback spaghetti would hide.</p>
+</div>
+<table class="feat">
+<tr><th>Feature</th><th>JavaScript</th><th>U</th></tr>
+<tr><td>Type safety</td><td class="n">none (TS erased at runtime)</td><td class="y">compiled to C types</td></tr>
+<tr><td>SQL injection</td><td class="n">template literal string concat</td><td class="y">SQL`` parameterizes</td></tr>
+<tr><td>XSS</td><td class="n">manual escaping</td><td class="y">HTML`` auto-escapes</td></tr>
+<tr><td>Null/undefined</td><td class="n">null, undefined, NaN, 0, ""</td><td class="y">+N (one concept: none)</td></tr>
+<tr><td>Capability tracking</td><td class="n">none</td><td class="y">six categories</td></tr>
+<tr><td>Performance</td><td class="p">JIT (V8)</td><td class="y">native binary via C</td></tr>
+<tr><td>Transpile to U</td><td>—</td><td class="y">tree-sitter based, source maps</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════ Python ═══════════════════════════════════════ -->
+<div class="lang-panel" id="panel-python">
+
+<div class="cmp">
+<h2>Type hints vs real types</h2>
+<p>Python's type hints are documentation. They're not enforced. U's types are compiled to C.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">Python</div>
+<pre>def greet(name: str) -> str:
+    return f"Hello, {name}!"
+
+greet(42)  # runs fine! type hint ignored
+greet(None)  # runs, crashes later on .upper()</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f greet(name: S) -> S
+    r => `Hello, {{name}}!`
+
+greet(42)    // compile error: I is not S
+greet(none)  // compile error: S is not S+N</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Data classes</h2>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">Python</div>
+<pre>from dataclasses import dataclass
+from typing import Optional
+
+@dataclass
+class User:
+    name: str
+    email: str
+    age: int
+    bio: Optional[str] = None
+
+    def display_name(self) -> str:
+        return self.name.title()</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>d User
+    name: S
+    email: S
+    age: I
+    bio: S+N
+
+    f display_name() -> S
+        r => t.name.to_capitalized()</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>The GIL — Python's original sin</h2>
+<p>Python's Global Interpreter Lock means only one thread executes Python code at a time. <code>asyncio</code> is a workaround, not a solution — it's cooperative multitasking within a single thread. CPU-bound parallelism requires <code>multiprocessing</code> (separate processes, expensive IPC). U has real fibers with no GIL.</p>
+</div>
+
+<div class="cmp">
+<h2>Nondeterminism is invisible</h2>
+<p>Any Python function might call <code>random.random()</code> or <code>datetime.now()</code> three calls deep. You discover this when your tests are flaky. U separates determinism (<code>±D</code>) from effects (<code>±E</code>) as independent axes — the type system tells you which functions are deterministic and which aren't.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">Python</div>
+<pre>def process(data):
+    # Is this deterministic? Who knows.
+    # It calls helper() which calls
+    # another_helper() which calls
+    # random.choice(). Good luck finding
+    # that in a 50-file codebase.</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f process(data: S) -> Result     // -D: deterministic
+f process(data: S) -> Result +D  // +D: nondeterministic
+// The modifier propagates: if you call
+// a +D function, yours becomes +D too.
+// The compiler catches it.</pre></div>
+</div>
+</div>
+
+<div class="cmp">
+<h2>Copy vs reference — Python's mutable default trap</h2>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">Python</div>
+<pre>def add_item(item, lst=[]):  # trap!
+    lst.append(item)
+    return lst
+
+add_item("a")  # ["a"]
+add_item("b")  # ["a", "b"] — shared list!</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>f add_item(item: S, lst: [S]) -> [S]
+    // lst is -M (read-only) by default
+    // lst.append(item) → compile error
+    // must explicitly c lst to copy it
+    result = c lst +M
+    result.append(item)
+    r => result</pre></div>
+</div>
+</div>
+
+
+<div class="cmp">
+<h2>Documentation drifts from code</h2>
+<p>Python docstrings rot. Sphinx docs are out of date the week they ship. Type hints in docstrings contradict actual types. U's UDoc derives 125 mechanical facts directly from the AST — reads, writes, guards, throws, calls, complexity. It can't drift because it's computed from the source on every build.</p>
+</div>
+
+<div class="cmp">
+<h2>Performance — 100x slower is not a rounding error</h2>
+<p>Python is 10-100x slower than C for CPU-bound work. PyPy helps (2-5x), Cython helps (10-50x), but both are separate tools with their own limitations. U compiles to C, then to a native binary. The same code that's readable is also fast.</p>
+<div class="vs">
+<div class="vs-block"><div class="vs-label other">Python</div>
+<pre># Matrix multiply — pure Python:
+# ~500 seconds for 1000x1000
+# NumPy (C underneath): ~0.5 seconds
+# You're not writing Python for speed.
+# You're calling C libraries from Python.</pre></div>
+<div class="vs-block"><div class="vs-label u">U</div>
+<pre>// Matrix multiply — native U:
+f matmul(a: [[R +V]], b: [[R +V]])
+    -> [[R +V]]
+// Compiles to C with SIMD via +V.
+// Same speed as hand-written C.
+// No NumPy dependency. No FFI boundary.</pre></div>
+</div>
+</div>
+
+<div class="callout" style="border-color:#5eead4">
+<p><strong>Python transpiles to U today.</strong> Tree-sitter based, with source maps back to your original <code>.py</code> lines. <a href="playground.html" style="color:#5eead4;font-weight:600">Try it in the playground →</a></p>
+</div>
+
+<div class="cmp">
+<h2>What transpilation gives you</h2>
+<h3>1. Types that are actually enforced</h3>
+<p>Python's type hints are documentation. <code>mypy</code> is optional and not everyone runs it. Transpile to U and the types become real — compile errors, not suggestions. Every function gets a typed signature derived from its Python source, and the U compiler checks every call against it.</p>
+
+<h3>2. Capability analysis on ML pipelines</h3>
+<p>A data science pipeline reads CSV files, queries a database, calls an API, trains a model, and writes results. Which step does what? Transpile to U and each function's capabilities are visible: <code>+IO</code> on the file readers, <code>+DB</code> on the query functions, <code>+Net</code> on the API calls. The pipeline's side-effect structure is a one-page report.</p>
+
+<h3>3. Dependency audit without reading code</h3>
+<p>PyPI packages execute arbitrary code at install time (<code>setup.py</code>). Even after install, a package might phone home, exfiltrate data, or install a backdoor. Transpile the package to U: the capability report shows exactly what the code can do. A "math utility" with <code>+Net</code> is immediately suspicious.</p>
+
+<h3>4. LLMs understand U better than Python</h3>
+<p>Python's dynamic typing means an LLM reading <code>def process(data)</code> knows nothing about what <code>data</code> is, what the function returns, or what side effects it has. The transpiled U has <code>f process(data: DataFrame) -> Result +DB +IO</code> — every fact the LLM needs in one line. Audit accuracy goes up because the LLM isn't guessing types.</p>
+</div>
+<table class="feat">
+<tr><th>Feature</th><th>Python</th><th>U</th></tr>
+<tr><td>Type enforcement</td><td class="n">hints only (mypy optional)</td><td class="y">compiled, enforced</td></tr>
+<tr><td>Performance</td><td class="n">interpreted, slow</td><td class="y">native binary via C</td></tr>
+<tr><td>Capability tracking</td><td class="n">none</td><td class="y">six categories</td></tr>
+<tr><td>Null safety</td><td class="n">None is everywhere</td><td class="y">+N explicit, checked</td></tr>
+<tr><td>Concurrency</td><td class="n">GIL (asyncio workarounds)</td><td class="y">real fibers, no GIL</td></tr>
+<tr><td>Indentation</td><td class="y">enforced</td><td class="y">enforced (tabs)</td></tr>
+<tr><td>Transpile to U</td><td>—</td><td class="y">tree-sitter based, source maps</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════ End panels ═══════════════════════════════════════ -->
+
+<div class="cmp" style="margin-top:48px;padding-top:32px;border-top:1px solid #2d2d30">
+<h2>What every comparison has in common</h2>
+<p>Every language above lacks one thing U provides: <strong>capability tracking in the type system</strong>. No other language can tell you, from the function signature alone, whether a module touches the filesystem, the network, a database, or the process table. U can. And because U is a transpilation target, you don't have to rewrite your code to get this — transpile your PHP, JavaScript, or Python codebase, and U's analysis tells you what every module does.</p>
+
+<p>The other constant: <strong>LLM readability</strong>. When an AI audits your code, it reads function signatures. A U signature like <code>f process(req: Request) -> Response +DB +Net</code> tells the auditor everything it needs in one line. A C signature like <code>int process(Request *req)</code> tells it nothing — the auditor has to read the entire implementation, follow every call chain, and hope it doesn't miss a <code>system()</code> buried in a helper function.</p>
+
+<div class="callout">
+<p><strong>U doesn't replace these languages.</strong> It analyzes codebases written in them. <a href="playground.html" style="color:#5eead4;font-weight:600">Try the playground</a> — paste PHP, JavaScript, or Python and see U output with source maps. The transpiler converts your existing code to U. The analysis runs on U. The results reference your original source lines. You keep writing PHP, JavaScript, or Python. U works behind the scenes to tell you what your code can do.</p>
+</div>
+</div>
+
+</div><!-- .page -->
+
+<script>
+(function() {
+  var tabs = document.querySelectorAll('.tab');
+  var panels = document.querySelectorAll('.lang-panel');
+  tabs.forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      tabs.forEach(function(t) { t.classList.remove('active'); });
+      panels.forEach(function(p) { p.classList.remove('active'); });
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.lang).classList.add('active');
+    });
+  });
+  // Mobile menu:
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
+})();
+</script>
+</body>
+</html>

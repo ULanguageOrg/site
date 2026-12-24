@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>U — Honest Feature Matrix</title>
+<style>
+  body { font: 15px/1.55 -apple-system, system-ui, sans-serif; max-width: 900px;
+         margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+  h1 { font-size: 1.7rem; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 2px solid #eee; padding-bottom: .3rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #eee; vertical-align: top; }
+  th { background: #f7f7f7; font-weight: 600; }
+  code { background: #f3f3f3; padding: 1px 4px; border-radius: 3px; font-size: 13px; }
+  .works   { color: #0a7a3a; font-weight: 600; }
+  .simplified { color: #b8860b; font-weight: 600; }
+  .placeholder { color: #b03030; font-weight: 600; }
+  .legend { background: #f9f9f9; border-left: 3px solid #ccc; padding: .8rem 1rem; }
+  .legend span { display: inline-block; margin-right: 1.5rem; }
+  .test { color: #555; font-size: 12.5px; }
+  .intro { color: #333; }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html" class="active">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+
+<div id="u-sitebar" style="position:sticky;top:0;z-index:9999;background:#12141C;
+ border-bottom:1px solid #2B3040;font:500 14px/1 'IBM Plex Sans',system-ui,sans-serif">
+ <div style="max-width:1140px;margin:0 auto;padding:11px 24px;display:flex;
+   align-items:center;gap:22px;flex-wrap:wrap">
+  <a href="index.html" style="display:flex;align-items:center;gap:9px;color:#fff;
+    text-decoration:none;font-weight:700;font-size:16px;margin-right:auto">
+    <img src="assets/u-logo.png" alt="" style="width:22px;height:22px">U</a>
+  <a href="index.html" style="color:#9AA2B4;text-decoration:none">Overview</a>
+  <span style="position:relative;display:inline-block" class="dark-dd">
+    <a href="learn.html" style="color:#9AA2B4;text-decoration:none">Learn ▾</a>
+    <span class="dark-dd-menu">
+      <a href="learn.html">Tutorial</a>
+      <a href="playground.html">Playground</a>
+      <a href="snippets.html">Snippets</a>
+      <a href="interview.html">Interview</a>
+    </span>
+  </span>
+  <span style="position:relative;display:inline-block" class="dark-dd">
+    <a href="u_language.html" style="color:#9AA2B4;text-decoration:none">Docs ▾</a>
+    <span class="dark-dd-menu">
+      <a href="u_language.html">Spec</a>
+      <a href="u-keyword.html">u keyword</a>
+      <a href="orthodoxies.html">Orthodoxies</a>
+      <a href="FEATURE_MATRIX.html">Status</a>
+    </span>
+  </span>
+  <span style="position:relative;display:inline-block" class="dark-dd">
+    <a href="server.html" style="color:#9AA2B4;text-decoration:none">Platform ▾</a>
+    <span class="dark-dd-menu">
+      <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="python.html">Python</a>
+      <a href="web.html">Web &amp; Templates</a>
+      <a href="performance.html">Performance</a>
+      <a href="webview.html">WebViews</a>
+      <a href="qbix.html">Qbix</a>
+    </span>
+  </span>
+ </div>
+</div>
+<style>
+.dark-dd-menu{display:none;position:absolute;top:100%;left:-12px;margin-top:8px;
+  background:#1a1c28;border:1px solid #2B3040;border-radius:8px;padding:6px 0;
+  min-width:150px;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.dark-dd:hover .dark-dd-menu{display:block}
+.dark-dd-menu a{display:block;padding:8px 16px;color:#9AA2B4;text-decoration:none;font-size:13px;white-space:nowrap}
+.dark-dd-menu a:hover{background:#252836;color:#fff}
+</style>
+
+
+
+<h1>U — Honest Feature Matrix</h1>
+
+<p class="intro">Every major feature, with a plain verdict on its state and a
+pointer to the test that proves the claim. The point of this document is that
+it does not flatter the project. A feature is marked <span class="works">Works</span>
+only if a test compiles and runs it; <span class="simplified">Simplified</span>
+means the shape is real but a production system would want more;
+<span class="placeholder">Placeholder</span> means the interface exists but the
+hard part is explicitly not implemented, and is labeled as such in the code.</p>
+
+<div class="legend">
+  <span class="works">● Works</span> — tested end-to-end (compiles, runs, correct result)
+  <span class="simplified">● Simplified</span> — real shape, deliberately reduced scope
+  <span class="placeholder">● Placeholder</span> — interface real, core marked unimplemented
+</div>
+
+<p>Test counts at the time of writing: <strong>119 parser · 345 linter ·
+594 codegen · 6 optimize = 1064 passing</strong>. Codegen tests compile the
+generated C with a real compiler and run it, so a passing codegen test means
+the full pipeline (U → C → binary → correct output) works for that case.</p>
+
+<h2>Supply-chain security (post-release layers)</h2>
+<p>The five layers that guard dynamic plugin loading. Built as module-level
+analyses over capability sets, fingerprints, and signatures — the mechanism
+the plan specifies, without new surface syntax.</p>
+<table>
+<tr><th>Feature</th><th>Status</th><th>Proof</th></tr>
+<tr><td>Layer 1: <code>dynamic_grantable</code> whitelist (rogue cap → error)</td><td class="works">Works</td>
+    <td class="test">test_parser: “supply-chain” — rogue load requesting an ungranted cap is rejected</td></tr>
+<tr><td>Non-escalation: loader can only grant caps it holds</td><td class="works">Works</td>
+    <td class="test">test_parser: same — granting an unheld cap is an error</td></tr>
+<tr><td>Layer 2: <code>u.lock</code> fingerprints (tampered module → error)</td><td class="works">Works</td>
+    <td class="test">test_parser: build/verify lockfile, mismatch on tamper</td></tr>
+<tr><td>Layer 4: Merkle root over the dep graph</td><td class="works">Works</td>
+    <td class="test">test_parser: root determinism + flips on any change</td></tr>
+<tr><td>Layer 3: M-of-N threshold DERIVED from the cap set</td><td class="works">Works</td>
+    <td class="test">test_parser: logger 1-of-2, auth 2-of-3, crypto 3-of-5; inflation raises M</td></tr>
+<tr><td>Transparency log (hash-chained, tamper-evident)</td><td class="works">Works</td>
+    <td class="test">test_parser: chain verifies, breaks on edited history</td></tr>
+<tr><td><code>a o("name", {caps})</code> as parsed surface syntax</td><td class="simplified">Simplified</td>
+    <td class="test">The enforcement runs as a source-level analysis (regex over the load site); a fully parsed AST node for the dynamic-load form is not wired. The checks are real; the syntax integration is the simplification.</td></tr>
+<tr><td>Signatures in publish = real cryptographic signatures</td><td class="works">Works</td>
+    <td class="test">A cosign is now a real asymmetric signature over the module's content hash, verified against the reviewer's public key before it counts toward M — a bare reviewer name can no longer stand in for a signature, and a forged or mutated signature is rejected (guarded by a test with tampered-message, wrong-key, mutated-signature, zero-signature, and cross-key forgery cases, plus <code>verify_signatures()</code> re-checking every stored cosign). <strong>Honest scope:</strong> the build-tooling signer (<code>u2c/pubsign.py</code>) is a compact pure-Python EdDSA-style Edwards-curve scheme using only <code>hashlib</code> (no third-party dep), forgery-resistant and deterministic, but NOT validated bit-exact against the RFC 8032 Ed25519 vectors — so it is deliberately not called "Ed25519." For production provenance the signing delegates to the verified SPHINCS+ in the C runtime (byte-identical to pyspx). The M-of-N logic and transparency log remain real.</td></tr>
+</table>
+
+<h2>Core language</h2>
+<table>
+<tr><th>Feature</th><th>Status</th><th>Proof</th></tr>
+<tr><td>Arithmetic, precedence, function calls</td><td class="works">Works</td>
+    <td class="test">test_codegen: “arithmetic + function call”, “operator precedence”</td></tr>
+<tr><td>Ternary <code>cond ? then ! else</code>, chained</td><td class="works">Works</td>
+    <td class="test">test_codegen: “ternary chain (?!)”</td></tr>
+<tr><td>Inheritance + virtual dispatch</td><td class="works">Works</td>
+    <td class="test">test_codegen: “inheritance + virtual dispatch” — a subclass upcast to its base dispatches through the vtable to the overridden method (verified in C: <code>s->vt->area(s)</code> resolves to the subclass override). <strong>Scope (audit finding):</strong> this is the C-level mechanism. Passing a subclass instance to a <em>U-level</em> function whose parameter is the base type (<code>f describe(sh: Shape)</code> called with a <code>Shape.Circle</code>) is currently a compile error: class-typed parameters emit as value types rather than pointers and method calls on them are static, not vtable dispatch, so the linter rejects the substitution rather than emit C that would neither compile nor dispatch. U-level base-typed-parameter polymorphism is therefore not yet supported; the vtable dispatch it would rest on works, but the parameter-passing path does not. Named here rather than left implied by the broader "virtual dispatch" claim.</td></tr>
+<tr><td>Null coalesce <code>??</code>, guard <code>|</code></td><td class="works">Works</td>
+    <td class="test">test_codegen: “null coalesce”, “expression-position guard”</td></tr>
+<tr><td>Typed errors: throw <code>x Err(...)</code>, catch <code>x.on()</code></td><td class="works">Works</td>
+    <td class="test">test_codegen: “exception floor”, “INTEGRATION”</td></tr>
+<tr><td>Ranges <code>[1..n]</code>, <code>[1...n]</code>, descending</td><td class="works">Works</td>
+    <td class="test">test_codegen: three “range:” tests matching the spec’s examples</td></tr>
+<tr><td>1-based list indexing</td><td class="works">Works</td>
+    <td class="test">test_codegen: “1-based list indexing”</td></tr>
+<tr><td>Maps <code>{K:V}</code>, sets <code>{T}</code>, empty-literal typing</td><td class="works">Works</td>
+    <td class="test">test_codegen: “maps:” tests; linter empty-literal unification</td></tr>
+<tr><td><code>S(n)</code> string-length types with boundary check</td><td class="works">Works</td>
+    <td class="test">test_codegen: “S(n) string length type”</td></tr>
+<tr><td>Generic-class construction + field read-back (compiles &amp; runs)</td><td class="works">Works</td>
+    <td class="test">test_codegen: "G3: generic class monomorphization — Box[I] and Box[S] COMPILE and RUN". A type-parameter field is type-erased to <code>void*</code>; a scalar argument is boxed at construction (<code>UBox_&lt;T&gt;</code>) and unboxed on read, for multi-letter parameters (<code>ElemType</code>, <code>Key</code>, <code>Val</code>) as well as <code>T</code>. Both construction forms — <code>Box({...})</code> and <code>Box[I]({...})</code> — agree on representation. Verified by compiling the emitted C with gcc and running it: <code>Box[I]</code> round-trips <code>42</code> and <code>Box[S]</code> round-trips a string. <strong>Prior state (corrected):</strong> the field type <code>item: ElemType</code> was emitted verbatim as an undefined C type, so the generated C did not compile at all — the earlier "works" row only exercised linting and the single-letter-<code>T</code> construction path. <strong>Remaining scope:</strong> this is type-erasure (one <code>void*</code> representation), not full monomorphization — a distinct specialized struct per instantiation is not emitted, so a generic field of class or collection type still relies on the erased representation rather than a concrete specialized layout. Scalar and pointer type arguments work end-to-end.</td></tr>
+</table>
+
+<h2>Concurrency &amp; async</h2>
+<table>
+<tr><th>Feature</th><th>Status</th><th>Proof</th></tr>
+<tr><td>Fibers: suspend/resume, locals survive</td><td class="works">Works</td>
+    <td class="test">test_codegen: “fiber: two suspend points”</td></tr>
+<tr><td>Fork/await, concurrent forks, self-recursion via fork</td><td class="works">Works</td>
+    <td class="test">test_codegen: four “fork:” tests</td></tr>
+<tr><td><code>[T+A].all()</code> / <code>.any()</code> join/race</td><td class="works">Works</td>
+    <td class="test">test_codegen: “[T+A].all()”, “[T+A].any()”</td></tr>
+<tr><td>MVCC patch <code>&lt;&lt;</code>, 8-thread contention</td><td class="works">Works</td>
+    <td class="test">test_codegen: “MVCC: read-modify-write survives 8-thread contention”</td></tr>
+<tr><td>-M propagation: params are read-only views</td><td class="works">Works</td>
+    <td class="test">test_linter: 9 cases. A -M binding (the default for parameters and locals) makes everything reachable through it read-only — field writes, index writes, mutating methods (.push() etc), and &lt;&lt; patches are all compile errors through a -M reference, even when the field or element is declared +M in its class. Adding +M to the parameter allows mutation. t (self) is exempt — the class’s own methods are the owner. This is transitive const, applied uniformly.</td></tr>
+<tr><td>Database.Query codegen: builder chain → u_dbq_* C runtime</td><td class="works">Works</td>
+    <td class="test">test_codegen: 1 case. U source that chains .select().where().orderBy().limit().getSQL() transpiles to C containing u_dbq_new, u_dbq_select, u_dbq_where, u_dbq_order_by, u_dbq_limit, u_dbq_get_sql. Runtime (u_db.h) builds dialect-aware SQL ($N for Postgres, ? for MySQL), binds parameters separately, and executes through the existing wire-protocol clients. The query builder chain returns UDbQuery* for fluent chaining; terminal operations (.fetchAll, .fetchRow, .execute) call u_db_exec underneath.</td></tr>
+<tr><td>HTTP client codegen: verbs + builder chain → u_httpc_* C runtime</td><td class="works">Works</td>
+    <td class="test">test_codegen: 1 case (4 sub-assertions). HTTP.get(url) → u_httpc_get, HTTP.post(url,body) → u_httpc_post, HTTP.request(url).method().header().bearer().send() → u_httpc_request/u_httpc_req_method/u_httpc_req_header/u_httpc_req_bearer/u_httpc_req_send, Response.status → u_httpc_resp_status. Runtime (u_http.h) adds URL parsing, high-level client API, request builder, response accessors, and URL encode/decode — all on top of the existing async HTTP/1.1 state machine.</td></tr>
+<tr><td>Deadlines: resolve-before / timeout / deadlock-panic</td><td class="works">Works</td>
+    <td class="test">test_codegen: “deadline runtime”</td></tr>
+<tr><td>Pull streams (demand down, values up)</td><td class="works">Works</td>
+    <td class="test">test_codegen: “pull streams: right-associative chain”</td></tr>
+<tr><td>Time — monotonic + realtime clocks, calendar, ISO-8601, durations</td><td class="works">Works</td>
+    <td class="test">Two clocks kept separate BY CONSTRUCTION (<code>u_time.h</code>): MONOTONIC for durations and deadlines (never jumps &mdash; immune to NTP, DST, and the user setting the clock) and REALTIME for human-facing timestamps and calendar work. Conflating them is the classic timer bug, so they are different functions. Calendar components (UTC and local), ISO-8601 format <em>and</em> parse with a verified round-trip, <code>strftime</code>-style formatting, and duration humanising (1500ms &rarr; 1.50s, 125000ms &rarr; 2m 5s). Portable: <code>clock_gettime</code> is POSIX and provided by wasi-libc, so identical source works natively and on WASM/WASI. All verified by a running test.</td></tr>
+<tr><td>Environment / OS — env vars, args, exit, cwd, pid</td><td class="works">Works</td>
+    <td class="test">The clearest one-interface / three-backend case (<code>u_env.h</code>). <code>get/has/or/set/get_int</code> for environment, process arguments, exit, cwd, pid, hostname. Natively everything works; on WASI the host supplies env and argv through wasi-libc; in a BROWSER there is no process environment at all, so <code>getenv</code> returns empty and cwd/pid degrade rather than fail &mdash; portable code keeps running instead of breaking. Verified running: set/get, typed <code>get_int</code> with fallback, args, cwd, pid.</td></tr>
+<tr><td>Filesystem — read/write/append, stat, dirs, paths</td><td class="works">Works</td>
+    <td class="test">POSIX-shaped because that is what every backend can express (<code>u_fs.h</code>): whole-file <code>read_all</code>/<code>write_all</code>/<code>append</code> (the 90% case, with a size cap so a surprise 10GB file cannot take the process down and a NUL terminator so text use is safe), <code>stat</code> (size/mtime/is_dir/is_file), <code>mkdir</code>/<code>mkdirs</code> (mkdir -p)/<code>remove</code>/<code>rename</code>, directory listing, and path helpers (basename, extension, join). Backends: native libc; WASI via wasi-libc, where the host must PRE-OPEN the directories the module may touch (capability-based &mdash; no ambient authority over the disk); browser via Emscripten MEMFS/NODEFS. Verified running end to end.</td></tr>
+<tr><td>HTTP client — asynchronous, over U's own sockets</td><td class="works">Works</td>
+    <td class="test"><strong>Deliberately not a libcurl binding</strong> (<code>u_http.h</code>). Writing HTTP/1.1 directly on <code>u_net.h</code> is what PROVES the socket layer is a sufficient transport &mdash; if a real protocol client could not be written against it, the transport was not done. It can. A request is a state machine (connect &rarr; send &rarr; read) driven by the fiber scheduler exactly like the GPU readback: each step advances as far as the socket allows, then returns SUSPENDED so the epoll reactor sleeps until more bytes arrive. No thread, no spin. Verified against a real loopback server: GET 200 with correct body, POST with a body echoed back, 404 handled as an ordinary response &mdash; and critically the run recorded <strong>17 suspensions with a concurrent fiber interleaving 3 steps</strong>, so it genuinely took the async path rather than a lucky fast path. Parses the status line and Content-Length, reads to close when length is absent. <strong>Scope:</strong> no TLS yet (so http, not https), no chunked transfer-encoding, no redirect following, no connection reuse (<code>Connection: close</code>), no cookie jar. Browser target uses the platform <code>fetch()</code> behind the same interface, since raw sockets do not exist there.</td></tr>
+<tr><td>TLS — https, mutual TLS, session tickets</td><td class="works">Works</td>
+    <td class="test"><strong>Verified against real servers</strong> (<code>u_tls.h</code>): TLS 1.3 handshake (<code>TLS_AES_256_GCM_SHA384</code>), encrypted GET returning 200. TLS WRAPS a transport, so HTTP/MySQL/Postgres inherit encryption. Handshake is non-blocking (<code>WANT_READ</code>/<code>WANT_WRITE</code>) so a fiber suspends to the reactor. <strong>Verification and hostname checking are ON by default</strong> — OpenSSL does not check hostnames for you — and the test asserts the property that matters: a self-signed certificate is REJECTED when verifying. <strong>Mutual TLS works</strong> against a CERT_REQUIRED server behind a real CA: a client certificate is accepted, its absence is rejected, and a mismatched cert/key pair is caught at load time rather than failing silently at handshake. <strong>A bug this testing caught:</strong> client certs were being set on the SSL_CTX, but <code>SSL_new</code> has already copied the context by then — so the certificate was never sent, and under TLS 1.3 (where the client cert goes out after the client thinks the handshake finished) this looked like a successful handshake followed by zero bytes. Now set on the SSL itself. <strong>Session tickets:</strong> the NewSessionTicket callback fires and the saved session is accepted by a new connection; <em>an actually-resumed handshake is NOT demonstrated</em> — against the test server OpenSSL reports the session non-resumable and <code>SSL_session_reused()</code> stays 0, so the API is in place but resumption itself is unverified. Client side only. On loopback the handshake never returned WANT_*, so the suspend path is implemented but unexercised.</td></tr>
+<tr><td>DNS — hostname resolution</td><td class="works">Works</td>
+    <td class="test">Sockets took IP literals only; <code>u_dns.h</code> is what makes connecting to a hostname possible. Uses <code>getaddrinfo</code>, so IPv4, IPv6, <code>/etc/hosts</code> and the system resolver config all work without reimplementing any of it. Returns EVERY address rather than just the first, which is what lets a caller do happy-eyeballs or fail over when one address is unreachable. Verified running. Browsers resolve implicitly inside <code>fetch()</code>, so there is no separate DNS step on that target.</td></tr>
+<tr><td>Encoding — base64, hex, percent, UTF-8</td><td class="works">Works</td>
+    <td class="test">Small, dependency-free, and used constantly (HTTP headers, URLs, JSON, crypto output). base64 with the URL-safe variant, hex, percent-encoding, and UTF-8 encode/decode/validate. Everything writes into a caller-supplied buffer and returns a length, so no allocation and no truncation surprises. <strong>Malformed input is rejected rather than guessed at</strong>: base64 refuses junk characters, hex refuses odd lengths, and UTF-8 validation rejects overlong forms and surrogates — accepting those is how mojibake and security bugs get in. Verified against known vectors (<code>TWFu</code>, <code>YQ==</code>, <code>deadbeef</code>).</td></tr>
+<tr><td>Random — CSPRNG and seedable PRNG, UUIDv4</td><td class="works">Works</td>
+    <td class="test">Two generators, deliberately separate and named so they cannot be confused: <code>u_rand_secure_*</code> (OS CSPRNG — keys, tokens, session ids, salts) and <code>u_rng_*</code> (xoshiro256**, fast, seedable, REPRODUCIBLE — simulations, shuffling, tests). Reaching for the wrong one is the classic security bug, so the secure one has the obvious name. Both bounded generators use rejection sampling to avoid modulo bias. A CSPRNG failure is never silently downgraded to weak randomness. UUIDv4 always draws from the CSPRNG. Verified: secure bytes differ across calls, the seedable PRNG is bit-identical from the same seed, doubles land in [0,1), and UUIDs carry the right version/variant nibbles.</td></tr>
+<tr><td>Regex — POSIX extended regular expressions</td><td class="works">Works</td>
+    <td class="test">Wraps <code>&lt;regex.h&gt;</code>, which is in libc AND wasi-libc, so this needs no third-party dependency and works on both targets. Compile (with ignore-case and multiline), search with capture groups, test, count, and replace-all. Zero-width matches advance by a byte so replace cannot spin. <strong>Named honestly:</strong> this is POSIX ERE, not PCRE — no lookaround, no lazy quantifiers, no <code>\d</code> shorthand — though it also has none of the catastrophic-backtracking surprises those features bring. Verified: capture groups extracted, counts correct, replace-all correct, and invalid patterns rejected with a readable message.</td></tr>
+<tr><td>Compression — gzip, zlib, raw deflate</td><td class="works">Works</td>
+    <td class="test">Via zlib (<code>u_compress.h</code>). HTTP effectively assumes this: every client sends <code>Accept-Encoding: gzip</code>, so a client without it either lies in its headers or wastes bandwidth. All three container formats are exposed because they are NOT interchangeable — gzip for HTTP and files, zlib for PNG and protocols, raw deflate when the container comes from elsewhere. Plus crc32. Verified by round-trip and against the standard crc32 test vector (<code>0xCBF43926</code>).</td></tr>
+<tr><td>HTTP cookie jar</td><td class="works">Works</td>
+    <td class="test">Parses <code>Set-Cookie</code> (Domain, Path, Expires, Max-Age, Secure, HttpOnly), stores, expires, and serialises the correct subset back into a <code>Cookie</code> header. The matching rules are the whole point, so they are tested as security properties, not features: a <strong>Secure cookie is never sent over plain http</strong>; a host-only cookie (no Domain attribute) does NOT leak to subdomains; and the classic suffix attack is blocked — a cookie scoped to <code>example.com</code> is NOT sent to <code>evilexample.com</code>, because the domain match requires an explicit dot boundary. <code>Max-Age=0</code> deletes. Verified running.</td></tr>
+<tr><td>Structured logging</td><td class="works">Works</td>
+    <td class="test">Log lines are DATA, not prose (<code>u_log.h</code>): typed key/value fields that can be filtered and aggregated, rather than values glued into a sentence. Level filtering, a service name on every line, and two sinks from the same call — human-readable text for a terminal, JSON for anything that ingests logs. JSON output is correctly TYPED (strings quoted, numbers and booleans not) and properly escaped (quotes, newlines, control characters). Logs go to stderr, leaving stdout for program output. Verified running.</td></tr>
+<tr><td>Subprocess spawn</td><td class="works">Works</td>
+    <td class="test">fork/exec with an explicit argv (<code>u_proc.h</code>), capturing stdout, stderr and the exit code, plus a PATH lookup. <strong>There is deliberately no "run this command line" entry point</strong> — <code>system()</code> hands the string to a shell, so any interpolated value becomes an injection vector. Verified running: output captured, a non-zero exit reported rather than swallowed, a missing program failing cleanly as 127. NATIVE ONLY: neither WASI nor the browser has a process model, and this is one of the few places a target genuinely cannot participate.</td></tr>
+<tr><td>Test framework</td><td class="works">Works</td>
+    <td class="test">Deliberately small (<code>u_test.h</code>): a runner, a summary with a CI-readable exit code, and assertions that report WHAT differed — <code>got 3, want 4</code> rather than "assertion failed". A framework that only says "failed" makes you add printfs, which is the thing a test framework exists to prevent. Typed assertions for ints, strings and floats-with-tolerance, plus skip. Dogfooded: it is what runs the logging and subprocess tests.</td></tr>
+<tr><td>Scheduler — clock, timers, intervals, cron; unified timer+IO event loop</td><td class="works">Works</td>
+    <td class="test"><strong>U's answer to cron + a stream_select loop, verified by execution</strong> (<code>u2c/runtime/u_sched.h</code>). Clocks: <code>u_now_mono_ms</code> (MONOTONIC — for deadlines, immune to NTP/DST jumps) and <code>u_now_wall_ms</code>/<code>u_now_unix_sec</code> (REALTIME — for timestamps and cron matching); mixing these up is the classic timer bug, so they are separate by construction. Timers: <code>u_sched_after</code> (one-shot), <code>u_sched_every</code> (interval), <code>u_sched_cron</code> (calendar), plus cancel and fire-counts. Cron supports the 5 standard fields with <code>*</code>, numbers, lists (<code>0,30</code>), ranges (<code>9-17</code>), and steps (<code>*/15</code>), Sunday as 0 or 7 — 13 matcher cases verified correct. <strong>THE KEY INTEGRATION:</strong> timers and I/O share ONE wait. <code>u_sched_next_timeout_ms()</code> computes the next deadline and it is passed as the reactor's epoll timeout, so the process sleeps until EITHER a socket is ready OR a timer is due — never spinning, never overshooting a deadline. Proven by a running test: with a listener idle, the loop woke 6 times for timers AND still saw the socket become readable through the same <code>u_net_select</code>. Scope: single-threaded cooperative (matches U's fiber model); no persistence of schedules across restarts; cron is minute-granularity (no seconds field).</td></tr>
+<tr><td>Multiplexing — <code>u_net_select</code> (stream_select equivalent), fd-value-agnostic</td><td class="works">Works</td>
+    <td class="test">Reports which of N streams are ready, the way PHP's <code>stream_select</code> does — but deliberately NOT <code>select(2)</code>-shaped, for a portability reason learned from the PHP-on-WASM port: <code>select()</code> uses fd_set BITSETS indexed by fd value and cannot see any fd &ge; <code>FD_SETSIZE</code> (1024), while WASI RANDOMIZES fds across [3, 2<sup>31</sup>) — so a bitset-based select silently drops most sockets, and <code>for (fd = 0; fd &lt;= max_fd; fd++)</code> loops become billions of iterations. U's API therefore takes an explicit array of fds and returns an explicit array of ready-masks: <strong>no bitsets, no 0..max_fd loops</strong>, correct whether fds are 3,4,5 (POSIX) or 918273645 (WASI). Backend is epoll natively; the same surface maps onto <code>poll()</code>/<code>wasi:io/poll</code> for a WASI build. Verified running: detects listener readability and composes with the scheduler's timeout for the unified event loop.</td></tr>
+<tr><td>Sockets — TCP / UDP with epoll reactor, integrated with +A</td><td class="simplified">Simplified</td>
+    <td class="test"><strong>Real POSIX sockets, verified by execution.</strong> <code>u2c/runtime/u_net.h</code>: TCP listen/connect/accept/read/write and UDP bind/sendto/recv, all non-blocking, all returning PENDING FRAMES (<code>T +A</code> values with the <code>UGenericFrame</code> prefix) driven by U's fiber scheduler. <strong>The architecturally new piece is the REACTOR:</strong> a bare ready-queue cannot drive a socket read — the frame would spin, since nothing says when the fd becomes readable — so an <code>epoll</code> set now provides readiness wakeups and the process SLEEPS instead of busy-polling. Verified two ways: (1) a full TCP echo (<code>HELLO-U</code> client→server→echo→client) plus a UDP datagram, driven end to end by the scheduler; (2) a forced suspend/wake test proving the reactor genuinely works — an accept with no client SUSPENDS 5/5 steps, epoll reports 0 ready before connect and 1 after, and the frame completes on wake (not a lucky fast path). Errors map to a <code>UNetStatus</code> enum shaped for U's catchable <code>! NetError</code> returns. <strong>Scope:</strong> NATIVE target (POSIX/Linux epoll) — browsers forbid raw TCP, so the WASM backend for these interfaces is WebSockets/fetch and a raw-socket program is a native program (same one-interface/two-backends pattern as GPU). Not yet done: TLS, DNS resolution (IP literals only), async connect/write frames (write is retry-loop), kqueue/IOCP for BSD/Windows, and the wire-protocol clients (MySQL/Postgres/HTTP) that would sit ON this layer.</td></tr>
+<tr><td>MySQL / MariaDB — wire-protocol client</td><td class="works">Works</td>
+    <td class="test">Companion to the Postgres client: same shape, different wire (<code>u_mysql.h</code>). v10 handshake, <code>mysql_native_password</code> authentication built on the runtime's own SHA-1 (<code>SHA1(pw) XOR SHA1(salt + SHA1(SHA1(pw)))</code>), the text query protocol, length-encoded integers, column definitions, and row parsing — <strong>no libmysqlclient</strong>. Verified against a live MariaDB 10.11: auth, <code>SELECT</code> with named and ordered columns, <code>INSERT</code> reporting affected rows, <strong>SQL NULL distinguished from the empty string</strong>, and a server error reported with the connection still usable. MySQL frames every message as a 3-byte length plus a sequence number, and getting that sequence wrong is the classic first bug, so it is threaded explicitly and reset per command rather than assumed. The test seeds its own fixture and starts its own server. <strong>Scope:</strong> text protocol only — no prepared statements or binary parameters, no <code>caching_sha2_password</code> (MySQL 8's default; the server's auth-switch request is detected and reported rather than mishandled), no TLS-wrapped connection, no compression.</td></tr>
+<tr><td>Prepared statements — real parameter binding (PostgreSQL)</td><td class="works">Works</td>
+    <td class="test">The extended query protocol (Parse / Bind / Describe / Execute / Sync) sends the STATEMENT and the VALUES as separate wire messages, so a parameter can never be parsed as SQL no matter what it contains. That is the actual fix for injection — escaping is not. Verified against a live server: prepared INSERT and SELECT with bound parameters, a NULL parameter becoming SQL NULL rather than the string "NULL", and <strong>the case that matters — the payload <code>greg'; DROP TABLE pp; --</code> is bound as a VALUE, matches nothing, and the table survives with all its rows.</strong> Statements are named and reusable. Scope: text-format parameters (format code 0); binary format is wired in the protocol but not yet exercised per-type, and MySQL prepared statements (COM_STMT_PREPARE, binary result rows) are not implemented.</td></tr>
+<tr><td>HPACK — HTTP/2 header compression (RFC 7541)</td><td class="works">Works</td>
+    <td class="test">HTTP/2 does not send header names as text: it sends INDICES into a table both peers maintain identically, so <code>:method: GET</code> is one byte. That shared mutable state is the whole difficulty — encoder and decoder must evict in lockstep, and a single disagreement desynchronises the connection <strong>permanently and silently</strong>, since HTTP/2 has no resynchronisation point. So this is verified against <strong>the RFC's own test vectors</strong>: C.1 integer encoding (including <code>1337</code> in a 5-bit prefix &rarr; <code>1f9a0a</code>), C.2.1 literal-with-indexing byte-for-byte, C.2.4 indexed fields, and C.3.1 — decoding a real first request <code>8286 8441 0f77…</code> into <code>:method: GET</code>, <code>:scheme: http</code>, <code>:path: /</code>, <code>:authority: www.example.com</code> with the dynamic table ending at exactly 57 bytes. Implements the 61-entry static table, the dynamic table with FIFO eviction and the RFC's size accounting (name + value + 32), prefix-coded integers, length-prefixed strings, all four field representations and dynamic-table size updates. Malformed input is refused rather than guessed: truncated continuations, overlong integers that would wrap, and out-of-range indices. <strong>Scope:</strong> Huffman-coded strings are DETECTED and reported (<code>-2</code>) rather than decoded — the H bit is optional to emit, so this interoperates, but a peer that Huffman-codes its headers is not yet readable.</td></tr>
+<tr><td>HTTP/2 framing (RFC 7540)</td><td class="works">Works</td>
+    <td class="test">The binary frame layer that lets many requests share one connection: a 9-byte header (24-bit length, type, flags, reserved bit + 31-bit stream id) plus payload. The stream id is what makes multiplexing work — frames for different requests interleave and are reassembled per stream, with stream 0 reserved for the connection itself. Encodes and decodes frame headers, the exact 24-byte connection preface (deliberately invalid HTTP/1.1 so a 1.1 server cannot misread what follows), and SETTINGS as 6-byte id/value pairs. <strong>The reserved high bit of the stream id is MASKED rather than trusted</strong> — forgetting that is a classic interop bug, and the test sets it to prove it is ignored. Truncated headers are refused. <strong>Scope:</strong> framing and HPACK only — no stream state machine, no flow control (<code>WINDOW_UPDATE</code>), no server push, and nothing yet drives it over a TLS connection with ALPN <code>h2</code>.</td></tr>
+<tr><td>FTP client (RFC 959)</td><td class="works">Works</td>
+    <td class="test">FTP is unusual in using TWO connections: a text CONTROL channel and a separate DATA connection per transfer. Passive mode throughout, because active mode asks the server to dial back to the client and no NAT in twenty years permits that. <strong>Multiline replies are consumed whole</strong> — a hyphen after the code (<code>220-</code>) means more lines follow, and reading only the first is the classic bug that makes every subsequent reply arrive off by one. <strong>Verified against a real server:</strong> login through a multiline banner, passive <code>LIST</code>, <code>RETR</code> returning exact file bytes, a <code>STOR</code> round-trip read back byte-identical, <code>MKD</code>/<code>CWD</code>/<code>DELE</code>, and a bad password refused rather than assumed. <code>TYPE I</code> is set on connect because ASCII mode mangles binary. PASV's port is split across two bytes (<code>p1*256+p2</code>), which is the part implementations get backwards.</td></tr>
+<tr><td>WebSocket — RFC 6455 client</td><td class="works">Works</td>
+    <td class="test"><strong>Not layered on HTTP/2.</strong> A WebSocket is an HTTP/1.1 <code>Upgrade</code> handshake, after which the connection stops being HTTP entirely and becomes its own framed protocol over TCP; TLS just wraps it (<code>wss://</code>). RFC 8441 added WS-over-HTTP/2 later as a patchily-supported extension. That is why this was small — it needed a TCP socket, an HTTP/1.1 handshake, SHA-1 and base64 for <code>Sec-WebSocket-Accept</code>, and secure random for masking keys, all of which U already had. Verified against a real server: handshake with the <strong>accept hash actually VERIFIED</strong> (skipping that check means trusting any 101 from any server), masked client frames (servers drop unmasked ones — the classic first bug), extended payload lengths past 125 bytes, automatic PONG replies, clean close, and rejection of a server that does not upgrade.</td></tr>
+<tr><td>Unix domain sockets</td><td class="works">Works</td>
+    <td class="test">Same API shape as TCP, different address family (<code>u_net.h</code>). Worth having for real reasons rather than completeness: local database connections use a unix socket by default, it skips the TCP stack entirely, and the filesystem permissions on the socket path ARE the access control — nothing is exposed to the network. Verified connecting over Postgres's own socket path. <strong>A latent bug this surfaced:</strong> <code>u_net.h</code>'s include guard closed at line 387 while the file ran to 439, so the multiplexing section appended earlier sat OUTSIDE the guard and redefined itself whenever the header was included twice — which is exactly what happened once two modules both included it. Same bug class as the runtime's vectorization section. Guard moved to EOF; double-inclusion now tested.</td></tr>
+<tr><td>PostgreSQL — wire-protocol client with SCRAM-SHA-256</td><td class="works">Works</td>
+    <td class="test"><strong>The first wire-protocol client, and the proof the transport layer is real</strong> (<code>u_pgsql.h</code>): PostgreSQL v3 protocol written against U's own <code>u_net.h</code> sockets and U's own crypto — <strong>no libpq</strong>. SCRAM-SHA-256 authentication is built from primitives the runtime already had (SHA-256, HMAC, PBKDF2), which is the only reason a genuinely authenticating client was possible here. Verified against a live PostgreSQL 16: SCRAM handshake, <code>SELECT</code> returning named columns and ordered rows, <code>INSERT</code> with its command tag, <strong>SQL NULL distinguished from the empty string</strong> (a distinction a careless client loses), and a server error reported with the connection still usable afterwards. The test seeds its own fixture rather than depending on state from a previous run. <strong>Scope:</strong> the simple query protocol — no prepared statements or binary parameter binding yet, no connection pooling, no TLS-wrapped connections (the pieces exist; they are not wired together here), and no LISTEN/NOTIFY or COPY.</td></tr>
+<tr><td>SQLite — embedded database bindings</td><td class="works">Works</td>
+    <td class="test"><strong>Complete SQLite bindings, verified by execution</strong> (<code>u2c/runtime/u_sqlite.h</code>, real libsqlite3 3.45): open/close, exec, prepare/bind/step/finalize/reset, typed column reads (int/real/text/null + names and count), transactions (begin/commit/rollback), <code>last_insert_id</code>, <code>changes</code>. Tested by a full CRUD cycle that RUNS: create table, three parameterized inserts, a bound-parameter SELECT returning the right 2 rows in the right order, and a transaction rollback restoring the row count. <strong>Every value goes through <code>sqlite3_bind_*</code> — never string concatenation</strong>, which is the runtime half of the guarantee the linter already enforces statically (structural-position interpolation is a compile error, value-position is parameterized). SQLite is the right embedded DB for U because it is in-process (no socket) and compiles to WASM (sql.js), so it works on BOTH targets — unlike a network DB, which is served by the socket layer instead. Shapes match the runtime's existing <code>Database.Query[T]</code>/<code>Row</code> types. Scope: the C binding surface; no U-level ORM/query-builder sugar yet, and BLOB binding is not exposed.</td></tr>
+<tr><td>Case sensitivity — with near-miss hints</td><td class="works">Works</td>
+    <td class="test">U is case-SENSITIVE for classes, functions and methods, and stays that way deliberately: case already carries meaning (types are <code>Point</code> and <code>HTML</code>, values are <code>userName</code>, type parameters must be multi-letter except <code>T</code>), and <code>Type</code> reflection needs one canonical spelling per name. Naming CONVENTIONS are not enforced — <code>d point</code> and <code>f GetName()</code> both compile — so the rule is about identity, not style. The ergonomic cost of case sensitivity is the pure case slip, so that is now named directly: an unknown identifier that differs from a known class, function or alias only by case reports <em>"did you mean 'HTML'? names are case-sensitive"</em>. That recovers the forgiveness of a case-insensitive language without giving up the signal, and unlike PHP it applies uniformly rather than splitting the rules between names and variables.</td></tr>
+<tr><td><code>SQL[Conn]</code> — the connection rides in brackets, and picks the dialect</td><td class="works">Works</td>
+    <td class="test"><strong>Brackets rather than a first argument, for a reason that is not aesthetic:</strong> the connection selects the DIALECT, and the dialect decides the placeholder syntax the statement is compiled with — PostgreSQL writes <code>$1</code>, MySQL writes <code>?</code>. That is a COMPILE-TIME decision, so a runtime first argument arrives too late: by the time you hold a connection value the statement text is already built. Brackets are also already U's compile-time parameter syntax (<code>Box[I]</code>) and already how the spec selects a connection — <code>o Database[Database.Connection.Replica] { get, find }</code>, which parses and lints clean. Verified by emission: no connection or <code>SQL[Database.Connection.Postgres]</code> gives <code>$1 … $2</code>, <code>SQL[Database.Connection.MySQL]</code> gives <code>? … ?</code>, and the dialect is <strong>inherited through a subclass OR a type alias</strong> (<code>d AppDb : Database.Connection.MySQL</code>), so it is declared once instead of repeated at every call site. Values remain bound parameters in every dialect — the bracket changes the placeholder spelling, never whether a value is parameterised. Ordinary list indexing is not mistaken for a connection bracket. Scope: the bracket names a connection TYPE (dialect + eventually schema); binding a runtime connection INSTANCE so the statement auto-executes is still the remaining step.</td></tr>
+<tr><td>Database relations — FK graph resolved at compile time</td><td class="works">Works</td>
+    <td class="test">A port of Qbix's <code>Db_Relation::compile()</code> (<code>u2c/relation.py</code>), moved to BUILD time because every input is static. Qbix finds the ROOT store (the unique table no foreign key points out of), rejects more than one root, rejects zero (a cycle), and BFS-levels the graph &mdash; and <strong>the levels ARE the join order</strong>: "the order they should appear in JOIN statements, for the statements to make sense". The join order is therefore DERIVED FROM THE KEYS rather than written by hand. Doing it at compile time means Qbix's two runtime exceptions become build errors that name the tables involved, and the join sequence is emitted once instead of recomputed per query. Verified: <code>users &larr; posts &larr; comments</code> levels to <code>[[posts],[comments]]</code> and emits the joins in dependency order; two roots is rejected as "would produce a cross product"; a cycle is rejected as "no table to start the joins from"; and the same pair joined by two different keys is reported as ambiguous, which Qbix cannot detect at all. Scope: the graph and its checks are implemented in Python and callable; they are not yet reachable from U source as <code>z f</code> hooks.</td></tr>
+<tr><td>Schema from SQL DDL (<code>--from-sql</code>)</td><td class="works">Works</td>
+    <td class="test">A model can be read from checked-in <code>CREATE TABLE</code> statements instead of scanning a live database (<code>parse_sql_ddl</code>). Usually the better build input: it is versioned so generated classes move with the code, it needs no server so CI can generate without credentials, it is the SAME artifact a migration applies so the two cannot drift, and <strong>its FOREIGN KEY declarations give the relation graph for free</strong> &mdash; the join order a query needs is already written in the DDL, so nobody restates it as <code>hasOne</code>/<code>hasMany</code>. Extracts columns with lengths and nullability (<code>varchar(64)</code>, <code>NOT NULL</code>), maps SQL types to kinds (<code>decimal(10,2)</code>&rarr;float), and reads PRIMARY/UNIQUE/KEY including multi-column keys <em>in order</em>, which is what the leftmost-prefix index rule needs. <strong>A bug caught in the writing:</strong> matching the table body with a non-greedy <code>\(.*?\)</code> stops at the first <code>)</code> &mdash; the one inside <code>varchar(64)</code> &mdash; silently truncating the column list; the body is now extracted by balancing parentheses, and the test asserts the LAST column survived. Unrecognised clauses (engine options, collations, CHECK) are skipped rather than failing the file.</td></tr>
+<tr><td>Derived joins verified on SQLite, PostgreSQL and MariaDB</td><td class="works">Works</td>
+    <td class="test"><strong>The joins are never hand-written</strong> — they are derived at compile time from the DDL's <code>FOREIGN KEY</code> declarations, and this test runs the SAME generated SQL against three real engines and requires identical results. From <code>posts&rarr;users</code> and <code>comments&rarr;posts</code> it derives root <code>users</code>, order <code>[posts, comments]</code>, and emits <code>LEFT JOIN posts ON posts.userId = users.id</code> then <code>LEFT JOIN comments ON comments.postId = posts.id</code>. All three engines return identical rows, including the <code>LEFT JOIN</code> NULL for a user whose post has no comments. A useful thing this exposed: the <em>DDL</em> is dialect-specific — SQLite rejects MySQL's inline <code>KEY name (cols)</code> and Postgres wants it separate — but <strong>the relation graph derived from it is not</strong>, because <code>FOREIGN KEY … REFERENCES</code> is spelled the same everywhere. That is precisely the portability the layer exists for, demonstrated rather than asserted. Skips cleanly when an engine is unavailable.</td></tr>
+<tr><td>Grouping, locking and portable upsert</td><td class="works">Works</td>
+    <td class="test">An earlier pass cut these by applying the checkability rule too quickly; each in fact carries a real compile-time check. <strong><code>groupBy</code></strong> validates columns AND the select-list consistency rule — every selected column must be grouped or aggregated. Postgres enforces that always, MySQL only under <code>ONLY_FULL_GROUP_BY</code>, so the same query can pass locally and fail in production; catching it makes the query portable by construction. <strong><code>having</code></strong> is only meaningful over groups, and referencing a plain column there is either an error or a silent scan that <code>where()</code> would have indexed — both refused. <strong><code>lock</code></strong> spells differently per engine (<code>FOR UPDATE</code> vs <code>LOCK IN SHARE MODE</code>) and SQLite has no row-level locking at all, which is reported rather than silently emitted. <strong><code>upsert</code> is the operation that most justifies a structured form:</strong> Postgres and SQLite REQUIRE a conflict target that MySQL FORBIDS, so writing it portably by hand is why people give up and special-case per engine. Here the conflict columns are DERIVED from the model's unique index, and one description emits <code>ON DUPLICATE KEY UPDATE</code>, <code>ON CONFLICT (…) DO UPDATE SET … EXCLUDED.v</code> and the SQLite <code>excluded.v</code> form correctly. It also carries a check no string can: an upsert against a table with no unique constraint has an unreachable update branch, and one where every supplied column is part of the key would change nothing — both refused. <code>REPLACE INTO</code> is refused on Postgres with the reason (it DELETES the old row, firing triggers and clearing unsupplied columns). <strong>Verified by execution:</strong> insert-then-conflict yields one updated row on SQLite, PostgreSQL 16 and MariaDB 10.11.</td></tr>
+<tr><td>HTTP client surface — fluent, protocol-named</td><td class="works">Works</td>
+    <td class="test">Node groups these as <code>http</code> and <code>url</code>; U uses classes, so the namespace is the protocol. <code>https</code> is deliberately NOT separate — it is HTTP with a certificate, so it is a URL scheme rather than a different API. <strong>Nothing new was needed for chaining: U's <code>+A</code> already IS the promise</strong>, so the scheduler drives the wait and the syntax stays direct rather than needing <code>.then()</code>. One-call verbs (<code>HTTP.get/post/put/patch/delete/head</code>) for the common case, and a fluent builder for the rest: <code>HTTP.request(url).header(…).bearer(tok).json(data).timeout(5000).cookies(jar).followRedirects(3).send().json()</code>. Auth helpers (<code>bearer</code>, <code>basic</code>) exist so nobody hand-builds an <code>Authorization</code> header. Responses decode with <code>ok()</code>, <code>text()</code>, <code>json()</code> (to a <code>Tree</code>), <code>bytes()</code> and <code>header()</code> — the decode is where the await naturally lands. Client-side cookies are a <code>CookieJar</code> passed to a request, backed by the jar whose domain-suffix and Secure rules are already tested. URL helpers live on <code>HTTP</code> (<code>encodeURL</code>, <code>decodeURL</code>, <code>encodeQuery</code>) rather than on <code>URL</code>, because <code>URL</code> is a template TAG and giving it static methods shadowed it — two tests caught that. <strong>Scope:</strong> the surface is bound, type-checked, and codegen lowers to <code>u_http.h</code>. The underlying client still lacks redirect-following, keep-alive and automatic gzip decoding.</td></tr>
+<tr><td>Db EXECUTES — connection registry and executor</td><td class="works">Works</td>
+    <td class="test"><strong>The missing link between "the compiler builds a statement" and "a program runs a query"</strong> (<code>u_db.h</code>). Everything above it already existed — the compiler emits a <code>USqlStmt</code> with placeholders and parameters apart, and the wire clients speak the protocols — but nothing turned a NAME from config into a live connection and pushed a statement through it. The registry is by name rather than by object, because <code>main</code> resolves to a DIALECT at compile time (which is how the placeholders were chosen) and to a SOCKET at run time; keeping those apart is what lets a build happen on a machine with no credentials. Connections open lazily, so a program that never queries never pays for a socket. <strong>Verified by execution against live PostgreSQL 16 and MariaDB 10.11:</strong> statements built exactly as <code>SQL[main]`…`</code> lowers them are prepared and executed, rows come back, and an unknown connection name is reported rather than guessed. The decisive case — the payload <code>x'); DROP TABLE runq; --</code> is stored as a VALUE and the table survives with both rows, on both engines. Postgres uses the real extended protocol (Parse/Bind/Execute); MySQL substitutes at the DRIVER with proper quoting, because its prepared statements use a binary result protocol that is not implemented — the statement still travels as text plus a separate parameter list, and only that last hop merges them.</td></tr>
+<tr><td>Db layer BOUND to U — <code>Database.Query</code> / <code>Database.Row</code></td><td class="works">Works</td>
+    <td class="test">Until this, the whole Db layer lived in the COMPILER — <code>query.py</code>, <code>relation.py</code>, <code>schema.py</code>, about 40KB — and no U source could reach any of it. Now the surface is bound and type-checked: <code>Database.Query</code> gets <code>select</code>, <code>where</code>, <code>orderBy</code>, <code>limit</code>, <code>offset</code>, <code>join</code>, plus the terminals <code>fetchAll</code>, <code>fetchRow</code>, <code>execute</code> and <code>getSQL</code>; <code>Database.Row</code> gets the Qbix lifecycle — <code>save</code>, <code>remove</code>, <code>retrieve</code>, <code>retrieveOrSave</code>, <code>set</code>, <code>get</code>, <code>toArray</code>, <code>wasRetrieved</code>/<code>wasModified</code>/<code>wasInserted</code>, <code>modifiedFields</code>, <code>getPrimaryKey</code>, <code>getTable</code>, <code>find</code>. <strong>A generated model inherits the entire lifecycle</strong>, which is the integration that makes any of it usable. Everything that reaches the wire is <code>+A</code>, so a query suspends on the same fiber scheduler as every other wait instead of blocking. <code>getSQL</code> returns a <strong>string</strong>, deliberately — not a <code>SQL</code> value. The <code>SQL</code> type's guarantee is that it can only be built from a LITERAL: the text is fixed at compile time and only slots vary. A function that minted one at run time would hand back a value whose text is arbitrary, which is exactly the injection vector the type exists to exclude — the guarantee would be worthless. Turning strings into template literals at run time is not a pit of success, so <code>getSQL</code> is for INSPECTION (logging, <code>EXPLAIN</code>) and executing the query is how you run it. <code>find</code> was also dropped from the row instance: starting a query is not something an individual record does. <strong>Scope creep is refused and tested:</strong> <code>groupBy</code>, <code>having</code>, <code>onDuplicateKeyUpdate</code>, <code>replace</code> and <code>lock</code> exist in <code>Db_Query</code> and are deliberately NOT bound, because structure buys the compiler nothing for them — they belong in the template, which is already parameterised. Binding them is exactly how <code>Db_Query</code> reached 3,719 lines. <strong>Scope:</strong> the surface is bound, TYPE-CHECKED, and codegen LOWERS these calls to the <code>u_dbq_*</code> runtime query builder. The connection registry hands live connections to the wire clients (Postgres, MySQL, SQLite). <code>groupBy</code>, <code>having</code>, <code>upsert</code> and <code>lock</code> are also bound with compile-time checks (see next row).</td></tr>
+<tr><td>Structured query builder — scoped by checkability</td><td class="works">Works</td>
+    <td class="test">The builder exists <strong>to be legible to the compiler</strong>, not as a nicer way to write SQL: it and the <code>SQL`…`</code> template lower to the SAME artifact (statement + params) and neither is less safe. So an operation belongs here only if the compiler gains something from its being structured — <code>select</code>, <code>where</code>, <code>orderBy</code>, <code>limit</code> earn their place (column existence, index coverage); joins are DERIVED from the foreign-key graph rather than being a method; and aggregates, <code>GROUP BY</code>, CTEs and window functions are deliberately <strong>excluded</strong>, because structure buys nothing there. That is a principled boundary rather than an arbitrary one, and it is why the builder is ~250 lines rather than Qbix's 3,719 — sharding, caching, chunking and transactions stay runtime concerns. <strong>The headline check:</strong> leftmost-prefix index coverage. <code>KEY (userId,id)</code> serves a filter on <code>userId</code> and does nothing for one on <code>title</code>, so filtering by <code>title</code> reports <em>"no index covers that prefix — this will scan the whole table"</em> — the warning Qbix's <code>signalMissingIndex</code> only produces AFTER the query has run. Also caught before execution: unknown columns in <code>where</code>/<code>select</code>/<code>orderBy</code>, unsupported operators, and an <code>INSERT</code> missing a <code>NOT NULL</code> column with no default. <code>IN ()</code> becomes <code>1 = 0</code> rather than a syntax error, because silently dropping the clause would WIDEN the query instead of narrowing it. Each method returns a new query, so the predicate accumulates as a value — which is what makes any of it checkable. <strong>Verified by execution:</strong> select/where/orderBy/IN and <code>get()</code> return identical rows on SQLite, PostgreSQL 16 and MariaDB 10.11.</td></tr>
+<tr><td>Db relations — root, cycles and join order at compile time</td><td class="works">Works</td>
+    <td class="test">A port of Qbix's <code>Db_Relation::compile()</code>, moved to BUILD time because every input is static (<code>u2c/relation.py</code>). Qbix does something worth stealing: it does not ask for a join ORDER, it DERIVES one — find the root store (referenced but never referencing), then level breadth-first, and <strong>the levels are the join order</strong>, so every JOIN references a store already in scope. Two structural mistakes fall out as errors rather than runtime exceptions: <strong>more than one root</strong> (joining them is a cross product, not one result shape) and <strong>no root at all</strong> (a cycle — nothing to start from). Both name the offending stores. <code>validate()</code> additionally reports non-fatal ambiguity: the same pair joined by two different keys, and a self-referencing store that needs an alias. Verified: <code>posts&rarr;users</code>, <code>comments&rarr;posts</code> yields root <code>users</code>, levels <code>[[posts],[comments]]</code>, and emits <code>LEFT JOIN posts ON posts.userId = users.id</code> before the comments join. Qbix recomputes this per query; here it is computed once and costs nothing at run time.</td></tr>
+<tr><td>Schema from checked-in SQL DDL</td><td class="works">Works</td>
+    <td class="test">A model can come from versioned DDL instead of a live database (<code>parse_sql_ddl</code>): no server needed, it is the same artifact a migration applies, and its <code>FOREIGN KEY</code> declarations give the relation graph for free — so join order comes from the schema rather than being hand-written. Parses columns with type and length, nullability (<code>NOT NULL</code> wins; a bare column is nullable), <code>AUTO_INCREMENT</code>, <code>PRIMARY KEY</code>, <code>UNIQUE KEY</code>, plain <code>KEY</code>, and <code>FOREIGN KEY … REFERENCES</code>. <strong>The body is split on commas at paren depth zero rather than by regex</strong>, because a naive split breaks on <code>decimal(10,2)</code> and on <code>KEY x (a,b)</code> and silently truncates the column list — the test asserts the LAST column survives for exactly that reason. Multi-column index order is preserved, which is what leftmost-prefix index checking depends on. <code>decimal(10,2)</code> maps to float; type names are normalised across engines.</td></tr>
+<tr><td><code>Database.*</code> types registered (Row, Query, Range, Relation, Connection)</td><td class="works">Works</td>
+    <td class="test">The Qbix Db surface now exists as U types: <code>Database.Row</code>, <code>Database.Query</code>, <code>Database.Range</code>, <code>Database.Relation</code>, <code>Database.Connection</code>, <code>Database.Expression</code> and <code>Row</code>. <strong>Engine-agnostic by design, exactly as <code>Db_Row</code> is</strong> — a model must be the same type whether it talks to MySQL or Postgres, or the portability the layer exists for is lost; the engine appears only at the interface boundary (the connection and the SQL tag). Verified that a class GENERATED by <code>schema pull</code> — <code>d Base.Streams.Stream : Database.Row</code> with <code>store</code>, <code>key</code>, typed columns and <code>indexes: [S] +G = ["id", "publisherId,name"]</code> — now lints clean, so the schema&rarr;class&rarr;linter path connects end to end. Note the composite index is kept as a comma-joined string, which is the form leftmost-prefix checking reads. <strong>Scope:</strong> <code>indexes</code> and <code>columns</code> are declared by the generated subclass rather than on the builtins, because a list or map field on a builtin gets dragged into every structural pass that walks builtin fields (two tests caught this).</td></tr>
+<tr><td>Inheritance from a generic parent</td><td class="works">Works</td>
+    <td class="test"><code>d Crate[T] : Box[T]</code> used to attach <strong>no parent at all</strong>: the parser never consumed the parent's <code>[T]</code>, so the type arguments fell out of the declaration as loose expression statements and the class inherited nothing. Worse, it was <strong>silent</strong> &mdash; reading an inherited field still type-checked, because member access is permissive on a class with no recorded fields, so nothing ever reported the loss. Fixed: the parent's type arguments are consumed and recorded (<code>parent_type_args</code>), the parent attaches, and fields merge. Verified by asserting the INHERITANCE rather than that a read passes &mdash; <code>Crate</code> now reports <code>[count, extra, item]</code>. Non-generic (<code>d Circle : Shape</code>) and dotted (<code>d A.Base.Sub : A.Base</code>) parents keep working, and <code>d X : Y</code> with NO body is still correctly a type ALIAS with an empty field map of its own. Scope: type-argument SUBSTITUTION is not applied &mdash; an inherited field declared <code>item: T</code> is recorded as <code>T</code>, not resolved to the instantiated argument.</td></tr>
+<tr><td><code>u2c config check</code> — lockfile and <code>.local</code> manifest</td><td class="works">Works</td>
+    <td class="test">Three jobs, separated by which config layers each may read. <strong>Resolve</strong> every <code>Config[T]`path`</code> binding against the checked-in layers. <strong>Lock</strong> the result in a committed <code>u.lock.json</code>, so a config change that alters the SQL the compiler emits appears as a DIFF rather than silently &mdash; the message names the consequence: <em>"engine 'postgres' &rarr; 'mysql' &mdash; this changes the SQL that gets emitted"</em>. That is what makes config-driven engine selection safe instead of action at a distance, and it is the same principle as committing generated Base classes. <strong>Report</strong> which values <code>.local/</code> still owes, derived from each bound type's fields without defaults &mdash; the only step that consults secrets at all. Verified end to end on a real project: correctly names <code>db.main.password</code> and <code>db.main.user</code> as missing while excluding <code>port</code> (has a default) and <code>host</code> (supplied). <code>--write-lock</code> records; <code>--strict</code> makes a missing value an error for deploy while a build only warns, so CI can typecheck a repo it has no secrets for. <strong>A bug this caught:</strong> the manifest first came back empty because <code>d X : Y</code> with no body is an ALIAS, and the lookup read its own (empty) field map instead of resolving through it &mdash; reporting success on an incomplete config, a green result meaning "I could not see anything".</td></tr>
+<tr><td><code>Config[T]`path`</code> — typed config binding</td><td class="simplified">Simplified</td>
+    <td class="test">Config supplies TWO things at TWO times, and the mechanism now keeps them apart. The <strong>checked-in layers</strong> (framework &rarr; plugins &rarr; <code>config/app.json</code>) give the TYPE &mdash; which engine, which keys exist &mdash; at BUILD time. <code>.local/app.json</code> gives the VALUES at RUN time. A build deliberately stops before <code>.local/</code>: it is gitignored, so a type inferred from it would differ between a laptop and CI, and compiling against secrets risks baking them into the binary. <code>load_build_config</code> and <code>load_runtime_config</code> now make that split explicit. <code>Config[Database.Connection.MySQL]`db.main`</code> validates at compile time that the path exists in the checked-in config (a missing path is an ERROR, never a silent empty &mdash; an empty config would make every later lookup succeed), and cross-checks the config's own <code>engine</code> string against the declared type. <strong>The type is the single source of truth; the JSON string is a cross-check</strong> &mdash; letting the string pick the type would mean editing a JSON file silently changes which SQL a program emits with no diff in the source. The binding produces its bracket type, so <code>SQL[main]</code> resolves the dialect through it: verified that a MySQL-bound name emits <code>?</code> and a Postgres-bound name emits <code>$1</code>. A tag bracket naming a variable is resolved to that variable's declared type at lint time, so nothing downstream needs a special case. <strong>Not yet:</strong> the required-keys manifest is derivable (<code>required_keys_for</code> works, excluding fields with defaults) but no <code>u2c config check</code> command emits <code>local.sample/app.json</code> or reports what <code>.local</code> is missing; and no runtime registry yet hands a populated connection to <code>u_pg_connect</code>/<code>u_my_connect</code>.</td></tr>
+<tr><td><code>SQL[dialect]</code> — the engine as a type argument</td><td class="works">Works</td>
+    <td class="test">The compile-time input a SQL template needs is the <strong>DIALECT, not the connection</strong>. Placeholder syntax, quoting and type spelling are static properties of the engine; the live connection is only needed at runtime to actually execute. So the engine arrives as a type argument on the tag &mdash; <code>SQL[Database.Connection.MySQL]`&hellip;`</code> &mdash; and the two stages separate cleanly: <em>compile</em> takes the dialect and produces statement text plus param slots; <em>runtime</em> takes the connection and produces rows. Verified by emission: MySQL yields <code>WHERE name = ? AND age > ?</code>, Postgres yields <code>WHERE name = $1 AND age > $2</code>, and an application alias inherits its dialect through the parent chain, so <code>d AppDb : Database.Connection.MySQL</code> gives <code>?</code> without restating it at every call site. Values remain parameters in every dialect. Both spellings work: <code>SQL[Conn]`&hellip;`</code> for the template and <code>SQL[Conn](`&hellip;`)</code> for the invoke sugar. This generalises beyond SQL &mdash; CSV delimiters/quoting, date formats and wire-format versions are the same shape: a static parameter that selects the encoder while the I/O stays deferred.</td></tr>
+<tr><td>SQL lowering — statement and parameters kept apart</td><td class="works">Works</td>
+    <td class="test"><strong>This is the change that makes the injection guarantee true rather than aspirational.</strong> <code>SQL`…`</code> used to emit <code>u_str_concat()</code>, splicing values straight into the statement — so the linter's "value position is parameterised" message was false, and the structural-position check was guarding the front door while the side door concatenated. Now each <code>{{slot}}</code> becomes a PLACEHOLDER (<code>$1</code>, <code>$2</code>, …) in the statement text and the value travels beside it in a params array, all the way to the wire. Verified by compiling and running: the payload <code>greg'; DROP TABLE users; --</code> appears as <code>params[0]</code> and <strong>the statement text contains no value at all</strong> — only <code>WHERE name = $1 AND age > $2</code>. <code>SQL</code> therefore no longer maps to <code>char*</code>; its C type is <code>USqlStmt</code>, which is exactly the shape <code>u_pg_prepare</code>/<code>u_pg_execute</code> already consume. Scope: the statement is built but not yet auto-executed — binding a connection to a call site is the remaining step.</td></tr>
+<tr><td>HTML per-position slot types (<code>__check__</code>)</td><td class="works">Works</td>
+    <td class="test">What a slot may be now depends on WHERE it lands, which is the spec's <code>__check__</code> design (<em>"pos.attr == 'style' ? Templates.CSS; pos.attr == 'href' ? Templates.URL"</em>). Implemented: <code>href</code>/<code>src</code>/<code>action</code> want a URL, <code>style</code> wants CSS, and — the important one — a slot inside a <code>&lt;script&gt;</code> element is <strong>refused for any type but <code>JS</code></strong>, because a value there is parsed as CODE and HTML escaping is simply the wrong tool. A plain <code>S</code> is still accepted in an attribute (the adapter can escape it) and in content. A DEFERRED slot has no known type at the template site, so it is not judged there — only the invoked form, where the value is bound, is checked. Composition-time <code>&lt;/script&gt;</code> escaping lives in <code>u_js_for_script()</code>. Scope: the rules are a built-in table rather than a user-implementable <code>z f __check__</code> hook.</td></tr>
+<tr><td>Template invoke sugar and the <code>Handlebars</code> tag</td><td class="works">Works</td>
+    <td class="test">Both spellings of a template now carry distinct meaning, which is the settled model: <code>Tag`…`</code> is the TEMPLATE — its <code>{{slots}}</code> are parameters supplied by the caller's trailing <code>{}</code> bag, so they need not exist anywhere — while <code>Tag(`…`)</code> is SUGAR for calling it with the slot names in scope, and reports a missing name as an error. Verified both ways, for <code>HTML</code> and <code>SQL</code>, with every safety rule (<code>on*</code>, SQL structural) surviving the sugar. <code>Handlebars</code> is registered as the 15th tag: a SIBLING of <code>HTML</code> rather than a subtype, since substituting an unrendered template where markup is expected would print <code>{{fieldA}}</code> onto the page. Both produce markup; they differ only in who fills the slots and when — U server-side, the browser client-side — which is exactly Qbix's <code>addTemplate</code> pattern of one artifact usable from either side. Its slots are deferred, so they need no U binding at all. <strong>Scope:</strong> <code>__check__</code> is still not consulted per position, and the invoked form does not yet lower to an actual call — codegen still emits the capture form.</td></tr>
+<tr><td><code>JS</code> template tag — values into JavaScript</td><td class="works">Works</td>
+    <td class="test">Interpolates U values into JavaScript by JSON-encoding each slot, so the result is a valid right-hand side (<code>u_js.h</code>, slot union <code>S | I | N | L | Tree | JSON</code>). <strong>The point is that JSON encoding alone is NOT sufficient</strong>, and all three gaps are closed and tested by execution: (1) the <strong><code>&lt;/script&gt;</code> break-out</strong>, which is a COMPOSITION hazard rather than a JavaScript one — <code>&lt;</code> is unremarkable in JS, but the HTML parser scans for <code>&lt;/script</code> regardless of JavaScript string context, so the escaping lives in a separate <code>u_js_for_script()</code> applied when a JS value is embedded in HTML, and plain JS bound for a <code>.js</code> file is not over-escaped. (2) <strong>U+2028/U+2029</strong> — legal inside a JSON string but historically illegal as literal characters in a JS string literal, so both are escaped. (3) <strong>Position</strong> — a JSON value is safe on the right-hand side of an expression but not inside a JS string literal or a JS template literal, where <code>${…}</code> re-opens interpolation and turns data back into code; those positions are a <strong>compile error</strong> rather than an escaping problem, because no encoding makes them safe. Escaped quotes inside a string do not read as closers. Also re-escapes an existing JSON document while preserving its structure, and refuses rather than truncates when a buffer is too small. <strong>Scope:</strong> <code>__validate__</code> is not called, so the JavaScript itself is not parsed; and since a U template literal is backtick-delimited, a JS <em>template</em> literal inside <code>JS`…`</code> needs its backticks escaped (interpolating into one is refused anyway).</td></tr>
+<tr><td>Template tags — HTML / SQL / CSS with injection rules</td><td class="works">Works</td>
+    <td class="test">The syntax is UPPERCASE with BACKTICKS — <code>HTML`&lt;p&gt;{{nm}}&lt;/p&gt;`</code>, <code>SQL`SELECT ...`</code>, <code>CSS`...`</code> — and each tag produces its OWN type rather than a bare string, which is what makes an <code>HTML</code> value safe to nest into an <code>HTML</code> slot without re-escaping. Two injection rules are enforced at compile time, both from the spec's own adapter design: (1) <strong>SQL structural positions</strong> — <code>SELECT * FROM {{table}}</code> is refused because a table or column name cannot be parameterised, while <code>WHERE age &gt; {{age}}</code> is fine because a value can; (2) <strong>HTML event-handler attributes</strong> — an interpolation inside <code>onclick=</code>, <code>onmouseover=</code> or any <code>on*</code> attribute is a compile error, because that value is parsed as JavaScript and no amount of HTML escaping makes it safe (the spec's <code>TemplateLang</code> example raises <code>CompileError("inline JS not allowed")</code> for exactly this). Ordinary attributes (<code>href</code>, <code>class</code>) and content slots stay allowed. <strong>Scope:</strong> the per-attribute TYPE rules from the spec (<code>href</code> should demand a URL type, <code>style</code> a CSS type) are not yet enforced — only the on* prohibition is; and a nested template inside a single-brace expression slot (<code>{xs.map(ii =&gt; HTML`...`)}</code>) does not yet resolve.</td></tr>
+<tr><td>Compile-time reflection — Phases 1, 2 and 3 (<code>z f</code>)</td><td class="simplified">Simplified</td>
+    <td class="test"><strong>Phase 1 (model):</strong> Type/Field/Method built from existing linter state (<code>u2c/reflect.py</code>), handling unions (modifiers after a union bind to every alternative; splitting respects nesting) and generics (declaration PARAMS vs use-site ARGS, nested). Dumpable via <code>u2c --reflect file.u</code>. <strong>Phase 2 (evaluation):</strong> a <code>z f</code> now READS the compiler's own symbol table and walks it with ordinary U code — <code>fieldsOf(nm).map(ff =&gt; ff.name).join(",")</code> and <code>fieldsOf(nm).filter(ff =&gt; ff.type.name == "N").len</code> both evaluate at compile time. No macro DSL: same language, different stage. Reflection builtins (<code>typeNamed</code>, <code>typeOf</code>, <code>allTypes</code>, <code>fieldsOf</code>) and the reflection types (<code>Type</code>, <code>Field</code>, <code>Method</code>, <code>Diagnostic</code>, <code>Position</code>) are registered so <code>z f</code> bodies type-check. Member access, lambdas, collection pipelines, string ops and guard chains are supported, under a 100k-step budget so a runaway compile-time loop is a compile error rather than a hung build. <strong>Phase 3 (type feedback):</strong> a <code>z f</code> declared <code>-&gt; Type</code> does not HAVE type <code>Type</code> at its call site — it PRODUCES one, and the compiler installs the result as that expression's static type. This is the keystone the adapter hooks need: it is how <code>__output__</code> will give a query its row type. A mismatch is reported against the EVALUATED type (<code>'val' expects Point, got Row</code>), a guard chain can select a different type per branch, and re-entrant evaluation is reported as a compile-time type cycle rather than hanging. <strong>Scope:</strong> the evaluable subset is literals, arithmetic, comparison, member access, lambdas, collection pipelines and guard chains over reflected data — not arbitrary U. Adapters are now UNBLOCKED but not yet written; <code>__schema__</code> (compile-time I/O to load an external schema) is not implemented, so the SQL adapters still cannot check real column names.</td></tr>
+<tr><td>Math standard library (sqrt, pow, trig, log/exp, rounding, hypot, atan2, sign, constants)</td><td class="works">Works</td>
+    <td class="test">A real math stdlib, emitted as direct <code>libm</code> calls — portable by construction (libm ships natively AND in Emscripten, so these lower to WASM unchanged). Registered as builtins so <code>sqrt(x)</code>, <code>pow(x,y)</code>, <code>sin/cos/tan/asin/acos/atan/sinh/cosh/tanh</code>, <code>exp/ln/log2/log10</code>, <code>floor/ceil/round/trunc</code>, <code>fabs/hypot/atan2/fmod/fmin/fmax/copysign/cbrt/sign</code>, and constants <code>pi()/e()/tau()</code> all type-check and compute correctly (compile+run tested: sqrt(2)=1.4142, pow(2,10)=1024, hypot(3,4)=5, ln(exp 1)=1, cbrt(27)=3, …). A user function of the same name OVERRIDES the builtin (the user's <code>decl</code> wins), verified by test. <code>N</code> is U's double. <strong>Scope:</strong> the real-valued double-domain functions; the <code>Math.</code> namespace-qualified spelling (<code>Math.sqrt</code>) is not yet wired (bare names work) — needs the namespace resolver to treat <code>Math</code> as built-in, a small follow-up.</td></tr>
+<tr><td>+V vectorization</td><td class="works">Works</td>
+    <td class="test"><strong>Real vendor-agnostic SIMD, now running by default.</strong> A <code>[I +V]</code> list's <code>.map(*k)</code>/<code>.map(+k)</code>/muladd and <code>.sum()</code> lower to runtime kernels written with GCC/Clang vector extensions (<code>v8i32 __attribute__((vector_size(32)))</code>), which the C compiler lowers to the target ISA: SSE/AVX on x86, NEON on ARM, and — answering the WASM question — WebAssembly SIMD 128 under <code>emcc -msimd128</code>. Vendor-agnostic by construction (the compiler picks the ISA), verified real (the map kernel emits <code>pmuludq</code>/<code>paddd</code>/<code>movdqa</code> in the x86 assembly) and correct (compile-LINK-run tests: map *3 → 108, sum → 36). <strong>Correction from a prior audit:</strong> this was mislabelled "hints only." The SIMD was real but sat behind an off-by-default <code>U_VEC_ENABLE</code>, so emitted calls never LINKED and the old tests only checked the call string appeared — never ran it. The SIMD tier is now always compiled; the multi-core fork-join tier stays opt-in behind <code>U_VEC_ENABLE</code> (needs pthread), with a serial fallback so single-core still gets real SIMD. Fixed a latent include-guard bug exposed by this (the vec section sat outside <code>#endif U_RUNTIME_H</code>, double-defining on re-include). Also emits <code>#pragma GCC ivdep</code> on inline <code>.on()</code>/map/filter <code>+V</code> handlers, and enforces the spec's "<code>+V</code> non-lane-representable handler is a compile error" rule. <strong>Remaining scope:</strong> 128/256-bit fixed width (not AVX-512/SVE); GPU warps (<code>+R(GPU)</code>) emit an OpenCL kernel-string builder but no dispatch/execution backend — real vendor-agnostic GPU (SPIR-V/WGSL) is a separate backend, named out of scope, not faked.</td></tr>
+<tr><td>+R(GPU) — WebGPU/WGSL compute kernels (map, reduce, tiled, +A async)</td><td class="works">Works</td>
+    <td class="test"><strong>Full path runs, including the +A async lowering.</strong> A U <code>data.map(...)</code> on a <code>[I] +R(GPU)</code> list routes via <code>transpile_gpu()</code> to a real WGSL compute shader + host dispatch (<code>u2c/codegen/wgsl.py</code>, <code>u2c/runtime/u_gpu_async.h</code>). Everything is verified by EXECUTION against real wgpu-native (bundled with wgpu-py), not just compilation: (1) WGSL kernels validated AND executed on a real device (map i32/f32, atomic sum); the full loop U source → compiler → WGSL → device → correct is pinned. (2) The complete host dispatch — upload, pipeline, dispatch, async <code>mapAsync</code> readback — compiles, LINKS against <code>libwgpu_native</code>, and RUNS to correct output. (3) <strong>Workgroup-memory tiling</strong> (the data-reuse tier): a <code>var&lt;workgroup&gt;</code> tree reduction emitted and RUN correctly (128 elems → 8256). (4) <strong>+A async, now fully lowered onto U's fiber scheduler:</strong> a GPU dispatch returns a PENDING FIBER FRAME (matching the <code>UGenericFrame</code> prefix) that U's real ready-queue scheduler drives cooperatively — <code>u_gpu_map_step</code> polls the device once per scheduler step and returns <code>U_FIBER_SUSPENDED</code> until the readback lands, then <code>U_FIBER_DONE</code>. Verified by execution: the frame is SUSPENDED right after dispatch (non-blocking), a concurrent fiber interleaves before the GPU completes, and the result is correct — the readback SUSPENDS A COROUTINE instead of blocking a poll loop, exactly like <code>fetch()</code>. This closes the last-turn caveat. Handler lowering enforces lane-representability (rejects outer capture / impure calls → CPU); default <code>transpile()</code> keeps the CPU fallback (no <code>webgpu.h</code>), so ordinary output still builds with plain gcc. <strong>Honest remaining scope:</strong> browser/WASM execution is unverified here (the API is identical via Emscripten <code>--use-port=emdawnwebgpu</code>, but there is no <code>emcc</code> in CI — native execution is what runs); a full tiled MATMUL (vs the tiled reduction that runs) is not yet emitted; and the <code>+A</code> frame is driven by the scheduler slice, with the compiler emitting the dispatch glue (<code>emit_gpu_async_glue_c</code>) — the auto-await INSERTION at the U call site reuses the same fork/await path as <code>fetch()</code> but is exercised via the runtime glue rather than a full end-to-end U-source async program. Named precisely.</td></tr>
+<tr><td>+F — Function Domain Modifier (bare, typed, nullary; +R/+A/+N oracle combinations)</td><td class="simplified">Simplified</td>
+    <td class="test"><strong>Core forms now work (compile + run), up from Placeholder.</strong> A <code>+F</code> type is a callable producing the base T, emitted as a real C function pointer: <code>I +F(I)</code> &rarr; <code>int32_t (*)(int32_t)</code>, <code>Config +F()</code> &rarr; <code>Config* (*)(void)</code>. All three spec forms run end to end: bare <code>T +F</code> and typed <code>T +F(S)</code> parameters (pass a function, call it through the param &rarr; 42), and the nullary <code>T +F()</code> thunk (producing a class, field read back &rarr; 42). A function name in <code>+F</code>-argument position resolves to its mangled symbol; <code>+F</code>-parameter functions are excluded from inlining. Note: <code>(I, I) -&gt; S</code> and <code>S +F(I, I)</code> denote the same type (identical C representation), but only the <code>+F</code> spelling parses in parameter position today. <strong>Not yet done:</strong> the compiler-oracle modifier combinations &mdash; <code>+F +R</code> (bound closures capturing self), <code>+F +A</code> (auto-await), <code>+F +N</code> (null-check-before-call: compiles but returns garbage) &mdash; and <code>[T +F]</code> collections (fails "unknown type"). Core call-through works; the oracle combinations and heterogeneous collections do not. Named, not silent.</td></tr>
+</table>
+
+<h2>Serialization</h2>
+<table>
+<tr><th>Feature</th><th>Status</th><th>Proof</th></tr>
+<tr><td>Tree: build, get/set, deep copy, merge, diff</td><td class="works">Works</td>
+    <td class="test">test_codegen: “Tree.merge directives”, “Tree.diff”</td></tr>
+<tr><td>__pack__ / __unpack__ (class ↔ Tree)</td><td class="works">Works</td>
+    <td class="test">test_codegen: “INTEGRATION: class → pack → JSON → decode → unpack”</td></tr>
+<tr><td>JSON encode/decode round-trip</td><td class="works">Works</td>
+    <td class="test">test_codegen: “JSON decode + full round-trip”</td></tr>
+<tr><td>All integer widths (incl. unsigned) through Tree</td><td class="works">Works</td>
+    <td class="test">test_codegen: “every integer width round-trips through Tree”</td></tr>
+<tr><td>Streaming JSON parser (bounded memory)</td><td class="works">Works</td>
+    <td class="test">test_codegen: “JSON.stream: streaming parser hands fragments”</td></tr>
+</table>
+
+<h2>Schema &amp; ORM — the thesis</h2>
+<table>
+<tr><th>Feature</th><th>Status</th><th>Proof</th></tr>
+<tr><td>Config load order + namespace warnings</td><td class="works">Works</td>
+    <td class="test">test_parser: config load order; test_linter: namespace warnings</td></tr>
+<tr><td><code>u2c schema pull</code> (schema → Base classes)</td><td class="works">Works</td>
+    <td class="test">test_parser: generated Base classes parse</td></tr>
+<tr><td>Migrations: discovery, version ordering, filtering</td><td class="works">Works</td>
+    <td class="test">test_parser: “migration discovery + ordering + filter”</td></tr>
+<tr><td>Three-way verification (schema ↔ class drift)</td><td class="works">Works</td>
+    <td class="test">test_parser: “three-way verification: missing/sync/tampered”</td></tr>
+<tr><td>Lifecycle hooks (+E), compile-time dispatch</td><td class="works">Works</td>
+    <td class="test">test_codegen: “lifecycle hooks: __run_hook dispatches +E hooks by phase”</td></tr>
+<tr><td>Database.Row: change tracking, deep-copy snapshot</td><td class="works">Works</td>
+    <td class="test">test_codegen: “Database.Row: new/save/patch/changes”</td></tr>
+<tr><td>Database.Query[T]: single-predicate builder</td><td class="works">Works</td>
+    <td class="test">test_codegen: “Database.Query: .where/.sort REPLACE (no two WHEREs)”</td></tr>
+<tr><td>Relations (hasOne/hasMany) from foreign keys</td><td class="works">Works</td>
+    <td class="test">test_parser: “relations: hasOne/hasMany from FK”</td></tr>
+<tr><td>Adapter capabilities: NotSupported → compile error</td><td class="works">Works</td>
+    <td class="test">test_parser: “adapter capabilities: unimplemented → error”</td></tr>
+<tr><td><strong>THE INDEX CHECK: table-scan → compile error</strong></td><td class="works">Works</td>
+    <td class="test">test_linter INDEX_TESTS: 6 cases incl. composite leftmost-prefix</td></tr>
+</table>
+
+<h2>Platform</h2>
+<table>
+<tr><th>Feature</th><th>Status</th><th>Proof</th></tr>
+<tr><td>Text i18n: resolve + <code>{{interpolation}}</code></td><td class="works">Works</td>
+    <td class="test">test_codegen: “Text.resolve: key lookup + interpolation”</td></tr>
+<tr><td>Locale completeness (missing key/placeholder → build error)</td><td class="works">Works</td>
+    <td class="test">test_parser: “text completeness: missing key + typo → error”</td></tr>
+<tr><td>Handler chains wired at compile time (Q::event gone)</td><td class="works">Works</td>
+    <td class="test">test_codegen: “handler chains: __before_X__ → X → __after_X__”</td></tr>
+<tr><td>Override explicit (<code>+O</code>), both directions</td><td class="works">Works</td>
+    <td class="test">test_linter: silent-override / explicit / nothing-to-override</td></tr>
+<tr><td>Module registration: capability grant whitelist</td><td class="works">Works</td>
+    <td class="test">test_codegen: “module registration: capability grant check”</td></tr>
+<tr><td><code>z f</code> purity (no I/O at compile time)</td><td class="works">Works</td>
+    <td class="test">test_linter PURITY_TESTS: 4 cases</td></tr>
+</table>
+
+<h2>Combinators</h2>
+<table>
+<tr><th>Feature</th><th>Status</th><th>Proof</th></tr>
+<tr><td>memo / debounce / batch</td><td class="works">Works</td>
+    <td class="test">test_codegen: “combinators: memo caches, debounce suppresses, batch flushes”</td></tr>
+<tr><td>retry / getter (fuses cache+throttle+batch)</td><td class="works">Works</td>
+    <td class="test">test_codegen: “combinators 2: retry re-attempts, getter fuses”</td></tr>
+<tr><td>Rx: .or / .latest / .debounce / .delay</td><td class="works">Works</td>
+    <td class="test">test_codegen: “Rx operators … (pull stages)”</td></tr>
+</table>
+
+<h2>Cryptographic canonicalization — read this carefully</h2>
+<p>The hashing, canonicalization, AND signatures are all real. The signatures are
+genuine ECDSA over the standard curves — P-256 for ES256/OCP, secp256k1 for
+EIP-712/Ethereum — with the elliptic-curve arithmetic verified against the
+RFC 6979 test vector and known curve points. What was a marked placeholder is
+now real elliptic-curve cryptography.</p>
+<table>
+<tr><th>Feature</th><th>Status</th><th>Proof</th></tr>
+<tr><td>JCS canonicalization (RFC 8785, deterministic)</td><td class="works">Works</td>
+    <td class="test">test_codegen: “JCS canonicalization: sorted keys, deterministic”</td></tr>
+<tr><td>SHA-256 (FIPS 180-4)</td><td class="works">Works</td>
+    <td class="test">test_codegen: verified against FIPS vectors (empty, “abc”, 56-byte)</td></tr>
+<tr><td>keccak256 (Ethereum padding)</td><td class="works">Works</td>
+    <td class="test">test_codegen: matches Ethereum vectors <code>c5d24601…</code>, <code>4e03657a…</code></td></tr>
+<tr><td>EIP-712 digest (0x1901 ‖ domainSep ‖ hashStruct)</td><td class="works">Works</td>
+    <td class="test">test_codegen: typeHash determinism + domain separation</td></tr>
+<tr><td>OCP pipeline shape (canonicalize→hash→sign→verify)</td><td class="works">Works</td>
+    <td class="test">test_codegen: round-trip + all four failure modes rejected</td></tr>
+<tr><td>OCP signature = real ES256 (ECDSA P-256)</td><td class="works">Works</td>
+    <td class="test">test_codegen: real ECDSA over P-256; <code>u_ocp_sign</code> produces a genuine (r,s) signature, <code>u_ocp_verify</code> checks it against the public key. The EC arithmetic is verified against the RFC 6979 P-256 vector (r matches exactly) and known secp256k1 points.</td></tr>
+<tr><td>EIP-712 signature = real secp256k1 ECDSA</td><td class="works">Works</td>
+    <td class="test">test_codegen: real ECDSA over secp256k1 — <code>u_eip712_sign</code> produces (r,s) plus the recovery id v, <code>u_eip712_verify</code> checks it. The same EC engine verified against the RFC 6979 vector; 2·G on secp256k1 matches the known point.</td></tr>
+</table>
+
+<h2>Cryptographic standard library (SubtleCrypto-shaped)</h2>
+<p>The <code>Crypto</code>, <code>Aes</code>, <code>Kdf</code>, <code>Encoding</code> and
+<code>Random</code> modules expose a Web-Crypto-style surface. Every primitive is
+verified in the runtime against its published RFC / NIST / FIPS test vector — not
+self-consistency, the actual standard vector.</p>
+<table>
+<tr><th>Feature</th><th>Status</th><th>Proof</th></tr>
+<tr><td>SHA-1 / SHA-384 / SHA-512 (FIPS 180-4)</td><td class="works">Works</td>
+    <td class="test">test_codegen: “crypto stdlib” — <code>a9993e36…</code>, <code>cb00753f…</code>, <code>ddaf35a1…</code></td></tr>
+<tr><td>HMAC (RFC 4231)</td><td class="works">Works</td>
+    <td class="test">test_codegen: HMAC-SHA256 TC1 <code>b0344c61…</code></td></tr>
+<tr><td>HKDF (RFC 5869)</td><td class="works">Works</td>
+    <td class="test">test_codegen: TC1 OKM <code>3cb25f25…</code></td></tr>
+<tr><td>PBKDF2 (RFC 8018)</td><td class="works">Works</td>
+    <td class="test">test_codegen: c=1 <code>120fb6cf…</code></td></tr>
+<tr><td>AES-128/256, GCM / CBC / CTR (FIPS 197, NIST GCM)</td><td class="works">Works</td>
+    <td class="test">test_codegen: FIPS-197 block + GCM TC3 ciphertext & tag; forged tag rejected</td></tr>
+<tr><td>ECDH (P-256, secp256k1)</td><td class="works">Works</td>
+    <td class="test">test_codegen: both parties derive the same shared secret</td></tr>
+<tr><td>base64 (RFC 4648)</td><td class="works">Works</td>
+    <td class="test">test_codegen: round-trip <code>SGVsbG8sIFdvcmxkIQ==</code></td></tr>
+<tr><td>Constant-time / side-channel hardening</td><td class="simplified">Simplified</td>
+    <td class="test">The comparison leak — the classic and most exploitable one — is now closed: <code>ctcrypto.ct_equal</code> compares in time that depends only on length, not on content or the position of the first difference (test measures a &lt;3× first-vs-last-byte timing ratio, where a naive early-exit compare shows ~160×), and signature <code>verify()</code> uses it for the final point check. A branchless <code>u_ct_equal</code> is in the C runtime too, where — unlike CPython — it is genuinely constant-time on the target. <strong>Exact remaining scope:</strong> the underlying field/scalar arithmetic (<code>_mul</code>, <code>_add</code>) is not yet constant-time (secret-dependent scalar loops), and CPython itself has an interpreter timing floor these helpers cannot remove — full constant-time execution belongs in the compiled C runtime. So: comparison hardened and auditable, field arithmetic not yet. Named, not hidden.</td></tr>
+</table>
+
+<h2>Post-quantum signatures</h2>
+<p>SPHINCS+ (SLH-DSA) is a stateless hash-based signature scheme standardized by
+NIST in FIPS 205. Its security rests only on the hash function, so it resists the
+quantum attacks that break ECDSA. This is not a shape or a stub: the
+implementation is <strong>byte-identical to the SPHINCS+ reference</strong>.</p>
+<table>
+<tr><th>Feature</th><th>Status</th><th>Proof</th></tr>
+<tr><td>SHAKE128 / SHAKE256 XOF (FIPS 202)</td><td class="works">Works</td>
+    <td class="test">test_codegen: SHAKE256(“abc”) <code>48336660…</code>; built on the existing Keccak-f[1600]</td></tr>
+<tr><td>SPHINCS+-SHAKE-128f-simple keygen</td><td class="works">Works</td>
+    <td class="test">test_codegen: public-key root <code>2f94dbe8…</code> is <strong>byte-identical to the reference C</strong> compiled from the SPHINCS+ source (same seed)</td></tr>
+<tr><td>SPHINCS+ sign (deterministic)</td><td class="works">Works</td>
+    <td class="test">test_codegen: the full 17088-byte signature is byte-identical to the reference (matched checksum); the official reference verifier accepts our signature</td></tr>
+<tr><td>SPHINCS+ verify (round-trip + forgery rejection)</td><td class="works">Works</td>
+    <td class="test">test_codegen: valid signature verifies; tampered message, tampered signature, and wrong public key all rejected</td></tr>
+<tr><td>Kyber / Dilithium (ML-KEM / ML-DSA)</td><td class="placeholder">Placeholder</td>
+    <td class="test">Named in the <code>Crypto</code> namespace surface but not yet implemented. These are lattice schemes (NTT over Z<sub>3329</sub> / Z<sub>8380417</sub>), a separate build from the hash-based SPHINCS+. Declared honestly as not-yet-built rather than stubbed to look real.</td></tr>
+</table>
+
+<h2>Tooling</h2>
+<table>
+<tr><th>Feature</th><th>Status</th><th>Proof</th></tr>
+<tr><td><code>u2c init</code> scaffolds a buildable project</td><td class="works">Works</td>
+    <td class="test">test_codegen: “u2c init: default Main.u and all --example templates compile and run”</td></tr>
+<tr><td><code>u2c init --example</code> (hello/fib/json/errors)</td><td class="works">Works</td>
+    <td class="test">same test; examples/ on disk asserted to match templates</td></tr>
+<tr><td><code>u2c &lt;file&gt; -o out.c</code> transpile</td><td class="works">Works</td>
+    <td class="test">examples/build.sh drives it end-to-end from a clean unzip</td></tr>
+<tr><td><code>u2c build &lt;file.u&gt; -o &lt;exe&gt;</code> (transpile + wrap main + link in one step)</td><td class="works">Works</td>
+    <td class="test">test_codegen: “u2c build: compiles a .u entry to a native executable end-to-end” — drives the real subcommand per example, runs the binary, asserts its exit code; a missing C compiler fails cleanly (exit 1)</td></tr>
+<tr><td><code>pip install u2c</code> → <code>u2c</code> console command</td><td class="works">Works</td>
+    <td class="test">clean-venv install verified: <code>u2c --version</code> and <code>u2c build</code> run from a non-repo directory; the C runtime header ships as package data</td></tr>
+<tr><td><code>u2c --version</code></td><td class="works">Works</td>
+    <td class="test">prints the packaged version string</td></tr>
+</table>
+
+<h2>Template metaprogramming &amp; injection safety (TemplateLang)</h2>
+<p>U's template tags — <code>SQL`...`</code>, <code>HTML`...`</code>,
+<code>Regex`...`</code>, <code>URL`...`</code>, etc. — are the spec's metaprogramming
+facility: each tag is a <code>TemplateLang</code> with compile-time hooks
+(<code>__check__</code> for interpolated expressions, <code>__validate__</code> for the
+parsed template, <code>__output__</code> for the result type). This row states exactly
+how much is enforced today, because the enforcement — not the syntax — is the security
+claim.</p>
+<table>
+<tr><th>Capability</th><th>Status</th><th>Detail</th></tr>
+<tr><td>Tags parse, get a distinct type, flags lex as a suffix</td><td class="works">Works</td>
+    <td class="test"><code>Regex`\s+`g</code> etc.; unknown tags warned "not injection-safe".</td></tr>
+<tr><td>Interpolations are full expressions, scope- and type-checked (<code>__check__</code>)</td><td class="works">Works</td>
+    <td class="test">An undefined or ill-typed <code>{{expr}}</code> is a compile error, not silent text.</td></tr>
+<tr><td>Regex injection guard: raw <code>S</code> rejected, only <code>Regex</code> sub-patterns compose</td><td class="works">Works</td>
+    <td class="test">test_codegen: "a raw S cannot be interpolated into Regex`...`" + the permissive composition half.</td></tr>
+<tr><td>SQL / HTML accept <code>S</code> in value position (parameterized / escaped)</td><td class="works">Works</td>
+    <td class="test">test_codegen: "html/sql/url DO accept an S". The <code>sql</code> module parameterizes; <code>html</code> escapes.</td></tr>
+<tr><td>Grammar-aware <code>__validate__</code>: SQL structural-position injection (<code>SELECT * FROM {{table}}</code>)</td><td class="works">Works</td>
+    <td class="test">The spec's <code>SELECT * FROM {{table}}</code> ✗ is now caught: a raw <code>S</code> interpolated into a SQL <strong>structural</strong> position (after <code>FROM</code>/<code>JOIN</code>/<code>INTO</code>/<code>UPDATE</code>, or a qualified-name dot) is a compile error, because the <code>sql</code> module parameterizes values but cannot parameterize a table/column identifier. A raw <code>S</code> in a <strong>value</strong> position (<code>WHERE col = {{x}}</code>) stays accepted and parameterized, and a composed <code>SQL</code> sub-template in a structural slot is fine. test_codegen: "Regex + SQL structural-position injection are enforced; value-position S is parameterized" (checks FROM/JOIN/INTO/UPDATE rejection, value-position + HTML acceptance, and sub-template composition). <strong>Exact scope:</strong> the position analysis is lexical — it inspects the SQL clause keyword immediately before each interpolation — not a full SQL parser, so it catches the common structural slots the spec names rather than every conceivable grammar position; HTML escaping and other tags' deep grammar validation remain trust-the-module. The headline injection case the type system advertises is now enforced.</td></tr>
+</table>
+
+<h2>Web playground — translate other languages TO U</h2>
+<p>A browser playground translates JavaScript, TypeScript, and Python <em>to</em> U
+(the compiler direction is TO C; this is the front-of-house complement). Every
+bundled example is graded by the real <code>u2c</code> type-checker — full compile,
+not just parse — and the result is pinned by a regression test in the codegen suite.</p>
+<table>
+<tr><th>Language</th><th>Examples compiling through real u2c</th><th>Status</th></tr>
+<tr><td>JavaScript</td><td>21 / 22</td><td>Works</td></tr>
+<tr><td>TypeScript</td><td>19 / 20</td><td>Works</td></tr>
+<tr><td>Python</td><td>20 / 22</td><td>Works</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>60 / 64</strong></td><td>Works</td></tr>
+</table>
+<p>The four that do not compile are language-boundary cases, not translator bugs, and
+are named rather than hidden:</p>
+<ul>
+<li><strong>Async + HTTP</strong> (JavaScript / TypeScript / Python <code>Async</code>) —
+these call <code>fetch</code> / <code>aiohttp</code>. U's async model itself translates
+(<code>f+A</code>, auto-await), but network I/O is a host-binding concern with no
+built-in, so a source translator cannot synthesize it.</li>
+<li><strong>Python decorator</strong> — a <code>*args</code> closure-returning-closure
+has no direct U form; the untranslatable part is emitted as a labelled comment rather
+than faked.</li>
+</ul>
+<p>The backend half (the real Python <code>u2c</code> running in-browser via Pyodide,
+byte-identical to native) is covered under Tooling / Platform above.</p>
+
+<h2>The rule this document follows</h2>
+<p>The same discipline that produced the index check produced this matrix:
+<strong>measure, don’t assume.</strong> A “Works” row exists only because a test
+compiles and runs the thing. Twice during development a claimed limitation
+dissolved on inspection — the Rx operators did not need concurrency, and an
+empty-map literal already unified correctly — and both were downgraded from
+“hard problem” to “done” only after the test proved it. For a long time the two
+crypto signature rows were honest <span class="placeholder">Placeholder</span>s:
+rather than claim ECDSA that was really a keyed hash, the gap was named. Then the
+gap was closed — real elliptic-curve arithmetic (verified against RFC 6979) now
+backs both, and the rows are <span class="works">Works</span>. That is the honest
+progression: name the gap while it exists, and only promote the row when a test
+proves the real thing. A matrix that cannot say “not yet” is not honest; one that
+never gets to erase a “not yet” is not finished.</p>
+
+</body>
+</html>

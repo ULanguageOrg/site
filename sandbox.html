@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U Language — Sandbox Model</title>
+<meta name="description" content="How U's modifier system replaces runtime sandboxes with compile-time capability verification. +E(capabilities) is the sandbox.">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+:root{--fg:#e0e4ec;--bg:#12141c;--accent:#569cd6;--neg:#e05555;--warn:#d7a44d;--muted:#8899aa;
+--card:#1a1c28;--border:#2a2d3a;--pos:#4ec9b0}
+body{background:var(--bg);color:var(--fg);font-family:'IBM Plex Sans',sans-serif;margin:0}
+a{color:var(--accent)}
+.nav{background:#0d0f14;border-bottom:1px solid var(--border);padding:10px 0}
+.nav-in{display:flex;align-items:center;gap:16px;max-width:1100px;margin:0 auto;padding:0 20px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--fg);font-weight:700}
+.brand img{height:28px}
+.nav-toggle{display:none}
+.nav-links{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
+.nl{color:var(--muted);text-decoration:none;font-size:13px}
+.nl:hover{color:var(--fg)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.sec{padding:40px 0} .sec.alt{background:#0d0f14}
+.foot{padding:24px 0;text-align:center;font-size:13px;color:var(--muted);border-top:1px solid var(--border)}
+.foot a{color:var(--muted)}
+.oc{font-family:'JetBrains Mono',monospace;font-size:13px;background:#1a1a2e;padding:14px 16px;border-radius:6px;margin:16px 0;overflow-x:auto;line-height:1.6;color:#c8d0e0;white-space:pre}
+.oc .k{color:#569cd6} .oc .m{color:#d7ba7d} .oc .c{color:#6a9955}
+.oc .t{color:#4ec9b0} .oc .s{color:#ce9178} .oc .n{color:#b5cea8}
+.tier{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:24px 0}
+.tier-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px}
+.tier-card h4{font-family:'JetBrains Mono',monospace;margin:0 0 8px;font-size:15px}
+.tier-card p{font-size:14px;color:var(--muted);line-height:1.5;margin:0}
+@media(max-width:700px){.tier{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<header style="padding:60px 0 30px;text-align:center">
+  <div class="wrap" style="max-width:700px">
+    <h1 style="font-family:'Space Grotesk',sans-serif;font-size:34px;margin:0 0 16px">Capabilities as Typed Middleware</h1>
+    <p style="font-size:16px;color:var(--muted);line-height:1.6">Functions are pure by default. To do I/O,
+    you declare the capabilities you need. The compiler verifies you don't use anything else.
+    Each capability is middleware with a policy. Policies are M-of-N governed.
+    The type system IS the sandbox.</p>
+  </div>
+</header>
+
+<section class="sec">
+<div class="wrap" style="max-width:740px">
+
+<h2 style="font-family:'Space Grotesk',sans-serif;font-size:22px">The three tiers of effects</h2>
+<div class="tier">
+  <div class="tier-card">
+    <h4 style="color:var(--pos)">-E</h4>
+    <p>Pure. No I/O at all. Memoizable, parallelizable, replayable. The default for every function.</p>
+  </div>
+  <div class="tier-card">
+    <h4 style="color:var(--warn)">+E(caps)</h4>
+    <p>Controlled I/O through named capabilities only. The compiler rejects any I/O outside
+    the declared capabilities. Each capability has a policy.</p>
+  </div>
+  <div class="tier-card">
+    <h4 style="color:var(--neg)">+E</h4>
+    <p>Unrestricted I/O. Reserved for the executor — runs only after M-of-N policy approval.
+    Never given to untrusted code.</p>
+  </div>
+</div>
+
+<h2 style="font-family:'Space Grotesk',sans-serif;font-size:22px;margin-top:40px">What a sandboxed function looks like</h2>
+<div class="oc"><span class="c">// This function can read users and send email. Nothing else.</span>
+<span class="c">// The whitelist IS the type — StreamRead has no .delete().</span>
+
+<span class="k">f</span><span class="m">+E(db, email)</span> handle_order(
+    order: <span class="t">Order</span>,
+    db: <span class="t">StreamRead</span>,
+    email: <span class="t">EmailCap</span>
+) -> [<span class="t">Action</span>]
+    customer = db.get(order.customer_id)     <span class="c">// OK — StreamRead has .get()</span>
+    <span class="c">// db.delete("users:1")                  ← COMPILE ERROR: no .delete()</span>
+    <span class="c">// File.write("x")                       ← COMPILE ERROR: not in +E(db, email)</span>
+    <span class="k">r</span> => [<span class="t">Action</span>({ type: <span class="s">"charge"</span>, amount: order.total })]</div>
+
+<p style="font-size:15px;line-height:1.65;color:var(--muted)">The <code>+E(users, email)</code> annotation
+tells the compiler: every <code>+E</code> call in this body must trace back to <code>users</code> or
+<code>email</code>. No ambient File, Network, or Process access. The function reads and processes
+data freely through its capabilities — it can await reads, think, read more — but it cannot
+reach outside the declared aperture.</p>
+
+<h2 style="font-family:'Space Grotesk',sans-serif;font-size:22px;margin-top:40px">Capabilities are middleware</h2>
+<p style="font-size:15px;line-height:1.65;color:var(--muted)">A capability wraps an effectful
+operation with a policy. Every invocation goes through the policy first. Capabilities compose —
+add logging, rate limiting, or validation by wrapping:</p>
+<div class="oc"><span class="k">d</span> <span class="t">Capability</span>
+    name: <span class="t">S</span> <span class="m">-M</span>
+    governance: <span class="t">Governance</span> <span class="m">-M</span>
+
+<span class="k">d</span> <span class="t">StreamRead</span> : <span class="t">Capability</span>
+    <span class="k">f</span><span class="m">+E</span> get(key: <span class="t">S</span>) -> <span class="t">Tree</span> <span class="m">+N</span> ! <span class="t">PolicyDenied</span>
+    <span class="k">f</span><span class="m">+E</span> list(prefix: <span class="t">S</span>) -> [<span class="t">S</span>] ! <span class="t">PolicyDenied</span>
+    <span class="c">// No put(). No delete(). The whitelist IS the type.</span>
+
+<span class="c">// Hooks attach via .on() with options:</span>
+db.on(.get, rate_limiter, { timing: <span class="s">"before"</span>, governance: sec_gov })
+db.on(.get, audit_logger, { timing: <span class="s">"after"</span>, async: <span class="n">true</span> })
+db.on(.*, error_counter, { timing: <span class="s">"error"</span>, batch: <span class="n">5</span> })</div>
+
+<h2 style="font-family:'Space Grotesk',sans-serif;font-size:22px;margin-top:40px">Policies are M-of-N governed</h2>
+<p style="font-size:15px;line-height:1.65;color:var(--muted)">Nobody — not the tool, not the developer,
+not a single admin — can change a policy unilaterally. Updating a policy requires M-of-N
+cryptographic signatures from authorized auditors.</p>
+<div class="oc"><span class="k">d</span> <span class="t">Policy</span>
+    rules: [<span class="t">Rule</span>] <span class="m">-M</span>
+    required_signatures: <span class="t">I</span> <span class="m">-M</span> = <span class="n">2</span>         <span class="c">// M-of-N</span>
+    signers: [<span class="t">PublicKey</span>] <span class="m">-M</span>
+
+    <span class="c">/// Update requires M-of-N signatures</span>
+    <span class="k">f</span><span class="m">+E</span> update(new_rules: [<span class="t">Rule</span>], sigs: [<span class="t">Signature</span>]) -> <span class="n">none</span> ! <span class="t">InsufficientSignatures</span>
+        valid = sigs.filter(sig => <span class="k">t</span>.signers.contains(sig.key))
+        valid.len < <span class="k">t</span>.required_signatures ? <span class="k">x</span> <span class="t">InsufficientSignatures</span>()
+        <span class="k">t</span>.rules = new_rules
+        <span class="n">none</span></div>
+
+<h2 style="font-family:'Space Grotesk',sans-serif;font-size:22px;margin-top:40px">The Safebox execution cycle</h2>
+<div class="oc"><span class="c">// 1. SANDBOX — reads through capabilities, proposes writes</span>
+<span class="k">f</span><span class="m">+E(db)</span> process(input: <span class="t">S</span>, db: <span class="t">Capability</span>[<span class="t">Query</span>, [<span class="t">Row</span>]]) -> [<span class="t">Action</span>]
+    customer = db.invoke(<span class="t">Query</span>({ table: <span class="s">"users"</span>, id: input }))
+    <span class="k">r</span> => [<span class="t">Action</span>({ type: <span class="s">"charge"</span>, amount: customer.balance })]
+
+<span class="c">// 2. POLICY — pure, checks M-of-N signatures</span>
+<span class="k">f</span><span class="m">-E</span> approve(actions: [<span class="t">Action</span>], sigs: [<span class="t">Signature</span>], policy: <span class="t">Policy</span>) -> <span class="t">L</span>
+    valid = sigs.filter(sig => policy.signers.contains(sig.key))
+    <span class="k">r</span> => valid.len >= policy.required_signatures
+
+<span class="c">// 3. EXECUTOR — unrestricted, runs only after approval</span>
+<span class="k">f</span><span class="m">+E</span> execute(actions: [<span class="t">Action</span>]) -> <span class="n">none</span>
+    actions.on(action => Payments.charge(action.data))
+    <span class="n">none</span></div>
+
+<p style="font-size:15px;line-height:1.65;color:var(--muted)">The sandbox function reads freely through
+its capabilities but can only propose writes. The policy function is pure — it just checks
+signatures. The executor is fully effectful but runs only after M-of-N approval. If the sandbox
+throws, MVCC rollback — proposed actions revert. Clean.</p>
+
+<h2 style="font-family:'Space Grotesk',sans-serif;font-size:22px;margin-top:40px">Why this beats runtime sandboxes</h2>
+<p style="font-size:15px;line-height:1.65;color:var(--muted)">JavaScript sandboxes (DeterministicJS)
+and WASM memory isolation work at runtime — they can't tell you WHAT the code will do until it
+runs. U's <code>+E(capabilities)</code> is a compile-time guarantee: the compiler proves the
+function only uses its declared capabilities before the code ever executes. You know the attack
+surface from the type signature, not from running the code in a cage.</p>
+
+<div style="margin:40px 0;padding:24px;background:var(--card);border:1px solid var(--border);border-radius:8px">
+<p style="margin:0;font-size:15px;line-height:1.65;color:var(--muted)">
+This is how <a href="https://safebots.ai">Safebots</a> works. The modifier system replaces
+DeterministicJS, the WASM sandbox, the capability injection framework, the write-intent queue,
+and the policy enforcement layer — with three modifier annotations. The type system IS the sandbox.
+Read the <a href="safebots.html">full Safebots story</a>.</p>
+</div>
+
+</div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>U is part of the <a href="https://safebots.ai">Safebots</a> platform by
+    <a href="https://qbix.com">Qbix</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
