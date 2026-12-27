@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The u Command — Compile, Transpile, Analyze</title>
+<meta name="description" content="The u command is the entire U toolchain: compile U to native code, transpile Python/PHP/JS, analyze codebases for type errors and security issues, and launch a local development UI.">
+<meta name="author" content="Greg Magarshak">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The u Command — Compile, Transpile, Analyze">
+<meta property="og:description" content="One binary. Compile, transpile, analyze, patch. Download for your platform or use the universal Cosmopolitan build.">
+<meta property="og:image" content="assets/og-card.png">
+<meta property="og:image:secure_url" content="https://ulanguage.org/assets/og-card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ulanguage.org/u-command.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The u Command">
+<meta name="twitter:description" content="One binary. Compile, transpile, analyze, patch.">
+<meta name="twitter:image" content="https://ulanguage.org/assets/og-card.png">
+<meta name="twitter:url" content="https://ulanguage.org/u-command.html">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+</head>
+<body>
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html" aria-current="page">u command</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head"><span>Menu</span><button class="mob-close" id="mobClose" aria-label="Close">✕</button></div>
+      <div class="mob-section"><div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a><a href="playground.html">Playground</a><a href="snippets.html">Snippets</a></div>
+      <div class="mob-section"><div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a><a href="u-keyword.html">u keyword</a>
+        <a href="u-command.html">u command</a><a href="FEATURE_MATRIX.html">Feature Status</a></div>
+      <div class="mob-section"><div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a><a href="transpile.html">Transpile</a>
+        <a href="web.html">Web</a><a href="performance.html">Performance</a></div>
+      <div class="mob-section"><a href="https://github.com/ULanguageOrg" class="mob-github">GitHub</a></div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav (matches u-keyword.html) ── */
+.nav-mob{display:none}
+@media(max-width:860px){
+  .nav-desk{display:none!important}
+  .nav-mob{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .mob-icon{display:flex;align-items:center;justify-content:center;width:40px;height:40px;
+    border-radius:8px;color:#8899aa;text-decoration:none;transition:background .15s,color .15s}
+  .mob-icon:hover,.mob-icon:active{background:rgba(255,255,255,.08);color:#e0e0e0}
+  .mob-panel{position:fixed;top:0;right:-300px;width:280px;height:100vh;background:#181a24;
+    z-index:200;transition:right .25s ease;overflow-y:auto;border-left:1px solid #2a2e3a}
+  .mob-panel.open{right:0}
+  .mob-panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;
+    border-bottom:1px solid #2a2e3a;font-weight:600;color:#e8eaef}
+  .mob-close{background:none;border:none;color:#8899aa;font-size:20px;cursor:pointer;padding:4px}
+  .mob-section{padding:12px 20px;border-bottom:1px solid #2a2e3a}
+  .mob-section-title{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:#6e7191;margin-bottom:8px}
+  .mob-section a{display:block;padding:8px 0;color:#b0b8c4;text-decoration:none;font-size:.95rem}
+  .mob-section a:hover{color:#fff}
+  .mob-github{font-weight:600!important}
+  .mob-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:199;
+    opacity:0;pointer-events:none;transition:opacity .25s}
+  .mob-backdrop.open{opacity:1;pointer-events:auto}
+}
+/* ── Dark header override for this page ── */
+.nav{background:rgba(24,26,36,.96);backdrop-filter:blur(12px);border-bottom:1px solid #2a2e3a}
+.nav .brand{color:#f0f1f8}.nav a.nl{color:#b0b8c4}.nav a.nl:hover{color:#fff}
+.nav-desk .dd-menu{background:#1a1d28;border:1px solid #2a2e3a;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.nav-desk .dd-menu a{color:#b0b8c4}.nav-desk .dd-menu a:hover{background:#252a36;color:#fff}
+.nav-desk .dd-menu a[aria-current=page]{color:#fff;font-weight:600}
+.nav-in{display:flex;align-items:center;justify-content:space-between}
+
+/* ── Page body: dark mode ── */
+body{background:#12141c;color:#c8cad8}
+h1,h2,h3,h4{color:#f0f1f8}
+p{color:#a0a8b8}
+code{background:#1e2030;color:#e0af68;padding:2px 6px;border-radius:4px}
+a{color:#7aa2f7}
+.hero{background:#12141c;color:#e8eaef;padding:60px 0 44px}
+.hero::before{background:
+  radial-gradient(600px 300px at 10% -6%,rgba(122,162,247,.14),transparent 60%),
+  radial-gradient(600px 300px at 90% 4%,rgba(42,195,222,.12),transparent 60%)}
+.sec{border-bottom:1px solid #2a2e3a;padding:44px 0}
+.sec:last-child{border-bottom:none}
+.foot{border-top:1px solid #2a2e3a}
+.foot,.foot a{color:#6e7191}
+
+/* ── Code blocks ── */
+pre{background:#181a24;border:1px solid #2a2e3a;border-radius:10px;padding:18px 22px;
+  font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.65;
+  overflow-x:auto;margin:14px 0 18px;color:#c8cad8}
+pre code{background:none;padding:0;color:inherit}
+.hl-kw{color:#7aa2f7}.hl-fn{color:#e0af68}.hl-ty{color:#2ac3de}
+.hl-st{color:#9ece6a}.hl-cm{color:#565f89}.hl-nm{color:#ff9e64}.hl-md{color:#bb9af7}
+.hl-err{color:#f7768e}.hl-warn{color:#e0af68}
+
+/* ── Download buttons ── */
+.dl-row{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.dl-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:8px;
+  font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;transition:all .15s;
+  font-family:'IBM Plex Sans',sans-serif}
+.dl-btn.primary{background:#7aa2f7;color:#12141c}
+.dl-btn.primary:hover{filter:brightness(1.12)}
+.dl-btn.ghost{background:transparent;color:#c8cad8;border:1px solid #3a3e4e}
+.dl-btn.ghost:hover{border-color:#7aa2f7;color:#f0f1f8}
+.dl-btn svg{width:18px;height:18px;fill:currentColor}
+.dl-hint{font-size:12.5px;color:#6e7191;margin-top:10px}
+
+/* ── Cards grid ── */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:18px 0}
+.card{background:#181a24;border:1px solid #2a2e3a;border-radius:10px;padding:20px}
+.card h4{margin:0 0 6px;font-size:14px}
+.card p{font-size:13.5px;color:#8890a4;margin:0}
+.card .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;padding:3px 8px;border-radius:4px;margin-bottom:10px}
+.tag-analyze{background:rgba(187,154,247,.15);color:#bb9af7}
+.tag-compile{background:rgba(122,162,247,.15);color:#7aa2f7}
+.tag-security{background:rgba(247,118,142,.15);color:#f7768e}
+.tag-transpile{background:rgba(42,195,222,.15);color:#2ac3de}
+
+/* ── Mockup browser frame ── */
+.mockup{background:#181a24;border:1px solid #2a2e3a;border-radius:12px;overflow:hidden;margin:18px 0}
+.mockup-bar{background:#1e2030;border-bottom:1px solid #2a2e3a;padding:9px 16px;display:flex;align-items:center;gap:8px}
+.mockup-dots{display:flex;gap:6px}
+.mockup-dots span{width:10px;height:10px;border-radius:50%}
+.mockup-dots span:nth-child(1){background:#f7768e}
+.mockup-dots span:nth-child(2){background:#e0af68}
+.mockup-dots span:nth-child(3){background:#9ece6a}
+.mockup-url{flex:1;background:#12141c;border-radius:4px;padding:4px 12px;font-size:12px;
+  color:#6e7191;font-family:'JetBrains Mono',monospace}
+.mockup-body{display:flex;min-height:320px}
+.mockup-nav{width:180px;background:#1e2030;border-right:1px solid #2a2e3a;padding:16px 0}
+.mockup-nav h5{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:#6e7191;padding:0 16px;margin:12px 0 6px}
+.mockup-nav h5:first-child{margin-top:0}
+.mockup-nav a{display:block;padding:5px 16px;font-size:12.5px;color:#8890a4;text-decoration:none}
+.mockup-nav a.act{background:rgba(122,162,247,.1);color:#7aa2f7;border-right:2px solid #7aa2f7}
+.mockup-main{flex:1;padding:20px 24px;overflow:hidden}
+.stat-row{display:flex;gap:10px;margin-bottom:14px}
+.stat{flex:1;background:#12141c;border-radius:8px;padding:12px;text-align:center}
+.stat .val{font-size:22px;font-weight:700;font-family:'Space Grotesk',sans-serif}
+.stat .lbl{font-size:11px;color:#6e7191;margin-top:2px}
+.diag{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:6px;font-size:12px;margin:3px 0}
+.diag-err{background:rgba(247,118,142,.08);color:#f7768e}
+.diag-warn{background:rgba(224,175,104,.08);color:#e0af68}
+.diag-info{background:rgba(122,162,247,.08);color:#7aa2f7}
+
+/* ── Pipeline ── */
+.pipeline{display:flex;align-items:center;gap:0;margin:22px 0;flex-wrap:wrap;justify-content:center}
+.pipe-s{background:#181a24;border:1px solid #2a2e3a;border-radius:8px;padding:12px 18px;text-align:center}
+.pipe-s .pn{font-size:13px;font-weight:600;color:#f0f1f8}
+.pipe-s .pd{font-size:11px;color:#6e7191;margin-top:2px}
+.pipe-a{color:#3a3e4e;font-size:20px;padding:0 6px;flex-shrink:0}
+
+/* ── Commands table ── */
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0}
+th{text-align:left;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:#6e7191;padding:10px 14px;border-bottom:1px solid #2a2e3a}
+td{padding:10px 14px;border-bottom:1px solid #1e2030;vertical-align:top}
+td code{font-size:12px}
+
+@media(max-width:820px){
+  .mockup-nav{display:none}
+  .mockup-body{min-height:220px}
+  .pipeline{flex-direction:column;align-items:stretch}
+  .pipe-a{transform:rotate(90deg);text-align:center;padding:4px 0}
+  .stat-row{flex-wrap:wrap}.stat{min-width:70px}
+}
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
+
+<script>
+(function(){
+  var btn=document.getElementById('mobMenuBtn'),panel=document.getElementById('mobPanel'),
+      close=document.getElementById('mobClose'),bd=document.getElementById('mobBackdrop');
+  function open(){panel.classList.add('open');bd.classList.add('open')}
+  function shut(){panel.classList.remove('open');bd.classList.remove('open')}
+  if(btn)btn.addEventListener('click',open);
+  if(close)close.addEventListener('click',shut);
+  if(bd)bd.addEventListener('click',shut);
+  panel.querySelectorAll('a').forEach(function(a){a.addEventListener('click',shut)});
+})();
+</script>
+
+<header class="hero">
+  <div class="wrap" style="max-width:780px">
+    <p class="eyebrow" style="font-size:3rem;margin-bottom:8px;font-family:'JetBrains Mono',monospace;color:#7aa2f7">u</p>
+    <h1 style="font-size:clamp(1.6rem,3.5vw,2.4rem)">One binary. Compile, transpile, analyze.</h1>
+    <p class="lede">The <code>u</code> command is the entire U toolchain in a single executable. It compiles U to native code, transpiles Python, PHP, and JavaScript into U, runs wave-based analysis that finds type errors and security patterns no source-language linter can see, and launches a local development UI.</p>
+    <div class="dl-row">
+      <a class="dl-btn primary" id="dl-native" href="#">
+        <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        <span id="dl-label">Download for your platform</span>
+      </a>
+      <a class="dl-btn ghost" id="dl-cosmo" href="https://github.com/ULanguageOrg/compiler/releases/latest/download/u-cosmo">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+        Universal binary (any OS)
+      </a>
+    </div>
+    <p class="dl-hint" id="dl-hint">The Cosmopolitan binary runs on Linux, macOS, Windows, and FreeBSD from a single file.</p>
+  </div>
+</header>
+
+<!-- ═══ Getting started ═══ -->
+<section class="sec">
+  <div class="wrap" style="max-width:780px">
+    <h2>30 seconds to your first compile</h2>
+<pre><code><span class="hl-cm"># Compile a U program to a native binary</span>
+<span class="hl-fn">$</span> u hello.u -o hello.c && gcc hello.c -o hello && ./hello
+<span class="hl-st">Hello, world!</span>
+
+<span class="hl-cm"># Transpile Python to U</span>
+<span class="hl-fn">$</span> u transpile server.py -o server.u
+
+<span class="hl-cm"># Analyze a Python codebase — find bugs the Python linter can't</span>
+<span class="hl-fn">$</span> u analyze server.py --fix
+  line 32: <span class="hl-err">[error]</span> Type mismatch: 'val' expects int, got str
+  line 18: <span class="hl-warn">[warn]</span>  Hidden capability [DbWrite] via: handler &rarr; query &rarr; execute
+  line 45: <span class="hl-warn">[warn]</span>  SQL injection: string concat in database query argument
+Patch written to: server.py.patch
+
+<span class="hl-cm"># Launch the local development UI</span>
+<span class="hl-fn">$</span> u serve
+<span class="hl-ty">U development server</span> running at http://localhost:3000</code></pre>
+  </div>
+</section>
+
+<!-- ═══ Local UI ═══ -->
+<section class="sec">
+  <div class="wrap" style="max-width:780px">
+    <h2>Local development UI</h2>
+    <p><code>u serve</code> launches a browser-based environment on localhost with a playground, live analysis dashboard, and project file browser — all running locally against your code.</p>
+
+    <div class="mockup">
+      <div class="mockup-bar">
+        <div class="mockup-dots"><span></span><span></span><span></span></div>
+        <div class="mockup-url">localhost:3000</div>
+      </div>
+      <div class="mockup-body">
+        <div class="mockup-nav">
+          <h5>Workspace</h5>
+          <a class="act">Dashboard</a>
+          <a>Playground</a>
+          <a>Transpile</a>
+          <a>Analyze</a>
+          <a>Packages</a>
+          <h5>Project files</h5>
+          <a>server.py</a>
+          <a>utils.js</a>
+          <a>models.php</a>
+          <a>app.u</a>
+        </div>
+        <div class="mockup-main">
+          <h3 style="font-size:15px;margin-bottom:12px">Project Analysis &mdash; 3 waves</h3>
+          <div class="stat-row">
+            <div class="stat"><div class="val" style="color:#f7768e">3</div><div class="lbl">Errors</div></div>
+            <div class="stat"><div class="val" style="color:#e0af68">5</div><div class="lbl">Warnings</div></div>
+            <div class="stat"><div class="val" style="color:#9ece6a">12</div><div class="lbl">Functions</div></div>
+            <div class="stat"><div class="val" style="color:#7aa2f7">3</div><div class="lbl">Waves</div></div>
+          </div>
+          <div class="diag diag-err">line 32 &mdash; Type mismatch: 'val' expects int, got str</div>
+          <div class="diag diag-err">line 18 &mdash; SQL injection: string concat in query argument</div>
+          <div class="diag diag-warn">line 45 &mdash; Hidden capability [DbWrite, FileWrite] via handler &rarr; query</div>
+          <div class="diag diag-warn">line 12 &mdash; Returns None but return type is non-nullable</div>
+          <div class="diag diag-info">line 8 &mdash; 'total' reassigned 3 times &mdash; needs +M</div>
+        </div>
+      </div>
+    </div>
+
+    <p>The same UI powers the <a href="playground.html">online playground</a>. Running locally, it has the full compiler and all 8 analysis passes, with live updates as you edit.</p>
+  </div>
+</section>
+
+<!-- ═══ Analyze ═══ -->
+<section class="sec">
+  <div class="wrap" style="max-width:780px">
+    <h2>Wave-based analysis</h2>
+    <p><code>u analyze</code> transpiles your Python, PHP, or JS code into U and compiles it in waves. Each wave refines type annotations using the compiler's errors as an oracle. When the error set stabilizes, what remains are real bugs in your source code.</p>
+
+    <div class="pipeline">
+      <div class="pipe-s"><div class="pn">Source</div><div class="pd">Python / PHP / JS</div></div>
+      <div class="pipe-a">&rarr;</div>
+      <div class="pipe-s"><div class="pn">Transpile</div><div class="pd">U + source map</div></div>
+      <div class="pipe-a">&rarr;</div>
+      <div class="pipe-s"><div class="pn">Compile</div><div class="pd">Collect errors</div></div>
+      <div class="pipe-a">&rarr;</div>
+      <div class="pipe-s"><div class="pn">Annotate</div><div class="pd">Refine types</div></div>
+      <div class="pipe-a">&rarr;</div>
+      <div class="pipe-s"><div class="pn">Report</div><div class="pd">Patches + diagnostics</div></div>
+    </div>
+
+    <h3 style="font-size:16px;margin-top:28px">8 analysis passes</h3>
+    <div class="cards">
+      <div class="card"><span class="tag tag-analyze">Capability</span><h4>Call graph propagation</h4><p>Traces I/O capabilities up the call chain. Finds functions that look pure but make network calls or database writes deep in their dependencies.</p></div>
+      <div class="card"><span class="tag tag-analyze">Null</span><h4>None propagation</h4><p>Tracks functions that return None on some paths, then finds where the result is dereferenced without a check.</p></div>
+      <div class="card"><span class="tag tag-analyze">Types</span><h4>Call site narrowing</h4><p>When every caller passes the same type, suggests a typed parameter. When callers disagree, flags the polymorphism.</p></div>
+      <div class="card"><span class="tag tag-compile">Mutation</span><h4>Reassignment + aliasing</h4><p>Finds variables reassigned without +M and reference parameters where mutation could alias.</p></div>
+      <div class="card"><span class="tag tag-compile">Dead code</span><h4>Unreachable paths</h4><p>Uncalled functions and code after unconditional returns.</p></div>
+      <div class="card"><span class="tag tag-compile">Complexity</span><h4>Cyclomatic + nesting</h4><p>Measures complexity on the normalized U AST. Flags functions with excessive branching or nesting.</p></div>
+      <div class="card"><span class="tag tag-security">Security</span><h4>Source-to-sink flows</h4><p>Detects data flowing from user input to database queries or file writes without sanitization.</p></div>
+      <div class="card"><span class="tag tag-compile">Compiler</span><h4>Wave type oracle</h4><p>The U compiler itself, finding concrete type mismatches and null-safety violations across call boundaries.</p></div>
+    </div>
+
+    <h3 style="font-size:16px;margin-top:28px">Output modes</h3>
+<pre><code><span class="hl-fn">$</span> u analyze app.py                      <span class="hl-cm"># text report</span>
+<span class="hl-fn">$</span> u analyze app.py --fix                 <span class="hl-cm"># unified diff patch</span>
+<span class="hl-fn">$</span> u analyze app.py --fix=errors           <span class="hl-cm"># errors only</span>
+<span class="hl-fn">$</span> u analyze app.py --fix=security         <span class="hl-cm"># security findings only</span>
+<span class="hl-fn">$</span> u analyze app.py --fix=comments         <span class="hl-cm"># annotate source with margin notes</span>
+<span class="hl-fn">$</span> u analyze app.py --json                 <span class="hl-cm"># machine-readable (for IDE / CI)</span>
+<span class="hl-fn">$</span> u analyze a.py b.js c.php              <span class="hl-cm"># multi-file + cross-file analysis</span></code></pre>
+  </div>
+</section>
+
+<!-- ═══ IDE ═══ -->
+<section class="sec">
+  <div class="wrap" style="max-width:780px">
+    <h2>IDE integration</h2>
+    <p><code>u analyze --serve</code> speaks the Language Server Protocol. Any editor that supports LSP gets diagnostics, type annotations, and the full wave analysis engine inline.</p>
+
+    <div class="mockup">
+      <div class="mockup-bar">
+        <div class="mockup-dots"><span></span><span></span><span></span></div>
+        <div class="mockup-url">VS Code &mdash; server.py</div>
+      </div>
+      <div class="mockup-body" style="flex-direction:column;padding:18px 24px;min-height:200px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;line-height:2.1">
+          <div><span class="hl-kw">def</span> <span class="hl-fn">handler</span>(request):</div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;user_input = get_user_input() <span style="margin-left:12px;padding:2px 8px;border-radius:4px;background:rgba(224,175,104,.12);color:#e0af68;font-size:11px">hidden capability [NetRead]</span></div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;results = search(user_input) <span style="margin-left:12px;padding:2px 8px;border-radius:4px;background:rgba(247,118,142,.12);color:#f7768e;font-size:11px">SQL injection risk</span></div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="hl-kw">if</span> request[<span class="hl-st">"save"</span>]:</div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;process_upload({<span class="hl-st">"filename"</span>: user_input}) <span style="margin-left:4px;padding:2px 8px;border-radius:4px;background:rgba(224,175,104,.12);color:#e0af68;font-size:11px">FileWrite via write_file</span></div>
+        </div>
+        <div style="margin-top:14px;padding:10px 14px;background:#12141c;border-radius:8px;font-size:12px">
+          <div style="color:#6e7191;font-weight:600;margin-bottom:4px">PROBLEMS (3)</div>
+          <div style="color:#f7768e">&#9679; handler(): hidden capabilities [DbWrite, FileWrite, NetRead]</div>
+          <div style="color:#f7768e">&#9679; search(): string concatenation in database query</div>
+          <div style="color:#e0af68">&#9675; get_user_input(): no validation before database</div>
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <tr><th>Editor</th><th>Setup</th></tr>
+      <tr><td>VS Code</td><td><code>"u.server": "u analyze --serve"</code></td></tr>
+      <tr><td>Neovim</td><td><code>lspconfig.u.setup{ cmd = {"u", "analyze", "--serve"} }</code></td></tr>
+      <tr><td>Emacs</td><td><code>(lsp-register-client (make-lsp-client :new-connection (lsp-stdio-connection '("u" "analyze" "--serve"))))</code></td></tr>
+      <tr><td>JetBrains</td><td>Custom Language Server: <code>u analyze --serve</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ All commands ═══ -->
+<section class="sec">
+  <div class="wrap" style="max-width:780px">
+    <h2>All commands</h2>
+    <table>
+      <tr><th>Command</th><th>What it does</th></tr>
+      <tr><td><code>u file.u -o out.c</code></td><td>Compile U to C</td></tr>
+      <tr><td><code>u run file.u</code></td><td>Compile + build + run</td></tr>
+      <tr><td><code>u build</code></td><td>Build the project</td></tr>
+      <tr><td><code>u serve</code></td><td>Local dev UI + compiler API</td></tr>
+      <tr><td><code>u transpile file.py</code></td><td>Transpile Python/PHP/JS to U</td></tr>
+      <tr><td><code>u transpile --partial</code></td><td>Complex functions &rarr; <code>u f</code> stubs</td></tr>
+      <tr><td><code>u analyze file.py</code></td><td>Wave-based cross-language analysis</td></tr>
+      <tr><td><code>u analyze --fix=comments</code></td><td>Annotate source with margin notes</td></tr>
+      <tr><td><code>u analyze --serve</code></td><td>Language Server Protocol mode</td></tr>
+      <tr><td><code>u patch file.patch</code></td><td>Apply analysis patches</td></tr>
+      <tr><td><code>u generate file.u</code></td><td>Inspect <code>u f</code> stubs, report completeness</td></tr>
+      <tr><td><code>u init</code></td><td>Create u.json project</td></tr>
+      <tr><td><code>u install</code></td><td>Install dependencies</td></tr>
+      <tr><td><code>u test</code></td><td>Run test suite</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ Build targets ═══ -->
+<section class="sec">
+  <div class="wrap" style="max-width:780px">
+    <h2>Build targets</h2>
+    <p>GitHub releases produce binaries for every platform. Three repos, 7 targets each.</p>
+    <table>
+      <tr><th>Binary</th><th>Platform</th></tr>
+      <tr><td><code>u-linux-x64</code></td><td>Linux x86_64</td></tr>
+      <tr><td><code>u-linux-arm64</code></td><td>Linux ARM64</td></tr>
+      <tr><td><code>u-macos-arm64</code></td><td>macOS Apple Silicon</td></tr>
+      <tr><td><code>u-macos-universal</code></td><td>macOS fat binary (Intel + ARM)</td></tr>
+      <tr><td><code>u-windows-x64.exe</code></td><td>Windows x64 (MinGW)</td></tr>
+      <tr><td><code>u-cosmo</code></td><td>Cosmopolitan (any OS, any arch, one file)</td></tr>
+    </table>
+    <p style="margin-top:16px">The same targets apply to <code>u-server-*</code> (the U webserver) and <code>u-infer-*</code> (the inference server).</p>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot-in" style="padding:28px 0;text-align:center">
+    <p>U is part of the <a href="https://safebots.ai">Safebots</a> platform by <a href="https://qbix.com">Qbix</a>.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var ua=navigator.userAgent.toLowerCase(),plat=navigator.platform||'';
+  var btn=document.getElementById('dl-native'),label=document.getElementById('dl-label'),
+      hint=document.getElementById('dl-hint');
+  var base='https://github.com/ULanguageOrg/compiler/releases/latest/download/';
+  if(/mac/i.test(plat)){
+    var arm=/arm|aarch64/i.test(ua)||(navigator.userAgentData&&navigator.userAgentData.architecture==='arm');
+    label.textContent='Download for macOS'+(arm?' (Apple Silicon)':'');
+    btn.href=base+(arm?'u-macos-arm64':'u-macos-universal');
+    hint.textContent='macOS '+(arm?'ARM64':'Universal')+' binary. Or grab the Cosmopolitan build for any platform.';
+  }else if(/linux/i.test(plat)){
+    label.textContent='Download for Linux';btn.href=base+'u-linux-x64';
+    hint.textContent='Linux x86_64. ARM64 also available on the releases page.';
+  }else if(/win/i.test(plat)){
+    label.textContent='Download for Windows';btn.href=base+'u-windows-x64.exe';
+    hint.textContent='Windows x64 (MinGW). No Cygwin required.';
+  }else{
+    label.textContent='Download universal binary';btn.href=base+'u-cosmo';
+    hint.textContent='Cosmopolitan binary \u2014 runs on Linux, macOS, Windows, FreeBSD.';
+  }
+})();
+</script>
+</body>
+</html>

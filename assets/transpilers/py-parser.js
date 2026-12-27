@@ -754,15 +754,59 @@ Parser.prototype.parseLambda = function () {
 Parser.prototype.parseComprehension = function (elt, type) {
   var generators = []
   while (this.match('KEYWORD', 'for')) {
-    var target = this.parseTargetList()
+    /* Target: collect tokens until 'in' keyword (not inside parens) */
+    var target = this.parseCompTarget()
     this.expect('KEYWORD', 'in')
-    var iter = this.parseOr()
+    var iter = this.parseCompIter()
     var ifs = []
-    while (this.match('KEYWORD', 'if')) ifs.push(this.parseOr())
+    while (this.match('KEYWORD', 'if')) ifs.push(this.parseCompIter())
     generators.push({ target: target, iter: iter, ifs: ifs })
   }
   if (type === 'DictComp') return { type: type, key: elt.key, value: elt.value, generators: generators, line: elt.key.line }
   return { type: type, elt: elt, generators: generators, line: elt.line }
+}
+
+/* Parse the target of a comprehension for-clause — stops at 'in' keyword */
+Parser.prototype.parseCompTarget = function () {
+  var first = this.parseAtom()
+  if (!this.at('OP', ',') || this.at('KEYWORD', 'in')) return first
+  var elts = [first]
+  while (this.match('OP', ',') && !this.at('KEYWORD', 'in')) {
+    elts.push(this.parseAtom())
+  }
+  return { type: 'Tuple', elts: elts, line: first.line }
+}
+
+/* Parse an expression inside a comprehension — stops before `for`, `if`,
+ * `in`, and closing brackets. This prevents the parser from consuming the
+ * comprehension's structural keywords as operators.
+ *
+ * Python grammar: comp_for uses `or_test` (no ternary, no bare `in`).
+ * We approximate this by collecting tokens up to the delimiter and
+ * parsing that slice as a standalone expression. */
+Parser.prototype.parseCompIter = function () {
+  /* Collect tokens until we hit a comprehension keyword or bracket */
+  var startPos = this.pos
+  var depth = 0
+  while (this.pos < this.tokens.length) {
+    var t = this.tokens[this.pos]
+    if (!t || t.type === 'EOF') break
+    if (t.type === 'OP' && (t.value === '(' || t.value === '[' || t.value === '{')) depth++
+    if (t.type === 'OP' && (t.value === ')' || t.value === ']' || t.value === '}')) {
+      if (depth === 0) break
+      depth--
+    }
+    /* Stop at comprehension keywords only at depth 0 */
+    if (depth === 0 && t.type === 'KEYWORD' && (t.value === 'if' || t.value === 'for')) break
+    this.pos++
+  }
+  var endPos = this.pos
+  /* Parse the collected slice as a standalone expression */
+  if (endPos === startPos) return { type: 'Name', id: '?', line: 0 }
+  var slice = this.tokens.slice(startPos, endPos)
+  slice.push({ type: 'EOF', value: '', line: 0 })
+  var subParser = new Parser(slice)
+  return subParser.parseExpr()
 }
 
 // ── Entry point ─────────────────────────────────────────────────────
