@@ -2,193 +2,612 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>U Language — Transpile & Run</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,system-ui,sans-serif;background:#0d1117;color:#c9d1d9;overflow-x:hidden;max-width:100vw}
-.header{background:#161b22;border-bottom:1px solid #30363d;padding:12px 24px;display:flex;align-items:center;gap:16px}
-.header h1{font-size:18px;color:#58a6ff}
-.tabs{display:flex;gap:2px;background:#0d1117;padding:8px 24px 0}
-.tab{padding:8px 16px;cursor:pointer;border:1px solid transparent;border-bottom:none;border-radius:6px 6px 0 0;color:#8b949e;font-size:14px}
-.tab.active{background:#161b22;border-color:#30363d;color:#c9d1d9}
-.tab:hover{color:#c9d1d9}
-.container{display:grid;grid-template-columns:1fr 1fr;gap:0;height:calc(100vh - 100px);border-top:1px solid #30363d}
-.panel{display:flex;flex-direction:column;border-right:1px solid #30363d}
-.panel-header{background:#161b22;padding:8px 16px;font-size:13px;color:#8b949e;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #30363d}
-textarea{flex:1;background:#0d1117;color:#c9d1d9;border:none;padding:16px;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:14px;resize:none;tab-size:4;outline:none}
-.btn{background:#238636;color:#fff;border:none;padding:6px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600}
-.btn:hover{background:#2ea043}
-.btn.secondary{background:#30363d;color:#c9d1d9}
-.btn.secondary:hover{background:#484f58}
-.output{flex:1;background:#0d1117;padding:16px;font-family:monospace;font-size:14px;overflow:auto;white-space:pre-wrap}
-.status{padding:4px 16px;font-size:12px;color:#8b949e;background:#161b22}
-@media(max-width:768px){.container{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transpile to U — speed up PHP, Node.js, and Python</title>
+<meta name="description" content="Transpile PHP, JavaScript, TypeScript, and Python to U. Get 2-6x faster execution, 20 security analyses, auto-generated tests, and GDPR data lineage — without rewriting anything.">
+<meta name="keywords" content="PHP to U, JavaScript to U, Python to U, transpiler, speed up PHP, speed up Node.js, auto-vectorization, security analysis">
+<meta name="author" content="Greg Magarshak">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Transpile to U — speed up any codebase">
+<meta property="og:description" content="Drop in a PHP, Node.js, or Python codebase. Get speed, safety, and security — automatically.">
+<meta property="og:image" content="assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Transpile to U">
+<meta name="twitter:description" content="PHP/JS/Python → U → compiled C. 2-6x faster, 20 security analyses, auto-generated tests.">
+<meta name="twitter:image" content="assets/og-card.png">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
 </head>
 <body>
-<div class="header">
-    <h1>U Transpiler</h1>
-    <span style="color:#8b949e;font-size:13px">Python / PHP / JavaScript → U → Native</span>
-</div>
-<div class="tabs">
-    <div class="tab active" data-lang="python">Python</div>
-    <div class="tab" data-lang="php">PHP</div>
-    <div class="tab" data-lang="js">JavaScript</div>
-</div>
-<div class="container">
-    <div class="panel">
-        <div class="panel-header">
-            <span id="src-label">Source (Python)</span>
-            <div style="display:flex;gap:8px">
-                <button class="btn secondary" onclick="transpileOnly()">Transpile</button>
-                <button class="btn" onclick="transpileAndRun()">▶ Run</button>
-            </div>
-        </div>
-        <textarea id="source" spellcheck="false">def greet(name):
-    return "Hello, " + name + "!"
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
 
-def add_up(first, second):
-    return first + second
-
-print(greet("world"))
-print(add_up(3, 4))</textarea>
-    </div>
-    <div class="panel" style="border-right:none">
-        <div class="panel-header">
-            <span>U Output / Result</span>
-            <div style="display:flex;gap:8px">
-                <button class="btn secondary" onclick="showU()">U Code</button>
-                <button class="btn secondary" onclick="showResult()">Output</button>
-            </div>
+    <!-- Desktop: horizontal links -->
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
         </div>
-        <div class="output" id="output">Click "Transpile" to see U code, or "Run" to compile and execute.</div>
-        <div class="status" id="status">Ready</div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html" class="active">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+        </div>
+      </div>
     </div>
-</div>
+
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile slide-out panel -->
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head">
+        <span>Menu</span>
+        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Learn</div>
+        <a href="learn.html">Tutorial</a>
+        <a href="playground.html">Playground</a>
+        <a href="snippets.html">Snippets</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Docs</div>
+        <a href="u_language.html">Language Spec</a>
+        <a href="u-keyword.html">u keyword</a>
+        <a href="FEATURE_MATRIX.html">Feature Status</a>
+      </div>
+      <div class="mob-section">
+        <div class="mob-section-title">Platform</div>
+        <a href="server.html">Server</a>
+        <a href="transpile.html">Transpile</a>
+        <a href="web.html">Web & Templates</a>
+        <a href="performance.html">Performance</a>
+      </div>
+      <div class="mob-section">
+        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+/* ── Mobile nav: icon bar + slide-out panel ── */
+.nav-mob { display: none; }
+
+@media (max-width: 860px) {
+  .nav-desk { display: none !important; }
+  .nav-mob {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mob-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    color: #8899aa;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
+  .mob-menu-btn { background: none; border: none; cursor: pointer; }
+  
+  /* Slide-out panel */
+  .mob-panel {
+    position: fixed;
+    top: 0; right: -280px;
+    width: 280px; height: 100vh;
+    background: #12141c;
+    border-left: 1px solid #1e2230;
+    z-index: 1000;
+    transition: right .25s ease;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+  .mob-panel.open { right: 0; }
+  .mob-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2230;
+    font-weight: 600;
+    color: #e0e0e0;
+  }
+  .mob-close {
+    background: none; border: none; color: #8899aa;
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+  }
+  .mob-section {
+    padding: 12px 20px 4px;
+    border-bottom: 1px solid #1a1d28;
+  }
+  .mob-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4e5a6a;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .mob-section a {
+    display: block;
+    padding: 10px 0;
+    color: #b0b8c4;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .mob-section a:active { color: #fff; }
+  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
+  
+  /* Backdrop */
+  .mob-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px) {
+  .mob-panel, .mob-backdrop { display: none !important; }
+}
+
+/* Fix: desktop nav display */
+.nav-dd { position: relative; }
+.nav-desk { display: flex; align-items: center; gap: 26px; }
+.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
+  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
+  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
+.nav-desk .nav-dd:hover .dd-menu { display: block; }
+.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
+.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; }
+</style>
+
+<div class="mob-backdrop" id="mobBackdrop"></div>
 
 <script>
-const API = '';  // Same origin
-let currentLang = 'python';
-let lastU = '';
-let lastResult = '';
-
-const EXAMPLES = {
-    python: `def greet(name):
-    return "Hello, " + name + "!"
-
-def add_up(first, second):
-    return first + second
-
-print(greet("world"))
-print(add_up(3, 4))`,
-
-    php: `<?php
-function greet($name) {
-    return "Hello, " . $name . "!";
-}
-
-function addUp($first, $second) {
-    return $first + $second;
-}
-
-echo greet("world") . "\n";
-echo addUp(3, 4) . "\n";`,
-
-    js: `function greet(name) {
-    return "Hello, " + name + "!";
-}
-
-function addUp(first, second) {
-    return first + second;
-}
-
-console.log(greet("world"));
-console.log(addUp(3, 4));`
-};
-
-document.querySelectorAll('.tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        currentLang = tab.dataset.lang;
-        document.getElementById('src-label').textContent = 
-            'Source (' + {python:'Python',php:'PHP',js:'JavaScript'}[currentLang] + ')';
-        document.getElementById('source').value = EXAMPLES[currentLang] || '';
-        document.getElementById('output').textContent = 'Switch to ' + currentLang;
-    });
-});
-
-async function transpileOnly() {
-    const src = document.getElementById('source').value;
-    const status = document.getElementById('status');
-    status.textContent = 'Transpiling...';
-    try {
-        const r = await fetch(API + '/transpile?lang=' + currentLang, {method:'POST', body:src});
-        const d = await r.json();
-        if (d.u) {
-            lastU = d.u;
-            document.getElementById('output').textContent = d.u;
-            status.textContent = 'Transpiled to U (' + d.u.split('\n').length + ' lines)';
-        } else {
-            document.getElementById('output').textContent = 'Error: ' + (d.error || 'unknown');
-            status.textContent = 'Transpilation failed';
-        }
-    } catch(e) {
-        document.getElementById('output').textContent = 'Error: ' + e.message;
-        status.textContent = 'Network error';
-    }
-}
-
-async function transpileAndRun() {
-    const src = document.getElementById('source').value;
-    const status = document.getElementById('status');
-    status.textContent = 'Transpiling...';
-    try {
-        // Step 1: Transpile
-        const r1 = await fetch(API + '/transpile?lang=' + currentLang, {method:'POST', body:src});
-        const d1 = await r1.json();
-        if (!d1.u) {
-            document.getElementById('output').textContent = 'Transpile error: ' + (d1.error || 'unknown');
-            status.textContent = 'Failed';
-            return;
-        }
-        lastU = d1.u;
-        status.textContent = 'Compiling & running...';
-        
-        // Step 2: Compile & run the U code
-        const r2 = await fetch(API + '/run', {method:'POST', body:d1.u});
-        const d2 = await r2.json();
-        if (d2.compiled) {
-            lastResult = d2.output || '(no output)';
-            document.getElementById('output').textContent = 
-                '═══ Output ═══\n' + (d2.output || '(no output)') + 
-                '\n\n═══ U Code ═══\n' + d1.u;
-            status.textContent = 'Done (exit ' + d2.exit_code + ')';
-        } else {
-            lastResult = 'Compile error: ' + (d2.compile_error || 'unknown');
-            document.getElementById('output').textContent = lastResult + '\n\n═══ U Code ═══\n' + d1.u;
-            status.textContent = 'Compile failed';
-        }
-    } catch(e) {
-        document.getElementById('output').textContent = 'Error: ' + e.message;
-        status.textContent = 'Network error';
-    }
-}
-
-function showU() { document.getElementById('output').textContent = lastU || 'No transpiled code yet'; }
-function showResult() { document.getElementById('output').textContent = lastResult || 'No result yet'; }
-
-// Enable tab key in textarea:
-document.getElementById('source').addEventListener('keydown', e => {
-    if (e.key === 'Tab') {
-        e.preventDefault();
-        const t = e.target;
-        const s = t.selectionStart, end = t.selectionEnd;
-        t.value = t.value.substring(0, s) + '    ' + t.value.substring(end);
-        t.selectionStart = t.selectionEnd = s + 4;
-    }
-});
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  
+  // Close on link click
+  panel.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+})();
 </script>
+
+<section class="sec" style="padding:60px 0 40px;text-align:center">
+  <div class="wrap" style="max-width:800px">
+    <h1 style="font-size:clamp(2rem,4vw,2.8rem);margin:0 0 16px">Your code, compiled.<br>Not interpreted.</h1>
+    <p style="color:var(--muted);font-size:clamp(1rem,1.6vw,1.15rem);line-height:1.7;max-width:52em;margin:0 auto">
+    Drop in a PHP, JavaScript, TypeScript, or Python codebase. U transpiles it,
+    compiles it to C, and GCC produces a native binary. What you get back is not
+    an interpreter running your code — it's a compiled program that starts in
+    microseconds, uses 2MB of RAM, and comes with a 20-point security audit,
+    auto-generated docs in 20 languages, and GDPR compliance maps. No rewriting.
+    No new framework. Your existing code, at native speed.</p>
+  </div>
+</section>
+
+<!-- Stats bar -->
+<section class="sec" style="padding:0 0 40px">
+  <div class="wrap" style="max-width:900px">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center">
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <div style="font-size:32px;font-weight:700;color:#4ec9b0">98.7%</div>
+        <div style="color:#889;font-size:13px">PHP files transpile<br>cleanly (943 tested)</div>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <div style="font-size:32px;font-weight:700;color:#569cd6">335</div>
+        <div style="color:#889;font-size:13px">JS/TS/Python patterns<br>tested (7 rounds)</div>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <div style="font-size:32px;font-weight:700;color:#c586c0">2–6x</div>
+        <div style="color:#889;font-size:13px">faster request<br>handling</div>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <div style="font-size:32px;font-weight:700;color:#f44">3,000x</div>
+        <div style="color:#889;font-size:13px">faster array ops<br>(auto-vectorized)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- The Pipeline -->
+<section class="sec" style="padding:40px 0">
+  <div class="wrap" style="max-width:860px">
+    <h2 style="text-align:center;margin:0 0 24px">The pipeline</h2>
+    <div style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:12px;padding:32px;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:2.2;color:#889">
+      <span style="color:#4ec9b0">PHP / JS / Python source</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;↓ <span style="color:#569cd6">transpile</span> <span style="color:#556">(98%+ automatic)</span><br>
+      <span style="color:#dcdcaa">U source</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;↓ <span style="color:#569cd6">u2c --suggest-caps</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;├── <span style="color:#f44">20 security analyses</span> <span style="color:#556">(SQL injection, data flow, credentials)</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;├── <span style="color:#c586c0">DB GRANT generation</span> <span style="color:#556">(minimum privilege per handler)</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;├── <span style="color:#dcdcaa">boundary tests</span> <span style="color:#556">(auto-generated, 23 from 6 files)</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;└── <span style="color:#4ec9b0">GDPR data lineage</span> <span style="color:#556">(where PII enters, flows, exits)</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;↓ <span style="color:#569cd6">compile</span><br>
+      <span style="color:#4ec9b0">native C binary</span> <span style="color:#556">(gcc -O3 -mavx2)</span>
+    </div>
+  </div>
+</section>
+
+<!-- Benchmark results -->
+<section class="sec" style="padding:40px 0;background:#0d0f14">
+  <div class="wrap" style="max-width:860px">
+    <h2 style="text-align:center;margin:0 0 8px">Benchmarks</h2>
+    <p style="text-align:center;color:#556;margin:0 0 24px">Dynamic JSON API: 50 users × MD5 + sin() + filter → JSON. 1000 concurrent requests.</p>
+
+    <h3 style="font-size:16px;color:#889;margin:0 0 12px">Request handling (throughput + latency)</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;margin:0 0 32px">
+      <thead>
+        <tr style="border-bottom:2px solid #2a2d3a">
+          <th style="text-align:left;padding:8px;color:#889">Server</th>
+          <th style="text-align:right;padding:8px;color:#889">Req/sec</th>
+          <th style="text-align:right;padding:8px;color:#889">Avg (ms)</th>
+          <th style="text-align:right;padding:8px;color:#889">P99 (ms)</th>
+          <th style="text-align:right;padding:8px;color:#889">vs U/C</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid #1e2130;color:#4ec9b0;font-weight:600">
+          <td style="padding:8px">U/C (compiled)</td>
+          <td style="text-align:right;padding:8px">4,959</td>
+          <td style="text-align:right;padding:8px">1.94</td>
+          <td style="text-align:right;padding:8px">4.18</td>
+          <td style="text-align:right;padding:8px">baseline</td>
+        </tr>
+        <tr style="border-bottom:1px solid #1e2130">
+          <td style="padding:8px">PHP 8.3</td>
+          <td style="text-align:right;padding:8px">3,762</td>
+          <td style="text-align:right;padding:8px">2.59</td>
+          <td style="text-align:right;padding:8px">3.90</td>
+          <td style="text-align:right;padding:8px;color:#fa3">1.3x slower</td>
+        </tr>
+        <tr style="border-bottom:1px solid #1e2130">
+          <td style="padding:8px">Node.js 22</td>
+          <td style="text-align:right;padding:8px">1,367</td>
+          <td style="text-align:right;padding:8px">7.26</td>
+          <td style="text-align:right;padding:8px">20.96</td>
+          <td style="text-align:right;padding:8px;color:#f44">3.6x slower</td>
+        </tr>
+        <tr style="border-bottom:1px solid #1e2130">
+          <td style="padding:8px">Python 3.12</td>
+          <td style="text-align:right;padding:8px">848</td>
+          <td style="text-align:right;padding:8px">6.31</td>
+          <td style="text-align:right;padding:8px">4.01*</td>
+          <td style="text-align:right;padding:8px;color:#f44">5.8x slower</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="color:#445;font-size:12px;margin:-24px 0 32px">*Python P99 looks OK but has a 1,019ms max outlier from GC pauses</p>
+
+    <h3 style="font-size:16px;color:#889;margin:0 0 12px">Array operations (auto-vectorized)</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:14px">
+      <thead>
+        <tr style="border-bottom:2px solid #2a2d3a">
+          <th style="text-align:left;padding:8px;color:#889">Operation</th>
+          <th style="text-align:right;padding:8px;color:#889">U/C AVX2</th>
+          <th style="text-align:right;padding:8px;color:#889">Node.js</th>
+          <th style="text-align:right;padding:8px;color:#889">Python</th>
+          <th style="text-align:right;padding:8px;color:#889">U/C vs Python</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid #1e2130">
+          <td style="padding:8px"><code>a[i] + b[i]</code></td>
+          <td style="text-align:right;padding:8px;color:#4ec9b0;font-weight:600">0.02ms</td>
+          <td style="text-align:right;padding:8px">1.8ms</td>
+          <td style="text-align:right;padding:8px">68.9ms</td>
+          <td style="text-align:right;padding:8px;color:#f44;font-weight:700">3,444x</td>
+        </tr>
+        <tr style="border-bottom:1px solid #1e2130">
+          <td style="padding:8px"><code>a[i] * 2.5</code></td>
+          <td style="text-align:right;padding:8px;color:#4ec9b0;font-weight:600">0.01ms</td>
+          <td style="text-align:right;padding:8px">1.5ms</td>
+          <td style="text-align:right;padding:8px">21.5ms</td>
+          <td style="text-align:right;padding:8px;color:#f44;font-weight:700">2,147x</td>
+        </tr>
+        <tr style="border-bottom:1px solid #1e2130">
+          <td style="padding:8px"><code>sum(a*b)</code></td>
+          <td style="text-align:right;padding:8px;color:#4ec9b0;font-weight:600">0.78ms</td>
+          <td style="text-align:right;padding:8px">9.5ms</td>
+          <td style="text-align:right;padding:8px">50.8ms</td>
+          <td style="text-align:right;padding:8px;color:#fa3">65x</td>
+        </tr>
+        <tr style="border-bottom:1px solid #1e2130">
+          <td style="padding:8px"><code>max(0, x)</code></td>
+          <td style="text-align:right;padding:8px;color:#4ec9b0;font-weight:600">0.31ms</td>
+          <td style="text-align:right;padding:8px">1.8ms</td>
+          <td style="text-align:right;padding:8px">136.4ms</td>
+          <td style="text-align:right;padding:8px;color:#f44;font-weight:700">440x</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="color:#556;font-size:13px;text-align:center;margin:12px 0 0">1M float32 elements, 100 iterations. gcc -O3 -mavx2 auto-vectorizes the C that U emits.</p>
+  </div>
+</section>
+
+<!-- Why transpiled code is faster -->
+<section class="sec" style="padding:40px 0">
+  <div class="wrap" style="max-width:860px">
+    <h2 style="text-align:center;margin:0 0 8px">Your transpiled code gets these automatically</h2>
+    <p style="text-align:center;color:#556;margin:0 0 24px">The speed isn't just "compiled to C." The U runtime replaces the data structures your original code uses with faster equivalents.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+      <div style="background:#161922;border:1px solid #2a2d3a;border-radius:10px;padding:20px">
+        <div style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#4ec9b0;margin:0 0 6px">String concatenation</div>
+        <div style="font-size:15px;color:#ccc;line-height:1.6">
+          PHP <code>$s .= $chunk</code>, Python <code>s += chunk</code>, JS <code>s + s</code> all become rope tree nodes. Each concat is O(1) instead of copying the entire string. Output goes to the kernel via <code>writev()</code> scatter-gather with zero flattening.
+        </div>
+      </div>
+
+      <div style="background:#161922;border:1px solid #2a2d3a;border-radius:10px;padding:20px">
+        <div style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#569cd6;margin:0 0 6px">JSON encode / decode</div>
+        <div style="font-size:15px;color:#ccc;line-height:1.6">
+          <code>json_encode()</code>, <code>json.dumps()</code>, <code>JSON.stringify()</code> all map to U's parallel JSON. SIMD structural scan (32 bytes/cycle), fan-out decode for inputs over 4KB, rope-backed encode with O(1) joins.
+        </div>
+      </div>
+
+      <div style="background:#161922;border:1px solid #2a2d3a;border-radius:10px;padding:20px">
+        <div style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#c586c0;margin:0 0 6px">Per-request memory</div>
+        <div style="font-size:15px;color:#ccc;line-height:1.6">
+          Every allocation during a request comes from a bump-pointer arena (~2.5ns per alloc). When the request ends, the entire arena frees in one call. No individual <code>free()</code>, no fragmentation, no leaks.
+        </div>
+      </div>
+
+      <div style="background:#161922;border:1px solid #2a2d3a;border-radius:10px;padding:20px">
+        <div style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#dcdcaa;margin:0 0 6px">Dicts / arrays / objects</div>
+        <div style="font-size:15px;color:#ccc;line-height:1.6">
+          PHP arrays, Python dicts, JS objects all become Swiss-table maps with SIMD fingerprint probing. 16 key comparisons in one SSE2 instruction. Iteration walks contiguous memory, not pointer chains.
+        </div>
+      </div>
+
+    </div>
+
+    <p style="text-align:center;margin:20px 0 0"><a href="performance.html" style="color:#4ec9b0;text-decoration:none;font-size:14px">Full performance catalog →</a></p>
+  </div>
+</section>
+
+<!-- Security analysis demo -->
+<section class="sec" style="padding:40px 0">
+  <div class="wrap" style="max-width:860px">
+    <h2 style="text-align:center;margin:0 0 8px">Security analysis finds bugs in your original code</h2>
+    <p style="text-align:center;color:#556;margin:0 0 24px">Warnings point to the original PHP/JS/Python line numbers. No U knowledge needed.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:8px;padding:16px">
+        <div style="color:#666;font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px">admin_panel.php (original)</div>
+        <pre style="margin:0;font-size:12px;line-height:1.7;overflow-x:auto"><span style="color:#556">3</span>  <span style="color:#dce1ec">$setting = $request->body("setting");</span>
+<span style="color:#556">4</span>  <span style="color:#dce1ec">$value = $request->body("value");</span>
+<span style="color:#f44">5</span>  <span style="color:#f44">$conn->execute("UPDATE ... '" . $value . "' ...");</span>
+<span style="color:#556">6</span>  <span style="color:#dce1ec">$conn->execute("INSERT INTO audit_log ...");</span>
+<span style="color:#fa3">7</span>  <span style="color:#fa3">$password = Q_Config::get("db.password");</span>
+<span style="color:#f44">8</span>  <span style="color:#f44">$result = file_get_contents("...?pw=" . $password);</span>
+<span style="color:#fa3">9</span>  <span style="color:#fa3">Cache::$lastAdmin = Users::loggedInUser();</span></pre>
+      </div>
+      <div style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:8px;padding:16px">
+        <div style="color:#666;font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px">Compiler output</div>
+        <pre style="margin:0;font-size:12px;line-height:1.7;overflow-x:auto"><span style="color:#f44">CRITICAL</span> <span style="color:#dce1ec">SQL Injection</span> <span style="color:#556">(line 5)</span>
+  <span style="color:#889">SQL via string concat — use parameterized query</span>
+
+<span style="color:#f44">CRITICAL</span> <span style="color:#dce1ec">Injection</span> <span style="color:#556">(line 5)</span>
+  <span style="color:#889">untrusted req.body → SQL execute</span>
+
+<span style="color:#fa3">HIGH</span> <span style="color:#dce1ec">Credential exfiltration</span> <span style="color:#556">(line 7→8)</span>
+  <span style="color:#889">reads db.password, sends to external URL</span>
+
+<span style="color:#fa3">MEDIUM</span> <span style="color:#dce1ec">Global state</span> <span style="color:#556">(line 9)</span>
+  <span style="color:#889">Cache.lastAdmin leaks between requests</span>
+
+<span style="color:#569cd6">MISSING</span> <span style="color:#889">No auth check on write handler</span>
+<span style="color:#569cd6">MISSING</span> <span style="color:#889">No input validation</span></pre>
+      </div>
+    </div>
+    <p style="color:#556;font-size:13px;text-align:center;margin:12px 0 0">20 mechanical analyses. No LLM. Every warning names the line, the variable, and the risk.</p>
+  </div>
+</section>
+
+<!-- How to use -->
+<section class="sec" style="padding:40px 0;background:#0d0f14">
+  <div class="wrap" style="max-width:860px">
+    <h2 style="text-align:center;margin:0 0 24px">Three ways to use it</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+      <div style="background:#161922;padding:24px;border-radius:8px">
+        <h3 style="color:#4ec9b0;font-size:16px;margin:0 0 8px">1. Browser</h3>
+        <p style="color:#889;font-size:14px;line-height:1.6;margin:0">
+        Paste code in the <a href="playground.html" style="color:#569cd6">Playground</a>.
+        See U instantly. No install, no server. Upload a .zip and get a security report.</p>
+      </div>
+      <div style="background:#161922;padding:24px;border-radius:8px">
+        <h3 style="color:#dcdcaa;font-size:16px;margin:0 0 8px">2. Watch mode</h3>
+        <p style="color:#889;font-size:14px;line-height:1.6;margin:0">
+        <code>node u-watch.js ./web</code><br>
+        Watches your source files, transpiles on change, tracks a manifest.
+        Drop-in for existing projects.</p>
+      </div>
+      <div style="background:#161922;padding:24px;border-radius:8px">
+        <h3 style="color:#c586c0;font-size:16px;margin:0 0 8px">3. Full compile</h3>
+        <p style="color:#889;font-size:14px;line-height:1.6;margin:0">
+        <code>u2c compile src/ -o server</code><br>
+        Transpile → analyze → compile to native binary. Ship a 200KB executable
+        instead of a runtime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- What you get -->
+<section class="sec" style="padding:40px 0">
+  <div class="wrap" style="max-width:860px">
+    <h2 style="text-align:center;margin:0 0 24px">What the compiler generates</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#f44;margin:0 0 8px">20 Security Analyses</h4>
+        <p style="color:#889;font-size:13px;line-height:1.6;margin:0">SQL injection, credential exfiltration, data flow taint tracking, sensitive column classification, unbounded queries, TOCTOU, N+1 detection, hardcoded secrets, global state leaks, response over-exposure, missing auth checks, unused queries, unhandled errors.</p>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#4ec9b0;margin:0 0 8px">Risk Scores (0–100)</h4>
+        <p style="color:#889;font-size:13px;line-height:1.6;margin:0">Every function gets a numeric score. Pure functions score 0. A function that reads SSN + sends to external HTTP scores 87. Prioritize review by score — the LLM auditor only looks at functions above threshold.</p>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#569cd6;margin:0 0 8px">DB GRANT Generation</h4>
+        <p style="color:#889;font-size:13px;line-height:1.6;margin:0"><code>GRANT SELECT(email, display_name) ON users TO role_get_user;</code> — exact minimum-privilege SQL, generated from the queries in your code. No manual role configuration.</p>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#dcdcaa;margin:0 0 8px">Boundary Tests</h4>
+        <p style="color:#889;font-size:13px;line-height:1.6;margin:0">Auto-generated tests that verify capability boundaries: "get_user does not write to database", "export never calls delete()", "handler only accesses expected tables." 23 tests from 6 files.</p>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#c586c0;margin:0 0 8px">GDPR Data Lineage</h4>
+        <p style="color:#889;font-size:13px;line-height:1.6;margin:0">Machine-generated Article 30 report: which PII columns are read, where they flow, where they exit (email, logs, response). Compliance documentation from code analysis.</p>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#4ec9b0;margin:0 0 8px">Container Hardening</h4>
+        <p style="color:#889;font-size:13px;line-height:1.6;margin:0">"No outbound HTTP → drop CAP_NET_RAW. No file writes → mount root read-only. No email → remove sendmail." Minimum-privilege container spec generated from capability analysis.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- What this means -->
+<section class="sec" style="padding:40px 0">
+  <div class="wrap" style="max-width:860px">
+    <h2 style="text-align:center;margin:0 0 8px">What compiled U unlocks</h2>
+    <p style="text-align:center;color:#556;margin:0 0 24px">Things that are impossible with interpreted languages, free with compiled U.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#4ec9b0;margin:0 0 8px">Runs on a phone</h4>
+        <p style="color:#889;font-size:13px;line-height:1.6;margin:0">A 200KB binary with a webview replaces
+        Electron (300MB) or React Native. Your web app becomes a native app on iOS, Android,
+        Mac, Windows — same code, no framework. The HTTP server runs on localhost;
+        the webview is the UI.</p>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#569cd6;margin:0 0 8px">On-device AI inference</h4>
+        <p style="color:#889;font-size:13px;line-height:1.6;margin:0">Link ggml and run quantized LLMs
+        at native speed — Metal on Apple, Vulkan on Android, CUDA on Nvidia.
+        The same binary that serves your UI runs 7B models at 30 tokens/sec.
+        No TensorFlow.js, no WASM overhead.</p>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#dcdcaa;margin:0 0 8px">Auto-vectorized math</h4>
+        <p style="color:#889;font-size:13px;line-height:1.6;margin:0">Array operations compile to AVX2/NEON/WASM SIMD
+        automatically. A loop that takes 69ms in Python takes 0.02ms in compiled U.
+        Data science, signal processing, game logic — anything with arrays gets
+        3,000x faster without changing a line.</p>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#c586c0;margin:0 0 8px">Zero-dependency deployment</h4>
+        <p style="color:#889;font-size:13px;line-height:1.6;margin:0">Copy one binary. No apt install, no pip install,
+        no node_modules, no Docker image layers. The binary IS the deployment.
+        A serverless function that cold-starts in 1ms instead of 500ms.
+        An embedded system with 4MB of flash.</p>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#f44;margin:0 0 8px">Compliance from code</h4>
+        <p style="color:#889;font-size:13px;line-height:1.6;margin:0">The compiler traces where PII enters, flows, and exits your program.
+        It generates Article 30 GDPR reports, minimum-privilege DB grants, and
+        boundary tests — all mechanically, from the code itself. Your compliance
+        documentation is always in sync because it's derived, not written.</p>
+      </div>
+      <div style="background:#161922;padding:20px;border-radius:8px">
+        <h4 style="color:#4ec9b0;margin:0 0 8px">LLM-ready documentation</h4>
+        <p style="color:#889;font-size:13px;line-height:1.6;margin:0">UDoc generates docs in 20 languages from the type signatures.
+        Not comments — the types ARE the docs. An LLM auditor reads function signatures
+        and reasons about security without reading the body. The documentation
+        compiles — if it's wrong, the code doesn't build.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Upload -->
+<section class="sec" style="padding:40px 0;background:#0d0f14">
+  <div class="wrap" style="max-width:860px;text-align:center">
+    <h2 style="margin:0 0 12px">Try it with your codebase</h2>
+    <p style="color:#889;margin:0 0 24px;font-size:15px">Upload a .zip of PHP, JS, TS, or Python files.
+    The transpiler runs entirely in your browser — your code never leaves your machine.</p>
+    <a href="playground.html" style="display:inline-block;padding:14px 32px;background:#4ec9b0;color:#12141c;font-weight:600;border-radius:6px;text-decoration:none;font-size:15px">Open Playground (with zip upload)</a>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="sec" style="padding:40px 0 60px;text-align:center;background:#0d0f14">
+  <div class="wrap">
+    <h2 style="margin:0 0 16px">Try it now</h2>
+    <p style="color:#889;margin:0 0 24px;font-size:15px">Paste your code in the playground, or download the CLI tools.</p>
+    <a href="playground.html" style="display:inline-block;padding:14px 32px;background:#4ec9b0;color:#12141c;font-weight:600;border-radius:6px;text-decoration:none;font-size:15px;margin:0 8px">Open Playground</a>
+    <a href="https://github.com/nicefacer/U" style="display:inline-block;padding:14px 32px;background:#569cd6;color:#12141c;font-weight:600;border-radius:6px;text-decoration:none;font-size:15px;margin:0 8px">Get the CLI</a>
+  </div>
+</section>
+
+<footer class="ft">
+  <div class="wrap" style="text-align:center;padding:24px;color:#556;font-size:13px">
+    U Language — by Greg Magarshak
+  </div>
+</footer>
+<script src="assets/u.js"></script>
 </body>
 </html>

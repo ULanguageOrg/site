@@ -583,10 +583,10 @@
           promises.push(entry.async('string').then(function(src) {
             try {
               var res;
-              if (ext === 'php') res = typeof convertPHP !== 'undefined' ? convertPHP(src) : null;
-              else if (ext === 'py') res = typeof convertPy !== 'undefined' ? convertPy(src) : null;
-              else if (ext === 'ts') res = typeof convertTS !== 'undefined' ? convertTS(src) : null;
-              else if (ext === 'js') res = typeof convertJS !== 'undefined' ? convertJS(src) : null;
+              if (ext === 'php') res = (typeof convertPHP !== 'undefined') ? convertPHP(src) : (typeof PhpToU !== 'undefined') ? PhpToU.convertPHP(src) : null;
+              else if (ext === 'py') res = (typeof convertPy !== 'undefined') ? convertPy(src) : (typeof PyToU !== 'undefined') ? PyToU.convertPython(src) : null;
+              else if (ext === 'ts') res = (typeof convertTS !== 'undefined') ? convertTS(src) : (typeof JsToU !== 'undefined') ? JsToU.convertTS(src) : null;
+              else if (ext === 'js') res = (typeof convertJS !== 'undefined') ? convertJS(src) : (typeof JsToU !== 'undefined') ? JsToU.convertJS(src) : null;
               else if (ext === 'u') res = { code: src, messages: [] };
               
               if (!res) { results.fail++; results.errors.push(path + ': transpiler not loaded'); return; }
