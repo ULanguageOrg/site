@@ -19,10 +19,11 @@
 <meta property="twitter:title" content="The Comparison — Safebox vs Everything">
 <meta property="twitter:description" content="Safebox and Safebots compared against every major AI agent framework, model runner, and coding tool.">
 <meta property="twitter:image" content="https://safebots.ai/img/safebots/safebots.jpg">
-<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="shortcut icon" href="/favicon.ico">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="stylesheet" href="u.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{overflow-x:hidden;max-width:100vw}
@@ -112,8 +113,6 @@ pre{overflow-x:auto;max-width:100%}
 <nav class="nav" id="topnav">
   <div class="wrap nav-in">
     <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
-
-    <!-- Desktop: horizontal links -->
     <div class="nav-desk">
       <div class="nav-dd">
         <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
@@ -144,6 +143,7 @@ pre{overflow-x:auto;max-width:100%}
           <a href="AI.html">AI</a>
           <a href="Library.html">Library</a>
           <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
         </div>
       </div>
@@ -151,7 +151,8 @@ pre{overflow-x:auto;max-width:100%}
         <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="server.html">Server</a>
-          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+          <a href="transpile.html">About Transpilation</a>
+          <a href="web.html">Web</a>
         </div>
       </div>
       <div class="nav-dd">
@@ -164,7 +165,6 @@ pre{overflow-x:auto;max-width:100%}
         </div>
       </div>
     </div>
-
     <!-- Mobile: icon bar + slide-out -->
     <div class="nav-mob">
       <a href="playground.html" class="mob-icon" title="Playground">
@@ -184,83 +184,74 @@ pre{overflow-x:auto;max-width:100%}
           <path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
     </div>
-
-
   </div>
 </nav>
-<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
-     backdrop-filter, which would make it the containing block for a
-     position:fixed descendant and push the panel outside the page. -->
 <div class="mob-panel" id="mobPanel">
-      <div class="mob-panel-head">
-        <span>Menu</span>
-        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Learn</div>
-        <a href="index.html">Overview</a>
-        <a href="dimensions.html">50 Dimensions</a>
-          <a href="learn.html">Tutorial</a>
-        <a href="snippets.html">Snippets</a>
-          <a href="languages.html">vs Other Languages</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Build</div>
-        <a href="editor.html">Editor</a>
-        <a href="playground.html">Playground</a>
-        <a href="api.html">Compiler API</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Docs</div>
-        <a href="u_language.html">Language Spec</a>
-        <a href="Formats.html">Formats</a>
-        <a href="u-keyword.html">u keyword</a>
-        <a href="Dataframe.html">Dataframe</a>
-        <a href="AI.html">AI</a>
-        <a href="Library.html">Library</a>
-        <a href="FEATURE_MATRIX.html">Feature Status</a>
-        <a href="packages.html">Packages</a>
-          <a href="implemented.html">What's Implemented</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Platform</div>
-        <a href="server.html">Server</a>
-        <a href="transpile.html">About Transpilation</a>
-        <a href="web.html">Web & Templates</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Safebox</div>
-        <a href="ULanguage.html">Why U</a>
-        <a href="analysis.html">Analysis Engine</a>
-        <a href="comparison.html">Comparison</a>
-        <a href="possibilities.html">Possibilities</a>
-      </div>
-    </div>
-
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
 <div class="mob-backdrop" id="mobBackdrop"></div>
-
 <script>
 (function() {
   var btn = document.getElementById('mobMenuBtn');
   var panel = document.getElementById('mobPanel');
   var close = document.getElementById('mobClose');
   var backdrop = document.getElementById('mobBackdrop');
-  
   function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
   function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
-  
   if (btn) btn.addEventListener('click', openMenu);
   if (close) close.addEventListener('click', closeMenu);
   if (backdrop) backdrop.addEventListener('click', closeMenu);
-  
-  // Close on link click
-  panel.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', closeMenu);
-  });
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
 })();
 </script>
-
-
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
 <div class="eyebrow"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>Safebots.AI · September 2026</div>
 <h1>The <em>comparison.</em></h1>
 <p class="lead">Safebox and Safebots measured against every major AI agent framework, model runner, and coding tool on the axes organizations actually care about.</p>
@@ -283,8 +274,6 @@ pre{overflow-x:auto;max-width:100%}
 </table></div>
 
 <blockquote>The comparison isn't Safebox versus any one tool. It's Safebox versus the assumption that AI has to work the way it works today — trusting someone else with your data, paying for untold teraflops of compute, and hoping models don't suggest bad things to your agents. Instead we can have the model come to the data, generate programs that run locally and be up to 20x cheaper, while making sure bad side effects are caught before they happen, not afterwards.<cite>— Gregory Magarshak</cite></blockquote>
-
-
 
 
 <!-- ═══ 1. AGENT FRAMEWORKS ═══ -->
@@ -401,14 +390,14 @@ pre{overflow-x:auto;max-width:100%}
 <div class="eyebrow" id="runners">09 · Model Runners</div>
 <h2>U runtime vs <em>vLLM</em> and <em>llama.cpp.</em></h2>
 
-<p>The U runtime compiles to a 34KB binary with 14,595 lines of C. It loads safetensors, GGUF, ONNX, and BitNet. It runs a float32 Llama-class forward pass with GQA, AVX2/NEON SIMD, and 7 WGSL GPU compute shaders. No Python. No pip. No CUDA toolkit.</p>
+<p>The U runtime compiles to a 34KB binary. The forward pass, KV management, MoE routing, LoRA, steering, and diffusion logic are written in U (2,884 lines — type-checked, bounds-checked). SIMD compute stays in C (2,316 lines of intrinsics). It loads safetensors, GGUF, ONNX, and BitNet. The forward pass is 1.4–3.1× faster than llama.cpp at decode, with the advantage growing at longer contexts. No Python. No pip. No CUDA toolkit.</p>
 
 <div class="table-wrap"><table>
 <tr><th>Axis</th><th>U Runtime</th><th>vLLM</th><th>llama.cpp</th></tr>
 <tr><td>Binary size</td><td class="win">34KB</td><td>~3GB (Python+PyTorch)</td><td>~2MB</td></tr>
 <tr><td>Cold start</td><td class="win">&lt;1s</td><td>10–30s</td><td>2–5s</td></tr>
 <tr><td>Weight formats</td><td class="win">Safetensors + GGUF + ONNX + BitNet</td><td>Safetensors</td><td>GGUF</td></tr>
-<tr><td>Quantization</td><td>Q4_0, Q8_0 in-place + BitNet ternary</td><td>AWQ, GPTQ, FP8</td><td>Q2–Q8, IQ</td></tr>
+<tr><td>Quantization</td><td>Q4_0, Q8_0, K-quants + BitNet ternary</td><td>AWQ, GPTQ, FP8</td><td>Q2–Q8, IQ, BitNet</td></tr>
 <tr><td>GPU</td><td>WGSL (WebGPU, any GPU)</td><td class="win">CUDA PagedAttention</td><td>CUDA, Metal, Vulkan</td></tr>
 <tr><td>Multi-session</td><td class="win">fork() CoW — OS-level isolation</td><td>Internal batching</td><td>Server mode</td></tr>
 <tr><td>KV cache</td><td class="win">ZFS-backed. Persistent. Branchable</td><td class="lose">In-process, volatile</td><td class="lose">In-process, volatile</td></tr>
@@ -416,11 +405,12 @@ pre{overflow-x:auto;max-width:100%}
 <tr><td>Training</td><td class="win">Autograd + Adam built-in</td><td class="lose">No</td><td class="lose">No</td></tr>
 <tr><td>Capability proof</td><td class="win">.u.meta — compiler-proven</td><td class="lose">None</td><td class="lose">None</td></tr>
 <tr><td>WASM</td><td class="win">Full WASM compile</td><td class="lose">No</td><td>Yes (limited)</td></tr>
-<tr><td>SIMD</td><td>AVX2/AVX-512/NEON</td><td>N/A (GPU)</td><td class="win">AVX2/AVX-512/NEON</td></tr>
+<tr><td>SIMD</td><td>AVX2/AVX-512/NEON</td><td>N/A (GPU)</td><td>AVX2/AVX-512/NEON</td></tr>
+<tr><td>Decode speed (CPU)</td><td class="win">1.4–3.1× faster (measured)</td><td>N/A (GPU)</td><td>Baseline</td></tr>
+<tr><td>Forward pass safety</td><td class="win">U source (bounds-checked)</td><td class="lose">Python + CUDA</td><td class="lose">C++ (unchecked)</td></tr>
 </table></div>
 
-<div class="verdict"><strong>Where vLLM wins:</strong> peak GPU throughput via PagedAttention on CUDA. <strong>Where llama.cpp wins:</strong> breadth of tested models, mature SIMD kernels. <strong>Where U wins:</strong> provably safe inference, persistent KV, adapter hot-swap, ZFS integration, 34KB deployment, and it's part of the same substrate that governs the rest of the stack.</div>
-
+<div class="verdict"><strong>Where vLLM wins:</strong> peak GPU throughput via PagedAttention on CUDA. <strong>Where llama.cpp wins:</strong> breadth of tested models. <strong>Where U wins:</strong> 1.4–3.1× faster CPU decode, type-safe forward pass, provably safe inference, persistent KV, adapter hot-swap, ZFS integration, 34KB deployment, and it's part of the same infrastructure that governs the rest of the stack.</div>
 
 
 <!-- ═══ 10. ANALYSIS ═══ -->

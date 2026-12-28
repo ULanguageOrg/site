@@ -11,7 +11,7 @@
      highlighter bug). Modifiers are matched first and coloured by POLE:
      `+` modifiers red, `-` modifiers blue — the same pair as the logo. */
   var U_KW = /^(f|d|r|a|o|x|if|else|elif|for|while|in|return|match|case|break|continue|new|self|true|false|null|and|or|not)$/;
-  var U_TYPE = /^([A-Z][A-Za-z0-9_]*|I|S|R|B|Q|I8|I16|I32|I64|U8|U16|U32|U64|R32|R64)$/;
+  var U_TYPE = /^([A-Z][A-Za-z0-9_]*|I|S|N|B|Q|I8|I16|I32|I64|U8|U16|U32|U64|N32|N64)$/;
 
   var U_RE = new RegExp([
     "(//[^\\n]*)",                                   // 1 comment

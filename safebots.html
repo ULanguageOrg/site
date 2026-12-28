@@ -20,39 +20,59 @@
 <body>
 <nav class="nav" id="topnav">
   <div class="wrap nav-in">
-    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
-
-    <!-- Desktop: horizontal links -->
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
     <div class="nav-desk">
-      <a href="index.html" class="nl">Overview</a>
       <div class="nav-dd">
         <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
         <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
           <a href="learn.html">Tutorial</a>
-          <a href="playground.html">Playground</a>
           <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
         </div>
       </div>
       <div class="nav-dd">
         <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
           <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
         </div>
       </div>
       <div class="nav-dd">
-        <a class="nl" href="server.html" class="active">Platform <span class="caret">▾</span></a>
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="server.html">Server</a>
-          <a href="transpile.html">Transpile</a>
+          <a href="transpile.html">About Transpilation</a>
           <a href="web.html">Web</a>
-          <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
         </div>
       </div>
     </div>
-
     <!-- Mobile: icon bar + slide-out -->
     <div class="nav-mob">
       <a href="playground.html" class="mob-icon" title="Playground">
@@ -72,165 +92,71 @@
           <path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
     </div>
-
-    <!-- Mobile slide-out panel -->
-    <div class="mob-panel" id="mobPanel">
-      <div class="mob-panel-head">
-        <span>Menu</span>
-        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Learn</div>
-        <a href="learn.html">Tutorial</a>
-        <a href="playground.html">Playground</a>
-        <a href="snippets.html">Snippets</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Docs</div>
-        <a href="u_language.html">Language Spec</a>
-        <a href="u-keyword.html">u keyword</a>
-        <a href="FEATURE_MATRIX.html">Feature Status</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Platform</div>
-        <a href="server.html">Server</a>
-        <a href="transpile.html">Transpile</a>
-        <a href="web.html">Web & Templates</a>
-        <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
-      </div>
-      <div class="mob-section">
-        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
-      </div>
-    </div>
   </div>
 </nav>
-
-<style>
-/* ── Mobile nav: icon bar + slide-out panel ── */
-.nav-mob { display: none; }
-
-@media (max-width: 860px) {
-  .nav-desk { display: none !important; }
-  .nav-mob {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: auto;
-  }
-  .mob-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px; height: 40px;
-    border-radius: 8px;
-    color: #8899aa;
-    text-decoration: none;
-    transition: background .15s, color .15s;
-  }
-  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
-  .mob-menu-btn { background: none; border: none; cursor: pointer; }
-  
-  /* Slide-out panel */
-  .mob-panel {
-    position: fixed;
-    top: 0; right: -280px;
-    width: 280px; height: 100vh;
-    background: #12141c;
-    border-left: 1px solid #1e2230;
-    z-index: 1000;
-    transition: right .25s ease;
-    overflow-y: auto;
-    padding: 0 0 40px;
-  }
-  .mob-panel.open { right: 0; }
-  .mob-panel-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid #1e2230;
-    font-weight: 600;
-    color: #e0e0e0;
-  }
-  .mob-close {
-    background: none; border: none; color: #8899aa;
-    font-size: 20px; cursor: pointer; padding: 4px 8px;
-  }
-  .mob-section {
-    padding: 12px 20px 4px;
-    border-bottom: 1px solid #1a1d28;
-  }
-  .mob-section-title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: #4e5a6a;
-    margin: 0 0 8px;
-    font-weight: 600;
-  }
-  .mob-section a {
-    display: block;
-    padding: 10px 0;
-    color: #b0b8c4;
-    text-decoration: none;
-    font-size: 15px;
-  }
-  .mob-section a:active { color: #fff; }
-  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
-  
-  /* Backdrop */
-  .mob-backdrop {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,.5);
-    z-index: 999;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .25s;
-  }
-  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
-}
-
-@media (min-width: 861px) {
-  .mob-panel, .mob-backdrop { display: none !important; }
-}
-
-/* Fix: desktop nav display */
-.nav-dd { position: relative; }
-.nav-desk { display: flex; align-items: center; gap: 26px; }
-.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
-  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
-  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
-.nav-desk .nav-dd:hover .dd-menu { display: block; }
-.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
-.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
-.nav-in { display: flex; align-items: center; justify-content: space-between; }
-</style>
-
+<div class="mob-panel" id="mobPanel">
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
 <div class="mob-backdrop" id="mobBackdrop"></div>
-
 <script>
 (function() {
   var btn = document.getElementById('mobMenuBtn');
   var panel = document.getElementById('mobPanel');
   var close = document.getElementById('mobClose');
   var backdrop = document.getElementById('mobBackdrop');
-  
   function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
   function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
-  
   if (btn) btn.addEventListener('click', openMenu);
   if (close) close.addEventListener('click', closeMenu);
   if (backdrop) backdrop.addEventListener('click', closeMenu);
-  
-  // Close on link click
-  panel.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', closeMenu);
-  });
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
 })();
 </script>
-
 <header class="hero" style="padding:60px 0 40px">
   <div class="wrap" style="max-width:780px">
     <p class="eyebrow">U + Safebots</p>
@@ -275,7 +201,7 @@
 
     <div class="code" style="max-width:64ch">
       <div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
-<pre data-lang="u">f transfer(sender: Account +R, recipient: Account +R, amount: Q) -> none ! InsufficientFunds
+<pre data-lang="u">f transfer(sender: Account +R, recipient: Account +R, amount: Q) -> none +X(InsufficientFunds)
 	<< (
 		sender.balance < amount ? x InsufficientFunds()
 		sender << { balance: sender.balance - amount }
@@ -288,9 +214,9 @@
     <code>Account +R</code> — heap-allocated, refcounted<br>
     <code>-M</code> (default for params) — caller borrows read-only<br>
     <code>Q</code> — rational, no floating-point rounding<br>
-    <code>! InsufficientFunds</code> — this specific error, nothing else<br>
-    No <code>+E</code> — pure, no side effects<br>
-    No <code>+D</code> — deterministic, same inputs = same result<br>
+    <code>+X(InsufficientFunds)</code> — this specific error, nothing else<br>
+    No <code>+C</code> — pure, no side effects<br>
+    No <code>+U</code> — deterministic, same inputs = same result<br>
     No <code>+A</code> — synchronous</p>
 
     <p>That's seven facts, derived mechanically. In Java, Python, or TypeScript, an LLM
@@ -305,9 +231,9 @@
     <tr><td>Function contract</td><td>LLM reads body, writes ~200 words</td><td>Compiler derives from signature + AST. Zero LLM.</td></tr>
     <tr><td>Call graph</td><td>LLM infers from imports and calls</td><td>Compiler builds it during type checking. Free.</td></tr>
     <tr><td>Mutation analysis</td><td>LLM reasons about aliasing</td><td><code>±M</code> modifiers. Exact. One bit per binding.</td></tr>
-    <tr><td>Side effect tracking</td><td>LLM guesses from function names</td><td><code>±E</code> modifier. Compiler-checked.</td></tr>
+    <tr><td>Side effect tracking</td><td>LLM guesses from function names</td><td><code>±C</code> modifier. Compiler-checked.</td></tr>
     <tr><td>Concurrency safety</td><td>LLM looks for locks, races</td><td><code>±M</code> + <code><<</code> MVCC. Data races are compile errors.</td></tr>
-    <tr><td>Error propagation</td><td>LLM traces try/catch chains</td><td><code>! ErrorType</code> in signature. Exhaustive.</td></tr>
+    <tr><td>Error propagation</td><td>LLM traces try/catch chains</td><td><code>+X(ErrorType)</code> in signature. Exhaustive.</td></tr>
     <tr><td>Cross-module impact</td><td>LLM re-reads affected files</td><td>Typed dependency graph. Walk edges. Instant.</td></tr>
     <tr><td>Doc generation</td><td>LLM writes prose per function</td><td>Mechanical from AST. Any human language. No LLM.</td></tr>
     <tr><td>Contract verification</td><td>LLM re-derives and diffs</td><td>Signature unchanged = contract unchanged. Mechanical.</td></tr>
@@ -389,8 +315,8 @@ f main()
     context. They hallucinate compliance.</p>
 
     <p>U's answer: <strong>don't let agents improvise.</strong> The modifier system
-    encodes constraints in the type signature — <code>-M</code>, <code>-E</code>,
-    <code>! ErrorType</code>, <code>+R</code> — and the compiler enforces them
+    encodes constraints in the type signature — <code>-M</code>, <code>-C</code>,
+    <code>+X(ErrorType)</code>, <code>+R</code> — and the compiler enforces them
     mechanically. An agent generating <code>u f</code> code can't violate the standing
     policy because the standing policy IS the type system. The constraint isn't in a
     100-page handbook the agent might forget. It's in the function signature the compiler

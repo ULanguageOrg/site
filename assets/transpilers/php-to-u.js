@@ -827,8 +827,7 @@ function emit (node, indent) {
 
       const bodyCode = script.map(n => emit(n, '\t')).filter(Boolean).join('\n')
       if (!bodyCode.trim()) return declCode
-      // PHP scripts can do IO, DB, network — declare all needed capabilities
-      const scriptFn = 'f+C(DbRead, DbWrite, NetRead, NetSend, FileRead, FileWrite) ' + scriptFnName() + '()\n' + bodyCode
+      const scriptFn = 'f ' + scriptFnName() + '()\n' + bodyCode
       return [declCode, scriptFn].filter(Boolean).join('\n\n')
     }
 
@@ -954,14 +953,14 @@ function emit (node, indent) {
       let out = hoisted.concat([`${indent}${test} ?`, body]).join('\n')
       if (node.elseBody) {
         const eb = node.elseBody.map(s => emit(s, tab)).filter(Boolean).join('\n')
-        out += `\n${indent}:\n${eb}`
+        out += `\n${indent}!\n${eb}`
       }
       return out
     }
     case 'While': {
       const test = reindent(emitExpr(node.test), indent)
       const body = node.body.map(s => emit(s, tab + '\t')).filter(Boolean).join('\n')
-      return `${indent}[1..w].on!(__ => (\n${tab}\t${test} ?\n${body}\n${tab}\t:\n${tab}\t\tr => true\n${tab}))`
+      return `${indent}[1..w].on!(__ => (\n${tab}\t${test} ?\n${body}\n${tab}\t!\n${tab}\t\tr => true\n${tab}))`
     }
     case 'Foreach': {
       const expr = emitExpr(node.expr)
@@ -979,7 +978,7 @@ function emit (node, indent) {
         const init = reindent(emitExpr(node.init), indent)
         const test = emitExpr(node.test)
         const upd = emitExpr(node.update)
-        return `${indent}${init}\n${indent}[1..w].on!(__ => (\n${tab}\t${test} ?\n${body}\n${tab}\t\t${upd}\n${tab}\t:\n${tab}\t\tr => true\n${tab}))`
+        return `${indent}${init}\n${indent}[1..w].on!(__ => (\n${tab}\t${test} ?\n${body}\n${tab}\t\t${upd}\n${tab}\t!\n${tab}\t\tr => true\n${tab}))`
       }
       // for(;;) with no test: still an infinite loop, so it needs .on!
       // and the paren-wrapped body every other loop site uses.
@@ -1062,7 +1061,7 @@ function emit (node, indent) {
       const cases = node.cases.map(c => {
         if (c.type === 'Default') {
           const body = c.body.filter(s => s.type !== 'Break').map(s => emit(s, tab)).join('\n')
-          return `${indent}:\n${body}`
+          return `${indent}!\n${body}`
         }
         const val = emitExpr(c.value)
         const body = c.body.filter(s => s.type !== 'Break').map(s => emit(s, tab)).join('\n')
@@ -1378,26 +1377,15 @@ function emitExpr (node) {
         return node.prefix ? `(${inner} ${node.op[0]} 1)` : inner
       }
       if (node.op === '~') return `${inner}.bit_not()`
-      // PHP `!$var` where $var is not boolean: U needs an explicit boolean test.
-      // `!$text` → `text == none` (PHP falsy covers null, 0, "", false, [])
-      // Keep `!` for already-boolean expressions (comparisons, function calls to bool funcs)
-      if (node.op === '!' && node.expr) {
-        const et = node.expr.type
-        if (et === 'Var' || et === 'PropertyAccess' || et === 'MethodCall' ||
-            et === 'ArrayAccess' || et === 'StaticCall') {
-          // Emit as explicit == none test for U's type checker
-          return `(${inner} == none)`
-        }
-      }
       return `${node.op}${inner}`
     }
 
     case 'Ternary':
-      return `${emitExpr(node.test)} ? ${emitExpr(node.consequent)} : ${emitExpr(node.alternate)}`
+      return `${emitExpr(node.test)} ? ${emitExpr(node.consequent)} ! ${emitExpr(node.alternate)}`
 
     case 'NullCoalesce': {
       const _l = emitExpr(node.left)
-      return `(${_l} != none ? ${_l} : ${emitExpr(node.right)})`
+      return `(${_l} != none ? ${_l} ! ${emitExpr(node.right)})`
     }
 
     case 'PropertyAccess': {
@@ -1453,30 +1441,6 @@ function emitExpr (node) {
     }
 
     case 'Call': {
-      // substr/mb_substr: PHP (offset, length) → U .slice(offset+1, offset+length+1)
-      if (node.name === 'substr' || node.name === 'mb_substr') {
-        const s = emitExpr(node.args[0])
-        const offset = node.args[1] ? emitExpr(node.args[1]) : '0'
-        if (node.args.length >= 3) {
-          const len = emitExpr(node.args[2])
-          return `${s}.slice(${offset} + 1, ${offset} + ${len} + 1)`
-        }
-        return `${s}.slice(${offset} + 1)`
-      }
-      // array_slice: PHP (arr, offset, length) → U arr.slice(offset+1, offset+length+1)
-      if (node.name === 'array_slice') {
-        const arr = emitExpr(node.args[0])
-        const offset = node.args[1] ? emitExpr(node.args[1]) : '0'
-        if (node.args.length >= 3) {
-          const len = emitExpr(node.args[2])
-          return `${arr}.slice(${offset} + 1, ${offset} + ${len} + 1)`
-        }
-        return `${arr}.slice(${offset} + 1)`
-      }
-      // strpos/mb_strpos: keep 0-based return value
-      if (node.name === 'strpos' || node.name === 'mb_strpos' || node.name === 'strrpos') {
-        return `${emitExpr(node.args[0])}.find(${emitExpr(node.args[1])})`
-      }
       const mapped = FUNC_MAP[node.name]
       if (mapped) {
         // Custom handlers for complex PHP functions
@@ -1615,17 +1579,7 @@ function emitExpr (node) {
       if (node.index.type === 'String') return `${obj}.get("${node.index.value}")`
       // U is 1-based: arr[0] → arr[1], arr[i] → arr[i + 1]
       if (node.index.type === 'Number') {
-        const val = parseInt(node.index.value)
-        // Negative index: arr[-1] → arr[arr.length], arr[-2] → arr[arr.length - 1]
-        if (val < 0) {
-          if (val === -1) return `${obj}[${obj}.length]`
-          return `${obj}[${obj}.length - ${-val - 1}]`
-        }
-        return `${obj}[${val + 1}]`
-      }
-      // Negative unary: arr[-$i] → arr[obj.length - $i + 1]
-      if (node.index.type === 'UnaryOp' && node.index.op === '-') {
-        return `${obj}[${obj}.length - ${emitExpr(node.index.expr)} + 1]`
+        return `${obj}[${parseInt(node.index.value) + 1}]`
       }
       return `${obj}[${idx} + 1]`
     }
@@ -1762,133 +1716,6 @@ function scriptFnName () {
 }
 let currentIndent = ''
 
-// ── Mutability pass ──────────────────────────────────────────────
-// Detects variables assigned more than once and adds +M to their
-// first assignment. U variables are immutable by default; PHP
-// variables are always mutable. This pass bridges the gap.
-function addMutability (uCode) {
-  const lines = uCode.split('\n')
-  const SKIP = new Set(['r', 'f', 'd', 'e', 'x', 't', 'w', 'none', 'true', 'false'])
-  const firstAssign = {}   // name → { line, indent }
-  const assignCount = {}   // name → count
-  // Track the base indent of the current function body
-  let funcBodyIndent = ''
-
-  for (let i = 0; i < lines.length; i++) {
-    const trimmed = lines[i].trimStart()
-    if (!trimmed || trimmed.startsWith('//')) continue
-
-    // Track function body indent
-    if (trimmed.startsWith('f ') || trimmed.startsWith('f+')) {
-      // Next line's indent is the function body indent
-      if (i + 1 < lines.length) {
-        const next = lines[i + 1]
-        const m2 = next.match(/^(\t+)/)
-        if (m2) funcBodyIndent = m2[1]
-      }
-    }
-
-    // Match: name = value  (not == or !=)
-    const m = trimmed.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s(?!=)/)
-    if (!m) {
-      // Also match typed: name: Type +M = value
-      const tm = trimmed.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*:/)
-      if (tm && !SKIP.has(tm[1])) {
-        const name = tm[1]
-        assignCount[name] = (assignCount[name] || 0) + 1
-        if (firstAssign[name] === undefined) {
-          firstAssign[name] = { line: i, indent: lines[i].match(/^(\s*)/)[1] }
-        }
-      }
-      // Standalone name inside .on! → loop counter increment
-      const incr = trimmed.match(/^\t*([a-zA-Z_][a-zA-Z0-9_]*)$/)
-      if (incr && !SKIP.has(incr[1]) && firstAssign[incr[1]] !== undefined) {
-        assignCount[incr[1]] = (assignCount[incr[1]] || 1) + 1
-      }
-      continue
-    }
-    const name = m[1]
-    if (SKIP.has(name)) continue
-
-    const lineIndent = lines[i].match(/^(\s*)/)[1]
-    assignCount[name] = (assignCount[name] || 0) + 1
-    if (firstAssign[name] === undefined) {
-      firstAssign[name] = { line: i, indent: lineIndent }
-    }
-  }
-
-  // Track which lines need a hoisted declaration before them
-  const hoistBefore = {}  // line index → [{name, ty}]
-
-  for (const name of Object.keys(firstAssign)) {
-    if ((assignCount[name] || 0) < 2) continue
-    const { line: idx, indent } = firstAssign[name]
-    const line = lines[idx]
-    const trimmed = line.trimStart()
-
-    // Skip if already has type annotation from transpiler
-    if (trimmed.match(/^[a-zA-Z_]\w*\s*:.*\+M/)) continue
-
-    const eq = trimmed.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s(.*)/)
-    if (!eq) continue
-    const val = eq[2].trim()
-
-    let ty = _inferType(val)
-
-    // Check if first assignment is inside a conditional (deeper indent)
-    if (funcBodyIndent && indent.length > funcBodyIndent.length) {
-      // Variable first assigned inside a branch — need to hoist
-      // Find the conditional line (the ? line before this)
-      for (let j = idx - 1; j >= 0; j--) {
-        const jt = lines[j].trimStart()
-        const ji = lines[j].match(/^(\s*)/)[1]
-        if (ji.length < indent.length && (jt.endsWith('?') || jt.endsWith('{'))) {
-          // Hoist a declaration before this conditional
-          if (!hoistBefore[j]) hoistBefore[j] = []
-          hoistBefore[j].push({ name, ty })
-          break
-        }
-      }
-    } else {
-      // Normal case: annotate the first assignment in place
-      lines[idx] = indent + name + ': ' + ty + ' +M = ' + val
-    }
-  }
-
-  // Insert hoisted declarations
-  if (Object.keys(hoistBefore).length > 0) {
-    const result = []
-    for (let i = 0; i < lines.length; i++) {
-      if (hoistBefore[i]) {
-        const indent = funcBodyIndent || '\t'
-        for (const { name, ty } of hoistBefore[i]) {
-          // Default value: type-appropriate zero. PHP vars start as null
-          // but U's type checker is strict about +N, so use typed zeros.
-          const def = ty === 'S' ? '""' : ty === 'I' ? '0' : ty === 'L' ? 'false' : ty === 'R' ? '0.0' : '{}'
-          result.push(indent + name + ': ' + ty + ' +M = ' + def)
-        }
-      }
-      result.push(lines[i])
-    }
-    return result.join('\n')
-  }
-
-  return lines.join('\n')
-}
-
-function _inferType (val) {
-  if (/^-?\d+$/.test(val)) return 'I'
-  if (/^-?\d+\.\d+$/.test(val)) return 'R'
-  if (/^"/.test(val)) return 'S'
-  if (/^(true|false)$/.test(val)) return 'L'
-  if (/^\[/.test(val)) return '[Tree]'
-  if (/^\{/.test(val)) return '{S: Tree}'
-  if (/\+\s*"/.test(val) || /"\s*\+/.test(val)) return 'S'
-  if (/\.dirname\(|\.trim\(|\.lower\(|\.upper\(|\.slice\(/.test(val)) return 'S'
-  if (/^[A-Z_]+\s*\+/.test(val)) return 'S'
-  return 'Tree'
-}
-
 function convertPHP (source, filename) {
   destructCounter = 1
   currentFilename = filename || ''
@@ -1915,11 +1742,11 @@ function convertPHP (source, filename) {
   try {
     const tokens = lexer.tokenize(source)
     const ast = parser.parse(tokens)
-    const raw = emit(ast, '')
-    const code = addMutability(raw.trim())
+    const code = emit(ast, '')
+    const trimmed = code.trim()
     // Build source map from AST line numbers
-    const sourceMap = buildSourceMap(ast, code)
-    return { code, messages, sourceMap, filename: filename || '' }
+    const sourceMap = buildSourceMap(ast, trimmed)
+    return { code: trimmed, messages, sourceMap, filename: filename || '' }
   } catch (e) {
     messages.push({ line: 0, text: 'Parse error: ' + e.message, type: 'err' })
     return { code: '// Parse error\n// ' + e.message, messages }

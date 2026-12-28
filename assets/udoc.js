@@ -499,9 +499,9 @@ var UDoc = (function () {
   function highlight(src) {
     var toks=tokenize(src), html='';
     toks.forEach(function(t) {
-      var v = t.v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      var v = String(t.v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       if (t.k==='KW') html += '<span class="u-kw">'+v+'</span>';
-      else if (t.k==='ID' && t.v[0]===t.v[0].toUpperCase() && /[A-Z]/.test(t.v[0]))
+      else if (t.k==='ID' && v[0]===v[0].toUpperCase() && /[A-Z]/.test(v[0]))
         html += '<span class="u-type">'+v+'</span>';
       else if (t.k==='ID') html += '<span class="u-id">'+v+'</span>';
       else if (t.k==='NUM') html += '<span class="u-num">'+v+'</span>';
@@ -534,7 +534,7 @@ var UDoc = (function () {
         }
         curLine = t.line;
       }
-      var v = t.v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      var v = String(t.v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       if (t.k==='KW') html += '<span class="u-kw">'+v+'</span>';
       else if (t.k==='ID' && /^[A-Z]/.test(t.v)) html += '<span class="u-type">'+v+'</span>';
       else if (t.k==='ID') html += '<span class="u-id">'+v+'</span>';

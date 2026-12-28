@@ -46,8 +46,6 @@ html,body{overflow-x:hidden;max-width:100vw}
 <nav class="nav" id="topnav">
   <div class="wrap nav-in">
     <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
-
-    <!-- Desktop: horizontal links -->
     <div class="nav-desk">
       <div class="nav-dd">
         <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
@@ -78,6 +76,7 @@ html,body{overflow-x:hidden;max-width:100vw}
           <a href="AI.html">AI</a>
           <a href="Library.html">Library</a>
           <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
         </div>
       </div>
@@ -85,7 +84,8 @@ html,body{overflow-x:hidden;max-width:100vw}
         <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="server.html">Server</a>
-          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+          <a href="transpile.html">About Transpilation</a>
+          <a href="web.html">Web</a>
         </div>
       </div>
       <div class="nav-dd">
@@ -98,7 +98,6 @@ html,body{overflow-x:hidden;max-width:100vw}
         </div>
       </div>
     </div>
-
     <!-- Mobile: icon bar + slide-out -->
     <div class="nav-mob">
       <a href="playground.html" class="mob-icon" title="Playground">
@@ -118,80 +117,71 @@ html,body{overflow-x:hidden;max-width:100vw}
           <path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
     </div>
-
-
   </div>
 </nav>
 <div class="mob-panel" id="mobPanel">
-      <div class="mob-panel-head">
-        <span>Menu</span>
-        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Learn</div>
-        <a href="index.html">Overview</a>
-        <a href="dimensions.html">50 Dimensions</a>
-          <a href="learn.html">Tutorial</a>
-        <a href="snippets.html">Snippets</a>
-          <a href="languages.html">vs Other Languages</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Build</div>
-        <a href="editor.html">Editor</a>
-        <a href="playground.html">Playground</a>
-        <a href="api.html">Compiler API</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Docs</div>
-        <a href="u_language.html">Language Spec</a>
-        <a href="Formats.html">Formats</a>
-        <a href="u-keyword.html">u keyword</a>
-        <a href="Dataframe.html">Dataframe</a>
-        <a href="AI.html">AI</a>
-        <a href="Library.html">Library</a>
-        <a href="FEATURE_MATRIX.html">Feature Status</a>
-        <a href="packages.html">Packages</a>
-          <a href="implemented.html">What's Implemented</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Platform</div>
-        <a href="server.html">Server</a>
-        <a href="transpile.html">About Transpilation</a>
-        <a href="web.html">Web & Templates</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Safebox</div>
-        <a href="ULanguage.html">Why U</a>
-        <a href="analysis.html">Analysis Engine</a>
-        <a href="comparison.html">Comparison</a>
-        <a href="possibilities.html">Possibilities</a>
-      </div>
-    </div>
-
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
 <div class="mob-backdrop" id="mobBackdrop"></div>
-
 <script>
 (function() {
   var btn = document.getElementById('mobMenuBtn');
   var panel = document.getElementById('mobPanel');
   var close = document.getElementById('mobClose');
   var backdrop = document.getElementById('mobBackdrop');
-  
   function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
   function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
-  
   if (btn) btn.addEventListener('click', openMenu);
   if (close) close.addEventListener('click', closeMenu);
   if (backdrop) backdrop.addEventListener('click', closeMenu);
-  
-  // Close on link click
-  panel.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', closeMenu);
-  });
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
 })();
 </script>
-
-
 <main class="dm">
 
 <h1>50 design dimensions</h1>
@@ -227,9 +217,9 @@ html,body{overflow-x:hidden;max-width:100vw}
 <!-- ═══════════ TYPE SYSTEM ═══════════ -->
 <span class="cat">Type system</span>
 
-<div class="row"><span class="row-n">9</span><div class="row-body"><div class="row-title">Effect tracking <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>±E</code> in the signature. One character.</div><div class="row-note">Haskell proved effects matter. Koka proved they can be tracked. U skips the monadic wrapper.</div></div></div>
+<div class="row"><span class="row-n">9</span><div class="row-body"><div class="row-title">Effect tracking <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>±C</code> in the signature. One character.</div><div class="row-note">Haskell proved effects matter. Koka proved they can be tracked. U skips the monadic wrapper.</div></div></div>
 
-<div class="row"><span class="row-n">10</span><div class="row-body"><div class="row-title">Determinism tracking <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>±D</code> independent from <code>±E</code>.</div><div class="row-note">No other mainstream language separates "has side effects" from "is nondeterministic."</div></div></div>
+<div class="row"><span class="row-n">10</span><div class="row-body"><div class="row-title">Determinism tracking <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>±U</code> independent from <code>±C</code>.</div><div class="row-note">No other mainstream language separates "has side effects" from "is nondeterministic."</div></div></div>
 
 <div class="row"><span class="row-n">11</span><div class="row-body"><div class="row-title">Capability tracking <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>+IO</code>, <code>+Net</code>, <code>+DB</code>, <code>+Crypto</code>, <code>+Exec</code>, <code>+Unsafe</code>.</div><div class="row-note">Pony and E did this academically. U makes it practical — propagates through call chains.</div></div></div>
 
@@ -272,7 +262,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 
 <div class="row"><span class="row-n">26</span><div class="row-body"><div class="row-title">AI-managed functions <span class="verd verd-y">RIGHT</span></div><div class="row-call"><code>u</code> keyword in the grammar. Contract fingerprinting.</div><div class="row-note">No other language puts the human/AI boundary in the syntax.</div></div></div>
 
-<div class="row"><span class="row-n">27</span><div class="row-body"><div class="row-title">LLM learnability <span class="verd verd-y">RIGHT</span></div><div class="row-call">1,600-token primer. 96% compile rate from Claude Sonnet.</div><div class="row-note">13 keywords means the entire language fits in 0.8% of context. No fine-tuning needed.</div></div></div>
+<div class="row"><span class="row-n">27</span><div class="row-body"><div class="row-title">LLM learnability <span class="verd verd-y">RIGHT</span></div><div class="row-call">1,600-token primer. 96% compile rate from Claude Sonnet.</div><div class="row-note">12 keywords means the entire language fits in 0.8% of context. No fine-tuning needed.</div></div></div>
 
 <div class="row"><span class="row-n">28</span><div class="row-body"><div class="row-title">Dual audience <span class="verd verd-y">RIGHT</span></div><div class="row-call">Designed for humans AND LLMs simultaneously.</div><div class="row-note">The thesis. Declared annotations serve both audiences — readable by humans, parseable by machines.</div></div></div>
 
@@ -327,7 +317,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 <div class="row"><span class="row-n">50</span><div class="row-body"><div class="row-title">Privacy/visibility <span class="verd verd-y">RIGHT</span></div><div class="row-call">Module boundaries are the visibility boundary. No <code>public</code>/<code>private</code> keywords.</div><div class="row-note">Simpler. Go makes the same call. Large codebases may eventually want field-level visibility.</div></div></div>
 
 <h2 style="margin-top:3rem">The pattern</h2>
-<p>Every "right" call follows the same principle: the safe thing is the default, and you opt in to the dangerous thing with an explicit annotation. <code>-N</code> is the default; <code>+N</code> is opt-in. <code>-R</code> is the default; <code>+R</code> is opt-in. <code>-M</code> is the default; <code>+M</code> is opt-in. <code>-E</code> is the default; <code>+E</code> is opt-in.</p>
+<p>Every "right" call follows the same principle: the safe thing is the default, and you opt in to the dangerous thing with an explicit annotation. <code>-N</code> is the default; <code>+N</code> is opt-in. <code>-R</code> is the default; <code>+R</code> is opt-in. <code>-M</code> is the default; <code>+M</code> is opt-in. <code>-C</code> is the default; <code>+C</code> is opt-in.</p>
 
 <p>The five "debatable" calls are all tradeoffs between internal consistency (single-letter keywords match single-letter modifiers; 1-indexing matches mathematical convention) and external familiarity (developers expect 0-indexed arrays and multi-character keywords). None are design mistakes — they're coherent choices with trade-offs.</p>
 

@@ -13,7 +13,7 @@ all green. All 31 stdlib modules parse.
 
 A spec-vs-implementation audit (U.html section by section against the runtime,
 codegen, and linter) shows the core language is deeply real: the modifier system
-(+R/+M/+N/+V/+A/+E), Q rational arithmetic, MVCC (tested under 8-thread
+(+R/+M/+N/+V/+A/+C), Q rational arithmetic, MVCC (tested under 8-thread
 contention), stackful fibers with multiple suspend points, +A fork/join,
 automatic backpressure, and context-aware templates all have passing tests. The
 honest remaining gaps are small and named below.
@@ -127,7 +127,7 @@ From the U.html audit, these are the genuine unimplemented or Simplified items.
 Small list — the language is otherwise real.
 
 **G1 — Template metaprogramming (TemplateLang).** ✅ RESOLVED (honest scope).
-Note: the plan mislabelled this "+D" — in the spec `+D` means *Depends* (ambient
+Note: the plan mislabelled this "+U" — in the spec `+U` means *Depends* (ambient
 mutable state), NOT metaprogramming. The metaprogramming facility is the
 `TemplateLang` interface (`__check__`/`__validate__`/`__output__`) behind backtick
 tags (SQL`, HTML`, Regex`, ...). Audit found it is NOT silently absent: tags parse
@@ -261,7 +261,7 @@ matrix claim has a test or a named-gap label.
 - **F** makes the thing people touch trustworthy — highest visible leverage,
   moderate size (fixing real bugs + a validation harness).
 - **G** is small: four named items, most of which are "promote or precisely
-  scope," not net-new subsystems (G1 `+D` is the one real design question).
+  scope," not net-new subsystems (G1 `+U` is the one real design question).
 - **W** is the flagship: the reference compiler in the browser. W1 is small if the
   package is import-clean; W2 depends on the C->WASM path from plan-v2 D.
 - **R** is packaging + dogfooding provenance.
@@ -512,7 +512,7 @@ Networking library designed IN U (stdlib/net.u) following spec §10.5 exactly:
 COMPILER BUG FOUND BY WRITING THE DESIGN (and fixed): the `!` error-return parser
   consumed only ONE identifier, so `NetworkError.Protocol.SSL` left `.SSL` dangling
   ("'SSL' is not defined") — blocking the spec's own error taxonomy. Now consumes
-  the full dotted name (both `!` and `x:` forms). Test added. net.u lint errors
+  the full dotted name (both `!` and `+X()` forms). Test added. net.u lint errors
   25 -> 15; the remaining 15 are Type[T]/Schema/L — spec compile-time reflection
   types not yet implemented, i.e. real unimplemented features, not design errors.
 
@@ -1625,7 +1625,7 @@ optimize 6, WGSL 4+7skip.
 ## +G static fields default to -M (global constants)
 DESIGN: +G fields are global namespaced identifiers, not instance fields
 owned by `t`. They belong in the same category as locals and parameters:
--M by default. A bare `PI: R +G = 3.14` is a global constant; mutable
+-M by default. A bare `PI: N +G = 3.14` is a global constant; mutable
 global state requires explicit `+G +M`.
 RULE: +M defaults to things owned by an instance (t). Everything else -M.
  - Instance field: +M (owner mutates)
@@ -1689,7 +1689,7 @@ IMPLEMENTED:
  - ast_nodes.py: TransactionBlock node (body: list of stmts).
  - parser.py: << followed by ( triggers transaction parse; collects
    statements until closing ), handles nesting.
- - linter.py: check_TransactionBlock enforces -E -D (pure,
+ - linter.py: check_TransactionBlock enforces -C -U (pure,
    deterministic) on all calls, bans `a` (async), tracks
    in_transaction depth for flat nesting.
  - Fixed truncated check_Return (accidentally cut during editing).
@@ -1701,5 +1701,5 @@ SPEC: u_language.html — Transaction blocks section added with full
 IMPLEMENTATION.HTML: Added rationale sections for ±M defaults (why
  instance +M, why +G -M, why propagation, why class names exempt,
  why element +M breaks chain), +G +M MVCC enforcement, transaction
- blocks (why -E -D, why no async, why flat nesting, why eager c,
+ blocks (why -C -U, why no async, why flat nesting, why eager c,
  rollback semantics).

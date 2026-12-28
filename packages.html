@@ -67,8 +67,6 @@ html,body{overflow-x:hidden;max-width:100vw}
 <nav class="nav" id="topnav">
   <div class="wrap nav-in">
     <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
-
-    <!-- Desktop: horizontal links -->
     <div class="nav-desk">
       <div class="nav-dd">
         <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
@@ -99,6 +97,7 @@ html,body{overflow-x:hidden;max-width:100vw}
           <a href="AI.html">AI</a>
           <a href="Library.html">Library</a>
           <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
         </div>
       </div>
@@ -106,7 +105,8 @@ html,body{overflow-x:hidden;max-width:100vw}
         <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="server.html">Server</a>
-          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+          <a href="transpile.html">About Transpilation</a>
+          <a href="web.html">Web</a>
         </div>
       </div>
       <div class="nav-dd">
@@ -119,7 +119,6 @@ html,body{overflow-x:hidden;max-width:100vw}
         </div>
       </div>
     </div>
-
     <!-- Mobile: icon bar + slide-out -->
     <div class="nav-mob">
       <a href="playground.html" class="mob-icon" title="Playground">
@@ -139,80 +138,71 @@ html,body{overflow-x:hidden;max-width:100vw}
           <path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
     </div>
-
-
   </div>
 </nav>
 <div class="mob-panel" id="mobPanel">
-      <div class="mob-panel-head">
-        <span>Menu</span>
-        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Learn</div>
-        <a href="index.html">Overview</a>
-        <a href="dimensions.html">50 Dimensions</a>
-          <a href="learn.html">Tutorial</a>
-        <a href="snippets.html">Snippets</a>
-          <a href="languages.html">vs Other Languages</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Build</div>
-        <a href="editor.html">Editor</a>
-        <a href="playground.html">Playground</a>
-        <a href="api.html">Compiler API</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Docs</div>
-        <a href="u_language.html">Language Spec</a>
-        <a href="Formats.html">Formats</a>
-        <a href="u-keyword.html">u keyword</a>
-        <a href="Dataframe.html">Dataframe</a>
-        <a href="AI.html">AI</a>
-        <a href="Library.html">Library</a>
-        <a href="FEATURE_MATRIX.html">Feature Status</a>
-        <a href="packages.html">Packages</a>
-          <a href="implemented.html">What's Implemented</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Platform</div>
-        <a href="server.html">Server</a>
-        <a href="transpile.html">About Transpilation</a>
-        <a href="web.html">Web & Templates</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Safebox</div>
-        <a href="ULanguage.html">Why U</a>
-        <a href="analysis.html">Analysis Engine</a>
-        <a href="comparison.html">Comparison</a>
-        <a href="possibilities.html">Possibilities</a>
-      </div>
-    </div>
-
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
 <div class="mob-backdrop" id="mobBackdrop"></div>
-
 <script>
 (function() {
   var btn = document.getElementById('mobMenuBtn');
   var panel = document.getElementById('mobPanel');
   var close = document.getElementById('mobClose');
   var backdrop = document.getElementById('mobBackdrop');
-  
   function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
   function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
-  
   if (btn) btn.addEventListener('click', openMenu);
   if (close) close.addEventListener('click', closeMenu);
   if (backdrop) backdrop.addEventListener('click', closeMenu);
-  
-  // Close on link click
-  panel.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', closeMenu);
-  });
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
 })();
 </script>
-
-
 <main class="pg">
 
 <h1>Packages, imports, and trust</h1>
@@ -221,14 +211,14 @@ html,body{overflow-x:hidden;max-width:100vw}
 <nav class="toc">
 <h3>Contents</h3>
 <ol>
-<li><a href="#imports">The o keyword</a></li>
-<li><a href="#packages">Package structure</a></li>
-<li><a href="#trust">M-of-N signing</a></li>
-<li><a href="#capabilities">Capability auditing</a></li>
-<li><a href="#funding">Who pays for audits</a></li>
-<li><a href="#deploy">Production deployment</a></li>
-<li><a href="#commands">Commands</a></li>
-<li><a href="#roadmap">Roadmap</a></li>
+<li><a href="packages.html#imports">The o keyword</a></li>
+<li><a href="packages.html#packages">Package structure</a></li>
+<li><a href="packages.html#trust">M-of-N signing</a></li>
+<li><a href="packages.html#capabilities">Capability auditing</a></li>
+<li><a href="packages.html#funding">Who pays for audits</a></li>
+<li><a href="packages.html#deploy">Production deployment</a></li>
+<li><a href="packages.html#commands">Commands</a></li>
+<li><a href="packages.html#roadmap">Roadmap</a></li>
 </ol>
 </nav>
 

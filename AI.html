@@ -1,261 +1,74 @@
 <!DOCTYPE html>
+<!-- md-viewer-generated -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI in U — Inference, Training, Optimization, and Cache Management</title>
-<meta name="description" content="U compiles ML pipelines to native binaries and WebAssembly. Inference, training, adaptation, and cache management — with a compiler that proves what the binary can and cannot do.">
-<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
-<meta name="author" content="Greg Magarshak">
-<meta property="og:type" content="article">
-<meta property="og:title" content="AI in U — Inference, Training, Optimization, and Cache Management">
-<meta property="og:description" content="U compiles ML pipelines to native binaries and WebAssembly. No Python, no pip, no CUDA toolkit. One language for inference, training, adaptation, and deployment.">
-<meta property="og:url" content="https://safebots.ai/AI.html">
-<meta property="og:image" content="https://safebots.ai/img/safebots/safebots.jpg">
-<meta property="og:image:secure_url" content="https://safebots.ai/img/safebots/safebots.jpg">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="AI in U — Inference, Training, Optimization, and Cache Management">
-<meta name="twitter:description" content="U compiles ML pipelines to native binaries and WebAssembly. No Python, no pip, no CUDA toolkit.">
-<meta name="twitter:image" content="https://safebots.ai/img/safebots/safebots.png">
-<meta name="twitter:url" content="https://safebots.ai/AI.html">
-<meta name="theme-color" content="#12141C">
-<link rel="icon" href="assets/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI — U Language</title>
 <link rel="stylesheet" href="assets/u.css">
 <style>
-/* ── Page-specific: sidebar TOC + content layout ── */
 html,body{overflow-x:hidden;max-width:100vw}
-
-.page-wrap{display:flex;min-height:100vh}
-.sidebar{
-  position:sticky;top:66px;left:0;
-  width:240px;min-width:240px;height:calc(100vh - 66px);
-  overflow-y:auto;
-  background:var(--paper-2);
-  border-right:1px solid var(--line);
-  padding:20px 14px 32px;
-  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+*{box-sizing:border-box}
+.md-body{max-width:860px;margin:2rem auto;padding:0 1.5rem 4rem;color:#E8EAEF;font-family:system-ui,-apple-system,sans-serif;line-height:1.7}
+.md-body h1{font-size:2rem;margin:2rem 0 1rem;color:#fff}
+.md-body h2{font-size:1.5rem;margin:2.5rem 0 .6rem;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:.3rem}
+.md-body h3{font-size:1.15rem;margin:1.8rem 0 .4rem;color:#fff}
+.md-body p{margin:.7rem 0;color:rgba(232,234,239,.75);max-width:65ch}
+.md-body a{color:#5eead4;text-decoration:none}
+.md-body a:hover{color:#2dd4bf}
+.md-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;background:rgba(94,234,212,.08);padding:.12em .35em;border-radius:4px;color:#5eead4}
+.md-body pre{background:#111827;border:1px solid rgba(255,255,255,.1);border-radius:.5rem;padding:1.2rem;overflow-x:auto;margin:1rem 0}
+.md-body pre code{background:none;padding:0;color:rgba(232,234,239,.7);font-size:.82rem;line-height:1.6}
+.md-body table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.86rem;display:block;overflow-x:auto}
+.md-body th{text-align:left;padding:.5rem;border-bottom:1px solid rgba(255,255,255,.12);color:rgba(232,234,239,.6);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+.md-body td{padding:.5rem;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(232,234,239,.7);vertical-align:top}
+.md-body td:first-child{font-family:ui-monospace,monospace;font-size:.82em;color:#5eead4;white-space:nowrap}
+.md-body blockquote{border-left:3px solid rgba(94,234,212,.2);padding:.5rem 0 .5rem 1.2rem;margin:1rem 0;color:rgba(232,234,239,.6)}
+.md-body ul,.md-body ol{padding-left:1.5rem;margin:.5rem 0}
+.md-body li{margin:.3rem 0;color:rgba(232,234,239,.7)}
+.md-body strong{color:#E8EAEF}
+.md-body hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:2rem 0}
+@media(max-width:640px){
+  .md-body{padding:0 1rem 3rem}
+  .md-body pre{font-size:.75rem;padding:.8rem}
 }
-.sidebar h2{
-  font-family:var(--disp);
-  font-size:13px;font-weight:600;
-  text-transform:uppercase;letter-spacing:0.08em;
-  color:var(--pos);margin-bottom:14px;
-}
-.sidebar ul{list-style:none;padding:0;margin:0}
-.sidebar li{margin-bottom:1px}
-.sidebar a{
-  display:block;padding:4px 10px;border-radius:6px;
-  font-size:13px;color:var(--muted);text-decoration:none;transition:all .15s;
-}
-.sidebar a:hover{color:var(--ink);background:rgba(0,0,0,0.04)}
-.sidebar a.active{color:var(--pos);background:rgba(210,57,42,0.07);font-weight:500}
-.sidebar .sub{padding-left:14px}
-.sidebar .sub a{font-size:12px;padding:3px 10px}
-
-.content{
-  flex:1;min-width:0;
-  max-width:820px;
-  padding:32px 40px 80px;
-}
-
-/* ── Mobile section TOC ── */
-.mobile-toc{
-  display:none;
-  position:sticky;top:66px;z-index:40;
-  background:var(--paper);
-  border-bottom:1px solid var(--line);
-  padding:8px 16px;
-  overflow-x:auto;white-space:nowrap;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-width:none;
-}
-.mobile-toc::-webkit-scrollbar{display:none}
-.mobile-toc a{
-  display:inline-block;padding:4px 10px;margin-right:4px;
-  font-size:12px;color:var(--muted);border-radius:12px;
-  text-decoration:none;transition:all .15s;
-}
-.mobile-toc a.active{color:var(--pos);background:rgba(210,57,42,0.08)}
-
-@media(max-width:900px){
-  .sidebar{display:none}
-  .mobile-toc{display:block}
-  .content{padding:20px 16px 60px}
-}
-
-/* ── Headings ── */
-h1{margin-bottom:4px}
-.subtitle{color:var(--muted);font-size:17px;margin-bottom:28px;font-family:var(--sans)}
-h2{margin:40px 0 14px;padding-top:14px;border-top:1px solid var(--line)}
-h3{margin:28px 0 10px}
-h2:first-of-type{border-top:none;margin-top:0}
-
-/* ── Section cards ── */
-.card{
-  background:var(--paper-2);
-  border:1px solid var(--line);
-  border-radius:var(--r);
-  padding:20px 24px;
-  margin-bottom:18px;
-}
-
-/* ── Tables ── */
-.table-wrap{overflow-x:auto;margin-bottom:18px;border-radius:var(--r);border:1px solid var(--line)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{
-  background:var(--ink-2);color:#fff;
-  font-family:var(--disp);font-weight:600;
-  text-align:left;padding:10px 14px;font-size:12px;
-  text-transform:uppercase;letter-spacing:0.05em;
-  border-bottom:1px solid var(--line);
-}
-td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--graphite)}
-tr:last-child td{border-bottom:none}
-tr:hover td{background:rgba(0,0,0,0.015)}
-.cmp-table th:first-child{min-width:130px}
-.cmp-table td:first-child{font-weight:600;color:var(--ink)}
-
-/* ── Code ── */
-code{
-  font-family:var(--mono);font-size:.88em;
-  background:var(--paper-2);padding:2px 6px;border-radius:4px;
-  color:var(--neg);
-}
-pre{
-  background:#f5f6fa;
-  border:1px solid var(--line);border-radius:var(--r);
-  padding:16px 18px;margin-bottom:18px;
-  overflow-x:auto;line-height:1.55;
-  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
-}
-pre code{
-  background:none;padding:0;font-size:13px;
-  color:var(--ink);display:block;white-space:pre;
-}
-.c-kw{color:#8250df} .c-fn{color:#1a7f37} .c-str{color:#cf222e}
-.c-num{color:#0550ae} .c-cmt{color:var(--muted)} .c-type{color:#953800}
-
-/* ── Status pills ── */
-.pill{
-  display:inline-block;padding:2px 10px;border-radius:20px;
-  font-size:11px;font-weight:600;text-transform:uppercase;
-  letter-spacing:0.04em;vertical-align:middle;
-}
-.pill-verified{border:1px solid #1a7f37;color:#1a7f37}
-.pill-implemented{border:1px solid var(--neg);color:var(--neg)}
-.pill-planned{border:1px solid var(--muted);color:var(--muted)}
-
-/* ── Diagram (ASCII art in pre) ── */
-.diagram{
-  background:var(--paper-2);border:1px solid var(--line);
-  border-radius:var(--r);padding:18px 22px;margin:18px 0;
-  font-family:var(--mono);font-size:13px;
-  line-height:1.6;color:var(--neg);
-  overflow-x:auto;white-space:pre;
-}
-
-/* ── Eyebrow label ── */
-.eyebrow{
-  font-family:var(--mono);font-size:11px;
-  text-transform:uppercase;letter-spacing:0.1em;
-  color:var(--pos);margin-bottom:6px;
-}
-
-/* ── Blockquote ── */
-blockquote{
-  border-left:3px solid var(--neg);
-  padding:12px 20px;margin:14px 0;
-  background:rgba(58,110,200,0.04);border-radius:0 8px 8px 0;
-  color:var(--muted);
-}
-
-/* ── Footer ── */
-.page-footer{
-  text-align:center;padding:28px 16px;
-  color:var(--muted);font-size:13px;
-  border-top:1px solid var(--line);
-}
-
-/* ── Mobile nav overrides (from site) ── */
-.nav-mob { display: none; }
-@media (max-width: 860px) {
-  .nav-desk { display: none !important; }
-  .nav-mob {
-    display: flex; align-items: center; gap: 6px; margin-left: auto;
-  }
-  .mob-icon {
-    display: flex; align-items: center; justify-content: center;
-    width: 40px; height: 40px; border-radius: 8px;
-    color: #8899aa; text-decoration: none; transition: background .15s, color .15s;
-  }
-  .mob-icon:hover, .mob-icon:active { background: rgba(0,0,0,.06); color: var(--ink); }
-  .mob-menu-btn { background: none; border: none; cursor: pointer; }
-  .mob-panel {
-    position: fixed; top: 0; right: -280px;
-    width: 280px; height: 100vh;
-    background: var(--paper); border-left: 1px solid var(--line);
-    z-index: 1000; transition: right .25s ease;
-    overflow-y: auto; padding: 0 0 40px;
-  }
-  .mob-panel.open { right: 0; }
-  .mob-panel-head {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 16px 20px; border-bottom: 1px solid var(--line);
-    font-weight: 600; color: var(--ink);
-  }
-  .mob-close { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 4px 8px; }
-  .mob-section { padding: 12px 20px 4px; border-bottom: 1px solid var(--line); }
-  .mob-section-title {
-    font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px;
-    color: var(--muted); margin: 0 0 8px; font-weight: 600;
-  }
-  .mob-section a { display: block; padding: 10px 0; color: var(--graphite); text-decoration: none; font-size: 15px; }
-  .mob-section a:active { color: var(--ink); }
-  .mob-github { color: var(--pos) !important; font-weight: 600; }
-  .mob-backdrop {
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,.3); z-index: 999;
-    opacity: 0; pointer-events: none; transition: opacity .25s;
-  }
-  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
-}
-@media (min-width: 861px) {
-  .mob-panel, .mob-backdrop { display: none !important; }
-}
-.nav-dd { position: relative; }
-.nav-desk { display: flex; align-items: center; gap: 26px; }
 </style>
 </head>
-<body>
-
-<!-- ═══ Site nav (matches server.html) ═══ -->
+<body style="background:#0d1117">
 <nav class="nav" id="topnav">
   <div class="wrap nav-in">
-    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
     <div class="nav-desk">
-      <a href="index.html" class="nl">Overview</a>
       <div class="nav-dd">
         <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
         <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
           <a href="learn.html">Tutorial</a>
-          <a href="playground.html">Playground</a>
           <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
         </div>
       </div>
       <div class="nav-dd">
         <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
           <a href="u-keyword.html">u keyword</a>
-          <a href="AI.html" aria-current="page">AI &amp; ML</a>
+          <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
         </div>
       </div>
@@ -263,594 +76,90 @@ blockquote{
         <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="server.html">Server</a>
-          <a href="transpile.html">Transpile</a>
+          <a href="transpile.html">About Transpilation</a>
           <a href="web.html">Web</a>
-          <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
         </div>
       </div>
     </div>
-
+    <!-- Mobile: icon bar + slide-out -->
     <div class="nav-mob">
       <a href="playground.html" class="mob-icon" title="Playground">
-        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
       </a>
       <a href="learn.html" class="mob-icon" title="Learn">
-        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
       </a>
       <a href="u_language.html" class="mob-icon" title="Docs">
-        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
       </a>
       <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
-        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
-    </div>
-
-    <div class="mob-panel" id="mobPanel">
-      <div class="mob-panel-head"><span>Menu</span><button class="mob-close" id="mobClose" aria-label="Close">✕</button></div>
-      <div class="mob-section">
-        <div class="mob-section-title">Learn</div>
-        <a href="learn.html">Tutorial</a>
-        <a href="playground.html">Playground</a>
-        <a href="snippets.html">Snippets</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Docs</div>
-        <a href="u_language.html">Language Spec</a>
-        <a href="u-keyword.html">u keyword</a>
-        <a href="AI.html">AI &amp; ML</a>
-        <a href="FEATURE_MATRIX.html">Feature Status</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Platform</div>
-        <a href="server.html">Server</a>
-        <a href="transpile.html">Transpile</a>
-        <a href="web.html">Web &amp; Templates</a>
-        <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
-      </div>
-      <div class="mob-section">
-        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
-      </div>
     </div>
   </div>
 </nav>
+<div class="mob-panel" id="mobPanel">
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
 <div class="mob-backdrop" id="mobBackdrop"></div>
-
-<!-- ═══ Mobile section TOC ═══ -->
-<nav class="mobile-toc" aria-label="Sections">
-  <a href="#how-it-fits">Architecture</a>
-  <a href="#u-keyword">u keyword</a>
-  <a href="#inference">Inference</a>
-  <a href="#training">Training</a>
-  <a href="#adaptation">Adaptation</a>
-  <a href="#optimizations">Optimizations</a>
-  <a href="#caches">Caches</a>
-  <a href="#comparison">Comparison</a>
-  <a href="#building">Building</a>
-  <a href="#deployment">Deployment</a>
-</nav>
-
-<div class="page-wrap">
-
-<!-- ═══ Sidebar TOC ═══ -->
-<nav class="sidebar" aria-label="Table of contents">
-  <h2>AI in U</h2>
-  <ul>
-    <li><a href="#how-it-fits">How it fits together</a></li>
-    <li><a href="#u-keyword">The <code>u</code> keyword</a></li>
-    <li><a href="#inference">Inference</a>
-      <ul class="sub">
-        <li><a href="#model-formats">Model formats</a></li>
-        <li><a href="#architectures">Architectures</a></li>
-        <li><a href="#performance">Performance</a></li>
-        <li><a href="#memory">Memory</a></li>
-        <li><a href="#diffusion">Diffusion</a></li>
-      </ul>
-    </li>
-    <li><a href="#training">Training</a>
-      <ul class="sub">
-        <li><a href="#q-type">The Q type</a></li>
-      </ul>
-    </li>
-    <li><a href="#adaptation">Model adaptation</a>
-      <ul class="sub">
-        <li><a href="#lora">LoRA hot-swap</a></li>
-        <li><a href="#steering">Steering vectors</a></li>
-        <li><a href="#soft-prompts">Soft prompts</a></li>
-        <li><a href="#kv-grafting">KV grafting</a></li>
-        <li><a href="#style-control">Style control</a></li>
-      </ul>
-    </li>
-    <li><a href="#optimizations">Optimizations</a></li>
-    <li><a href="#caches">Cache management</a>
-      <ul class="sub">
-        <li><a href="#prefix-cache">Prefix cache</a></li>
-        <li><a href="#diffusion-caches">Diffusion caches</a></li>
-        <li><a href="#scenarios">Scenarios</a></li>
-        <li><a href="#fork-zfs">fork() and ZFS</a></li>
-        <li><a href="#composition">Composition</a></li>
-        <li><a href="#breakpoints">Breakpoints</a></li>
-      </ul>
-    </li>
-    <li><a href="#comparison">U vs vLLM vs llama.cpp</a></li>
-    <li><a href="#building">Building and testing</a></li>
-    <li><a href="#deployment">Deployment</a></li>
-  </ul>
-</nav>
-
-<!-- ═══ Main content ═══ -->
-<main class="content">
-
-<h1>AI in U</h1>
-<p class="subtitle">Inference, Training, Optimization, and Cache Management</p>
-
-<p>U compiles ML pipelines to native binaries and WebAssembly. No Python, no pip, no CUDA toolkit. One language for data loading, model inference, training, adaptation, and deployment — with a compiler that proves what the resulting binary can and cannot do.</p>
-
-<p style="color:var(--muted);font-size:14px">Last verified 2026-09-30. Claims below are marked <span class="pill pill-verified">verified</span> (a test asserts it), <span class="pill pill-implemented">implemented</span> (code exists and runs, no conformance test), or <span class="pill pill-planned">planned</span>.</p>
-
-<!-- ═══ HOW IT FITS TOGETHER ═══ -->
-<h2 id="how-it-fits">How it fits together</h2>
-
-<p>U is a language that transpiles to C. The ML work lives in the C runtime as a set of single-purpose headers that U code calls through <code>import</code>. There is no separate ML framework to install: the tensor ops, the transformer forward pass, the loaders, and the caches are part of the runtime the compiler links against.</p>
-
-<pre><code>U source  →  u2c (Python compiler)  →  C  →  gcc  →  native binary + .u.meta
-                                       ↑
-                              runtime/*.h  (50k lines, 54 headers)
-                              runtime/ml/*.h (16.5k lines, 33 files)</code></pre>
-
-<p>The <code>.u.meta</code> section of the binary records the capability surface the compiler proved. A runner compiled with no <code>Network</code> capability provably cannot exfiltrate a prompt — the capability does not exist in the emitted code, so there is no sandbox to escape. Neither vLLM nor llama.cpp can make that claim.</p>
-
-<div class="card">
-<p class="eyebrow">Two inference paths</p>
-<p>The <strong>R64 path</strong> (<code>UTensor</code>, <code>double</code>) carries LoRA, steering vectors, soft prompts, a Q8 KV cache, KV grafting and ONNX weight extraction. The <strong>F32 path</strong> (<code>UTensorF32</code>, quantized matmul) carries all the performance work — SIMD dispatch, flash attention, the thread pool, batch prefill, the prefix cache, the diffusion caches — and uses none of those features. Most remaining work is porting between them rather than writing anything new.</p>
-</div>
-
-<!-- ═══ THE U KEYWORD ═══ -->
-<h2 id="u-keyword">The <code>u</code> keyword — AI writes code, the compiler verifies it</h2>
-
-<p>The <code>u</code> prefix on a function means the LLM generates the body. The human writes the signature, types, modifiers and intent comments. The compiler sends that context to a model, receives a body, type-checks it against the declared signature and modifiers, and compiles it.</p>
-
-<pre><code><span class="c-cmt">/// Calculate the nth Fibonacci number recursively.</span>
-<span class="c-kw">u</span> <span class="c-kw">f</span> <span class="c-fn">fibonacci</span>(nth: <span class="c-type">I</span>) -> <span class="c-type">I</span>
-
-<span class="c-kw">f</span> <span class="c-fn">main</span>() -> <span class="c-type">I</span>
-    result = <span class="c-fn">fibonacci</span>(<span class="c-num">10</span>)
-    r => result</code></pre>
-
-<p><code>u2c --ai=anthropic</code> generates the body, caches it in <code>.gen.u</code>, injects it, type-checks, compiles, and the binary prints 55. <span class="pill pill-verified">verified</span></p>
-
-<p>Remove the <code>u</code> and the generated body inlines into your source, frozen. The AI never touches it again. A generated body still has to satisfy the capability modifiers the human declared — an LLM cannot quietly add a network call to a function declared <code>-E</code>.</p>
-
-<!-- ═══ INFERENCE ═══ -->
-<h2 id="inference">Inference</h2>
-
-<h3 id="model-formats">Model formats and what actually loads</h3>
-
-<div class="table-wrap">
-<table>
-<thead><tr><th>Format</th><th>Status</th><th>Notes</th></tr></thead>
-<tbody>
-<tr><td>GGUF — F32, F16, BF16</td><td><span class="pill pill-verified">verified</span></td><td>Conformance-tested against the official <code>gguf</code> package</td></tr>
-<tr><td>GGUF — Q4_0, Q8_0</td><td><span class="pill pill-verified">verified</span></td><td>Fixed 2026-09-30; see the correction below</td></tr>
-<tr><td>GGUF — K-quants (Q4_K, Q6_K, Q5_K, Q3_K, Q2_K)</td><td><span class="pill pill-planned">planned</span></td><td>The ecosystem default. First item in the plan</td></tr>
-<tr><td>GGUF — I-quants (IQ1–IQ4)</td><td><span class="pill pill-planned">planned</span></td><td>Nine types, low-bit</td></tr>
-<tr><td>safetensors — F16/BF16/F32/F64</td><td><span class="pill pill-implemented">implemented</span></td><td>Loader exists; needs both RoPE conventions</td></tr>
-<tr><td>ONNX — weight extraction</td><td><span class="pill pill-implemented">implemented</span></td><td><code>u_onnx_parse</code>, a hand-written protobuf initializer reader. Not a graph executor</td></tr>
-<tr><td>BitNet ternary</td><td><span class="pill pill-implemented">implemented</span></td><td>float → 2-bit ternary, add/sub matmul, no float multiply</td></tr>
-</tbody>
-</table>
-</div>
-
-<p>The engine dequantizes 5 of the 34 GGML tensor types. That is the single biggest gap in model coverage, and it is why K-quants lead the roadmap: most published GGUF repos default to <code>Q4_K_M</code>, which also mixes in Q6_K.</p>
-
-<div class="card">
-<p class="eyebrow">Correction</p>
-<p>Previous text claimed Q4_0 and Q8_0 "results match the dequant-then-multiply path exactly." That was false until 2026-09-30. Q4_0 read nibbles as interleaved where GGUF splits them — byte <em>j</em> holds weights <em>j</em> and <em>j</em>+16, not 2<em>j</em> and 2<em>j</em>+1 — putting 221 of 256 weights in the wrong position, and a matvec returned −34.14 against a reference 19.48. Q8_0 assumed 36-byte blocks with an f32 scale where the format uses 34 bytes with an fp16 scale, desynchronizing every block after the first and producing values near 1e26. Every quantized GGUF file would have produced garbage. Twelve unit tests passed throughout, because none of them read a real file. Both are now conformance-verified against reference vectors from the official <code>gguf</code> package.</p>
-</div>
-
-<h3 id="architectures">Architectures</h3>
-
-<p>Llama-class is tested: Llama, Nemotron, Mistral, Qwen. The forward pass is embedding → per layer (RMSNorm → Q/K/V → RoPE → GQA attention with causal mask → KV cache → output projection → residual → RMSNorm → SwiGLU FFN → residual) → final norm → LM head → top-p sampling.</p>
-
-<p>Other architectures (GPT-2, BERT, T5, Mamba) need an architecture-specific forward loop. The ops all exist; the composition differs. <code>u_gguf_detect_config</code> currently hard-assumes a causal LLM, so a diffusion GGUF fails config detection outright. An architecture dispatch is the second item in the plan.</p>
-
-<h3 id="performance">Performance, measured</h3>
-
-<p>All numbers from a 2-core Xeon at ~5.2 GB/s memory bandwidth. That machine is slow; the <strong>ratios</strong> transfer to other hardware, the absolute figures do not.</p>
-
-<div class="table-wrap">
-<table>
-<thead><tr><th>Measurement</th><th>Value</th></tr></thead>
-<tbody>
-<tr><td>7B Q4_0 decode, end-to-end</td><td>1.20 tok/s</td></tr>
-<tr><td>Fraction of memory bandwidth achieved</td><td>86%</td></tr>
-<tr><td>Q4_0 matmul (4096×4096)</td><td>5.81 GB/s, 20.6 GFLOP/s</td></tr>
-<tr><td>Q8_0 matmul (4096×4096)</td><td>11.7 GB/s</td></tr>
-<tr><td>Prefill, batch 256</td><td>0.94 ms/token</td></tr>
-<tr><td>Flash attention decode, 512 ctx</td><td>0.91 ms/layer</td></tr>
-<tr><td>Model load RSS, 59M-param Q4_0 model</td><td>34 MB</td></tr>
-</tbody>
-</table>
-</div>
-
-<p>Decode runs at 86% of this machine's memory bandwidth, which means the kernel is close to done. Decode is bandwidth-bound: the engine reads every weight once per token, so 3.79 GB for a 7B Q4_0. Every remaining speedup is either reading fewer bytes (better quantization, Q8/Q4 KV cache) or getting more tokens per byte read (speculative decoding, continuous batching).</p>
-
-<p>Two fixes on 2026-09-30 produced the current figures. Vectorizing the Q4_0 nibble unpack took the matmul from 2.32 to 5.81 GB/s. Hoisting dequantization out of the batch loop took prefill from 8.06 to 0.94 ms/token, a 9× gain.</p>
-
-<p>Where llama.cpp is still ahead: 5–9% on large-batch prefill, working GPU backends, and architecture coverage. Int8 activations closed the prefill gap to 0.91–0.95× of ggml at large batch, level at batch 8, and ahead at batch 1 (1.45×). K-quants (Q4_K, Q6_K) now load and match the official reference vectors exactly.</p>
-
-<h3 id="memory">Memory: the loader fix that made real models possible</h3>
-
-<p>The loader used to dequantize every tensor to F32 even when the quantized path never reads those copies. A 3.8 GB 7B Q4_0 model needed roughly 28 GB of RAM to load. Lazy loading — keeping a shape-only descriptor with <code>data == NULL</code> for tensors the quantized map supplies — cut a 59M-parameter test model from 310 MB to 34 MB with bit-identical output. For a 20B image model like Qwen-Image-Edit at Q4_0, this is the difference between wanting ~80 GB and mmapping 12 GB.</p>
-
-<p><code>u_gguf_set_lazy_quant(0)</code> forces full F32 materialization when something genuinely needs float weights.</p>
-
-<h3 id="diffusion">Diffusion</h3>
-
-<div class="table-wrap">
-<table>
-<thead><tr><th>Component</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td>Conv2d (direct + im2col), transposed conv2d</td><td><span class="pill pill-implemented">implemented</span></td></tr>
-<tr><td>GroupNorm, LayerNorm, RMSNorm</td><td><span class="pill pill-implemented">implemented</span></td></tr>
-<tr><td>GELU, SiLU, fused SiLU×gate</td><td><span class="pill pill-implemented">implemented</span></td></tr>
-<tr><td>Cross-attention (tiled online softmax, no causal mask)</td><td><span class="pill pill-verified">verified</span></td></tr>
-<tr><td>VAE decoder (post-quant conv → mid → 4 up stages → final)</td><td><span class="pill pill-implemented">implemented</span></td></tr>
-<tr><td>Vision encoder / ViT (patch embed, 2D pos embed, blocks)</td><td><span class="pill pill-implemented">implemented</span></td></tr>
-<tr><td>Flash attention</td><td><span class="pill pill-verified">verified</span></td></tr>
-<tr><td>MMDiT block (joint attention, adaLN)</td><td><span class="pill pill-planned">planned</span></td></tr>
-<tr><td>Flow-matching / DDIM scheduler</td><td><span class="pill pill-planned">planned</span></td></tr>
-<tr><td>ControlNet residual branch</td><td><span class="pill pill-planned">planned</span></td></tr>
-<tr><td>Quantized conv2d / DiT weights</td><td><span class="pill pill-planned">planned</span></td></tr>
-</tbody>
-</table>
-</div>
-
-<p>Modern image models are transformers, not convolutional UNets — Flux, SD3 and Qwen-Image are all DiT or MMDiT. The bulk of such a model is RMSNorm, QKV projections, attention and MLP, which is the same set the LLM path already runs. What stands between the engine and running Qwen-Image-Edit is the MMDiT block and the scheduler, not infrastructure.</p>
-
-<p>Note that <code>u_conv2d.h</code> takes <code>const float*</code> only, so no quantized image model can run until that changes.</p>
-
-<!-- ═══ TRAINING ═══ -->
-<h2 id="training">Training</h2>
-
-<p>The autograd tape, optimizers and loss functions are implemented on the R64 path: <code>u_tape_begin</code>, <code>u_tape_record</code>, <code>u_tape_backward</code>, <code>u_tape_grad</code>, SGD, SGD+momentum, Adam, LR schedules (cosine, warmup, step decay), gradient clipping by norm and by value, MSE and cross-entropy. An XOR network trains to 4/4 accuracy — <span class="pill pill-verified">verified</span>.</p>
-
-<pre><code>xx = Tensor.<span class="c-fn">from_data</span>([<span class="c-num">0</span>,<span class="c-num">0</span>, <span class="c-num">0</span>,<span class="c-num">1</span>, <span class="c-num">1</span>,<span class="c-num">0</span>, <span class="c-num">1</span>,<span class="c-num">1</span>], [<span class="c-num">4</span>, <span class="c-num">2</span>])
-yy = Tensor.<span class="c-fn">from_data</span>([<span class="c-num">0</span>, <span class="c-num">1</span>, <span class="c-num">1</span>, <span class="c-num">0</span>], [<span class="c-num">4</span>, <span class="c-num">1</span>])
-w1 = Tensor.<span class="c-fn">he_normal</span>([<span class="c-num">8</span>, <span class="c-num">2</span>]);  b1 = Tensor.<span class="c-fn">zeros</span>([<span class="c-num">8</span>])
-w2 = Tensor.<span class="c-fn">he_normal</span>([<span class="c-num">1</span>, <span class="c-num">8</span>]);  b2 = Tensor.<span class="c-fn">zeros</span>([<span class="c-num">1</span>])
-adam = NN.<span class="c-fn">adam_new</span>(<span class="c-num">4</span>, <span class="c-num">0.01</span>, <span class="c-num">0.9</span>, <span class="c-num">0.999</span>, <span class="c-num">1e-8</span>, <span class="c-num">0.0</span>)
-
-[<span class="c-num">0</span>..<span class="c-num">2000</span>].<span class="c-fn">on</span>(epoch => (
-    hidden = Tensor.<span class="c-fn">relu</span>(NN.<span class="c-fn">linear</span>(xx, w1, b1))
-    pred   = Tensor.<span class="c-fn">sigmoid</span>(NN.<span class="c-fn">linear</span>(hidden, w2, b2))
-    loss   = NN.<span class="c-fn">mse_loss</span>(pred, yy)
-))
-<span class="c-cmt">// Result: [0.016, 0.992, 0.993, 0.007]</span></code></pre>
-
-<p>This is real training, at a scale that proves the tape is correct. It is not a competitor to PyTorch for pretraining. The honest use is fine-tuning, probe training, and computing steering vectors.</p>
-
-<h3 id="q-type">Does the Q type help with vanishing gradients?</h3>
-
-<p>No, and putting it in the training inner loop would be actively unsafe as currently implemented. But there is a genuinely valuable role for it that no other engine can offer.</p>
-
-<p><strong>Why it does not help.</strong> Vanishing gradients are a spectral property of the function, not an artifact of the number format. Backpropagating through <em>n</em> layers multiplies <em>n</em> Jacobians; if their spectral norms sit below 1, the product shrinks geometrically. At ρ&nbsp;=&nbsp;0.8 and n&nbsp;=&nbsp;50 the gradient is 0.8<sup>50</sup>&nbsp;≈&nbsp;1.4e-5, and computing that in exact rational arithmetic yields exactly the same tiny number.</p>
-
-<p><strong>Why Q is the wrong shape for small values.</strong> <code>UQ</code> is <code>{ double num; double den; }</code>, exact while both stay under 2<sup>53</sup>&nbsp;≈&nbsp;9e15. A gradient of 1e-20 is an unremarkable fp32 number; in Q it needs a denominator near 1e20, well past the exact window. Q is built for small integer ratios, not for extreme magnitudes.</p>
-
-<p><strong>Why the chain rule exhausts it fast.</strong> <code>u_q_mul</code> is <code>u_q_new(a.num*b.num, a.den*b.den)</code>, and <code>u_q_new</code> GCD-reduces. Generic gradient values do not share factors, so each multiply roughly doubles the bit length of both fields and three or four multiplies leave the exact window.</p>
-
-<div class="card">
-<p class="eyebrow">Bug worth filing</p>
-<p><code>u_q_new</code> computes its GCD by casting both fields to <code>int64_t</code> and running Euclid. Above 2<sup>53</sup> a double cannot represent consecutive integers, so the modulus operates on a rounded value, the GCD comes back wrong, and <code>n/g, d/g</code> are silently wrong. For <code>Q2</code> currency work this never fires. For anything that multiplies rationals repeatedly it fires silently. <strong>Recommendation:</strong> have <code>u_q_new</code> detect |num| or den &gt; 2<sup>53</sup> and either set a flag or collapse to a float.</p>
-</div>
-
-<p><strong>What actually prevents vanishing gradients,</strong> all of which U already has: He and Xavier initialization, RMSNorm and LayerNorm, residual connections, Adam's per-parameter normalization, and gradient clipping.</p>
-
-<p><strong>Where Q genuinely earns its place in the ML path:</strong></p>
-
-<p>A <strong>gradient-check oracle</strong>. Q is exact for small integer ratios, so a small network's gradients can be computed exactly and compared against the f32 autograd. U would serve as its own reference implementation, which no other inference engine can do.</p>
-
-<p><strong>One-rounding reductions.</strong> Because Q defers division and collapses with a single IEEE division, a dot product carried in Q rounds once rather than per term. Useful for the reference path and for measuring how much error the SIMD path accumulates.</p>
-
-<p><strong>Exact bookkeeping.</strong> Learning-rate schedules, data split ratios, loss weights, token accounting, and <code>Q2</code> for billing.</p>
-
-<!-- ═══ MODEL ADAPTATION ═══ -->
-<h2 id="adaptation">Model adaptation</h2>
-
-<p>All four mechanisms exist on the R64 path and need porting to F32.</p>
-
-<h3 id="lora">LoRA hot-swap</h3>
-
-<p>Load a 10–50 MB adapter and apply it per request with no model reload. Applied at runtime as a separate low-rank matmul rather than merged into the base weights — merging into quantized weights would mean dequantize, merge, requantize, and would lose the per-request swap that makes it useful for multi-tenancy.</p>
-
-<pre><code>adapter = Safetensors.<span class="c-fn">load</span>(<span class="c-str">"formal-voice-lora.safetensors"</span>)
-lora = LoRA.<span class="c-fn">load</span>(adapter, <span class="c-num">32</span>, <span class="c-num">8</span>, <span class="c-num">16.0</span>)
-logits = <span class="c-fn">llama_forward_lora</span>(tokens, n_tok, model, kv, lora)</code></pre>
-
-<h3 id="steering">Steering vectors</h3>
-
-<p>A direction added to the residual stream, with adjustable strength. <code>u_steering_compute</code> implements the standard contrastive method — <code>mean(positive) − mean(negative)</code>, normalized. Two changes are needed on the way to F32: the config holds one vector for one layer where practice calls for per-layer vectors injected around 75% of model depth, and there is no hidden-state capture path in the F32 engine.</p>
-
-<p>Published guidance: useful strength sits near λ&nbsp;0.15, coherence degrades badly past 0.35, and the effect fades after 300–500 tokens.</p>
-
-<h3 id="soft-prompts">Soft prompts</h3>
-
-<p>Per-user tuning at roughly 1 KB, prepending learned embedding vectors ahead of the token embeddings.</p>
-
-<h3 id="kv-grafting">KV cache grafting</h3>
-
-<p>Process a document once, save its KV, graft it into every later conversation. The model "remembers" the document with no re-reading and no RAG chunking.</p>
-
-<h3 id="style-control">Style control comes from Grokers</h3>
-
-<p>Grokers ingests brand guides, websites, design tokens, images and spreadsheets and emits <code>Safebox/convention</code> streams: <code>voice/*</code> writing rules, <code>vocabulary</code> with approved terms, <code>vocabulary/banned</code> with prohibited terms and replacements, <code>style/colors</code>, <code>style/fonts</code>, <code>style/layout</code>. Each carries <code>severity</code> (mandatory / preferred / optional), <code>conventionDomain</code> and <code>scope</code>.</p>
-
-<p>The engine consumes convention streams. The design question is which mechanism each convention routes to, and <code>severity</code> answers it.</p>
-
-<div class="table-wrap">
-<table>
-<thead><tr><th>Severity</th><th>Mechanism</th><th>Why</th></tr></thead>
-<tbody>
-<tr><td><code>mandatory</code></td><td>Constrained decoding / logit mask</td><td>A banned term with a stated replacement is a hard constraint. A logit mask makes the token unreachable</td></tr>
-<tr><td><code>preferred</code></td><td>Steering vector</td><td>Tone is the hard-to-verbalize case steering handles well, and graded strength matches a preference</td></tr>
-<tr><td><code>optional</code></td><td>Prompt preamble</td><td>Cheap, and the prefix cache makes a stable preamble nearly free after the first request</td></tr>
-</tbody>
-</table>
-</div>
-
-<p><code>vocabulary/banned</code> is the highest-value, lowest-effort item: a token-id blocklist applied at sampling, built once per convention set, with no training, no contrastive pairs and no hidden-state capture. It is also the only mechanism that is <em>guaranteed</em> rather than probabilistic.</p>
-
-<p>Contrastive pairs for steering come free, because <code>vocabulary</code> and <code>vocabulary/banned</code> are a positive and negative set by construction.</p>
-
-<!-- ═══ OPTIMIZATIONS ═══ -->
-<h2 id="optimizations">Optimizations</h2>
-
-<div class="table-wrap">
-<table>
-<thead><tr><th>Optimization</th><th>What it does</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td>SIMD dispatch</td><td>AVX2, AVX-512, NEON, scalar fallback, selected at compile time</td><td><span class="pill pill-verified">verified</span></td></tr>
-<tr><td>Quantized in-place matmul</td><td>Weights stay compressed; no dequantization allocation</td><td><span class="pill pill-verified">verified</span></td></tr>
-<tr><td>Flash attention</td><td>Online softmax tiled over KV in blocks of 64, scores stay in L1/L2</td><td><span class="pill pill-verified">verified</span></td></tr>
-<tr><td>Thread pool</td><td>Persistent pthreads on a barrier; no per-matmul <code>pthread_create</code></td><td><span class="pill pill-implemented">implemented</span></td></tr>
-<tr><td>Batch prefill</td><td>All prompt tokens' projections as one <code>[N,d]×[d,d]</code> matmul</td><td><span class="pill pill-verified">verified</span></td></tr>
-<tr><td>Fused SiLU×gate</td><td>One pass instead of two</td><td><span class="pill pill-implemented">implemented</span></td></tr>
-<tr><td>Precomputed RoPE frequencies</td><td>Removes <code>powf</code> from the hot loop</td><td><span class="pill pill-implemented">implemented</span></td></tr>
-<tr><td>Zero-alloc decode</td><td>11 pre-allocated scratch buffers in <code>UInferenceContext</code></td><td><span class="pill pill-implemented">implemented</span></td></tr>
-<tr><td>O(n log n) top-p sampling</td><td>Replaces repeated linear scans</td><td><span class="pill pill-implemented">implemented</span></td></tr>
-<tr><td>Lazy quantized loading</td><td>Shape-only descriptors for tensors the quantized map supplies</td><td><span class="pill pill-verified">verified</span></td></tr>
-<tr><td>WGSL compute shaders</td><td>matmul F32/Q4_0/Q8_0, attention, flash attention, conv2d, cross-attention</td><td><span class="pill pill-implemented">implemented</span></td></tr>
-<tr><td>int8 activations + VNNI/AMX</td><td>Integer dot products; closes the prefill gap</td><td><span class="pill pill-planned">planned</span></td></tr>
-<tr><td>Continuous batching</td><td>N requests share one weight read per step</td><td><span class="pill pill-planned">planned</span></td></tr>
-<tr><td>Speculative decoding</td><td>One weight read verifies <em>k</em> drafted tokens</td><td><span class="pill pill-planned">planned</span></td></tr>
-</tbody>
-</table>
-</div>
-
-<p>Two known gaps. The <code>#if</code> chain in <code>u_simd.h</code> tests <code>__AVX2__</code> first, so on every real x86 the AVX-512 branch is unreachable dead code — and that branch also lacks the quantized matmuls entirely. And the target CPUs support <code>avx512_vnni</code> and <code>amx_int8</code>, both completely unused.</p>
-
-<!-- ═══ CACHE MANAGEMENT ═══ -->
-<h2 id="caches">Cache management</h2>
-
-<p>This is the part of the engine with no equivalent elsewhere. Everything in this section is <span class="pill pill-verified">verified</span> unless marked otherwise.</p>
-
-<p>The governing idea: reuse must be <em>exact</em>. A cache that is merely fast is not interesting; a cache that quietly changes results is worse than no cache. Every claim is tested against a cold path rather than against stored expectations.</p>
-
-<h3 id="prefix-cache">LLM side: the prefix cache</h3>
-
-<p><code>u_prefix_cache.h</code> indexes cached KV state by the tokens themselves, so reuse needs no cooperation from the caller. A chat server receives a flat token sequence; the reusable part is whatever prefix happens to match something seen before.</p>
-
-<p><strong>Why it is exact.</strong> In a causal transformer the K and V vectors at position <em>i</em> depend only on tokens 0..<em>i</em>. Two sequences sharing a prefix have bit-identical KV over that prefix. Tested on a real GGUF model across a three-turn conversation: <code>max|diff| = 0.000e+00</code> on every turn.</p>
-
-<p><strong>Structure.</strong> A radix tree over token IDs with compressed edges, so a 2000-token system prompt is one edge rather than 2000 nodes.</p>
-
-<div class="diagram">root
- └── [system prompt] ──┬── [user turn A] ── [assistant reply A] ...
-                       └── [user turn B] ...</div>
-
-<p>Each node stores KV for <strong>its own token range only</strong> — <code>[parent-&gt;depth, depth)</code> — not the whole prefix. Restore walks root→node copying each segment into place. Ten conversations sharing a system prompt store 100 KB where per-node full prefixes would cost 550 KB.</p>
-
-<pre><code><span class="c-type">UPrefixNode</span>* node = <span class="c-num">NULL</span>;
-<span class="c-type">int32_t</span> matched = <span class="c-fn">u_prefix_cache_lookup</span>(cache, tokens, n, &amp;node);
-<span class="c-kw">if</span> (node) {
-    <span class="c-fn">u_prefix_cache_restore</span>(cache, node, ctx->kv_k_layers, ctx->kv_v_layers);
-    <span class="c-fn">u_prefix_cache_release</span>(cache, node);     <span class="c-cmt">// unpins; eviction may now take it</span>
-}
-<span class="c-kw">for</span> (<span class="c-type">int</span> p = matched; p &lt; n; p++)            <span class="c-cmt">// prefill only the remainder</span>
-    <span class="c-fn">u_inference_forward_token_ctx</span>(ctx, ...);
-<span class="c-fn">u_prefix_cache_insert</span>(cache, tokens, n,
-                      (<span class="c-kw">const</span> <span class="c-type">float</span>* <span class="c-kw">const</span>*)ctx->kv_k_layers,
-                      (<span class="c-kw">const</span> <span class="c-type">float</span>* <span class="c-kw">const</span>*)ctx->kv_v_layers);</code></pre>
-
-<p><strong>What it costs and what it saves.</strong> At 7B dimensions a hit costs 0.31 ms/token of memcpy against 428 ms/token to recompute — <strong>1388× cheaper</strong>. Time to first token on turn 10 drops 34×.</p>
-
-<p><strong>Known limits.</strong> Reuse only works from position 0. A hit still costs a memcpy; zero-copy via page indirection (PagedAttention) would make it free. Eviction is pure LRU where it should be value-weighted by <code>tokens_saved × hit_frequency / bytes</code>.</p>
-
-<h3 id="diffusion-caches">Diffusion side</h3>
-
-<p>A diffusion model is not autoregressive, so the prefix cache has nothing to bite on. The same discipline applies on a different axis: conditioning is constant across steps because the conditioning does not change.</p>
-
-<p><strong>Cross-attention K/V hoisting.</strong> The text-conditioning K and V depend on the prompt and the layer weights, never on the timestep or the latent. Projecting them once instead of once per step removes 95% of that work at 20 steps, 98% at 50. Measured <code>max|diff| = 0.0e+00</code> across 20 steps.</p>
-
-<pre><code><span class="c-type">UCrossAttnKV</span>* xkv = <span class="c-fn">u_cross_kv_new</span>(n_layers, n_ctx, n_heads, d_head);
-<span class="c-kw">for</span> (<span class="c-type">int</span> l = <span class="c-num">0</span>; l &lt; n_layers; l++)
-    <span class="c-fn">u_cross_kv_project</span>(xkv, l, encoder_out, d_enc, wk[l], wv[l]);   <span class="c-cmt">// once</span>
-<span class="c-kw">for</span> (<span class="c-type">int</span> step = <span class="c-num">0</span>; step &lt; n_steps; step++)                           <span class="c-cmt">// many</span>
-    <span class="c-kw">for</span> (<span class="c-type">int</span> l = <span class="c-num">0</span>; l &lt; n_layers; l++)
-        <span class="c-fn">u_cross_attention_cached</span>(q, xkv, l, out, n_q);</code></pre>
-
-<p><strong>Conditioning cache.</strong> Prompt → encoder output, skipping the text encoder entirely on a repeat. Entries own a copy of the prompt string, so a hash collision is caught by the compare.</p>
-
-<p><strong>Timestep embeddings.</strong> Sinusoidal, depending only on the timestep and width, so the whole schedule is built once and indexed per step.</p>
-
-<p><strong>Trajectory cache, with two deliberately separate doors.</strong> <code>u_traj_resume_exact</code> keys on everything that determines the trajectory — seed, conditioning, schedule, guidance — so a hit is the latent a full run would have produced. Raising the step count from 30 to 40 computes only the remaining 10. A prompt edit <strong>misses</strong>, which is correct and tested.</p>
-
-<p><code>u_traj_resume_similar</code> is explicitly approximate: it returns a latent from a trajectory that shares the seed but was produced under different conditioning. At a 40% handoff it saved 43% of steps. The result is <strong>not</strong> what a cold run with the new prompt would give, and the API makes the caller say so.</p>
-
-<div class="card">
-<p class="eyebrow">Planned</p>
-<p><strong>Image-stream K/V split.</strong> In an MMDiT model each stream has its own QKV projection before joint attention, so image-stream K/V depend on the image latents and weights and <em>not on the prompt</em>. Splitting <code>UCrossAttnKV</code> into an image key and a text key means a prompt edit invalidates only the text half. Strictly better than the trajectory trick, which trades exactness for composition.</p>
-</div>
-
-<h3 id="scenarios">Which scenarios actually speed up</h3>
-
-<div class="table-wrap">
-<table>
-<thead><tr><th>Scenario</th><th>Mechanism</th><th>Effect</th></tr></thead>
-<tbody>
-<tr><td>Multi-turn chat with a system prompt</td><td>Prefix cache</td><td>34× faster time-to-first-token by turn 10; 88% reused</td></tr>
-<tr><td>Many users, one system prompt</td><td>Prefix cache + radix sharing</td><td>Prompt stored once, not per conversation</td></tr>
-<tr><td>Same document, many questions</td><td>KV grafting</td><td>Document processed once, grafted into each conversation</td></tr>
-<tr><td>Branching a conversation</td><td><code>fork()</code></td><td>KV copied in RAM in microseconds, ephemeral</td></tr>
-<tr><td>Resuming after restart</td><td>ZFS-backed KV</td><td>Survives reboot; no amnesia</td></tr>
-<tr><td>Exploring alternatives</td><td>ZFS clone</td><td>Copy-on-write, instant, durable</td></tr>
-<tr><td>Rolling back a conversation</td><td>ZFS snapshot</td><td>Restore a prior state</td></tr>
-<tr><td>Same prompt, more steps</td><td><code>u_traj_resume_exact</code></td><td>Only the additional steps computed</td></tr>
-<tr><td>Same image, edited prompt</td><td>Image-stream K/V split</td><td>Entire image side valid, exactly <span class="pill pill-planned">planned</span></td></tr>
-<tr><td>Same image, edited prompt (today)</td><td><code>u_traj_resume_similar</code></td><td>43% of steps saved, approximate</td></tr>
-<tr><td>Repeated prompt, re-rendered</td><td>Conditioning cache</td><td>Text encoder skipped entirely</td></tr>
-<tr><td>Any N-step sample</td><td>Cross-attention hoisting</td><td>95–98% of conditioning projection removed</td></tr>
-</tbody>
-</table>
-</div>
-
-<h3 id="fork-zfs">fork() and ZFS — two tiers</h3>
-
-<p><strong><code>fork()</code> is for ephemeral branching.</strong> Copying a KV cache via <code>fork()</code> takes microseconds and costs nothing until written, because the OS shares pages copy-on-write. Use it to branch a conversation, run a speculative continuation, or isolate a request. It dies with the process.</p>
-
-<p><strong>ZFS is for durable, branchable state.</strong> KV slots mmap'd from ZFS dataset files mean snapshotting a conversation is <code>zfs snapshot</code> and branching one is <code>zfs clone</code> — copy-on-write, instant, and persistent across reboots. vLLM and llama.cpp lose every KV cache on restart.</p>
-
-<p><strong>The application-level CoW in <code>u_kv_cow.h</code> is finer-grained than either</strong> and is what the engine uses by default. It does copy-on-write at the KV-page level, on the thing that actually diverges, without needing a process per session. <code>fork()</code> shares the whole address space at 4 KB granularity; page-level KV CoW copies only the KV pages two conversations genuinely disagree about.</p>
-
-<p>Base weights are mmap'd from the model file, so every process mapping the same file already shares physical pages through the page cache — <code>fork()</code> adds nothing to weight sharing, only to KV sharing.</p>
-
-<h3 id="composition">How they compose for multi-tenant serving</h3>
-
-<p>These mechanisms layer. Consider 100 users on one Safebox, all using the same 7B model with the same system prompt, each in their own conversation.</p>
-
-<div class="card">
-<p><strong>Layer 0: Weight sharing.</strong> The model file is mmap'd once. Every process, every session, every fork sees the same physical pages through the kernel's page cache. Cost of 100 users sharing one model: zero additional RAM for weights.</p>
-</div>
-
-<div class="card">
-<p><strong>Layer 1: Prefix cache (radix tree).</strong> The system prompt's KV is computed once and stored as one edge in the radix tree. All 100 users match it on lookup. Each user pays only the memcpy to restore it — 0.31 ms/token versus 428 ms/token to recompute.</p>
-</div>
-
-<div class="card">
-<p><strong>Layer 2: <code>u_kv_cow.h</code> (page-level CoW).</strong> Once a user's KV diverges from the shared prefix, only the pages they write are copied. If two users share a 500-token prefix and diverge for 200 tokens, the divergent pages are roughly 100 MB per user, not 1 GB.</p>
-</div>
-
-<div class="card">
-<p><strong>Layer 3: <code>fork()</code> for ephemeral work.</strong> A speculative decode, a regeneration, or a "try both options" branch forks the process. The forked child inherits the parent's entire KV state via OS-level CoW in microseconds. When the child exits, its pages are freed.</p>
-</div>
-
-<div class="card">
-<p><strong>Layer 4: ZFS for durable state.</strong> Each user's KV can be backed by a ZFS dataset file. <code>zfs snapshot pool/kv/user42@turn5</code> freezes the state after turn 5. <code>zfs clone pool/kv/user42@turn5 pool/kv/user42-branch</code> creates a durable branch, copy-on-write at the filesystem block level.</p>
-</div>
-
-<div class="diagram">                 mmap'd weights (shared, zero-copy)
-                          │
-                 prefix cache (radix tree)
-                 ┌────────┴────────┐
-           [system prompt KV]    [other prefix]
-            ┌──────┼──────┐
-         user A  user B  user C    ← page-level KV CoW
-           │
-     fork() ──► speculative child  ← ephemeral OS-level CoW
-           │
-     ZFS dataset ──► snapshot      ← durable, survives reboot
-                  ──► clone        ← durable branch</div>
-
-<p>Each layer handles a different axis of sharing. Weights share across all users (mmap). Prefix KV shares across users with the same prompt prefix (radix tree). Divergent KV shares at page granularity (CoW). Ephemeral branches share via <code>fork()</code>. Durable branches share via ZFS clones. No single mechanism covers all five; the composition does.</p>
-
-<p><strong>Operationally:</strong> a Safebox serving 100 concurrent users on a 7B model at 2048 context needs roughly 4 GB for weights + 100 × (divergent KV pages) instead of 100 × (4 GB weights + 1 GB KV). The prefix cache eliminates 500 tokens of prefill per request, <code>fork()</code> makes branching free, and on restart ZFS-backed users resume without re-prefilling anything. No other inference engine offers this combination.</p>
-
-<h3 id="breakpoints">Cache breakpoint protocol</h3>
-
-<p>The runner implements a cache breakpoint protocol compatible with Anthropic's API and the Safebots/LLM.js five-block prompt discipline, with unlimited breakpoints where Anthropic's API allows four.</p>
-
-<div class="table-wrap">
-<table>
-<thead><tr><th>Provider</th><th>Cache mechanism</th><th>U equivalent</th></tr></thead>
-<tbody>
-<tr><td>Anthropic</td><td><code>cache_control</code> on content blocks, max 4 breakpoints</td><td>Unlimited breakpoints, per-bot tenant isolation, LRU eviction</td></tr>
-<tr><td>OpenAI</td><td>Automatic prefix detection, no explicit control</td><td>Explicit prefix hashes — deterministic hits, no guessing</td></tr>
-<tr><td>U runner</td><td>KV snapshots on ZFS, <code>fork()</code>-shared across sessions</td><td>Survives restarts, branchable, graftable</td></tr>
-</tbody>
-</table>
-</div>
-
-<p>Because the prefix cache keys on the <strong>token sequence</strong> rather than on an identifier, invalidation is free and correct. When Grokers re-ingests a brand guide and posts <code>Streams/changed</code>, the convention text changes, the preamble tokens change, and the cache misses exactly when it should. No invalidation logic is required on the engine side.</p>
-
-<!-- ═══ COMPARISON ═══ -->
-<h2 id="comparison">U vs vLLM vs llama.cpp</h2>
-
-<div class="table-wrap">
-<table class="cmp-table">
-<thead><tr><th></th><th>U</th><th>vLLM</th><th>llama.cpp</th></tr></thead>
-<tbody>
-<tr><td>Weight formats</td><td>GGUF + safetensors + ONNX weights + BitNet</td><td>safetensors</td><td>GGUF</td></tr>
-<tr><td>Quantization</td><td>Q4_0, Q8_0, BitNet (K-quants planned)</td><td>AWQ, GPTQ, FP8</td><td>Q2–Q8, IQ, BitNet</td></tr>
-<tr><td>GPU</td><td>WGSL shaders written, host dispatch implemented</td><td>CUDA, ROCm</td><td>CUDA, Metal, Vulkan</td></tr>
-<tr><td>Multi-user</td><td><code>fork()</code> CoW — OS-level isolation</td><td>Internal batching, shared process</td><td>Server mode, shared process</td></tr>
-<tr><td>KV cache</td><td>Page-level CoW, ZFS-backed, persistent, forkable</td><td>In-process, volatile</td><td>In-process, volatile</td></tr>
-<tr><td>Prefix reuse</td><td>Radix tree over tokens, exact, automatic</td><td>PagedAttention + prefix caching</td><td>Partial</td></tr>
-<tr><td>Diffusion caching</td><td>Cross-attn hoist + conditioning + trajectory</td><td>None</td><td>None</td></tr>
-<tr><td>Adapters</td><td>LoRA hot-swap per request</td><td>LoRA, restart required</td><td>LoRA, restart required</td></tr>
-<tr><td>Training</td><td>Autograd + Adam built-in</td><td>No</td><td>No</td></tr>
-<tr><td>Capability proof</td><td><code>.u.meta</code>, compiler-proven</td><td>None</td><td>None</td></tr>
-<tr><td>WASM</td><td>Compiles to WASM</td><td>No</td><td>Yes, limited</td></tr>
-</tbody>
-</table>
-</div>
-
-<p><strong>Where U is ahead.</strong> Provable capability surface via <code>.u.meta</code>. Persistent, branchable KV caches on ZFS. Per-request adapter swap. Exact prefix reuse with a tested bit-identical guarantee. Diffusion-side caching that neither alternative attempts. Native Safebox protocol with no wrapper.</p>
-
-<p><strong>Where it is behind.</strong> Large-batch prefill by 5–9% against ggml (level at batch 8, ahead at batch 1). Architecture coverage — Llama-class is tested, others need a forward loop. GPU throughput, where vLLM's CUDA path is far more mature. Continuous batching.</p>
-
-<p>U is the right choice for CPU inference on attested hardware where provable safety, persistent KV caches, exact prefix reuse, per-request adapters and zero-dependency deployment matter more than peak GPU throughput. It is not yet the right choice for maximum-throughput GPU serving.</p>
-
-<!-- ═══ BUILDING AND TESTING ═══ -->
-<h2 id="building">Building and testing</h2>
-
-<pre><code><span class="c-cmt"># the runner</span>
-gcc -O2 -DU_ML -I runtime -I runtime/ml -o u-runner runtime/ml/u_safebox_runner.c \
-    -lm -lpthread -Wno-unused-function -Wno-unused-result
-./u-runner --test                       <span class="c-cmt"># 12/12 kernel tests</span>
-
-<span class="c-cmt"># the full ML suite — unit, GGUF conformance, end-to-end, reuse caches</span>
-pip download gguf -d tools/ggufpkg --no-deps
-unzip -o tools/ggufpkg/*.whl -d tools/ggufpkg/gguf_src
-./run_ml_tests.sh                       <span class="c-cmt"># 18/18 across AVX2, scalar, NEON</span>
-
-<span class="c-cmt"># benchmarks</span>
-gcc -O3 -march=native -DU_ML -DU_NUM_THREADS=2 -I runtime -I runtime/ml \
-    -o u-bench runtime/ml/u_bench.c -lm -lpthread
-./u-bench                               <span class="c-cmt"># kernel + end-to-end throughput</span>
-./u-cache-bench                         <span class="c-cmt"># prefix + diffusion cache wins</span></code></pre>
-
-<p><code>run_ml_tests.sh</code> runs three layers. Unit tests check kernels. GGUF conformance checks block layout against reference vectors from the official <code>gguf</code> package. End-to-end builds a real GGUF locally and compares logits against a NumPy reference. The Q4_0 and Q8_0 bugs passed every unit test for weeks; only the conformance layer caught them. A test that never reads a real file proves nothing about format handling.</p>
-
-<!-- ═══ DEPLOYMENT ═══ -->
-<h2 id="deployment">Deployment</h2>
-
-<pre><code>cp u-runner /opt/safebox/runners/
-./u-runner /srv/safebox/models/&lt;hash&gt;/model.gguf /run/safebox/services/u-llm.sock</code></pre>
-
-<p>The runner speaks the Safebox <code>Protocol.LLM.Local</code> wire format — camelCase JSON, HMAC auth, audit hashes — so Safebots and LLM.js need no changes. Endpoints: <code>/v1/chat</code>, <code>/v1/chat/stream</code> (SSE), <code>/v1/complete</code>, <code>/v1/complete/stream</code>, <code>/v1/healthz</code>, plus internal KV endpoints for save, load, fork, graft and delete.</p>
-
-<p>For model distribution: convert any format offline, publish the converted set to a volume in the same cloud region as the inference hosts, and address models through symlinks so a version bump is a symlink swap and a rollback is the same operation backwards.</p>
-
-<p>Client-side WASM is viable for small models — classifiers under 10 MB, embeddings, tokenization, sentiment. Use the server for LLMs, diffusion, and anything wanting a GPU.</p>
-
-</main>
-</div>
-
-<div class="page-footer">© 2026 Greg Magarshak</div>
-
-<!-- ═══ Mobile menu script ═══ -->
 <script>
 (function() {
   var btn = document.getElementById('mobMenuBtn');
@@ -866,37 +175,640 @@ gcc -O3 -march=native -DU_ML -DU_NUM_THREADS=2 -I runtime -I runtime/ml \
 })();
 </script>
 
-<!-- ═══ Scroll-spy ═══ -->
-<script>
-(function(){
-  var sections = document.querySelectorAll('h2[id], h3[id]');
-  var sidebarLinks = document.querySelectorAll('.sidebar a[href^="#"]');
-  var mobileLinks  = document.querySelectorAll('.mobile-toc a[href^="#"]');
-  if(!sections.length) return;
+<main class="md-body">
 
-  function activate(id){
-    sidebarLinks.forEach(function(a){
-      a.classList.toggle('active', a.getAttribute('href')==='#'+id);
-    });
-    mobileLinks.forEach(function(a){
-      if(a.classList.contains('active')!== (a.getAttribute('href')==='#'+id)){
-        a.classList.toggle('active', a.getAttribute('href')==='#'+id);
-        if(a.classList.contains('active')){
-          a.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
-        }
-      }
-    });
-  }
+<h1>AI in U — Inference, Training, Optimization, and Cache Management</h1>
 
-  var obs = new IntersectionObserver(function(entries){
-    for(var i=0;i<entries.length;i++){
-      if(entries[i].isIntersecting){ activate(entries[i].target.id); break; }
-    }
-  },{rootMargin:'-80px 0px -80% 0px'});
-  sections.forEach(function(s){obs.observe(s);});
-})();
-</script>
+<p>U compiles ML pipelines to native binaries and WebAssembly. No Python, no pip, no CUDA toolkit. One language for data loading, model inference, training, adaptation, and deployment — with a compiler that proves what the resulting binary can and cannot do. The Safebox runner compiles to a 34 KB static binary — pure executable code (C compiled with <code>-O2</code>), statically linked against libc and libm.</p>
 
-<script type="module">import 'https://unpkg.com/@qbix/q/dist/metrics.min.js'; window.Metrics.init({ endpoint: "https://safebots.ai/metrics.php" });</script>
+<p>The ML runtime is split between <strong>U source</strong> (2,884 lines across 11 files — type-checked, bounds-checked) and <strong>C headers</strong> (SIMD intrinsics). The forward pass, MoE routing, sampling, LoRA, steering, KV accordion, CoW cache, and all parsers are written in U. SIMD compute (matmul, flash attention, RoPE) stays in C because it uses hardware intrinsics. The compiler's <code>+R(C:name)</code> modifier lets U declare functions whose body lives in C — the generated code emits a thin wrapper that forwards to the named C function, automatically unwrapping <code>+R(Flat)</code> buffers to raw pointers.</p>
+
+<pre><code>u_forward.u  →  u2c  →  u_forward_gen.h (C)  →  gcc  →  native binary
+                              ↑ calls
+                     u_simd_bridge.h (13 SIMD functions)
+                              ↑ wraps
+                     u_simd.h, u_flash_attn.h (AVX2/NEON intrinsics)</code></pre>
+
+<p>The <code>.u.meta</code> section of the binary records the capability surface the compiler proved. A runner compiled with no <code>Network</code> capability provably cannot exfiltrate a prompt — the capability does not exist in the emitted code, so there is no sandbox to escape. Neither vLLM nor llama.cpp can make that claim.</p>
+
+<h2>How It Fits Together</h2>
+
+<p>U transpiles to C through the <code>u2c</code> compiler. The forward pass, KV management, MoE routing, LoRA, steering vectors, and diffusion logic are written in U — type-checked and bounds-checked at compile time. SIMD compute kernels (matmul, flash attention, RoPE) stay in C because they use hardware intrinsics (AVX2/AVX-512/NEON). There is no separate ML framework: the compiler links the generated C against the runtime headers and produces a single native binary.</p>
+
+<p>The <code>+R(C:name)</code> modifier bridges U and C cleanly. A function declared <code>f+G+R(C:u_bridge_matvec_col) matvec(...)</code> has no body in U — the compiler emits a thin wrapper that forwards to the named C function, automatically unwrapping <code>+R(Flat)</code> buffers to raw pointers. This keeps the SIMD boundary explicit: 13 bridge functions connect the entire forward pass to the hardware layer.</p>
+
+<p>All inference uses <code>N32</code> (float) precision through <code>[N32] +R(Flat)</code> buffers. The R64 path (<code>UTensor</code>, <code>double</code>) remains for LoRA, steering vectors, soft prompts, and ONNX extraction. Both paths share the same KV cache, sampler, and adapter infrastructure.</p>
+
+<h2>The <code>u</code> Keyword — AI Writes Code, the Compiler Verifies It</h2>
+
+<p>The <code>u</code> prefix on a function means the LLM generates the body. The human writes the signature, types, modifiers and intent comments. The compiler sends that context to a model, receives a body, type-checks it against the declared signature and modifiers, and compiles it.</p>
+
+<pre><code>/// Calculate the nth Fibonacci number recursively.
+u f fibonacci(nth: I) -&gt; I
+
+f main() -&gt; I
+    result = fibonacci(10)
+    r =&gt; result</code></pre>
+
+<p><code>u2c --ai=anthropic</code> generates the body, caches it in <code>.gen.u</code>, injects it, type-checks, compiles, and the binary prints 55. <strong>Verified.</strong></p>
+
+<p>Remove the <code>u</code> and the generated body inlines into your source, frozen. The AI never touches it again. The point is that a generated body still has to satisfy the capability modifiers the human declared — an LLM cannot quietly add a network call to a function declared <code>-C</code>.</p>
+
+<h2>What U Can Do Today</h2>
+
+<h3>Load any major model format</h3>
+<table>
+<thead><tr><th>Format</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>GGUF — F32, F16, BF16</td><td>verified</td><td>Conformance-tested against the official gguf package</td></tr>
+<tr><td>GGUF — Q4_0, Q8_0</td><td>verified</td><td>Fixed 2026-09-30; conformance-verified</td></tr>
+<tr><td>GGUF — K-quants (Q4_K, Q6_K)</td><td>verified</td><td>Load and match official reference vectors exactly</td></tr>
+<tr><td>Safetensors — F16/BF16/F32/F64</td><td>implemented</td><td>Auto-converts to double</td></tr>
+<tr><td>ONNX — weight extraction</td><td>implemented</td><td>Hand-written protobuf initializer reader</td></tr>
+<tr><td>BitNet ternary</td><td>implemented</td><td>float → 2-bit ternary, add/sub matmul</td></tr>
+</tbody>
+</table>
+
+<pre><code>import Safetensors
+import GGUF
+
+// HuggingFace models (safetensors):
+weights = Safetensors.load("model.safetensors")
+ww = Safetensors.get(weights, "model.layers.0.self_attn.q_proj.weight")
+
+// llama.cpp models (GGUF):
+model = GGUF.parse(buffer)
+ww = GGUF.get(model, "blk.0.attn_q.weight")
+arch = GGUF.get_str(model, "general.architecture")  // "llama"</code></pre>
+
+<h3>Run transformer inference (Llama / Nemotron / Mistral / Qwen / Gemma 2)</h3>
+
+<p>The forward pass is written in U (<code>u_forward.u</code>, 289 lines). Embedding → per-layer (RMSNorm → Q/K/V → RoPE with optional Linear/NTK/YaRN scaling → GQA attention with causal mask or sliding window → KV cache → output projection → residual → RMSNorm → SwiGLU FFN or MoE → residual) → final norm → LM head → greedy or composable sampler chain. SIMD compute (13 functions) is bridged via <code>+R(C:name)</code>. Bit-exact match against the C reference: <code>max|diff| = 0.000000</code>.</p>
+
+<pre><code>import NN
+import Safetensors
+import Tokenizer
+import KVCache
+
+f main()
+    sf = Safetensors.load("nemotron-nano-4b.safetensors")
+    model = llama_load(sf, 32, 32, 3072, 9216, 131072)
+    tok = Tokenizer.load(vocab_text)
+    tokens = Tokenizer.encode(tok, "What is the capital of France?")
+    output = llama_generate(model, tokens, tokens.length, 128, 0.7, 0.9)
+    print(Tokenizer.decode(tok, output))</code></pre>
+
+<h3>Train models (XOR — verified, trains to 4/4 accuracy)</h3>
+
+<pre><code>import NN
+import Tensor
+import Autograd
+
+f main()
+    xx = Tensor.from_data([0,0, 0,1, 1,0, 1,1], [4, 2])
+    yy = Tensor.from_data([0, 1, 1, 0], [4, 1])
+    w1 = Tensor.he_normal([8, 2])
+    b1 = Tensor.zeros([8])
+    w2 = Tensor.he_normal([1, 8])
+    b2 = Tensor.zeros([1])
+    adam = NN.adam_new(4, 0.01, 0.9, 0.999, 1e-8, 0.0)
+    [0..2000].on(epoch =&gt; (
+        hidden = Tensor.relu(NN.linear(xx, w1, b1))
+        pred = Tensor.sigmoid(NN.linear(hidden, w2, b2))
+        loss = NN.mse_loss(pred, yy)
+    ))
+    // Result: [0.016, 0.992, 0.993, 0.007] — 4/4 correct</code></pre>
+
+<h3>Flash Attention</h3>
+
+<p>FlashAttention-2: tiled QKV in SRAM-sized blocks, online softmax, no materialisation of the full attention matrix.</p>
+
+<pre><code>// Decode — single new token against the full KV cache:
+u_flash_attention_decode(Q, K, V, n_heads, head_dim, seq_len, out)
+// Prefill — multiple query tokens with a causal mask:
+u_flash_attention_prefill(Q, K, V, n_heads, head_dim, n_queries, kv_len, out)</code></pre>
+
+<p>Tile size is tuned for L1 cache. Prefill is O(n·d) memory instead of O(n²).</p>
+
+<h3>SIMD-accelerated inference</h3>
+
+<p>The SIMD layer (<code>u_simd.h</code>, 695 lines) dispatches at compile time to AVX-512, AVX2, or ARM NEON. Quantized matmul is SIMD-accelerated — Q4_0, Q8_0, Q4_K, Q6_K matrix multiplications directly on compressed blocks, no dequantisation pass:</p>
+
+<pre><code>// A [4096,4096] weight matrix:
+// F32 = 64 MB    Q8_0 = 18 MB (3.6x)    Q4_0 = 9 MB (7.1x)
+// Q4_K = 9.2 MB  Q6_K = 13.4 MB
+// Results match the dequant-then-multiply path exactly.</code></pre>
+
+<h3>GPU dispatch — WebGPU / WGSL</h3>
+
+<p>U's <code>+V</code> modifier tags data for GPU residency. The runtime emits WGSL compute shaders for WebGPU, which runs on any GPU (not just NVIDIA). Nine kernels ship today:</p>
+
+<table>
+<thead><tr><th>Kernel</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>u_gpu_linear_f32</td><td>Dense linear layer (f32)</td></tr>
+<tr><td>u_gpu_linear_q8_0</td><td>Quantised linear (Q8_0 weights)</td></tr>
+<tr><td>u_gpu_linear_q4_0</td><td>Quantised linear (Q4_0 weights)</td></tr>
+<tr><td>u_gpu_matmul</td><td>16×16 tiled matrix multiply</td></tr>
+<tr><td>u_gpu_rmsnorm</td><td>RMS normalisation</td></tr>
+<tr><td>u_gpu_softmax_rows</td><td>Row-wise softmax</td></tr>
+<tr><td>u_gpu_rope</td><td>Rotary position embeddings</td></tr>
+<tr><td>u_gpu_silu_mul</td><td>SiLU activation × gate</td></tr>
+<tr><td>u_gpu_attn_decode</td><td>Single-query attention decode</td></tr>
+</tbody>
+</table>
+
+<h3>Distributed inference</h3>
+
+<p><strong>Tensor parallelism</strong> (<code>u_tp.h</code>). Column-parallel and row-parallel matmul sharding across GPUs with ring all-reduce. Supports 2–8 way parallelism.</p>
+
+<p><strong>Pipeline parallelism</strong> (<code>u_pipeline.h</code>). Assigns ranges of transformer layers to different devices with micro-batching. The pipeline bubble is <code>(P-1)/M</code> of total compute for P stages and M micro-batches.</p>
+
+<p><strong>Placement strategy</strong> (<code>u_placement.h</code>). Memory-proportional, latency-optimized, and custom placement maps.</p>
+
+<p><strong>Transport</strong> (<code>u_transport.h</code>, <code>u_transport_rdma.h</code>). TCP sockets for commodity networking, RDMA for InfiniBand/RoCE with zero-copy transfers.</p>
+
+<h3>Composable sampler chain</h3>
+
+<p><code>u_sampler.h</code> implements the full sampling pipeline used by SOTA runners, in fixed order:</p>
+<ol>
+<li><strong>Repetition penalty</strong> (CTRL-style, multiplicative)</li>
+<li><strong>Frequency penalty</strong> (OpenAI-style): subtracts <code>penalty × count</code></li>
+<li><strong>Presence penalty</strong> (OpenAI-style): flat subtraction</li>
+<li><strong>Temperature</strong>: scales logits by <code>1/T</code></li>
+<li><strong>Softmax</strong>: converts to probabilities</li>
+<li><strong>Top-k</strong>: keeps only the k highest-probability tokens</li>
+<li><strong>Top-p / nucleus</strong>: smallest set with cumulative probability ≥ p</li>
+<li><strong>Min-p</strong>: discards tokens below <code>min_p × max_probability</code></li>
+<li><strong>Weighted random sample</strong> from survivors</li>
+</ol>
+
+<p>Temperature ≤ 0 short-circuits to greedy argmax. Ring-buffer history (default 256) tracks tokens for penalty computation.</p>
+
+<h3>RoPE scaling — extended context</h3>
+
+<p>Three methods for extending context length beyond training, all <strong>verified</strong>:</p>
+
+<p><strong>Linear scaling.</strong> Divides all RoPE frequencies by a factor. Effective for 2–4× extensions.</p>
+<p><strong>NTK-aware scaling.</strong> Scales base theta by <code>factor^(d/(d-2))</code>, preserving high-frequency position information while extending low-frequency capacity.</p>
+<p><strong>YaRN.</strong> Dimension-dependent blending: low-frequency dimensions get full NTK scaling, high-frequency stay at original scale. Best quality for 8–32× extensions.</p>
+
+<h3>Sliding window attention</h3>
+
+<p><code>u_swa.h</code> implements sliding window attention for models like Mistral and Gemma 2/3. O(n·W) instead of O(n²) — linear in sequence length. Per-layer configuration supports Gemma 2-style alternation between windowed and full-attention layers. <strong>Verified</strong> with 6 tests.</p>
+
+<h3>Grammar-constrained decoding</h3>
+
+<p><code>u_grammar.h</code> implements GBNF-style grammar enforcement that guarantees model output conforms to a user-supplied grammar — the mechanism behind structured output (guaranteed valid JSON, function-call schemas, or any context-free grammar).</p>
+
+<p><strong>How it works.</strong> A grammar is a set of rules composed of elements: <code>CHAR</code>, <code>CHAR_RANGE</code>, <code>CHAR_ALT</code>, <code>CHAR_NOT</code> (character matching), <code>RULE_REF</code> (call another rule), and <code>END</code> (terminate). The grammar state is a set of stacks — each stack is a chain of frames <code>(rule, element_index)</code>. Multiple stacks form an NFA-like set of possible parse positions.</p>
+
+<p>At each decoding step, <code>u_grammar_apply_mask()</code> iterates the vocabulary: tokens that would leave the grammar in an invalid state get their logits zeroed. Grammar masking runs <em>before</em> the sampler chain, composing cleanly with all sampling strategies.</p>
+
+<p><strong>Built-in grammars.</strong> <code>u_grammar_json()</code> returns a 17-rule grammar covering all of JSON. <code>u_grammar_json_object()</code> and <code>u_grammar_json_array()</code> constrain to object-only or array-only roots.</p>
+
+<p><strong>Verified</strong> with 11 tests under ASan+UBSan. Zero memory leaks.</p>
+
+<h3>Adapt models without retraining (in U)</h3>
+
+<p>All adapter logic is in U (<code>u_adapters.u</code>, 168 lines — replaces 730 lines of C across three headers).</p>
+
+<p><strong>LoRA hot-swap</strong> — load a 10–50 MB adapter, apply per-request, no model reload:</p>
+
+<pre><code>import LoRA
+import Safetensors
+
+adapter = Safetensors.load("formal-voice-lora.safetensors")
+lora = LoRA.load(adapter, 32, 8, 16.0)
+logits = llama_forward_lora(tokens, n_tok, model, kv, lora)
+// Switch voice by swapping adapter — same base model</code></pre>
+
+<p><strong>Steering vectors</strong> — shift behavior with a ~1 MB vector, adjustable strength:</p>
+
+<pre><code>import Steering
+steer = Steering.load(sf, "formal_direction", 2.0, 15)
+// Adds a direction to hidden states at layer 15</code></pre>
+
+<p><strong>Soft prompts</strong> — per-user tuning at ~1 KB:</p>
+
+<pre><code>soft = SoftPrompt.load(sf, "user_alice_prefix")
+combined = SoftPrompt.apply(token_embeddings, soft)
+// Prepends 4 learned embedding vectors</code></pre>
+
+<p><strong>KV cache grafting</strong> — document memory without re-reading:</p>
+
+<pre><code>// Process a 50-page document once:
+doc_kv = process_document(model, document_tokens)
+KVCache.save(doc_kv, "/srv/kv-caches/doc-123.bin")
+
+// Every future question about this document:
+conv_kv = KVCache.new(32, 8192, 4096)
+KVCache.graft(conv_kv, doc_kv, 0, 0, doc_kv.cur_len)
+logits = llama_forward(question_tokens, n, model, conv_kv)
+// Model "remembers" the document — no re-reading, no RAG chunking</code></pre>
+
+<h3>BitNet — 10x cheaper inference</h3>
+
+<pre><code>import BitNet
+
+bw = BitNet.quantize(weight)  // float → 2-bit ternary (-1, 0, +1)
+result = BitNet.matmul(input, bw)  // add/sub only, no float multiply
+// 4B model: 8 GB at F16 → 1 GB at BitNet. CPU-viable.</code></pre>
+
+<h3>Speculative decoding</h3>
+
+<p>Draft-then-verify with configurable draft length and acceptance threshold. A small draft model proposes tokens; the large model verifies them in a single forward pass, accepting correct ones and resampling from the first mismatch.</p>
+
+<h3>MoE routing (in U)</h3>
+
+<p>Top-k expert gating with optional expert parallelism. Supports Mixtral-style MoE architectures where only 2 of 8 experts activate per token. The routing logic — softmax over router logits, top-k selection via partial sort, weight renormalization — is written in U (<code>u_adapters.u</code>). Per-expert SwiGLU and weighted accumulation use bridge calls for the SIMD matmul.</p>
+
+<h3>Diffusion models (in U)</h3>
+
+<p>The diffusion forward pass is written in U (<code>u_diffusion.u</code>, 205 lines). MMDiT blocks (SD3/FLUX dual-stream transformer), adaLN-Zero modulation, joint bidirectional attention, GELU-tanh and SiLU activations, per-head RMS norm, flow-matching Euler sampler, and time-shifted sigma schedules — all in bounds-checked U. SIMD compute (matvec, copy, scale, dot) uses 4 bridge calls.</p>
+
+<table>
+<thead><tr><th>Component</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>MMDiT block (SD3/FLUX)</td><td>U source</td><td>Joint attention, adaLN-Zero, MLP — 205 lines U</td></tr>
+<tr><td>Conv2d / Conv2d transpose</td><td>implemented</td><td>2D convolution with stride/padding</td></tr>
+<tr><td>GroupNorm / LayerNorm</td><td>U source</td><td>No-affine LN, per-head RMS norm in U</td></tr>
+<tr><td>GELU-tanh / SiLU</td><td>U source</td><td>Pure U activations with approximation</td></tr>
+<tr><td>Multi-head + cross attention</td><td>verified</td><td>Tiled online softmax</td></tr>
+<tr><td>Joint attention</td><td>U source</td><td>Bidirectional over text+image tokens</td></tr>
+<tr><td>VAE decoder</td><td>implemented</td><td>Residual blocks + upsample stages</td></tr>
+<tr><td>Vision encoder / ViT</td><td>implemented</td><td>Patch embed, 2D pos embed, blocks</td></tr>
+<tr><td>Flash attention</td><td>verified</td><td>Online softmax tiled over KV</td></tr>
+<tr><td>Flow-matching Euler sampler</td><td>U source</td><td>Sigma schedule + Euler ODE steps in U</td></tr>
+<tr><td>Diffusion cache</td><td>verified</td><td>Cross-attn K/V, conditioning, trajectory</td></tr>
+</tbody>
+</table>
+
+<h3>Multimodal — Vision, Audio</h3>
+
+<p><strong>Vision (ViT encoder).</strong> Patch embedding, learnable position embeddings, bidirectional self-attention, CLS or mean pooling. Cross-attention module (<code>u_cross_attn.h</code>, 493 lines) with tiled online softmax.</p>
+
+<p><strong>Audio (Whisper-style encoder).</strong> STFT → mel filterbank → log-mel spectrogram → Conv1d → sinusoidal position embeddings → transformer encoder. Whisper weights load via the multimodal GGUF loader.</p>
+
+<h3>Server-side inference vs. client-side WASM</h3>
+
+<p><strong>Server-side</strong> — the u-runner binary loads the model, listens on a Unix socket, speaks the Safebox <code>Protocol.LLM.Local</code> wire format:</p>
+
+<pre><code>// Server: load model, serve inference
+./u-runner model.safetensors /run/safebox/services/u-llm.sock
+
+// Client (Safebots/LLM.js, unchanged):
+resp = await safebots.llm({
+    model: 'local/nemotron-nano',
+    system: systemPrompt,
+    userInput: userMessage
+})</code></pre>
+
+<p><strong>Client-side WASM</strong> (for small models): U compiles to WebAssembly. A classifier, sentiment model, or embedding model can run in the browser with zero server roundtrip.</p>
+
+<h2>Performance, Measured</h2>
+
+<h3>U vs. llama.cpp — LLM decode throughput</h3>
+
+<p>Measured on the same hardware (2-core Xeon, ~5.2 GB/s bandwidth), same model (59M-param Q4_0), same context. U's forward pass runs in U source compiled through u2c; llama.cpp numbers from <code>llama-bench</code> with differential measurement (pp+tg128 − pp+tg32 = 96 pure decode tokens).</p>
+
+<table>
+<thead><tr><th>Context</th><th>U (tok/s)</th><th>llama.cpp (tok/s)</th><th>Ratio</th></tr></thead>
+<tbody>
+<tr><td>128</td><td>200</td><td>146</td><td><strong>1.37×</strong></td></tr>
+<tr><td>512</td><td>119</td><td>56</td><td><strong>2.13×</strong></td></tr>
+<tr><td>2048</td><td>44</td><td>14</td><td><strong>3.14×</strong></td></tr>
+</tbody>
+</table>
+
+<p>U is <strong>1.4–3.1× faster</strong> than llama.cpp at decode, with the advantage growing at longer contexts because U's KV access patterns are more cache-friendly.</p>
+
+<h3>Preprocessing pipeline — 7 optimizations, 211× peak speedup</h3>
+
+<p>Seven preprocessing optimizations (<code>u_preprocess.h</code>) that apply before the first matmul:</p>
+
+<table>
+<thead><tr><th>Optimization</th><th>Speedup</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Prompt cache (exact hit)</td><td><strong>211×</strong></td><td>Skip all compute for repeated prompts</td></tr>
+<tr><td>Prefix fork</td><td><strong>147×</strong></td><td>Branch from cached system prompt</td></tr>
+<tr><td>KV quantize (Q8)</td><td>3.56×</td><td>Cache entries at 1.125 bytes/value vs 4</td></tr>
+<tr><td>Sparse attention</td><td>2.5×</td><td>Skip low-score heads</td></tr>
+<tr><td>Token dedup</td><td>1.5×</td><td>Merge runs of repeated tokens</td></tr>
+<tr><td>Embedding shortcut</td><td>1.3×</td><td>Table lookup vs matmul</td></tr>
+<tr><td>Layer skip (confidence)</td><td>1.2×</td><td>Early-exit when logits converge</td></tr>
+</tbody>
+</table>
+
+<p>31/31 tests pass under ASan+UBSan. All verified against bit-exact reference outputs.</p>
+
+<h3>Kernel-level numbers</h3>
+
+<table>
+<thead><tr><th>Measurement</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Memory bandwidth achieved</td><td>86%</td></tr>
+<tr><td>Q4_0 matmul (4096×4096)</td><td>5.81 GB/s, 20.6 GFLOP/s</td></tr>
+<tr><td>Q8_0 matmul (4096×4096)</td><td>11.7 GB/s</td></tr>
+<tr><td>Prefill, batch 256</td><td>0.94 ms/token</td></tr>
+<tr><td>Flash attention decode, 512 ctx</td><td>0.91 ms/layer</td></tr>
+<tr><td>Model load RSS, 59M-param Q4_0</td><td>34 MB</td></tr>
+</tbody>
+</table>
+
+<p>Decode at 86% of memory bandwidth means the kernel is close to done. Every remaining speedup is reading fewer bytes (better quantization) or getting more tokens per byte read (speculative decoding, continuous batching).</p>
+
+<h2>U vs. vLLM vs. llama.cpp</h2>
+
+<table>
+<thead>
+<tr><th></th><th><strong>U</strong></th><th><strong>vLLM</strong></th><th><strong>llama.cpp</strong></th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Weight formats</strong></td><td>GGUF + safetensors + ONNX + BitNet</td><td>safetensors</td><td>GGUF</td></tr>
+<tr><td><strong>Quantization</strong></td><td>Q4_0, Q8_0, K-quants, BitNet</td><td>AWQ, GPTQ, FP8</td><td>Q2–Q8, IQ, BitNet</td></tr>
+<tr><td><strong>GPU</strong></td><td>WGSL shaders, tensor parallelism</td><td>CUDA, ROCm</td><td>CUDA, Metal, Vulkan</td></tr>
+<tr><td><strong>Parallelism</strong></td><td>Tensor + pipeline, ring all-reduce</td><td>Tensor parallelism</td><td>Tensor (limited)</td></tr>
+<tr><td><strong>Decode throughput</strong></td><td>1.4–3.1× faster (measured)</td><td>CUDA-optimized</td><td>Baseline</td></tr>
+<tr><td><strong>Forward pass language</strong></td><td>U (bounds-checked, type-safe)</td><td>Python + CUDA</td><td>C++ (unchecked)</td></tr>
+<tr><td><strong>Multi-user</strong></td><td>fork() CoW + session pool + continuous batching</td><td>Internal batching</td><td>Server mode</td></tr>
+<tr><td><strong>KV cache</strong></td><td>Page-level CoW (U), paged, ZFS-backed, persistent</td><td>PagedAttention, volatile</td><td>In-process, volatile</td></tr>
+<tr><td><strong>Prefix reuse</strong></td><td>Radix tree, exact, automatic</td><td>PagedAttention + prefix caching</td><td>Partial</td></tr>
+<tr><td><strong>Speculative decode</strong></td><td>Draft-then-verify</td><td>Yes</td><td>Yes</td></tr>
+<tr><td><strong>MoE</strong></td><td>Top-k gating, expert parallelism</td><td>Yes</td><td>Yes</td></tr>
+<tr><td><strong>RoPE scaling</strong></td><td>Linear, NTK, YaRN</td><td>Yes</td><td>Yes</td></tr>
+<tr><td><strong>SWA</strong></td><td>Per-layer + Gemma 2 alternation</td><td>Yes</td><td>Yes</td></tr>
+<tr><td><strong>Sampler chain</strong></td><td>Rep/freq/pres → temp → top-k/p → min-p</td><td>Yes</td><td>Yes</td></tr>
+<tr><td><strong>Grammar / structured output</strong></td><td>GBNF-style + built-in JSON</td><td>Yes (outlines)</td><td>Yes (GBNF)</td></tr>
+<tr><td><strong>Diffusion caching</strong></td><td>Cross-attn hoist + conditioning + trajectory</td><td>None</td><td>None</td></tr>
+<tr><td><strong>Adapters</strong></td><td>LoRA hot-swap per request (U source)</td><td>LoRA, restart required</td><td>LoRA, restart required</td></tr>
+<tr><td><strong>Training</strong></td><td>Autograd + Adam built-in</td><td>No</td><td>No</td></tr>
+<tr><td><strong>Capability proof</strong></td><td><code>.u.meta</code>, compiler-proven</td><td>None</td><td>None</td></tr>
+<tr><td><strong>WASM</strong></td><td>Compiles to WASM</td><td>No</td><td>Yes, limited</td></tr>
+</tbody>
+</table>
+
+<h3>Where U is better</h3>
+
+<p><strong>Faster on CPU.</strong> U's forward pass is 1.4–3.1× faster than llama.cpp at decode, with the advantage growing at longer contexts. The U source compiles to the same tight C that hand-written code would, but with bounds checking the compiler can prove away at known sizes.</p>
+
+<p><strong>Type-safe forward pass.</strong> The forward pass, MoE routing, LoRA, steering, KV accordion, CoW cache, and diffusion logic are all written in U. Bounds checking, type checking, and capability modifiers catch bugs that C would silently compile. The <code>+R(C:name)</code> bridge keeps SIMD intrinsics in C with an explicit, narrow interface.</p>
+
+<p><strong>Provably safe inference.</strong> The binary's <code>.u.meta</code> section proves its capability surface. No <code>o { Network }</code> = the binary provably cannot exfiltrate prompts.</p>
+
+<p><strong>Persistent KV caches.</strong> vLLM and llama.cpp lose all KV caches on restart. U saves them to ZFS. System prompts, document memory, conversation state — all survive reboots.</p>
+
+<p><strong>Per-request adapter swap.</strong> Load a different LoRA adapter for each user without restarting the model. The adapter logic (LoRA apply, steering vectors, MoE routing) runs in U.</p>
+
+<p><strong>Exact prefix reuse.</strong> Bit-identical guarantee: serving from cache produces the same logits as a cold run. Tested with <code>max|diff| = 0.000e+00</code>.</p>
+
+<p><strong>Diffusion-side caching.</strong> Cross-attention hoisting, conditioning cache, trajectory resume — neither vLLM nor llama.cpp attempt any of these.</p>
+
+<h3>Where U trades off</h3>
+
+<p><strong>GPU throughput.</strong> vLLM's PagedAttention and continuous batching on CUDA are highly optimized for multi-tenant GPU serving. U's WGSL shaders run on any GPU but don't yet match CUDA-tuned kernels on peak throughput.</p>
+
+<p><strong>Architecture coverage.</strong> Llama-class (Llama, Nemotron, Mistral, Qwen, Gemma 2) is tested. Other architectures need an architecture-specific forward loop.</p>
+
+<h3>The honest summary</h3>
+
+<p>U is the right choice for <strong>CPU inference on attested hardware</strong> where provable safety, persistent and branchable KV caches, exact prefix reuse, per-request adapters and zero-dependency deployment matter more than peak GPU throughput. The forward pass runs 1.4–3.1× faster than llama.cpp at decode — with the safety of bounds-checked U source rather than unchecked C++. The engine matches SOTA on all core inference features — speculative decoding, MoE, tensor/pipeline parallelism, paged KV, RoPE scaling, sliding window attention, grammar-constrained decoding, and a composable sampler chain. The main remaining gap is GPU kernel maturity.</p>
+
+<h2>Cache Management</h2>
+
+<p>The governing idea: reuse must be <em>exact</em>. Every claim is tested against a cold path rather than against stored expectations.</p>
+
+<h3>Radix-tree prefix cache — the killer feature</h3>
+
+<p>The prefix cache (<code>u_prefix_cache.h</code>, 848 lines) indexes cached KV state by the tokens themselves. A compressed-edge radix tree where a 2,000-token system prompt is one edge:</p>
+
+<pre><code>// 1,000 users with the same system prompt:
+//
+//   root
+//    └── [system prompt: 2,000 tokens] ──┬── [user A turn 1] ── ...
+//                                        ├── [user B turn 1] ── ...
+//                                        └── [user C turn 1] ── ...
+//
+// The system prompt's KV is stored ONCE. Each user adds only their
+// unique suffix. 1,000 × 2,000 tokens of redundant KV → 0.</code></pre>
+
+<p>At 7B dimensions a hit costs 0.31 ms/token of memcpy against 428 ms/token to recompute — <strong>1388× cheaper</strong>. Time to first token on turn 10 drops 34×.</p>
+
+<h3>Page-level copy-on-write</h3>
+
+<p>The CoW cache (<code>u_kv_cow.u</code>, 101 lines U — replaces 546 lines of C) divides KV state into refcounted 64-token pages. Forking a session bumps refcounts — no data copied. Writes trigger copy-on-write at the page level. Page retain/release, needs-copy checks, checkpoint save/restore, and prefix sharing are all bounds-checked U.</p>
+
+<pre><code>// Pure U — page lifecycle is type-checked:
+pg: KvPage +M = KvPage()
+page_retain(pg)             // refcount → 2
+page_needs_copy(pg) == true // shared — CoW required
+page_release(pg)            // refcount → 1, exclusive again</code></pre>
+
+<h3>KV accordion — structured compaction (in U)</h3>
+
+<p>The KV accordion (<code>u_kv_accordion.u</code>, 173 lines U — replaces 674 lines of C) manages KV segments by role: system prompt, turns, tool blocks. Pinned segments stay at full resolution. Collapsed segments get mean-pooled. A sliding window keeps recent segments expanded. Budget enforcement caps total attend entries for constant-time attention at any context length.</p>
+
+<pre><code>// Pure U — structured KV compaction:
+seg: KvSegment +M = KvSegment()
+seg.start_pos = 0
+seg.end_pos = 2000
+seg.pinned = 1          // system prompt stays full resolution
+enforce_budget(segments, n_segments, 4096)  // cap total attend</code></pre>
+
+<h3>fork() and ZFS — two tiers</h3>
+
+<table>
+<thead><tr><th>Tier</th><th>Mechanism</th><th>Thaw latency</th><th>Survives restart</th><th>Isolation</th></tr></thead>
+<tbody>
+<tr><td>Thread</td><td>Userspace CoW pages (u_kv_cow.h)</td><td>~0.01 ms</td><td>No</td><td>Logical (in-process)</td></tr>
+<tr><td>Fork</td><td>fork() — OS page-table CoW</td><td>~0.1 ms</td><td>No</td><td>Process-level (OS-enforced)</td></tr>
+<tr><td>ZFS</td><td>Snapshot → mmap</td><td>~1 ms</td><td>Yes</td><td>Any process on the same ZFS pool</td></tr>
+</tbody>
+</table>
+
+<h3>Int8 KV quantization — 3.56x memory reduction</h3>
+
+<p>The Q8 KV cache (<code>u_kv_q8.h</code>) quantises cached keys and values to int8, reducing per-value storage from 4 bytes to 1.125 bytes:</p>
+
+<pre><code>u_inference_ctx_enable_kv_q8(ctx)
+// From this point, new KV entries are stored at int8.
+// Attention code sees dequantised f32, so semantics are unchanged.</code></pre>
+
+<h3>Diffusion caching</h3>
+
+<table>
+<thead><tr><th>Cached</th><th>What it avoids</th><th>Saving at 50 steps</th></tr></thead>
+<tbody>
+<tr><td>Text-encoder output</td><td>Re-encoding the prompt every step</td><td>49 full encoder passes (98%)</td></tr>
+<tr><td>Cross-attention K/V</td><td>Re-projecting K/V per layer per step</td><td>49 × n_layers projection passes</td></tr>
+<tr><td>Timestep embeddings</td><td>Recomputing sinusoidal embeddings</td><td>Precomputed once for the whole schedule</td></tr>
+</tbody>
+</table>
+
+<p>Trajectory resume caches latents at each denoising step. <strong>Exact resume</strong> continues an interrupted sample. <strong>Approximate resume</strong> ("same image, adjusted prompt") starts from a cached intermediate at 30–50% of the schedule — 43% of steps saved.</p>
+
+<h3>What you can build with this</h3>
+
+<ul>
+<li><strong>Chatbot with 1,000+ concurrent users on a single GPU.</strong> Model weights shared via mmap, prompt KV stored once in the radix tree, each user's marginal cost is only their unique tokens.</li>
+<li><strong>Document Q&amp;A over a 100-page PDF.</strong> Prefill once, save as checkpoint, graft into every question. Skips ~200 ms re-prefill per query.</li>
+<li><strong>Interactive coding assistant with undo.</strong> Named checkpoints make branching cheap. Each branch shares all preceding KV state.</li>
+<li><strong>Zero-downtime deployment.</strong> Save state to ZFS. Restart. mmap the checkpoint in ~1 ms. No user re-prefills.</li>
+<li><strong>Image generation with iterative editing.</strong> Trajectory cache resumes from step 15. Conditioning cache skips text encoder. Cross-attention cache skips K/V projection.</li>
+</ul>
+
+<h3>What this means in practice</h3>
+
+<table>
+<thead><tr><th>Scenario</th><th>Without U's caching</th><th>With U's caching</th></tr></thead>
+<tbody>
+<tr><td>1,000 users, same system prompt (2K tokens), 7B</td><td>~2 TB KV</td><td>~2 GB shared + per-user deltas</td></tr>
+<tr><td>Model weights, 50 sessions, 4B Q4_0</td><td>~125 GB if separate copies</td><td>~2.5 GB — one mmap'd region</td></tr>
+<tr><td>Cold start after reboot</td><td>Re-prefill (~50 ms/user)</td><td>mmap from ZFS (~1 ms) + fork (~0.1 ms/user)</td></tr>
+<tr><td>Branch a conversation</td><td>Deep-copy entire KV</td><td>Refcount bump or ZFS clone</td></tr>
+<tr><td>50-step diffusion, same prompt</td><td>50 encoder passes</td><td>1 encoder pass + 49 cached (98%)</td></tr>
+</tbody>
+</table>
+
+<h2>Optimizations — Full List</h2>
+
+<table>
+<thead><tr><th>Optimization</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>SIMD dispatch (AVX2, AVX-512, NEON, scalar)</td><td>verified</td></tr>
+<tr><td>Quantized in-place matmul</td><td>verified</td></tr>
+<tr><td>Flash attention (online softmax, 64-token tiles)</td><td>verified</td></tr>
+<tr><td>Thread pool (persistent pthreads on barrier)</td><td>implemented</td></tr>
+<tr><td>Batch prefill</td><td>verified</td></tr>
+<tr><td>Fused SiLU×gate</td><td>implemented</td></tr>
+<tr><td>Precomputed RoPE frequencies</td><td>implemented</td></tr>
+<tr><td>Zero-alloc decode (11 scratch buffers)</td><td>implemented</td></tr>
+<tr><td>O(n log n) top-p sampling</td><td>implemented</td></tr>
+<tr><td>Lazy quantized loading</td><td>verified</td></tr>
+<tr><td>WGSL compute shaders</td><td>implemented</td></tr>
+<tr><td>GPU dispatch with occupancy-based sizing</td><td>implemented</td></tr>
+<tr><td>Tensor parallelism (ring all-reduce)</td><td>implemented</td></tr>
+<tr><td>Pipeline parallelism (micro-batching)</td><td>implemented</td></tr>
+<tr><td>Paged KV cache (256-token pages, CoW fork)</td><td>implemented</td></tr>
+<tr><td>Speculative decoding</td><td>implemented</td></tr>
+<tr><td>MoE routing (top-k gating)</td><td>implemented</td></tr>
+<tr><td>Fused operations (norm+matmul, attn+softmax+V, etc.)</td><td>implemented</td></tr>
+<tr><td>Computation graph (topo sort, fusion, memory planning)</td><td>implemented</td></tr>
+<tr><td>Continuous batching</td><td>implemented</td></tr>
+<tr><td>RoPE scaling (Linear, NTK, YaRN)</td><td>verified</td></tr>
+<tr><td>Sliding window attention</td><td>verified</td></tr>
+<tr><td>Composable sampler chain</td><td>verified</td></tr>
+<tr><td>Grammar-constrained decoding (GBNF + JSON)</td><td>implemented</td></tr>
+<tr><td>Prompt cache (exact hit, 211× speedup)</td><td>verified</td></tr>
+<tr><td>Prefix fork (147× speedup)</td><td>verified</td></tr>
+<tr><td>Sparse attention (skip low-score heads)</td><td>verified</td></tr>
+<tr><td>Token dedup (merge repeated runs)</td><td>verified</td></tr>
+<tr><td>Embedding shortcut (table lookup)</td><td>verified</td></tr>
+<tr><td>Layer skip (confidence early-exit)</td><td>verified</td></tr>
+<tr><td>KV accordion (segment compaction, in U)</td><td>verified</td></tr>
+</tbody>
+</table>
+
+<h2>Cache Breakpoint Protocol</h2>
+
+<p>U's runner implements a cache breakpoint protocol compatible with Anthropic's API and the Safebots/LLM.js five-block prompt discipline, with unlimited breakpoints where Anthropic's API allows four.</p>
+
+<table>
+<thead><tr><th>Provider</th><th>Cache mechanism</th><th>U equivalent</th></tr></thead>
+<tbody>
+<tr><td>Anthropic</td><td>cache_control on content blocks, max 4 breakpoints</td><td>Unlimited breakpoints, per-bot tenant isolation, LRU eviction</td></tr>
+<tr><td>OpenAI</td><td>Automatic prefix detection (no explicit control)</td><td>Explicit prefix hashes — deterministic cache hits</td></tr>
+<tr><td>U runner</td><td>KV cache snapshots on ZFS, fork()-shared across sessions</td><td>Survives restarts, branchable, graftable</td></tr>
+</tbody>
+</table>
+
+<h2>Codebase Safety Audit</h2>
+
+<p>Every line of ML code classified by safety level:</p>
+
+<table>
+<thead><tr><th>Category</th><th>Lines</th><th>Safety</th></tr></thead>
+<tbody>
+<tr><td>U source (forward pass, KV, adapters, diffusion)</td><td>2,884</td><td>Bounds-checked, type-checked by u2c</td></tr>
+<tr><td>SIMD intrinsics (matmul, flash attn, RoPE)</td><td>2,316</td><td>Manual C — hardware intrinsics, no safe alternative</td></tr>
+<tr><td>Parser C with U source (tokenizer, GGUF, safetensors)</td><td>3,371</td><td>Tested, ASan-clean — port candidates for future</td></tr>
+<tr><td>Logic C (remaining)</td><td>8,825</td><td>Port candidates — no intrinsics, could move to U</td></tr>
+</tbody>
+</table>
+
+<p>The forward pass — the hot path that touches model weights and user data every token — is entirely in U. The remaining unsafe C is either SIMD intrinsics (which must be C) or parser/utility code that can be ported incrementally.</p>
+
+<h3>What moved to U</h3>
+
+<table>
+<thead><tr><th>U file</th><th>Lines</th><th>Replaces</th><th>C lines replaced</th></tr></thead>
+<tbody>
+<tr><td><code>u_forward.u</code></td><td>289</td><td>u_forward.h + u_attention.h</td><td>463</td></tr>
+<tr><td><code>u_kv_accordion.u</code></td><td>173</td><td>u_kv_accordion.h</td><td>674</td></tr>
+<tr><td><code>u_kv_cow.u</code></td><td>101</td><td>u_kv_cow.h</td><td>546</td></tr>
+<tr><td><code>u_adapters.u</code></td><td>168</td><td>u_lora_f32.h + u_steer_f32.h + u_moe.h</td><td>730</td></tr>
+<tr><td><code>u_diffusion.u</code></td><td>205</td><td>u_mmdit.h + u_cross_attn.h</td><td>677</td></tr>
+</tbody>
+</table>
+
+<p>936 lines of U replace 3,090 lines of C — 3.3× reduction — with compile-time safety guarantees the C never had.</p>
+
+<h2>Remaining Gaps (Nice-to-Have, Not Blockers)</h2>
+
+<ol>
+<li><strong>Mirostat sampling.</strong> Perplexity-targeting adaptive temperature (v1 and v2). Present in llama.cpp.</li>
+<li><strong>Logit bias.</strong> Per-token logit bias maps passed per-request.</li>
+<li><strong>Embedding extraction.</strong> Return hidden states instead of logits for RAG pipelines.</li>
+<li><strong>Beam search.</strong> TensorRT-LLM supports it; U has greedy and stochastic only.</li>
+<li><strong>Classifier-free guidance for LLMs.</strong> U has CFG for diffusion but not for LLM inference.</li>
+</ol>
+
+<p>None of these are critical. The engine matches SOTA on all core inference features.</p>
+
+<h2>Building and Testing</h2>
+
+<pre><code class="language-bash"># the runner
+gcc -O2 -DU_ML -I runtime -I runtime/ml -o u-runner runtime/ml/u_safebox_runner.c \
+    -lm -lpthread -Wno-unused-function
+./u-runner --test                       # 12/12 kernel tests
+
+# the full ML suite — unit, GGUF conformance, end-to-end
+./run_ml_tests.sh                       # 18/18 across AVX2, scalar, NEON
+
+# C forward pass regression tests
+gcc -O2 -I runtime -I runtime/ml tests/test_u_forward.c -lm
+./a.out                                 # 16/16 PASS
+
+# U forward pass regression (bit-exact match vs C reference)
+gcc -O2 -I runtime -I runtime/ml tests/test_u_forward_u.c -lm
+./a.out                                 # 2/2 PASS, max logit diff = 0.000000
+
+# preprocessing pipeline
+gcc -O2 -I runtime/ml tests/test_preprocess.c -lm -fsanitize=address,undefined
+./a.out                                 # 31/31 PASS
+
+# gap tests — sampler, RoPE, SWA, grammar (69 tests under ASan+UBSan)
+gcc -I runtime/ml -o test_gaps tests/test_gaps.c -lm \
+    -Wno-unused-function -fsanitize=address,undefined
+./test_gaps                             # 69/69 pass</code></pre>
+
+<h2>Deployment</h2>
+
+<pre><code class="language-bash"># Build the runner:
+gcc -O2 -o u-runner u_safebox_runner.c -I runtime/ -lm
+# Result: 34 KB binary
+
+# Deploy alongside existing runners:
+cp u-runner /opt/safebox/runners/
+./u-runner /srv/safebox/models/&lt;hash&gt;/model.gguf \
+           /run/safebox/services/u-llm.sock
+
+# Speaks the same protocol as vLLM:
+# Safebots/LLM.js → Protocol.LLM.Local → u-runner
+# No code changes in Safebots or Safebox.</code></pre>
+
+<p style="margin-top:3rem;color:rgba(232,234,239,.4);font-size:.75rem">Last verified 2026-11-30.</p>
+
+</main>
 </body>
 </html>

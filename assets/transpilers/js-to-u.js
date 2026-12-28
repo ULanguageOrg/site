@@ -896,16 +896,16 @@ JsEmitter.prototype.addJsImport = function (mod) {
 
 // ── Entry points ────────────────────────────────────────────────────
 
-function convertJS(source, options) {
-  var emitter = new JsEmitter(options)
+function convertJS(source) {
+  var emitter = new JsEmitter()
   var code = emitter.convert(source, false)
-  return { code: code, messages: emitter.messages, ufCount: emitter.ufCount || 0, partial: !!(options && options.partial) }
+  return { code: code, messages: emitter.messages }
 }
 
-function convertTS(source, options) {
-  var emitter = new JsEmitter(options)
+function convertTS(source) {
+  var emitter = new JsEmitter()
   var code = emitter.convert(source, true)
-  return { code: code, messages: emitter.messages, ufCount: emitter.ufCount || 0, partial: !!(options && options.partial) }
+  return { code: code, messages: emitter.messages }
 }
 
 exports.convertJS = convertJS

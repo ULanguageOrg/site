@@ -19,10 +19,11 @@
 <meta property="twitter:title" content="What Becomes Possible — Safebox + Safebots">
 <meta property="twitter:description" content="When your AI, your data, your code, your meetings, and your customers all live in one governed box.">
 <meta property="twitter:image" content="https://safebots.ai/img/safebots/safebots.jpg">
-<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="shortcut icon" href="/favicon.ico">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="stylesheet" href="u.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{overflow-x:hidden;max-width:100vw}
@@ -97,8 +98,6 @@ pre{overflow-x:auto;max-width:100%}
 <nav class="nav" id="topnav">
   <div class="wrap nav-in">
     <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
-
-    <!-- Desktop: horizontal links -->
     <div class="nav-desk">
       <div class="nav-dd">
         <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
@@ -129,6 +128,7 @@ pre{overflow-x:auto;max-width:100%}
           <a href="AI.html">AI</a>
           <a href="Library.html">Library</a>
           <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
         </div>
       </div>
@@ -136,7 +136,8 @@ pre{overflow-x:auto;max-width:100%}
         <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="server.html">Server</a>
-          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+          <a href="transpile.html">About Transpilation</a>
+          <a href="web.html">Web</a>
         </div>
       </div>
       <div class="nav-dd">
@@ -149,7 +150,6 @@ pre{overflow-x:auto;max-width:100%}
         </div>
       </div>
     </div>
-
     <!-- Mobile: icon bar + slide-out -->
     <div class="nav-mob">
       <a href="playground.html" class="mob-icon" title="Playground">
@@ -169,83 +169,74 @@ pre{overflow-x:auto;max-width:100%}
           <path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
     </div>
-
-
   </div>
 </nav>
-<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
-     backdrop-filter, which would make it the containing block for a
-     position:fixed descendant and push the panel outside the page. -->
 <div class="mob-panel" id="mobPanel">
-      <div class="mob-panel-head">
-        <span>Menu</span>
-        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Learn</div>
-        <a href="index.html">Overview</a>
-        <a href="dimensions.html">50 Dimensions</a>
-          <a href="learn.html">Tutorial</a>
-        <a href="snippets.html">Snippets</a>
-          <a href="languages.html">vs Other Languages</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Build</div>
-        <a href="editor.html">Editor</a>
-        <a href="playground.html">Playground</a>
-        <a href="api.html">Compiler API</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Docs</div>
-        <a href="u_language.html">Language Spec</a>
-        <a href="Formats.html">Formats</a>
-        <a href="u-keyword.html">u keyword</a>
-        <a href="Dataframe.html">Dataframe</a>
-        <a href="AI.html">AI</a>
-        <a href="Library.html">Library</a>
-        <a href="FEATURE_MATRIX.html">Feature Status</a>
-        <a href="packages.html">Packages</a>
-          <a href="implemented.html">What's Implemented</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Platform</div>
-        <a href="server.html">Server</a>
-        <a href="transpile.html">About Transpilation</a>
-        <a href="web.html">Web & Templates</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Safebox</div>
-        <a href="ULanguage.html">Why U</a>
-        <a href="analysis.html">Analysis Engine</a>
-        <a href="comparison.html">Comparison</a>
-        <a href="possibilities.html">Possibilities</a>
-      </div>
-    </div>
-
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
 <div class="mob-backdrop" id="mobBackdrop"></div>
-
 <script>
 (function() {
   var btn = document.getElementById('mobMenuBtn');
   var panel = document.getElementById('mobPanel');
   var close = document.getElementById('mobClose');
   var backdrop = document.getElementById('mobBackdrop');
-  
   function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
   function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
-  
   if (btn) btn.addEventListener('click', openMenu);
   if (close) close.addEventListener('click', closeMenu);
   if (backdrop) backdrop.addEventListener('click', closeMenu);
-  
-  // Close on link click
-  panel.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', closeMenu);
-  });
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
 })();
 </script>
-
-
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
 <div class="eyebrow">
 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
 Safebots.AI · What becomes possible
@@ -322,8 +313,6 @@ Safebots.AI · What becomes possible
 </div>
 
 <div class="keypoint"><strong>The first two — closed-source assurance and multi-party data collaboration — are where to start.</strong> They're nearest to revenue and hardest for anyone else to offer. Every other entry on this list is a variation on the same structural property: proving something about data or computation to someone who cannot see it.</div>
-
-
 
 
 <!-- ═══ 1 ═══ -->

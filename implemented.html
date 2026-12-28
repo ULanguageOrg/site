@@ -66,8 +66,6 @@ html,body{overflow-x:hidden;max-width:100vw}
 <nav class="nav" id="topnav">
   <div class="wrap nav-in">
     <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
-
-    <!-- Desktop: horizontal links -->
     <div class="nav-desk">
       <div class="nav-dd">
         <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
@@ -98,6 +96,7 @@ html,body{overflow-x:hidden;max-width:100vw}
           <a href="AI.html">AI</a>
           <a href="Library.html">Library</a>
           <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
         </div>
       </div>
@@ -105,7 +104,8 @@ html,body{overflow-x:hidden;max-width:100vw}
         <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="server.html">Server</a>
-          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+          <a href="transpile.html">About Transpilation</a>
+          <a href="web.html">Web</a>
         </div>
       </div>
       <div class="nav-dd">
@@ -118,7 +118,6 @@ html,body{overflow-x:hidden;max-width:100vw}
         </div>
       </div>
     </div>
-
     <!-- Mobile: icon bar + slide-out -->
     <div class="nav-mob">
       <a href="playground.html" class="mob-icon" title="Playground">
@@ -138,82 +137,74 @@ html,body{overflow-x:hidden;max-width:100vw}
           <path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
     </div>
-
-
   </div>
 </nav>
-<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
-     backdrop-filter, which would make it the containing block for a
-     position:fixed descendant and push the panel outside the page. -->
 <div class="mob-panel" id="mobPanel">
-      <div class="mob-panel-head">
-        <span>Menu</span>
-        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Learn</div>
-        <a href="index.html">Overview</a>
-        <a href="dimensions.html">50 Dimensions</a>
-          <a href="learn.html">Tutorial</a>
-        <a href="snippets.html">Snippets</a>
-          <a href="languages.html">vs Other Languages</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Build</div>
-        <a href="editor.html">Editor</a>
-        <a href="playground.html">Playground</a>
-        <a href="api.html">Compiler API</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Docs</div>
-        <a href="u_language.html">Language Spec</a>
-        <a href="Formats.html">Formats</a>
-        <a href="u-keyword.html">u keyword</a>
-        <a href="Dataframe.html">Dataframe</a>
-        <a href="AI.html">AI</a>
-        <a href="Library.html">Library</a>
-        <a href="FEATURE_MATRIX.html">Feature Status</a>
-        <a href="packages.html">Packages</a>
-          <a href="implemented.html">What's Implemented</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Platform</div>
-        <a href="server.html">Server</a>
-        <a href="transpile.html">About Transpilation</a>
-        <a href="web.html">Web & Templates</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Safebox</div>
-        <a href="ULanguage.html">Why U</a>
-        <a href="analysis.html">Analysis Engine</a>
-        <a href="comparison.html">Comparison</a>
-        <a href="possibilities.html">Possibilities</a>
-      </div>
-    </div>
-
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
 <div class="mob-backdrop" id="mobBackdrop"></div>
-
 <script>
 (function() {
   var btn = document.getElementById('mobMenuBtn');
   var panel = document.getElementById('mobPanel');
   var close = document.getElementById('mobClose');
   var backdrop = document.getElementById('mobBackdrop');
-  
   function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
   function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
-  
   if (btn) btn.addEventListener('click', openMenu);
   if (close) close.addEventListener('click', closeMenu);
   if (backdrop) backdrop.addEventListener('click', closeMenu);
-  
-  // Close on link click
-  panel.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', closeMenu);
-  });
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
 })();
 </script>
-
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
 <main class="impl">
 
 <p style="font:500 .68rem/1 ui-monospace;text-transform:uppercase;letter-spacing:.12em;color:#5eead4;background:rgba(94,234,212,.08);border:1px solid rgba(94,234,212,.2);padding:.35rem .8rem;border-radius:9999px;display:inline-block;margin-bottom:.4rem">Status report</p>
@@ -236,7 +227,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 
 <p>What U is <strong>ready for today</strong>: analyzing existing codebases (transpile → analyze → report), writing new U programs that compile to C, and teaching the language to LLMs (the 1,600-token primer produces 96% compile rates on frontier models).</p>
 
-<p>What U is <strong>not yet ready for</strong>: replacing a production web framework at scale. The standard library needs more bindings, the webserver is 2,600 lines of U against Qbix's 22,800 lines of battle-tested PHP, and the async event loop isn't wired to the fiber scheduler. But the core language, type system, codegen, template tags, MVCC, and AI integration are working.</p>
+<p>What U is <strong>ready for next</strong>: production web serving. The standard library has 3,134 functions (42 stubs, 1.5%), the webserver is a full 16-module port of the Qbix PHP server with PHP-on-demand transpilation, and the compiler passes 1,137 tests across 136 working features. The core language, type system, codegen, template tags, MVCC, AI integration, and the webserver are all working.</p>
 </section>
 
 <!-- ════════════════════════════════════════════════════ -->
@@ -246,9 +237,9 @@ html,body{overflow-x:hidden;max-width:100vw}
 <p>The U compiler is written in Python. It processes U source through four stages: tokenize → parse → lint → codegen. Each stage is independently testable.</p>
 
 <div class="grid3">
-  <div class="card card-g"><h4>Tokenizer</h4><p>408 lines. Handles all 13 keywords, modifier syntax, nested block comments, string/template literal escaping, indentation-based blocks, byte literals (<code>'A'</code> → N8).</p></div>
+  <div class="card card-g"><h4>Tokenizer</h4><p>408 lines. Handles all 12 keywords, modifier syntax, nested block comments, string/template literal escaping, indentation-based blocks, byte literals (<code>'A'</code> → N8).</p></div>
   <div class="card card-g"><h4>Parser</h4><p>2,877 lines. Produces a full AST: functions, classes, pattern matching, error handling (<code>x</code>), template literals with <code>{{}}</code> interpolation, modifiers, capabilities, the <code>u</code> keyword.</p></div>
-  <div class="card card-g"><h4>Linter</h4><p>8,405 lines. Type checking, null safety (<code>±N</code>), mutability (<code>±M</code>), ownership (<code>±R</code>), capability propagation, cycle detection via Tarjan's SCC, effect tracking (<code>±E</code>, <code>±D</code>), exhaustiveness checking.</p></div>
+  <div class="card card-g"><h4>Linter</h4><p>8,405 lines. Type checking, null safety (<code>±N</code>), mutability (<code>±M</code>), ownership (<code>±R</code>), capability propagation, cycle detection via Tarjan's SCC, effect tracking (<code>±C</code>, <code>±U</code>), exhaustiveness checking.</p></div>
   <div class="card card-g"><h4>C Codegen</h4><p>12,267 lines across 12 modules. Emits C with ARC, monomorphized lists, struct constructors, <code>__pack__</code>/<code>__unpack__</code> for Tree serialization, SIMD via <code>+V</code>, fibers for <code>+A</code>.</p></div>
   <div class="card card-a"><h4>WASM Codegen</h4><p>1,531 lines. Emits WebAssembly text format. Functional for simple programs; complex features (closures, ARC) are partial.</p></div>
   <div class="card card-a"><h4>GPU Codegen</h4><p>715 lines (WGSL + columns). Experimental. Generates WebGPU shader code from <code>+V</code> annotated functions.</p></div>
@@ -261,7 +252,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 <tr><td>Functions</td><td class="g">✅ works</td><td><code>f add(aa: I, bb: I) -> I</code></td></tr>
 <tr><td>Classes / data types</td><td class="g">✅ works</td><td><code>d Point</code> with fields and methods</td></tr>
 <tr><td>String interpolation</td><td class="g">✅ works</td><td><code>"Hello, {{name}}!"</code></td></tr>
-<tr><td>Error handling</td><td class="g">✅ works</td><td><code>! ParseError</code> with <code>x</code> fallback</td></tr>
+<tr><td>Error handling</td><td class="g">✅ works</td><td><code>+X(ParseError)</code> with <code>x</code> fallback</td></tr>
 <tr><td>Nullable types</td><td class="g">✅ works</td><td><code>+N</code> with <code>== none</code> check</td></tr>
 <tr><td>Mutability</td><td class="g">✅ works</td><td><code>+M</code> on bindings and params</td></tr>
 <tr><td>Static methods</td><td class="g">✅ works</td><td><code>f+G create()</code></td></tr>

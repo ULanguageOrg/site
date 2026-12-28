@@ -153,7 +153,7 @@ Object.keys(FUNC_MAP).forEach(function (k) {
 
 // ── Code generation ─────────────────────────────────────────────────
 
-function Emitter(options) {
+function Emitter() {
   this.output = []
   this.indent = 0
   this.messages = []
@@ -161,9 +161,6 @@ function Emitter(options) {
   this.classStack = []     // current class name stack
   this.funcLocals = {}     // current function's local variables
   this.mutables = new Set() // variables that are reassigned
-  this.partialMode = !!(options && options.partial)  // emit u f for complex fns
-  this.sourceLines = (options && options.sourceLines) || []  // original source
-  this.ufCount = 0         // how many u f functions were emitted
 }
 
 Emitter.prototype.line = function (s) {
@@ -179,35 +176,12 @@ Emitter.prototype.info = function (line, text) {
 // ── Module ──────────────────────────────────────────────────────────
 
 Emitter.prototype.emitModule = function (node) {
-  // Pass 1: collect explicit Python imports
+  // Preamble: collect imports
   for (var i = 0; i < node.body.length; i++) {
     if (node.body[i].type === 'Import' || node.body[i].type === 'ImportFrom') {
       this.emitImport(node.body[i])
     }
   }
-
-  // Pass 2: emit body into a buffer
-  var bodyLines = []
-  var savedOutput = this.output
-  this.output = bodyLines
-  for (var i = 0; i < node.body.length; i++) {
-    if (node.body[i].type !== 'Import' && node.body[i].type !== 'ImportFrom') {
-      this.emitStmt(node.body[i])
-    }
-  }
-  this.output = savedOutput
-
-  // Pass 3: scan emitted code for stdlib types that need imports
-  var bodyText = bodyLines.join('\n')
-  if (bodyText.indexOf('Tree') >= 0) this.imports.add('Tree')
-  if (bodyText.indexOf('JSON.') >= 0) this.imports.add('Formats/JSON')
-  if (bodyText.indexOf('HTTP.') >= 0) this.imports.add('Network/HTTP')
-  if (bodyText.indexOf('Rope') >= 0) this.imports.add('Rope')
-  if (bodyText.indexOf('Files.') >= 0) this.imports.add('Files')
-  if (bodyText.indexOf('Crypto.') >= 0 || bodyText.indexOf('Hash.') >= 0) this.imports.add('Crypto')
-  if (bodyText.indexOf('Database.') >= 0 || bodyText.indexOf('Db') >= 0) this.imports.add('Database')
-  if (bodyText.indexOf('Async.') >= 0) this.imports.add('Async')
-  if (bodyText.indexOf('Collections.') >= 0) this.imports.add('Collections')
 
   // Emit imports
   if (this.imports.size > 0) {
@@ -215,8 +189,12 @@ Emitter.prototype.emitModule = function (node) {
     this.line('')
   }
 
-  // Append body
-  this.output = this.output.concat(bodyLines)
+  // Emit body
+  for (var i = 0; i < node.body.length; i++) {
+    if (node.body[i].type !== 'Import' && node.body[i].type !== 'ImportFrom') {
+      this.emitStmt(node.body[i])
+    }
+  }
 
   return this.output.join('\n')
 }
@@ -308,8 +286,7 @@ Emitter.prototype.emitFunction = function (node) {
     if (defaultIdx >= 0 && args.defaults[defaultIdx]) {
       pDefault = ' = ' + this.emitExpr(args.defaults[defaultIdx])
     }
-    var inferredType = pType || this.inferParamType(arg.name, node.body) || 'Tree'
-    params.push(arg.name + ': ' + inferredType + pDefault)
+    params.push(arg.name + (pType ? ': ' + pType : '') + pDefault)
   }
 
   // *args
@@ -318,7 +295,7 @@ Emitter.prototype.emitFunction = function (node) {
   if (args.kwarg) params.push('options: {S: Tree}')
 
   // Return type
-  var retType = this.mapType(node.returns) || this.inferReturnType(node.body) || 'Tree'
+  var retType = this.mapType(node.returns) || 'Tree'
 
   // Property → computed field
   if (isProperty) {
@@ -331,172 +308,9 @@ Emitter.prototype.emitFunction = function (node) {
   }
 
   var mods = decorMods.filter(function (m) { return m !== 'property' }).join('')
-
-  // Check if function is too complex for mechanical transpilation → emit u f
-  var complexity = this.assessComplexity(node)
-  if (this.partialMode && complexity.tooComplex) {
-    // Emit as AI-managed function with original source as @intent
-    this.emitUFunction(node, prefix, mods, params, retType, complexity)
-    return
-  }
-
   this.line(prefix + 'f' + mods + ' ' + node.name + '(' + params.join(', ') + ') -> ' + retType)
   this.indent++
   this.emitBody(node.body)
-  this.indent--
-  this.line('')
-}
-
-/* Assess whether a function is too complex for mechanical transpilation */
-Emitter.prototype.assessComplexity = function (node) {
-  var reasons = []
-  var body = node.body || []
-
-  // Check for dynamic patterns that can't be mechanically transpiled
-  var src = JSON.stringify(body)
-
-  // eval / exec
-  if (src.indexOf('"eval"') >= 0 || src.indexOf('"exec"') >= 0) {
-    reasons.push('uses eval/exec')
-  }
-  // __getattr__ / __setattr__ / metaclass
-  if (node.name === '__getattr__' || node.name === '__setattr__' ||
-      node.name === '__new__' || node.name === '__init_subclass__') {
-    reasons.push('metaclass/dunder magic')
-  }
-  // Deeply nested (>4 levels of indentation in original source)
-  var maxDepth = this._measureDepth(body, 0)
-  if (maxDepth > 5) {
-    reasons.push('nesting depth ' + maxDepth)
-  }
-  // Generator / yield
-  if (src.indexOf('"Yield"') >= 0 || src.indexOf('"YieldFrom"') >= 0) {
-    reasons.push('generator/yield')
-  }
-  // Complex decorators (not simple @staticmethod etc)
-  if (node.decorators && node.decorators.length > 0) {
-    for (var ii = 0; ii < node.decorators.length; ii++) {
-      var dec = node.decorators[ii]
-      if (dec.type === 'Call') reasons.push('parameterized decorator')
-    }
-  }
-  // Very long function (>40 statements)
-  if (body.length > 40) {
-    reasons.push(body.length + ' statements')
-  }
-  // **kwargs (Python-specific, no direct U equivalent)
-  var args = node.args || { args: [], vararg: null, kwarg: null }
-  if (args.kwarg) {
-    reasons.push('**kwargs')
-  }
-  // isinstance / type checks (dynamic dispatch)
-  if (src.indexOf('"isinstance"') >= 0 || src.indexOf('"type"') >= 0) {
-    reasons.push('runtime type checking')
-  }
-  // lambda inside complex expressions
-  var lambdaCount = (src.match(/"Lambda"/g) || []).length
-  if (lambdaCount >= 2) {
-    reasons.push(lambdaCount + ' lambdas')
-  }
-  // set() / frozenset (no direct U equivalent)
-  if (src.indexOf('"frozenset"') >= 0) {
-    reasons.push('frozenset')
-  }
-  // Complex comprehension with multiple generators
-  if (src.indexOf('"ListComp"') >= 0 || src.indexOf('"DictComp"') >= 0) {
-    var compCount = (src.match(/"ListComp"|"DictComp"|"SetComp"/g) || []).length
-    if (compCount >= 2) reasons.push(compCount + ' comprehensions')
-  }
-  // Long function with default args (tricky default semantics)
-  if (args.defaults && args.defaults.length > 0 && body.length > 20) {
-    reasons.push('mutable defaults + complex body')
-  }
-
-  return {
-    tooComplex: reasons.length > 0,
-    reasons: reasons,
-    depth: maxDepth,
-    stmtCount: body.length,
-  }
-}
-
-Emitter.prototype._measureDepth = function (nodes, depth) {
-  if (!nodes || !nodes.length) return depth
-  var max = depth
-  for (var ii = 0; ii < nodes.length; ii++) {
-    var node = nodes[ii]
-    if (!node) continue
-    if (node.body) max = Math.max(max, this._measureDepth(node.body, depth + 1))
-    if (node.orelse) max = Math.max(max, this._measureDepth(node.orelse, depth + 1))
-    if (node.handlers) {
-      for (var jj = 0; jj < node.handlers.length; jj++) {
-        max = Math.max(max, this._measureDepth(node.handlers[jj].body, depth + 1))
-      }
-    }
-    if (node.finalbody) max = Math.max(max, this._measureDepth(node.finalbody, depth + 1))
-  }
-  return max
-}
-
-/* Emit a function as AI-managed (u f) with doc comments from original source */
-Emitter.prototype.emitUFunction = function (node, prefix, mods, params, retType, complexity) {
-  this.ufCount++
-
-  // Extract original source lines for @intent
-  var startLine = node.line || 0
-  var endLine = node.end_line || (startLine + (node.body ? node.body.length : 0) + 2)
-  var originalLines = []
-  if (this.sourceLines.length > 0 && startLine > 0) {
-    for (var ii = startLine - 1; ii < Math.min(endLine, this.sourceLines.length); ii++) {
-      originalLines.push(this.sourceLines[ii])
-    }
-  }
-
-  // Extract Python docstring if present
-  var docstring = ''
-  if (node.body && node.body.length > 0 && node.body[0].type === 'Expr' &&
-      node.body[0].value && node.body[0].value.type === 'Constant' &&
-      node.body[0].value.kind === 'string') {
-    docstring = node.body[0].value.value
-    // Strip triple quotes
-    docstring = docstring.replace(/^["']{3}|["']{3}$/g, '').trim()
-  }
-
-  // Emit doc comments
-  if (docstring) {
-    // Split docstring into @intent and @constraint
-    var docLines = docstring.split('\n')
-    this.line('/// @intent  ' + docLines[0].trim())
-    for (var ii = 1; ii < docLines.length; ii++) {
-      var dl = docLines[ii].trim()
-      if (dl) {
-        if (dl.toLowerCase().indexOf('return') === 0 || dl.toLowerCase().indexOf('raise') === 0 ||
-            dl.toLowerCase().indexOf('must') === 0 || dl.toLowerCase().indexOf('should') === 0) {
-          this.line('/// @constraint  ' + dl)
-        } else if (dl.toLowerCase().indexOf('example') === 0 || dl.indexOf('>>>') === 0) {
-          this.line('/// @example  ' + dl)
-        } else {
-          this.line('///   ' + dl)
-        }
-      }
-    }
-  }
-
-  // Emit original source as @intent block
-  if (originalLines.length > 0) {
-    this.line('/// @intent  Original Python source:')
-    for (var ii = 0; ii < originalLines.length; ii++) {
-      this.line('///   ' + originalLines[ii].replace(/\n$/, ''))
-    }
-  }
-
-  // Emit complexity reason
-  this.line('/// @generated  complexity: ' + complexity.reasons.join(', '))
-
-  // Emit the u f declaration
-  this.line(prefix + 'u f' + mods + ' ' + node.name + '(' + params.join(', ') + ') -> ' + retType)
-  this.indent++
-  this.line('...')
   this.indent--
   this.line('')
 }
@@ -877,27 +691,11 @@ Emitter.prototype.emitString = function (raw) {
   }
 
   // Handle raw strings
-  if (raw[0] === 'r' || raw[0] === 'R') return this.singleToDouble(raw.substring(1))
+  if (raw[0] === 'r' || raw[0] === 'R') return raw.substring(1)
   // Handle byte strings — convert to bytes literal
-  if (raw[0] === 'b' || raw[0] === 'B') return this.singleToDouble(raw.substring(1)) + '.bytes'
+  if (raw[0] === 'b' || raw[0] === 'B') return raw.substring(1) + '.bytes'
 
-  return this.singleToDouble(raw)
-}
-
-/* Convert Python single-quoted strings to U double-quoted strings */
-Emitter.prototype.singleToDouble = function (str) {
-  if (str.substring(0, 3) === "'''") {
-    // Triple single → triple double
-    var inner = str.substring(3, str.length - 3)
-    inner = inner.replace(/"/g, '\\"').replace(/\\'/g, "'")
-    return '"""' + inner + '"""'
-  }
-  if (str[0] === "'") {
-    var inner = str.substring(1, str.length - 1)
-    inner = inner.replace(/"/g, '\\"').replace(/\\'/g, "'")
-    return '"' + inner + '"'
-  }
-  return str
+  return raw
 }
 
 Emitter.prototype.emitCall = function (node) {
@@ -1055,116 +853,6 @@ Emitter.prototype.mapType = function (ann) {
   return null
 }
 
-/* Infer parameter type from usage in the function body */
-Emitter.prototype.inferParamType = function (paramName, body) {
-  if (!body) return null
-  var evidence = { S: 0, I: 0, R: 0, L: 0 }
-  this.scanParamUsage(paramName, body, evidence)
-  /* Pick the type with the most evidence, if any */
-  var best = null, bestCount = 0
-  for (var ty in evidence) {
-    if (evidence[ty] > bestCount) { best = ty; bestCount = evidence[ty] }
-  }
-  return bestCount > 0 ? best : null
-}
-
-Emitter.prototype.scanParamUsage = function (name, nodes, evidence) {
-  if (!nodes) return
-  for (var ii = 0; ii < nodes.length; ii++) {
-    var node = nodes[ii]
-    if (!node) continue
-    /* String concat: "..." + name or name + "..." */
-    if (node.type === 'BinOp' && node.op === '+') {
-      if (this.exprUsesName(node, name)) {
-        var lt = this.inferExprType(node.left)
-        var rt = this.inferExprType(node.right)
-        if (lt === 'S' || rt === 'S') evidence.S++
-      }
-    }
-    /* Arithmetic: name * 2, name + 1 */
-    if (node.type === 'BinOp' && (node.op === '-' || node.op === '*' || node.op === '/' || node.op === '%' || node.op === '//')) {
-      if (this.exprUsesName(node, name)) evidence.I++
-    }
-    /* Recurse into sub-statements */
-    if (node.body) this.scanParamUsage(name, node.body, evidence)
-    if (node.orelse) this.scanParamUsage(name, node.orelse, evidence)
-    if (node.value && node.value.type === 'BinOp') {
-      this.scanParamUsage(name, [node.value], evidence)
-    }
-    if (node.type === 'Return' && node.value) {
-      this.scanParamUsage(name, [node.value], evidence)
-    }
-  }
-}
-
-Emitter.prototype.exprUsesName = function (node, name) {
-  if (!node) return false
-  if (node.type === 'Name' && node.id === name) return true
-  return this.exprUsesName(node.left, name) || this.exprUsesName(node.right, name) ||
-    this.exprUsesName(node.func, name) || this.exprUsesName(node.value, name)
-}
-
-/* Infer return type from function body — look at return statements */
-Emitter.prototype.inferReturnType = function (body) {
-  if (!body) return null
-  for (var ii = 0; ii < body.length; ii++) {
-    var stmt = body[ii]
-    if (stmt.type === 'Return' && stmt.value) {
-      var ty = this.inferExprType(stmt.value)
-      if (ty) return ty
-    }
-  }
-  return null
-}
-
-/* Infer type of an expression from its structure */
-Emitter.prototype.inferExprType = function (node) {
-  if (!node) return null
-  switch (node.type) {
-    case 'Constant':
-      if (node.kind === 'number') {
-        return (typeof node.value === 'number' && node.value % 1 !== 0) ? 'R' : 'I'
-      }
-      if (node.kind === 'string') return 'S'
-      if (node.kind === 'bool') return 'L'
-      if (node.kind === 'none') return 'none'
-      return null
-    case 'BinOp':
-      if (node.op === '+') {
-        var lt = this.inferExprType(node.left)
-        if (lt === 'S') return 'S'
-        if (lt === 'I' || lt === 'R') return lt
-        var rt = this.inferExprType(node.right)
-        if (rt === 'S') return 'S'
-        return rt
-      }
-      if (node.op === '/' || node.op === '**') return 'R'
-      if (node.op === '//' || node.op === '%') return 'I'
-      if (node.op === '-' || node.op === '*') {
-        var lt = this.inferExprType(node.left)
-        return lt === 'R' ? 'R' : (lt === 'I' ? 'I' : null)
-      }
-      return null
-    case 'Compare':
-    case 'BoolOp':
-      return 'L'
-    case 'List':
-    case 'ListComp':
-      return null /* would need element inference */
-    case 'Call':
-      var fn = node.func
-      if (fn && fn.type === 'Name') {
-        if (fn.id === 'str' || fn.id === 'repr' || fn.id === 'input') return 'S'
-        if (fn.id === 'int' || fn.id === 'len' || fn.id === 'ord') return 'I'
-        if (fn.id === 'float') return 'R'
-        if (fn.id === 'bool') return 'L'
-      }
-      return null
-    default:
-      return null
-  }
-}
-
 Emitter.prototype.defaultForType = function (uType) {
   if (uType === 'S') return '""'
   if (uType === 'I') return '0'
@@ -1207,7 +895,7 @@ Emitter.prototype.isHeapType = function (node) {
 
 // ── Entry point ─────────────────────────────────────────────────────
 
-function convertPython(source, options) {
+function convertPython(source) {
   var lexer = typeof require !== 'undefined' ? require('./py-lexer') : window.PyLexer
   var parser = typeof require !== 'undefined' ? require('./py-parser') : window.PyParser
 
@@ -1216,19 +904,12 @@ function convertPython(source, options) {
   var ast = result.ast
   var messages = result.messages.slice()
 
-  var opts = options || {}
-  if (opts.partial) opts.sourceLines = source.split('\n')
-  var emitter = new Emitter(opts)
+  var emitter = new Emitter()
   var code = emitter.emitModule(ast)
 
   messages = messages.concat(emitter.messages)
 
-  return {
-    code: code,
-    messages: messages,
-    ufCount: emitter.ufCount,       // how many u f functions were emitted
-    partial: !!opts.partial,
-  }
+  return { code: code, messages: messages }
 }
 
 exports.convertPython = convertPython

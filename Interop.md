@@ -122,7 +122,7 @@ int u_php_call(const char* func_name, UTree** args, int nargs, UTree** retval) {
 // ── Calling U functions from PHP ─────────────────────────────
 // PHP extension registers: $result = u_call("MyModule.process", $arg1, $arg2);
 
-PHP_FUNCTIOR(u_call) {
+PHP_FUNCTION(u_call) {
     char* func_name;
     size_t func_len;
     zval* args;
@@ -680,7 +680,7 @@ Implementation: `u_event_loop.h` (332 lines) + `u_event_loop_addon.c` (291 lines
 | **Worker threads** | U computations on Node worker threads | `napi_create_threadsafe_function` per worker |
 | **BigInt** | JS BigInt ↔ U arbitrary-precision int | `napi_get_value_bigint_int64` / words API |
 | **Symbol / WeakRef / FinalizationRegistry** | GC coordination for shared objects | Custom weak reference bridge |
-| **TypeScript decorators at runtime** | `@Injectable()`, `@Route('/users')` | Decorator metadata → U +D modifier at compile time (not runtime) |
+| **TypeScript decorators at runtime** | `@Injectable()`, `@Route('/users')` | Decorator metadata → U +U modifier at compile time (not runtime) |
 | **ES modules (import/export)** | Module resolution in embedded V8 | Module loader hooks in N-API |
 
 ### Transpiler gaps (both PHP and TS)

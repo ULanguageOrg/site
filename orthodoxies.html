@@ -64,24 +64,38 @@ a{color:var(--accent)}
 <body>
 <nav class="nav" id="topnav">
   <div class="wrap nav-in">
-    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
-
-    <!-- Desktop: horizontal links -->
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
     <div class="nav-desk">
-      <a href="index.html" class="nl">Overview</a>
       <div class="nav-dd">
         <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
         <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
           <a href="learn.html">Tutorial</a>
-          <a href="playground.html">Playground</a>
           <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
         </div>
       </div>
       <div class="nav-dd">
-        <a class="nl" href="u_language.html" class="active">Docs <span class="caret">▾</span></a>
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
           <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
         </div>
       </div>
@@ -89,14 +103,20 @@ a{color:var(--accent)}
         <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="server.html">Server</a>
-          <a href="transpile.html">Transpile</a>
+          <a href="transpile.html">About Transpilation</a>
           <a href="web.html">Web</a>
-          <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
         </div>
       </div>
     </div>
-
     <!-- Mobile: icon bar + slide-out -->
     <div class="nav-mob">
       <a href="playground.html" class="mob-icon" title="Playground">
@@ -116,165 +136,71 @@ a{color:var(--accent)}
           <path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
     </div>
-
-    <!-- Mobile slide-out panel -->
-    <div class="mob-panel" id="mobPanel">
-      <div class="mob-panel-head">
-        <span>Menu</span>
-        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Learn</div>
-        <a href="learn.html">Tutorial</a>
-        <a href="playground.html">Playground</a>
-        <a href="snippets.html">Snippets</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Docs</div>
-        <a href="u_language.html">Language Spec</a>
-        <a href="u-keyword.html">u keyword</a>
-        <a href="FEATURE_MATRIX.html">Feature Status</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Platform</div>
-        <a href="server.html">Server</a>
-        <a href="transpile.html">Transpile</a>
-        <a href="web.html">Web & Templates</a>
-        <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
-      </div>
-      <div class="mob-section">
-        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
-      </div>
-    </div>
   </div>
 </nav>
-
-<style>
-/* ── Mobile nav: icon bar + slide-out panel ── */
-.nav-mob { display: none; }
-
-@media (max-width: 860px) {
-  .nav-desk { display: none !important; }
-  .nav-mob {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: auto;
-  }
-  .mob-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px; height: 40px;
-    border-radius: 8px;
-    color: #8899aa;
-    text-decoration: none;
-    transition: background .15s, color .15s;
-  }
-  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
-  .mob-menu-btn { background: none; border: none; cursor: pointer; }
-  
-  /* Slide-out panel */
-  .mob-panel {
-    position: fixed;
-    top: 0; right: -280px;
-    width: 280px; height: 100vh;
-    background: #12141c;
-    border-left: 1px solid #1e2230;
-    z-index: 1000;
-    transition: right .25s ease;
-    overflow-y: auto;
-    padding: 0 0 40px;
-  }
-  .mob-panel.open { right: 0; }
-  .mob-panel-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid #1e2230;
-    font-weight: 600;
-    color: #e0e0e0;
-  }
-  .mob-close {
-    background: none; border: none; color: #8899aa;
-    font-size: 20px; cursor: pointer; padding: 4px 8px;
-  }
-  .mob-section {
-    padding: 12px 20px 4px;
-    border-bottom: 1px solid #1a1d28;
-  }
-  .mob-section-title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: #4e5a6a;
-    margin: 0 0 8px;
-    font-weight: 600;
-  }
-  .mob-section a {
-    display: block;
-    padding: 10px 0;
-    color: #b0b8c4;
-    text-decoration: none;
-    font-size: 15px;
-  }
-  .mob-section a:active { color: #fff; }
-  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
-  
-  /* Backdrop */
-  .mob-backdrop {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,.5);
-    z-index: 999;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .25s;
-  }
-  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
-}
-
-@media (min-width: 861px) {
-  .mob-panel, .mob-backdrop { display: none !important; }
-}
-
-/* Fix: desktop nav display */
-.nav-dd { position: relative; }
-.nav-desk { display: flex; align-items: center; gap: 26px; }
-.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
-  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
-  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
-.nav-desk .nav-dd:hover .dd-menu { display: block; }
-.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
-.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
-.nav-in { display: flex; align-items: center; justify-content: space-between; }
-</style>
-
+<div class="mob-panel" id="mobPanel">
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
 <div class="mob-backdrop" id="mobBackdrop"></div>
-
 <script>
 (function() {
   var btn = document.getElementById('mobMenuBtn');
   var panel = document.getElementById('mobPanel');
   var close = document.getElementById('mobClose');
   var backdrop = document.getElementById('mobBackdrop');
-  
   function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
   function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
-  
   if (btn) btn.addEventListener('click', openMenu);
   if (close) close.addEventListener('click', closeMenu);
   if (backdrop) backdrop.addEventListener('click', closeMenu);
-  
-  // Close on link click
-  panel.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', closeMenu);
-  });
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
 })();
 </script>
-
 <header class="sh">
   <div class="wrap">
     <h1>The Orthodoxies</h1>
@@ -282,32 +208,32 @@ a{color:var(--accent)}
     The state-of-the-art solutions and what they cost you.
     How U eliminates each one at the root.</p>
     <ol class="toc-o">
-      <li><a href="#o1"><span class="tn">01</span>Garbage collection</a></li>
-      <li><a href="#o2"><span class="tn">02</span>Null pointer exceptions</a></li>
-      <li><a href="#o3"><span class="tn">03</span>Data races</a></li>
-      <li><a href="#o4"><span class="tn">04</span>Async function coloring</a></li>
-      <li><a href="#o5"><span class="tn">05</span>SQL injection</a></li>
-      <li><a href="#o6"><span class="tn">06</span>XSS / HTML injection</a></li>
-      <li><a href="#o7"><span class="tn">07</span>Floating-point rounding</a></li>
-      <li><a href="#o8"><span class="tn">08</span>Enum/switch ceremony</a></li>
-      <li><a href="#o9"><span class="tn">09</span>Lifetime annotations</a></li>
-      <li><a href="#o10"><span class="tn">10</span>AI code review</a></li>
-      <li><a href="#o11"><span class="tn">11</span>Documentation drift</a></li>
-      <li><a href="#o12"><span class="tn">12</span>Invisible exceptions</a></li>
-      <li><a href="#o13"><span class="tn">13</span>Invisible side effects</a></li>
-      <li><a href="#o14"><span class="tn">14</span>Mutable by default</a></li>
-      <li><a href="#o15"><span class="tn">15</span>Keyword sprawl</a></li>
-      <li><a href="#o16"><span class="tn">16</span>SIMD intrinsics</a></li>
-      <li><a href="#o17"><span class="tn">17</span>Locks and deadlocks</a></li>
-      <li><a href="#o18"><span class="tn">18</span>GPU as a second language</a></li>
-      <li><a href="#o19"><span class="tn">19</span>LLM training data needed</a></li>
-      <li><a href="#o20"><span class="tn">20</span>Dynamic vs static tradeoff</a></li>
-      <li><a href="#o21"><span class="tn">21</span>Event listener leaks</a></li>
-      <li><a href="#o22"><span class="tn">22</span>Invisible nondeterminism</a></li>
-      <li><a href="#o23"><span class="tn">23</span>Copy vs reference confusion</a></li>
-      <li><a href="#o24"><span class="tn">24</span>State management frameworks</a></li>
-      <li><a href="#o25"><span class="tn">25</span>Off-by-one errors</a></li>
-      <li><a href="#o26"><span class="tn">26</span>Breaking changes ship blind</a></li>
+      <li><a href="orthodoxies.html#o1"><span class="tn">01</span>Garbage collection</a></li>
+      <li><a href="orthodoxies.html#o2"><span class="tn">02</span>Null pointer exceptions</a></li>
+      <li><a href="orthodoxies.html#o3"><span class="tn">03</span>Data races</a></li>
+      <li><a href="orthodoxies.html#o4"><span class="tn">04</span>Async function coloring</a></li>
+      <li><a href="orthodoxies.html#o5"><span class="tn">05</span>SQL injection</a></li>
+      <li><a href="orthodoxies.html#o6"><span class="tn">06</span>XSS / HTML injection</a></li>
+      <li><a href="orthodoxies.html#o7"><span class="tn">07</span>Floating-point rounding</a></li>
+      <li><a href="orthodoxies.html#o8"><span class="tn">08</span>Enum/switch ceremony</a></li>
+      <li><a href="orthodoxies.html#o9"><span class="tn">09</span>Lifetime annotations</a></li>
+      <li><a href="orthodoxies.html#o10"><span class="tn">10</span>AI code review</a></li>
+      <li><a href="orthodoxies.html#o11"><span class="tn">11</span>Documentation drift</a></li>
+      <li><a href="orthodoxies.html#o12"><span class="tn">12</span>Invisible exceptions</a></li>
+      <li><a href="orthodoxies.html#o13"><span class="tn">13</span>Invisible side effects</a></li>
+      <li><a href="orthodoxies.html#o14"><span class="tn">14</span>Mutable by default</a></li>
+      <li><a href="orthodoxies.html#o15"><span class="tn">15</span>Keyword sprawl</a></li>
+      <li><a href="orthodoxies.html#o16"><span class="tn">16</span>SIMD intrinsics</a></li>
+      <li><a href="orthodoxies.html#o17"><span class="tn">17</span>Locks and deadlocks</a></li>
+      <li><a href="orthodoxies.html#o18"><span class="tn">18</span>GPU as a second language</a></li>
+      <li><a href="orthodoxies.html#o19"><span class="tn">19</span>LLM training data needed</a></li>
+      <li><a href="orthodoxies.html#o20"><span class="tn">20</span>Dynamic vs static tradeoff</a></li>
+      <li><a href="orthodoxies.html#o21"><span class="tn">21</span>Event listener leaks</a></li>
+      <li><a href="orthodoxies.html#o22"><span class="tn">22</span>Invisible nondeterminism</a></li>
+      <li><a href="orthodoxies.html#o23"><span class="tn">23</span>Copy vs reference confusion</a></li>
+      <li><a href="orthodoxies.html#o24"><span class="tn">24</span>State management frameworks</a></li>
+      <li><a href="orthodoxies.html#o25"><span class="tn">25</span>Off-by-one errors</a></li>
+      <li><a href="orthodoxies.html#o26"><span class="tn">26</span>Breaking changes ship blind</a></li>
     </ol>
   </div>
 </header>
@@ -345,7 +271,7 @@ a{color:var(--accent)}
 <h3>Data races</h3>
 <p class="orth-problem">Two threads write to the same memory without synchronization. Undefined behavior in C/C++. Silent corruption in Go (race detector catches ~90% at runtime). The cause of Therac-25, the Mars Pathfinder reboot loop, and countless production outages.</p>
 <p class="orth-sota"><strong>State of the art:</strong> Rust's borrow checker (exclusive <code>&amp;mut</code> XOR shared <code>&amp;</code>), Go's race detector (runtime, not exhaustive), Java's synchronized/volatile (manual, easy to forget).</p>
-<p class="orth-answer">U's defaults make races a compile error. Parameters are <code>-M</code> (read-only). Functions are <code>-E</code> (pure). To mutate shared state, you use MVCC (<code>&lt;&lt;</code>) — which creates a new version, never mutating in place. The dangerous path requires explicit opt-in at every step.</p>
+<p class="orth-answer">U's defaults make races a compile error. Parameters are <code>-M</code> (read-only). Functions are <code>-C</code> (pure). To mutate shared state, you use MVCC (<code>&lt;&lt;</code>) — which creates a new version, never mutating in place. The dangerous path requires explicit opt-in at every step.</p>
 <div class="oc"><span class="c">// Both params are -M (read-only) by default. Can't race.</span>
 <span class="k">f</span> total(items: [<span class="t">I</span>]) -> <span class="t">I</span>
     <span class="k">r</span> => items.reduce((acc, val) => acc + val, <span class="n">0</span>)
@@ -471,11 +397,11 @@ result = <span class="k">a</span> process(remoteData)         <span class="c">//
 <h3>Invisible side effects</h3>
 <p class="orth-problem">Any function might do I/O, write to a database, send an email, or launch a missile. You can't tell from the signature. Haskell tracks effects with monads — but monads are so inconvenient that no other mainstream language adopted them.</p>
 <p class="orth-sota"><strong>State of the art:</strong> Haskell's IO monad (correct but unpopular), Koka's effect handlers (academic), Unison's abilities (niche). No mainstream language tracks effects.</p>
-<p class="orth-answer">U's default is <code>-E</code>: functions are pure. I/O requires <code>+E</code>. One character, not a monadic wrapper. If you call a <code>+E</code> function, yours must be <code>+E</code> too — effects propagate upward, visible in every signature.</p>
-<div class="oc"><span class="k">f</span> add(aa: <span class="t">I</span>, bb: <span class="t">I</span>) -> <span class="t">I</span>           <span class="c">// -E: pure. Cannot do I/O.</span>
+<p class="orth-answer">U's default is <code>-C</code>: functions are pure. I/O requires <code>+C</code>. One character, not a monadic wrapper. If you call a <code>+C</code> function, yours must be <code>+C</code> too — effects propagate upward, visible in every signature.</p>
+<div class="oc"><span class="k">f</span> add(aa: <span class="t">I</span>, bb: <span class="t">I</span>) -> <span class="t">I</span>           <span class="c">// -C: pure. Cannot do I/O.</span>
     <span class="k">r</span> => aa + bb
 
-<span class="k">f</span><span class="m">+E</span> save(data: <span class="t">S</span>) -> <span class="n">none</span>          <span class="c">// +E: effectful. I/O declared.</span>
+<span class="k">f</span><span class="m">+C</span> save(data: <span class="t">S</span>) -> <span class="n">none</span>          <span class="c">// +C: effectful. I/O declared.</span>
     File.write(<span class="s">"out.txt"</span>, data)
     <span class="n">none</span></div>
 </div>
@@ -500,7 +426,7 @@ result = <span class="k">a</span> process(remoteData)         <span class="c">//
 <h3>Keyword sprawl</h3>
 <p class="orth-problem">C has 32 keywords. Java has 67. Rust has 39 plus 18 reserved. Every new feature needs a new keyword: <code>async</code>, <code>await</code>, <code>yield</code>, <code>match</code>, <code>impl</code>, <code>dyn</code>, <code>where</code>, <code>sealed</code>. The grammar grows monotonically.</p>
 <p class="orth-sota"><strong>State of the art:</strong> No language has reduced its keyword count after 1.0. Every language's grammar is strictly larger than its predecessor's.</p>
-<p class="orth-answer">U has 13 single-letter keywords. They compose: <code>a f</code> = async function, <code>z f</code> = compile-time, <code>u f</code> = AI-managed. The modifier system (<code>+M</code>, <code>-E</code>, <code>+R</code>) handles what other languages add keywords for. There is really only one way to do each thing.</p>
+<p class="orth-answer">U has 13 single-letter keywords. They compose: <code>a f</code> = async function, <code>z f</code> = compile-time, <code>u f</code> = AI-managed. The modifier system (<code>+M</code>, <code>-C</code>, <code>+R</code>) handles what other languages add keywords for. There is really only one way to do each thing.</p>
 </div>
 
 <div class="orth" id="o16">
@@ -540,7 +466,7 @@ result = data.map(val => val * <span class="n">3</span>)     <span class="c">// 
 <h3>New languages need years of LLM training data</h3>
 <p class="orth-problem">LLMs generate code in proportion to training data. New languages (Zig, Mojo, Roc) get poor Copilot support because there isn't enough code to train on. This creates a chicken-and-egg problem that kills adoption.</p>
 <p class="orth-sota"><strong>State of the art:</strong> LoRA fine-tuning (expensive, model-specific), few-shot prompting (fragile), tree-sitter grammars (helps completion, not generation).</p>
-<p class="orth-answer">The U LLM Primer is 1,600 tokens — 0.8% of a 200K context window. Any frontier LLM writes correct U after reading it. No fine-tuning, no LoRA. The language is small enough (13 keywords) that a reference card is sufficient. The compiler's verify-and-retry loop catches remaining errors. The language was designed to overlap with patterns LLMs already know.</p>
+<p class="orth-answer">The U LLM Primer is 1,600 tokens — 0.8% of a 200K context window. Any frontier LLM writes correct U after reading it. No fine-tuning, no LoRA. The language is small enough (12 keywords) that a reference card is sufficient. The compiler's verify-and-retry loop catches remaining errors. The language was designed to overlap with patterns LLMs already know.</p>
 </div>
 
 <div class="orth" id="o20">
@@ -567,11 +493,11 @@ result = data.map(val => val * <span class="n">3</span>)     <span class="c">// 
 <h3>Nondeterminism is invisible in the type system</h3>
 <p class="orth-problem">Any function might call <code>Math.random()</code> or <code>Date.now()</code> three calls deep. You discover this when your tests are flaky. No mainstream language tracks determinism in the type system.</p>
 <p class="orth-sota"><strong>State of the art:</strong> No mainstream language distinguishes deterministic from nondeterministic functions in the type system. Testing frameworks use seed-based random (partial solution). Property-based testing (finds nondeterminism after the fact).</p>
-<p class="orth-answer">U separates effects (<code>±E</code>) from determinism (<code>±D</code>) as independent axes. <code>Math.random()</code> is <code>-E +D</code>: harmless to reorder but impossible to memoize. Nondeterminism propagates through signatures. Transaction blocks require <code>-D</code>: randomness inside an atomic operation is a compile error.</p>
-<div class="oc"><span class="k">f</span> hash(input: <span class="t">S</span>) -> <span class="t">I</span>               <span class="c">// -D by default: deterministic, memoizable</span>
+<p class="orth-answer">U separates effects (<code>±C</code>) from determinism (<code>±U</code>) as independent axes. <code>Math.random()</code> is <code>-C +U</code>: harmless to reorder but impossible to memoize. Nondeterminism propagates through signatures. Transaction blocks require <code>-U</code>: randomness inside an atomic operation is a compile error.</p>
+<div class="oc"><span class="k">f</span> hash(input: <span class="t">S</span>) -> <span class="t">I</span>               <span class="c">// -U by default: deterministic, memoizable</span>
     <span class="k">r</span> => input.bytes.reduce((acc, bb) => acc * <span class="n">31</span> + bb, <span class="n">0</span>)
 
-<span class="k">f</span><span class="m">+D</span> roll() -> <span class="t">I</span>                      <span class="c">// +D: nondeterministic. Callers know.</span>
+<span class="k">f</span><span class="m">+U</span> roll() -> <span class="t">I</span>                      <span class="c">// +U: nondeterministic. Callers know.</span>
     <span class="k">r</span> => Math.random_int(<span class="n">1</span>, <span class="n">6</span>)</div>
 </div>
 
@@ -627,7 +553,7 @@ total = items.reduce((acc, val) => acc + val, <span class="n">0</span>)         
 <div class="coda">
 <h2>The compound effect</h2>
 <p>Each of these 26 features would be useful in isolation. Together, they compound. A function
-that is <code>-M</code> (read-only) and <code>-E</code> (pure) and <code>-D</code> (deterministic) can be
+that is <code>-M</code> (read-only) and <code>-C</code> (pure) and <code>-U</code> (deterministic) can be
 memoized, parallelized, and reordered with zero analysis. A function that is also <code>-N</code>
 (non-null) and has typed errors (<code>!</code>) can be called without defensive checks. A function
 whose data is <code>+V</code> (vectorizable) auto-vectorizes through the same <code>.map()</code> the
@@ -641,7 +567,7 @@ Swift has ARC but needs a cycle collector. Each solves one or two problems and a
 
 <p>U is a polished, multifaceted diamond. Each facet is a known problem, solved at the root by
 one modifier or one operator. The facets reinforce each other: <code>-M</code> prevents races AND
-enables vectorization. <code>-E</code> enables memoization AND makes testing deterministic. MVCC
+enables vectorization. <code>-C</code> enables memoization AND makes testing deterministic. MVCC
 replaces both locks AND state management frameworks. <code>.on()</code> replaces both loops AND
 switch statements. There is one way to do each thing, and that one way composes with everything else.</p>
 

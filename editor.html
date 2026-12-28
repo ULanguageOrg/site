@@ -12,12 +12,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <link rel="stylesheet" href="assets/u.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-<link rel="stylesheet" href="assets/u.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.js"></script>
-<link rel="stylesheet" href="assets/u.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.css">
 <script src="assets/u-mode.js"></script>
 <style>
@@ -225,8 +223,6 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--fo
 <nav class="nav" id="topnav">
   <div class="wrap nav-in">
     <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
-
-    <!-- Desktop: horizontal links -->
     <div class="nav-desk">
       <div class="nav-dd">
         <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
@@ -257,6 +253,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--fo
           <a href="AI.html">AI</a>
           <a href="Library.html">Library</a>
           <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
         </div>
       </div>
@@ -264,7 +261,8 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--fo
         <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="server.html">Server</a>
-          <a href="transpile.html">About Transpilation</a>          <a href="web.html">Web</a>
+          <a href="transpile.html">About Transpilation</a>
+          <a href="web.html">Web</a>
         </div>
       </div>
       <div class="nav-dd">
@@ -277,7 +275,6 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--fo
         </div>
       </div>
     </div>
-
     <!-- Mobile: icon bar + slide-out -->
     <div class="nav-mob">
       <a href="playground.html" class="mob-icon" title="Playground">
@@ -297,183 +294,74 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--fo
           <path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
     </div>
-
-
   </div>
 </nav>
-<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
-     backdrop-filter, which would make it the containing block for a
-     position:fixed descendant and push the panel outside the page. -->
 <div class="mob-panel" id="mobPanel">
-      <div class="mob-panel-head">
-        <span>Menu</span>
-        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Learn</div>
-        <a href="index.html">Overview</a>
-        <a href="dimensions.html">50 Dimensions</a>
-          <a href="learn.html">Tutorial</a>
-        <a href="snippets.html">Snippets</a>
-          <a href="languages.html">vs Other Languages</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Build</div>
-        <a href="editor.html">Editor</a>
-        <a href="playground.html">Playground</a>
-        <a href="api.html">Compiler API</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Docs</div>
-        <a href="u_language.html">Language Spec</a>
-        <a href="Formats.html">Formats</a>
-        <a href="u-keyword.html">u keyword</a>
-        <a href="Dataframe.html">Dataframe</a>
-        <a href="AI.html">AI</a>
-        <a href="Library.html">Library</a>
-        <a href="FEATURE_MATRIX.html">Feature Status</a>
-        <a href="packages.html">Packages</a>
-          <a href="implemented.html">What's Implemented</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Platform</div>
-        <a href="server.html">Server</a>
-        <a href="transpile.html">About Transpilation</a>
-        <a href="web.html">Web & Templates</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Safebox</div>
-        <a href="ULanguage.html">Why U</a>
-        <a href="analysis.html">Analysis Engine</a>
-        <a href="comparison.html">Comparison</a>
-        <a href="possibilities.html">Possibilities</a>
-      </div>
-    </div>
-
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
 <div class="mob-backdrop" id="mobBackdrop"></div>
-
 <script>
 (function() {
   var btn = document.getElementById('mobMenuBtn');
   var panel = document.getElementById('mobPanel');
   var close = document.getElementById('mobClose');
   var backdrop = document.getElementById('mobBackdrop');
-  
   function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
   function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
-  
   if (btn) btn.addEventListener('click', openMenu);
   if (close) close.addEventListener('click', closeMenu);
   if (backdrop) backdrop.addEventListener('click', closeMenu);
-  
-  // Close on link click
-  panel.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', closeMenu);
-  });
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
 })();
 </script>
-
-<style>
-/* ── Mobile nav: icon bar + slide-out panel ── */
-.nav-mob { display: none; }
-
-@media (max-width: 860px) {
-  .nav-desk { display: none !important; }
-  .nav-mob {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: auto;
-  }
-  .mob-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px; height: 40px;
-    border-radius: 8px;
-    color: #8899aa;
-    text-decoration: none;
-    transition: background .15s, color .15s;
-  }
-  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
-  .mob-menu-btn { background: none; border: none; cursor: pointer; }
-  
-  /* Slide-out panel */
-  .mob-panel {
-    position: fixed;
-    top: 0; right: -280px;
-    width: 280px; height: 100vh;
-    background: #12141c;
-    border-left: 1px solid #1e2230;
-    z-index: 10001;
-    transition: right .25s ease;
-    overflow-y: auto;
-    padding: 0 0 40px;
-  }
-  .mob-panel.open { right: 0; }
-  .mob-panel-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid #1e2230;
-    font-weight: 600;
-    color: #e0e0e0;
-  }
-  .mob-close {
-    background: none; border: none; color: #8899aa;
-    font-size: 20px; cursor: pointer; padding: 4px 8px;
-  }
-  .mob-section {
-    padding: 12px 20px 4px;
-    border-bottom: 1px solid #1a1d28;
-  }
-  .mob-section-title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: #4e5a6a;
-    margin: 0 0 8px;
-    font-weight: 600;
-  }
-  .mob-section a {
-    display: block;
-    padding: 10px 0;
-    color: #b0b8c4;
-    text-decoration: none;
-    font-size: 15px;
-  }
-  .mob-section a:active { color: #fff; }
-  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
-  
-  /* Backdrop */
-  .mob-backdrop {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,.5);
-    z-index: 10000;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .25s;
-  }
-  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
-}
-
-@media (min-width: 861px) {
-  .mob-panel, .mob-backdrop { display: none !important; }
-}
-
-/* Fix: desktop nav display */
-.nav-dd { position: relative; }
-.nav-desk { display: flex; align-items: center; gap: 26px; }
-.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
-  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
-  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
-.nav-desk .nav-dd:hover .dd-menu { display: block; }
-.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
-.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
-</style>
-
+<!-- Mobile slide-out panel — a sibling of <nav>, not a child: <nav> has
+     backdrop-filter, which would make it the containing block for a
+     position:fixed descendant and push the panel outside the page. -->
 <div class="ide" id="ide">
   <div class="bar">
     <span class="name" id="pName">untitled</span>
@@ -520,18 +408,18 @@ var API='https://compiler.ulanguage.org',ed,cFile='main.u',oD={c:'',err:'',info:
 // ── Storage ──
 function gP(){try{return JSON.parse(localStorage.getItem('u-proj')||'{}')}catch(e){return{}}}
 function sP(p){localStorage.setItem('u-proj',JSON.stringify(p))}
-function cPR(){return localStorage.getItem('u-cpn')||'untitled'}
-function cur(){var p=gP(),n=cPR();if(!p[n])p[n]={files:{'main.u':'f main() -> I\n\tlog("Hello from U!")\n\tr => 0\n'}};sP(p);return{n:n,d:p[n]}}
-function save(){if(!ed)return;var p=gP(),n=cPR();if(!p[n])p[n]={files:{}};p[n].files[cFile]=ed.getValue();sP(p)}
+function cPN(){return localStorage.getItem('u-cpn')||'untitled'}
+function cur(){var p=gP(),n=cPN();if(!p[n])p[n]={files:{'main.u':'f main() -> I\n\tlog("Hello from U!")\n\tr => 0\n'}};sP(p);return{n:n,d:p[n]}}
+function save(){if(!ed)return;var p=gP(),n=cPN();if(!p[n])p[n]={files:{}};p[n].files[cFile]=ed.getValue();sP(p)}
 
 // ── Projects ──
 function swProj(n){save();localStorage.setItem('u-cpn',n);var pr=cur();cFile=Object.keys(pr.d.files)[0]||'main.u';refresh()}
 function newProj(){var n=prompt('Project name:');if(!n)return;var p=gP();p[n]={files:{'main.u':'f main() -> I\n\tr => 0\n'}};sP(p);swProj(n)}
 
 // ── Files ──
-function newFile(){var n=prompt('File name:');if(!n)return;if(!n.includes('.'))n+='.u';save();var p=gP(),pn=cPR();p[pn].files[n]='// '+n+'\n';sP(p);cFile=n;refresh()}
+function newFile(){var n=prompt('File name:');if(!n)return;if(!n.includes('.'))n+='.u';save();var p=gP(),pn=cPN();p[pn].files[n]='// '+n+'\n';sP(p);cFile=n;refresh()}
 function swFile(n){save();cFile=n;refresh()}
-function delFile(n,ev){ev.stopPropagation();if(!confirm('Delete '+n+'?'))return;var p=gP(),pn=cPR();delete p[pn].files[n];var ks=Object.keys(p[pn].files);if(!ks.length){p[pn].files['main.u']='';ks=['main.u']}sP(p);cFile=ks[0];refresh()}
+function delFile(n,ev){ev.stopPropagation();if(!confirm('Delete '+n+'?'))return;var p=gP(),pn=cPN();delete p[pn].files[n];var ks=Object.keys(p[pn].files);if(!ks.length){p[pn].files['main.u']='';ks=['main.u']}sP(p);cFile=ks[0];refresh()}
 
 // ── Refresh UI ──
 function refresh(){
@@ -580,22 +468,80 @@ function doCompile(){
   }).catch(function(e){cLog('<span class="e">'+e.message+'</span>')});
 }
 
-// ── Run ──
+// ── Run (compile to WASM, execute in browser sandbox) ──
 function doRun(){
   var src=getSrc();clearErrors();cLog('Running...');document.getElementById('conStatus').textContent='running';
-  /* keep output panel visible */
-  fetch(API+'/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:src})})
-  .then(function(r){return r.json()}).then(function(d){
-    if(d.errors&&d.errors.length){
-        d.errors.forEach(function(e){cLog('<span class="e">⚠ '+e+'</span>')});
-        markErrors(d.errors);return}
-    if(!d.compiled){cLog('<span class="e">'+(d.compile_error||'compilation failed')+'</span>');return}
+  var cp=document.getElementById('conP');if(cp.dataset.collapsed==='1')toggleCon();
+
+  // Ensure a main() entry point exists
+  var lines=src.split('\n'), topLevel=[], funcs=[], inBlock=false, hasMain=false;
+  lines.forEach(function(l){
+    if(/^f main[\s(]/.test(l)){hasMain=true;funcs.push(l);inBlock=true}
+    else if(/^[fdo] /.test(l)){funcs.push(l);inBlock=true}
+    else if(inBlock&&(/^\t/.test(l)||/^  /.test(l)||l.trim()==='')){funcs.push(l)}
+    else if(l.trim()===''){funcs.push(l)}
+    else{inBlock=false;topLevel.push('\t'+l)}
+  });
+  if(topLevel.length>0){
+    if(hasMain){/* inject after main signature */
+      var mi=-1;funcs.forEach(function(l,i){if(/^f main[\s(]/.test(l))mi=i});
+      if(mi>=0)funcs.splice(mi+1,0,topLevel.join('\n'));
+      src=funcs.join('\n')+'\n';
+    }else{src=funcs.join('\n')+'\nf main()\n'+topLevel.join('\n')+'\n'}
+  }else if(!hasMain){
+    if(/^f _script_file\b/m.test(src)){src+='\nf main()\n\t_script_file()\n'}
+    else{src+='\nf main()\n\tlog("Add function calls outside your functions to run them.")\n'}
+  }
+
+  fetch(API+'/compile?format=wasm',{method:'POST',headers:{'Content-Type':'text/plain'},body:src})
+  .then(function(resp){
+    if(!resp.ok)return resp.text().then(function(t){throw new Error(t)});
+    var ct=resp.headers.get('Content-Type')||'';
+    if(ct.indexOf('application/wasm')>=0)return resp.arrayBuffer();
+    return resp.json().then(function(d){
+      if(d.errors&&d.errors.length){
+        d.errors.forEach(function(e){cLog('<span class="e">⚠ '+(typeof e==='string'?e:JSON.stringify(e))+'</span>')});
+        markErrors(d.errors);
+      }else{cLog('<span class="e">Compilation produced no WASM output.</span>')}
+      return null;
+    });
+  }).then(function(wasmBytes){
+    if(!wasmBytes){document.getElementById('conStatus').textContent='';return}
     clearErrors();
-    if(d.output)cLog(d.output.replace(/</g,'&lt;'));
-    if(d.stderr)cLog('<span class="w">'+d.stderr.replace(/</g,'&lt;')+'</span>');
-    cLog('<span class=\"d\">exit '+d.exit_code+'</span>');
-    var cp=document.getElementById('conP');if(cp.dataset.collapsed==='1')toggleCon();
-  }).catch(function(e){cLog('<span class="e">'+e.message+'</span>')});
+    var stdout='';
+    var _mem={b:null};
+    var wasiShim={wasi_snapshot_preview1:{
+      fd_write:function(fd,iovs,iovsLen,nwritten){
+        if(!_mem.b)return 0;var view=new DataView(_mem.b);var written=0;
+        for(var i=0;i<iovsLen;i++){var ptr=view.getUint32(iovs+i*8,true);var len=view.getUint32(iovs+i*8+4,true);
+          stdout+=new TextDecoder().decode(new Uint8Array(_mem.b,ptr,len));written+=len}
+        view.setUint32(nwritten,written,true);return 0},
+      proc_exit:function(){},args_get:function(){return 0},
+      args_sizes_get:function(argc,argvBufSize){if(!_mem.b)return 0;var v=new DataView(_mem.b);v.setUint32(argc,0,true);v.setUint32(argvBufSize,0,true);return 0},
+      environ_get:function(){return 0},
+      environ_sizes_get:function(count,size){if(!_mem.b)return 0;var v=new DataView(_mem.b);v.setUint32(count,0,true);v.setUint32(size,0,true);return 0},
+      clock_time_get:function(id,precision,out){if(!_mem.b)return 0;var v=new DataView(_mem.b);v.setBigUint64(out,BigInt(Date.now())*1000000n,true);return 0},
+      fd_close:function(){return 0},fd_seek:function(){return 0},fd_read:function(){return 0},
+      fd_fdstat_get:function(fd,buf){if(!_mem.b)return 0;try{var v=new DataView(_mem.b);v.setUint8(buf,4);v.setUint16(buf+2,0,true);v.setBigUint64(buf+8,0n,true);v.setBigUint64(buf+16,0n,true)}catch(e){}return 0},
+      fd_fdstat_set_flags:function(){return 0},fd_prestat_get:function(){return 8},fd_prestat_dir_name:function(){return 8},
+      path_open:function(){return 44},poll_oneoff:function(){return 0},sched_yield:function(){return 0},
+      random_get:function(buf,len){if(!_mem.b)return 0;crypto.getRandomValues(new Uint8Array(_mem.b,buf,len));return 0}
+    }};
+    WebAssembly.instantiate(wasmBytes,wasiShim).then(function(result){
+      _mem.b=result.instance.exports.memory.buffer;
+      if(result.instance.exports._start)result.instance.exports._start();
+      else if(result.instance.exports.main)result.instance.exports.main();
+      var output=stdout.trim();
+      if(output)cLog('<span class="o">'+output.replace(/</g,'&lt;')+'</span>');
+      else cLog('<span class="d">(no output)</span>');
+      cLog('<span class="d">exit 0</span>');
+    }).catch(function(e){
+      var output=stdout.trim();
+      if(output)cLog('<span class="o">'+output.replace(/</g,'&lt;')+'</span>');
+      cLog('<span class="w">WASM error: '+e.message+'</span>');
+    });
+  }).catch(function(e){cLog('<span class="e">'+e.message+'</span>')})
+  .finally(function(){document.getElementById('conStatus').textContent=''});
 }
 
 // ── Download ──
@@ -638,7 +584,7 @@ function markErrors(errors){
   var shown=0;
   var seenLines={};
   errors.forEach(function(e){
-    var m=e.match(/Line (\d+)/);if(!m)return;
+    var m=e.match(/Line (\d+)/)||e.match(/^\S+?:(\d+):/);if(!m)return;
     var globalLn=parseInt(m[1]);
     // Map global line to current file
     var ln=-1;
@@ -740,7 +686,7 @@ document.getElementById('fIn').addEventListener('change',function(ev){
       reader2.readAsArrayBuffer(file);
     }else{
       var reader=new FileReader();
-      reader.onload=function(e2){save();var p=gP(),pn=cPR();p[pn].files[file.name]=e2.target.result;sP(p);cFile=file.name;refresh();cLog('<span class="o">'+file.name+'</span>')};
+      reader.onload=function(e2){save();var p=gP(),pn=cPN();p[pn].files[file.name]=e2.target.result;sP(p);cFile=file.name;refresh();cLog('<span class="o">'+file.name+'</span>')};
       reader.readAsText(file);
     }
   });

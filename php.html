@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PHP Compatibility — Running PHP on the U WebServer</title>
+<meta name="description" content="How the U WebServer runs PHP applications. Transpile-on-demand pipeline, 1,194 PhpCompat functions, SAPI layer, framework support, and migration to native U.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+html,body{overflow-x:hidden;max-width:100vw}
+
+/* ── TOC: desktop sidebar ── */
+.page-wrap{display:flex;max-width:var(--wrap);margin:0 auto;padding:0 24px;gap:40px}
+.toc-side{position:sticky;top:80px;width:220px;flex-shrink:0;height:fit-content;max-height:calc(100vh - 100px);overflow-y:auto;padding:16px 0;display:none}
+.toc-side a{display:block;padding:5px 12px;font-size:.82rem;color:var(--muted);text-decoration:none;border-left:2px solid var(--line);line-height:1.4;transition:color .15s,border-color .15s}
+.toc-side a:hover{color:var(--ink)}
+.toc-side a.active{color:var(--pos);border-color:var(--pos);font-weight:500}
+.toc-side .tl{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 12px 8px;font-weight:600}
+.page-main{flex:1;min-width:0}
+@media(min-width:960px){.toc-side{display:block}}
+
+/* ── TOC: mobile horizontal ── */
+.toc-mob{display:none;position:sticky;top:66px;z-index:90;background:var(--paper);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;padding:0 16px;scrollbar-width:none}
+.toc-mob::-webkit-scrollbar{display:none}
+.toc-mob a{display:inline-block;padding:10px 14px;font-size:.78rem;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;font-weight:500;transition:color .15s,border-color .15s}
+.toc-mob a.active{color:var(--pos);border-color:var(--pos)}
+@media(max-width:959px){.toc-mob{display:block}.toc-side{display:none}}
+
+/* ── Hero ── */
+.srv-hero{padding:72px 24px 56px;text-align:center;background:linear-gradient(180deg,var(--paper) 0%,var(--paper-2) 100%)}
+.srv-hero h1{margin-bottom:.3em}
+.srv-hero .sub{font-size:1.08rem;color:var(--muted);max-width:680px;margin:0 auto 20px;line-height:1.65}
+.srv-hero .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.srv-hero .btn{display:inline-flex;align-items:center;gap:6px;padding:11px 22px;border-radius:8px;font:600 .95rem var(--disp);text-decoration:none;transition:background .15s,border-color .15s}
+.btn-pos{background:var(--pos);color:#fff}.btn-pos:hover{background:#b42f23}
+.btn-out{background:var(--paper);color:var(--ink);border:1.5px solid var(--line)}.btn-out:hover{border-color:var(--neg);color:var(--neg)}
+
+/* ── Sections ── */
+.sec{padding:56px 0}
+.sec-alt{background:var(--paper-2)}
+.sec h2{font-size:clamp(1.5rem,2.8vw,2rem);margin-bottom:.3em}
+.sec .lead{color:var(--muted);max-width:620px;margin-bottom:28px;font-size:1.02rem}
+
+/* ── Feature grid ── */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:24px}
+.fc{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px 20px;transition:box-shadow .15s}
+.fc:hover{box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.fc h3{font-size:1.05rem;margin-bottom:.3em}
+.fc p{font-size:.9rem;color:var(--muted);margin:0;line-height:1.55}
+.fc .icon{font-size:1.3rem;margin-bottom:10px}
+
+/* ── Code blocks ── */
+.code-block{background:var(--ink);color:#e0e4ea;border-radius:10px;padding:18px 22px;overflow-x:auto;font:400 .84rem/1.7 var(--mono);margin:16px 0}
+.code-block .cm{color:#6C7281}
+.code-block .kw{color:#D2392A}
+.code-block .fn{color:#3A6EC8}
+.code-block .st{color:#27ae60}
+
+/* ── Pipeline diagram ── */
+.pipeline{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:24px 0;font:500 .88rem var(--disp)}
+.pipeline .step{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 16px;text-align:center;min-width:90px}
+.pipeline .step small{display:block;font-size:.7rem;color:var(--muted);font-weight:400;margin-top:2px}
+.pipeline .arrow{color:var(--muted);font-size:1.1rem}
+.pipeline .step.hi{border-color:var(--pos);background:rgba(210,57,42,.06)}
+
+/* ── Stat row ── */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
+.stat-box{border-radius:var(--r);padding:18px 12px;text-align:center;border:1px solid var(--line);background:var(--paper)}
+.stat-box .num{display:block;font:700 1.6rem var(--disp);line-height:1.2}
+.stat-box .lbl{display:block;font-size:.78rem;color:var(--muted);margin-top:4px}
+.stat-box.r .num{color:var(--pos)}.stat-box.b .num{color:var(--neg)}
+
+/* ── Expandable ── */
+details.deep{border:1px solid var(--line);border-radius:var(--r);margin:0 0 12px;background:var(--paper)}
+details.deep summary{cursor:pointer;padding:16px 20px;font:600 1rem var(--disp);color:var(--ink);list-style:none;display:flex;align-items:center;gap:10px}
+details.deep summary::-webkit-details-marker{display:none}
+details.deep summary::after{content:"+";margin-left:auto;color:var(--muted);font-size:1.2rem;font-weight:400}
+details.deep[open] summary::after{content:"\2212"}
+details.deep .body{padding:0 20px 18px}
+details.deep .body p{margin:0 0 12px;font-size:.93rem}
+
+/* ── Comparison table ── */
+.tbl-wrap{overflow-x:auto;margin:16px 0}
+table.cmp{width:100%;border-collapse:collapse;font-size:.9rem;min-width:400px}
+table.cmp th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:2px solid var(--line)}
+table.cmp td{padding:8px 10px;border-bottom:1px solid var(--line)}
+table.cmp td:first-child{font-weight:600}
+table.cmp .win{color:#27ae60;font-weight:600}
+
+/* ── Category list ── */
+.cat-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 16px;margin:16px 0;font-size:.88rem}
+.cat-list .cat{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.cat-list .cat .n{color:var(--muted);font-size:.8rem}
+
+/* ── Dark mode ── */
+@media(prefers-color-scheme:dark){
+:root:not([data-theme="light"]){
+  --paper:#12141C;--paper-2:#191C27;--ink:#FBFBFA;--graphite:#c8cad0;--muted:#8b8f9a;--line:#2B3040;
+}
+.fc{background:var(--ink-2);border-color:var(--line)}
+.stat-box{background:var(--ink-2);border-color:var(--line)}
+details.deep{background:var(--ink-2);border-color:var(--line)}
+.toc-mob{background:var(--paper);border-color:var(--line)}
+.srv-hero{background:linear-gradient(180deg,var(--paper) 0%,var(--paper-2) 100%)}
+.btn-out{background:var(--ink-2);border-color:var(--line);color:var(--ink)}
+.pipeline .step{background:var(--ink-2);border-color:var(--line)}
+.pipeline .step.hi{background:rgba(210,57,42,.12);border-color:var(--pos)}
+}
+:root[data-theme="dark"]{
+  --paper:#12141C;--paper-2:#191C27;--ink:#FBFBFA;--graphite:#c8cad0;--muted:#8b8f9a;--line:#2B3040;
+}
+
+@media(max-width:640px){
+  .srv-hero{padding:48px 16px 40px}
+  .stat-row{grid-template-columns:repeat(2,1fr)}
+  .page-wrap{padding:0 16px}
+  .pipeline{justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
+    <div class="nav-desk">
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
+          <a href="learn.html">Tutorial</a>
+          <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">About Transpilation</a>
+          <a href="web.html">Web</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
+    </div>
+    <!-- Mobile: icon bar + slide-out -->
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+<div class="mob-panel" id="mobPanel">
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
+<div class="mob-backdrop" id="mobBackdrop"></div>
+<script>
+(function() {
+  var btn = document.getElementById('mobMenuBtn');
+  var panel = document.getElementById('mobPanel');
+  var close = document.getElementById('mobClose');
+  var backdrop = document.getElementById('mobBackdrop');
+  function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  if (btn) btn.addEventListener('click', openMenu);
+  if (close) close.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
+})();
+</script>
+
+<!-- Mobile TOC -->
+<div class="toc-mob" id="tocMob">
+  <a href="php.html#overview">Overview</a>
+  <a href="php.html#pipeline">Pipeline</a>
+  <a href="php.html#transpiler">Transpiler</a>
+  <a href="php.html#sapi">SAPI</a>
+  <a href="php.html#phpcompat">PhpCompat</a>
+  <a href="php.html#migration">Migration</a>
+  <a href="php.html#frameworks">Frameworks</a>
+  <a href="php.html#performance">Performance</a>
+</div>
+
+<!-- Hero -->
+<div class="srv-hero">
+  <h1>PHP on the U WebServer</h1>
+  <p class="sub">Drop PHP files in the document root and the U WebServer runs them &mdash; no PHP interpreter required. PHP is transpiled to U, compiled to native code, and executed as a shared library, on demand.</p>
+  <div class="btns">
+    <a href="server.html" class="btn btn-pos">U WebServer &rarr;</a>
+    <a href="transpile.html" class="btn btn-out">About Transpilation</a>
+  </div>
+</div>
+
+<div class="page-wrap">
+
+<!-- Desktop TOC sidebar -->
+<aside class="toc-side" id="tocSide">
+  <div class="tl">On this page</div>
+  <a href="php.html#overview">Overview</a>
+  <a href="php.html#pipeline">Pipeline</a>
+  <a href="php.html#transpiler">Transpiler</a>
+  <a href="php.html#sapi">SAPI Layer</a>
+  <a href="php.html#phpcompat">PhpCompat Library</a>
+  <a href="php.html#migration">Migration to .u</a>
+  <a href="php.html#frameworks">Framework Support</a>
+  <a href="php.html#performance">Performance</a>
+</aside>
+
+<main class="page-main">
+
+<!-- Overview -->
+<section class="sec" id="overview">
+<h2>How it works</h2>
+<p class="lead">The U WebServer handles <code>.php</code> files through a transpile-compile-execute pipeline. There is no PHP interpreter in the loop &mdash; the server compiles PHP to native machine code through U as an intermediate language.</p>
+
+<p>When a request arrives for a <code>.php</code> file, the server transpiles it to U, compiles the U to C via <code>u2c</code>, compiles the C to a shared library via <code>gcc</code>, and loads it with <code>dlopen</code>. The compiled <code>.so</code> is cached by source mtime &mdash; subsequent requests execute the cached binary directly. Source changes trigger automatic recompilation.</p>
+
+<div class="stat-row">
+  <div class="stat-box r"><span class="num">1,194</span><span class="lbl">PhpCompat functions</span></div>
+  <div class="stat-box b"><span class="num">11K</span><span class="lbl">lines in PhpCompat.u</span></div>
+  <div class="stat-box r"><span class="num">61</span><span class="lbl">PhpSAPI functions</span></div>
+  <div class="stat-box b"><span class="num">3,104</span><span class="lbl">lines in transpiler</span></div>
+</div>
+</section>
+
+<!-- Pipeline -->
+<section class="sec sec-alt" id="pipeline">
+<h2>The Pipeline</h2>
+<p class="lead">Four stages, fully automatic. The first request compiles; every request after that runs native code.</p>
+
+<div class="pipeline">
+  <div class="step"><strong>.php</strong><small>source file</small></div>
+  <span class="arrow">&rarr;</span>
+  <div class="step hi"><strong>Transpiler</strong><small>PHP &rarr; U</small></div>
+  <span class="arrow">&rarr;</span>
+  <div class="step"><strong>u2c</strong><small>U &rarr; C</small></div>
+  <span class="arrow">&rarr;</span>
+  <div class="step"><strong>gcc</strong><small>C &rarr; .so</small></div>
+  <span class="arrow">&rarr;</span>
+  <div class="step hi"><strong>dlopen</strong><small>load &amp; call</small></div>
+</div>
+
+<div class="code-block"><span class="cm">// What happens internally (php_handler.u)</span>
+
+<span class="cm">// 1. Transpile: PHP → U via transpilers/cli.js (or tools/php2u.py fallback)</span>
+<span class="cm">//    The transpiler rewrites PHP globals to use the explicit SAPI parameter:</span>
+<span class="cm">//    header("X: Y")  →  sapi.queue_header("X: Y")</span>
+<span class="cm">//    $_POST["name"]  →  sapi.post.get("name")</span>
+
+<span class="cm">// 2. Compile: U → C via u2c, then C → .so via gcc -shared -fPIC -O2</span>
+
+<span class="cm">// 3. Load: dlopen the .so, dlsym the handler function</span>
+
+<span class="cm">// 4. Execute: PhpSAPI.from_request(req) → handler(req, sapi) → sapi.finalize()</span></div>
+
+<p>The transpiler is available in two implementations: a JS version (<code>transpilers/php-to-u.js</code>, 3,104 lines) and a Python fallback (<code>tools/php2u.py</code>). The server auto-detects which is available and prefers the JS version when <code>node</code> is on the path.</p>
+</section>
+
+<!-- Transpiler -->
+<section class="sec" id="transpiler">
+<h2>The PHP Transpiler</h2>
+<p class="lead">A source-to-source compiler that translates PHP syntax to U. Handles classes, closures, type annotations, ternaries, array destructuring, and PHP's implicit type coercions.</p>
+
+<div class="fg">
+  <div class="fc">
+    <div class="icon">&#x1F504;</div>
+    <h3>Superglobal rewriting</h3>
+    <p>PHP's <code>$_GET</code>, <code>$_POST</code>, <code>$_SERVER</code>, <code>$_SESSION</code>, <code>$_COOKIE</code> are rewritten to <code>sapi.get</code>, <code>sapi.post</code>, etc. &mdash; explicit parameters instead of mutable globals, so the server can handle multiple requests in one process.</p>
+  </div>
+  <div class="fc">
+    <div class="icon">&#x1F3AF;</div>
+    <h3>Function mapping</h3>
+    <p>PHP builtins map to U stdlib: <code>strlen</code> &rarr; <code>.len</code>, <code>json_encode</code> &rarr; <code>JSON.encode</code>, <code>array_map</code> &rarr; <code>.map</code>. Functions without a stdlib equivalent call into PhpCompat, which implements the exact PHP behaviour.</p>
+  </div>
+  <div class="fc">
+    <div class="icon">&#x1F527;</div>
+    <h3>Truthiness guards</h3>
+    <p>PHP's loose truthiness (<code>0</code>, <code>""</code>, <code>[]</code> are falsy) differs from U's type-strict booleans. The transpiler wraps conditions in <code>_ensureBool()</code> to preserve PHP semantics in conditional and loop guards.</p>
+  </div>
+  <div class="fc">
+    <div class="icon">&#x1F512;</div>
+    <h3>Nullable inference</h3>
+    <p>The transpiler tracks which variables may hold <code>null</code> and adds U's <code>+N</code> modifier. Nullable access uses <code>?.</code> (safe navigation) or guard blocks to match PHP's implicit null handling.</p>
+  </div>
+  <div class="fc">
+    <div class="icon">&#x2699;&#xFE0F;</div>
+    <h3>Mutability tracking</h3>
+    <p>PHP variables are mutable by default; U variables are immutable. The transpiler detects reassignment and adds <code>+M</code> modifiers to variables that are written after their initial binding.</p>
+  </div>
+  <div class="fc">
+    <div class="icon">&#x1F4E6;</div>
+    <h3>PSR-4 autoloading</h3>
+    <p>PHP's <code>use</code> and namespace declarations are resolved to U's <code>o</code> imports. PSR-4 class autoloading is mapped to static imports at transpile time &mdash; no runtime class loader needed.</p>
+  </div>
+</div>
+</section>
+
+<!-- SAPI -->
+<section class="sec sec-alt" id="sapi">
+<h2>The SAPI Layer</h2>
+<p class="lead">PhpSAPI provides the per-request context that PHP code expects: headers, output buffering, sessions, cookies &mdash; without mutable global state.</p>
+
+<div class="code-block"><span class="cm">// PhpSAPI.u — 871 lines, 61 functions</span>
+<span class="cm">// Created per-request, passed explicitly to the handler</span>
+
+<span class="cm">// PhpSAPI.from_request(req) creates the context:</span>
+<span class="cm">//   sapi.get       — parsed query string ($_GET)</span>
+<span class="cm">//   sapi.post      — parsed POST body ($_POST)</span>
+<span class="cm">//   sapi.cookie    — parsed cookies ($_COOKIE)</span>
+<span class="cm">//   sapi.server    — server vars ($_SERVER)</span>
+<span class="cm">//   sapi.files     — uploaded files ($_FILES)</span>
+<span class="cm">//   sapi.session   — session data ($_SESSION)</span>
+
+<span class="cm">// Output functions map to SAPI methods:</span>
+<span class="cm">//   header("X: Y")       → sapi.queue_header("X: Y")</span>
+<span class="cm">//   setcookie(...)       → sapi.set_cookie(...)</span>
+<span class="cm">//   session_start()      → sapi.session_start()</span>
+<span class="cm">//   echo "hello"         → sapi.write("hello")</span>
+<span class="cm">//   http_response_code() → sapi.set_status()</span>
+
+<span class="cm">// sapi.finalize() collects output + headers → HttpResp</span></div>
+
+<p>This explicit-SAPI design is what makes it possible for the U WebServer to handle multiple PHP requests in one process without forking. Each request gets its own PhpSAPI instance &mdash; no shared mutable state, no globals, no request leakage.</p>
+</section>
+
+<!-- PhpCompat -->
+<section class="sec" id="phpcompat">
+<h2>PhpCompat Library</h2>
+<p class="lead">1,194 functions across 10,992 lines that reproduce PHP's standard library in native U. Not shims or stubs &mdash; real implementations with PHP-correct semantics.</p>
+
+<p>The PhpCompat module is organized by category. Each function implements the exact PHP behaviour: <code>array_merge</code> renumbers integer keys, <code>substr</code> accepts negative offsets, <code>sprintf</code> handles all format specifiers.</p>
+
+<div class="cat-list">
+  <div class="cat">Filesystem predicates <span class="n">file_exists, is_dir, is_file, &hellip;</span></div>
+  <div class="cat">Path helpers <span class="n">basename, dirname, realpath, &hellip;</span></div>
+  <div class="cat">Multibyte strings <span class="n">mb_strlen, mb_substr, mb_strpos, &hellip;</span></div>
+  <div class="cat">Character classes <span class="n">ctype_alpha, ctype_digit, &hellip;</span></div>
+  <div class="cat">String transforms <span class="n">ucfirst, lcfirst, str_pad, &hellip;</span></div>
+  <div class="cat">String builtins <span class="n">explode, implode, str_replace, &hellip;</span></div>
+  <div class="cat">Math <span class="n">abs, ceil, floor, round, pow, &hellip;</span></div>
+  <div class="cat">Random <span class="n">rand, mt_rand, random_int, &hellip;</span></div>
+  <div class="cat">Type checks <span class="n">is_array, is_string, is_numeric, &hellip;</span></div>
+  <div class="cat">Array functions <span class="n">array_merge, array_keys, in_array, &hellip;</span></div>
+  <div class="cat">Date/Time <span class="n">date, time, strtotime, mktime, &hellip;</span></div>
+  <div class="cat">JSON <span class="n">json_encode, json_decode</span></div>
+  <div class="cat">Regex <span class="n">preg_match, preg_replace, &hellip;</span></div>
+  <div class="cat">Encoding <span class="n">base64, urlencode, rawurlencode, &hellip;</span></div>
+  <div class="cat">Crypto <span class="n">md5, sha1, hash, hash_hmac, &hellip;</span></div>
+  <div class="cat">cURL <span class="n">curl_init, curl_setopt, curl_exec, &hellip;</span></div>
+  <div class="cat">GD (image) <span class="n">imagecreate, imagecolorallocate, &hellip;</span></div>
+  <div class="cat">PDO (database) <span class="n">PDO, PDOStatement, transactions</span></div>
+  <div class="cat">OpenSSL <span class="n">openssl_encrypt, X.509, PKCS, &hellip;</span></div>
+  <div class="cat">Sodium <span class="n">sodium_crypto_*, key derivation</span></div>
+  <div class="cat">Compression <span class="n">gzencode, gzdecode, zlib, &hellip;</span></div>
+  <div class="cat">XML <span class="n">SAX, XMLWriter, SimpleXML, DOM</span></div>
+  <div class="cat">HTML encoding <span class="n">htmlentities, htmlspecialchars, &hellip;</span></div>
+  <div class="cat">DNS / Network <span class="n">gethostbyname, checkdnsrr, &hellip;</span></div>
+  <div class="cat">IPC <span class="n">shmop, semaphores, msg queues</span></div>
+  <div class="cat">Sockets <span class="n">socket_create, socket_connect, &hellip;</span></div>
+  <div class="cat">Gettext (i18n) <span class="n">gettext, ngettext, textdomain, &hellip;</span></div>
+  <div class="cat">Fileinfo <span class="n">finfo, MIME detection</span></div>
+  <div class="cat">EXIF <span class="n">exif_read_data, thumbnails</span></div>
+  <div class="cat">SPL / Reflection <span class="n">spl_autoload_register, &hellip;</span></div>
+  <div class="cat">Error handling <span class="n">set_error_handler, trigger_error, &hellip;</span></div>
+  <div class="cat">OPcache <span class="n">no-op in compiled code</span></div>
+</div>
+</section>
+
+<!-- Migration -->
+<section class="sec sec-alt" id="migration">
+<h2>Migration Path: PHP &rarr; U</h2>
+<p class="lead">You don't have to migrate all at once. The U WebServer runs <code>.php</code> and <code>.u</code> files side by side, so you can convert endpoints one at a time.</p>
+
+<div class="tbl-wrap">
+<table class="cmp">
+<tr><th>Approach</th><th>What changes</th><th>Binary size</th><th>Effort</th></tr>
+<tr><td>Keep PHP</td><td>Nothing. Drop files in, server transpiles them.</td><td>Includes PhpCompat + PhpSAPI</td><td>Zero</td></tr>
+<tr><td>Mixed .php + .u</td><td>New endpoints in U, old ones stay PHP.</td><td>Mixed</td><td>Incremental</td></tr>
+<tr><td class="win">Pure .u</td><td>All handlers are native U. No PHP layer.</td><td class="win">Smallest (tree-shaken)</td><td>Full rewrite</td></tr>
+</table>
+</div>
+
+<p>A native <code>.u</code> handler is simpler than a PHP file because it doesn't need the SAPI layer. It receives an <code>HttpReq</code> and returns an <code>HttpResp</code> directly:</p>
+
+<div class="code-block"><span class="cm">// PHP version (api/hello.php)</span>
+&lt;?php
+header('Content-Type: application/json');
+$name = $_GET['name'] ?? 'world';
+echo json_encode(['hello' => $name]);
+
+<span class="cm">// Equivalent U version (api/hello.u)</span>
+<span class="kw">o</span> <span class="st">"./http"</span>
+
+<span class="kw">f</span> <span class="fn">handle</span>(req: HttpReq) -> HttpResp
+    name = req.query.get(<span class="st">"name"</span>) ?? <span class="st">"world"</span>
+    <span class="kw">r</span> => HttpResp({
+        status: 200,
+        headers: { <span class="st">"Content-Type"</span>: <span class="st">"application/json"</span> },
+        body: <span class="st">"{\"hello\": \""</span> + name + <span class="st">"\"}"</span>
+    })</div>
+
+<p>The <code>.u</code> version compiles with <code>-ffunction-sections -fdata-sections</code> and links with <code>--gc-sections</code>, so the resulting shared library contains only the stdlib functions the handler actually calls. A hello-world handler compiles to a few KB.</p>
+</section>
+
+<!-- Frameworks -->
+<section class="sec" id="frameworks">
+<h2>Framework Support</h2>
+<p class="lead">The transpiler handles real-world PHP patterns: classes with inheritance, traits, interfaces, closures, type annotations, and exception handling.</p>
+
+<details class="deep">
+<summary>Qbix Platform</summary>
+<div class="body">
+<p>The U WebServer was built to run the <a href="https://qbix.com">Qbix Platform</a>. The PhpCompat library covers Qbix's use of PHP's standard library: sessions, PDO, cURL, image processing (GD), cryptography (sodium/openssl), and the full string/array/math surface. The transpiler handles Qbix's namespace conventions and autoloading.</p>
+</div>
+</details>
+
+<details class="deep">
+<summary>Laravel / Symfony patterns</summary>
+<div class="body">
+<p>PSR-4 autoloading is resolved at transpile time. Namespace declarations and <code>use</code> statements are converted to U's <code>o</code> (import) directives. Type-hinted dependency injection parameters are translated to U struct fields. Laravel-style closures (<code>Route::get('/path', function () { ... })</code>) are translated to U lambdas.</p>
+</div>
+</details>
+
+<details class="deep">
+<summary>WordPress / procedural PHP</summary>
+<div class="body">
+<p>Procedural PHP with global function calls and superglobals is the simplest case for the transpiler. Function-level PHP (<code>add_filter</code>, <code>add_action</code>) maps directly. The main challenge is dynamic <code>include</code>/<code>require</code> with computed paths, which requires the full file set to be known at transpile time.</p>
+</div>
+</details>
+</section>
+
+<!-- Performance -->
+<section class="sec sec-alt" id="performance">
+<h2>Performance</h2>
+<p class="lead">Transpiled PHP runs as native code. After the first-request compilation, there is no interpreter, no opcode cache, no JIT warmup &mdash; just compiled C.</p>
+
+<div class="fg">
+  <div class="fc">
+    <div class="icon">&#x26A1;</div>
+    <h3>First request: compile</h3>
+    <p>The first request to a PHP file triggers transpilation + compilation. This takes a few seconds depending on file size. The compiled <code>.so</code> is cached on disk.</p>
+  </div>
+  <div class="fc">
+    <div class="icon">&#x1F680;</div>
+    <h3>Subsequent requests: native</h3>
+    <p>After compilation, the server calls the handler through a function pointer &mdash; <code>dlsym</code> to find it, then a direct call. No interpreter overhead, no opcode decoding, no garbage collector pauses.</p>
+  </div>
+  <div class="fc">
+    <div class="icon">&#x1F4BE;</div>
+    <h3>Smart caching</h3>
+    <p>The PhpCache module tracks source <code>mtime</code>. Edit a PHP file and the next request recompiles it automatically. Unchanged files keep using the cached binary indefinitely.</p>
+  </div>
+</div>
+
+<div class="tbl-wrap">
+<table class="cmp">
+<tr><th>Metric</th><th>PHP-FPM</th><th>U WebServer (transpiled PHP)</th></tr>
+<tr><td>Startup</td><td>PHP interpreter + OPcache warmup</td><td class="win">Native binary, instant</td></tr>
+<tr><td>Execution</td><td>Zend VM bytecode interpretation</td><td class="win">Compiled native code</td></tr>
+<tr><td>Memory</td><td>PHP runtime per-worker</td><td class="win">Shared binary, no interpreter</td></tr>
+<tr><td>Concurrency</td><td>One process per request (FPM)</td><td class="win">Event loop, shared process</td></tr>
+<tr><td>First request</td><td class="win">Immediate (interpreted)</td><td>Compile delay (cached after)</td></tr>
+</table>
+</div>
+
+<div class="btns" style="justify-content:flex-start;margin-top:28px">
+  <a href="server.html" class="btn btn-pos">U WebServer &rarr;</a>
+  <a href="transpile.html" class="btn btn-out">About Transpilation</a>
+  <a href="editor.html" class="btn btn-out">Try U Online</a>
+</div>
+</section>
+
+</main>
+</div>
+
+<!-- Scroll-spy script -->
+<script>
+(function() {
+  var sections = document.querySelectorAll('section[id]');
+  var sideLinks = document.querySelectorAll('.toc-side a[href^="#"]');
+  var mobLinks = document.querySelectorAll('.toc-mob a[href^="#"]');
+  if (!sections.length) return;
+
+  function update() {
+    var scrollY = window.scrollY || window.pageYOffset;
+    var current = '';
+    for (var i = 0; i < sections.length; i++) {
+      var top = sections[i].offsetTop - 120;
+      if (scrollY >= top) current = sections[i].id;
+    }
+    sideLinks.forEach(function(a) {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+    mobLinks.forEach(function(a) {
+      if (a.getAttribute('href') === '#' + current) {
+        a.classList.add('active');
+        var mob = document.getElementById('tocMob');
+        if (mob) {
+          var al = a.offsetLeft, aw = a.offsetWidth, ml = mob.scrollLeft, mw = mob.offsetWidth;
+          if (al < ml || al + aw > ml + mw) {
+            mob.scrollTo({ left: al - mw / 2 + aw / 2, behavior: 'smooth' });
+          }
+        }
+      } else {
+        a.classList.remove('active');
+      }
+    });
+  }
+
+  var ticking = false;
+  window.addEventListener('scroll', function() {
+    if (!ticking) { requestAnimationFrame(function() { update(); ticking = false; }); ticking = true; }
+  });
+  update();
+})();
+</script>
+
+</body>
+</html>

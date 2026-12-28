@@ -7,7 +7,7 @@
 <meta name="description" content="A short tour of U: functions, types, collections, classes, and the modifiers (+R, -M, +V, +A, +R(GPU)) that decide memory, mutation, vectorization, and concurrency.">
 <meta name="keywords" content="learn U, U tutorial, U language guide, type modifiers, +R, +V, +A, -M, U syntax, getting started">
 <meta name="author" content="Greg Magarshak">
-<link rel="canonical" href="https://ulanguage.org/learn.html">
+<link rel="canonical" href="learn.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Learn U in ten minutes">
 <meta property="og:description" content="Functions, types, collections, and the modifiers that decide how your code actually runs.">
@@ -29,24 +29,38 @@
 <body>
 <nav class="nav" id="topnav">
   <div class="wrap nav-in">
-    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
-
-    <!-- Desktop: horizontal links -->
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
     <div class="nav-desk">
-      <a href="index.html" class="nl">Overview</a>
       <div class="nav-dd">
-        <a class="nl" href="learn.html" class="active">Learn <span class="caret">▾</span></a>
+        <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
         <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
           <a href="learn.html">Tutorial</a>
-          <a href="playground.html">Playground</a>
           <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
         </div>
       </div>
       <div class="nav-dd">
         <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
           <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
         </div>
       </div>
@@ -54,14 +68,20 @@
         <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="server.html">Server</a>
-          <a href="transpile.html">Transpile</a>
+          <a href="transpile.html">About Transpilation</a>
           <a href="web.html">Web</a>
-          <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
         </div>
       </div>
     </div>
-
     <!-- Mobile: icon bar + slide-out -->
     <div class="nav-mob">
       <a href="playground.html" class="mob-icon" title="Playground">
@@ -81,162 +101,69 @@
           <path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
     </div>
-
-    <!-- Mobile slide-out panel -->
-    <div class="mob-panel" id="mobPanel">
-      <div class="mob-panel-head">
-        <span>Menu</span>
-        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Learn</div>
-        <a href="learn.html">Tutorial</a>
-        <a href="playground.html">Playground</a>
-        <a href="snippets.html">Snippets</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Docs</div>
-        <a href="u_language.html">Language Spec</a>
-        <a href="u-keyword.html">u keyword</a>
-        <a href="FEATURE_MATRIX.html">Feature Status</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Platform</div>
-        <a href="server.html">Server</a>
-        <a href="transpile.html">Transpile</a>
-        <a href="web.html">Web & Templates</a>
-        <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
-      </div>
-      <div class="mob-section">
-        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
-      </div>
-    </div>
   </div>
 </nav>
-
-<style>
-/* ── Mobile nav: icon bar + slide-out panel ── */
-.nav-mob { display: none; }
-
-@media (max-width: 860px) {
-  .nav-desk { display: none !important; }
-  .nav-mob {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: auto;
-  }
-  .mob-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px; height: 40px;
-    border-radius: 8px;
-    color: #8899aa;
-    text-decoration: none;
-    transition: background .15s, color .15s;
-  }
-  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
-  .mob-menu-btn { background: none; border: none; cursor: pointer; }
-  
-  /* Slide-out panel */
-  .mob-panel {
-    position: fixed;
-    top: 0; right: -280px;
-    width: 280px; height: 100vh;
-    background: #12141c;
-    border-left: 1px solid #1e2230;
-    z-index: 1000;
-    transition: right .25s ease;
-    overflow-y: auto;
-    padding: 0 0 40px;
-  }
-  .mob-panel.open { right: 0; }
-  .mob-panel-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid #1e2230;
-    font-weight: 600;
-    color: #e0e0e0;
-  }
-  .mob-close {
-    background: none; border: none; color: #8899aa;
-    font-size: 20px; cursor: pointer; padding: 4px 8px;
-  }
-  .mob-section {
-    padding: 12px 20px 4px;
-    border-bottom: 1px solid #1a1d28;
-  }
-  .mob-section-title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: #4e5a6a;
-    margin: 0 0 8px;
-    font-weight: 600;
-  }
-  .mob-section a {
-    display: block;
-    padding: 10px 0;
-    color: #b0b8c4;
-    text-decoration: none;
-    font-size: 15px;
-  }
-  .mob-section a:active { color: #fff; }
-  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
-  
-  /* Backdrop */
-  .mob-backdrop {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,.5);
-    z-index: 999;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .25s;
-  }
-  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
-}
-
-@media (min-width: 861px) {
-  .mob-panel, .mob-backdrop { display: none !important; }
-}
-
-/* Fix: desktop nav display */
-.nav-dd { position: relative; }
-.nav-desk { display: flex; align-items: center; gap: 26px; }
-.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
-  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
-  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
-.nav-desk .nav-dd:hover .dd-menu { display: block; }
-.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
-.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
-.nav-in { display: flex; align-items: center; justify-content: space-between; }
-</style>
-
+<div class="mob-panel" id="mobPanel">
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
 <div class="mob-backdrop" id="mobBackdrop"></div>
-
 <script>
 (function() {
   var btn = document.getElementById('mobMenuBtn');
   var panel = document.getElementById('mobPanel');
   var close = document.getElementById('mobClose');
   var backdrop = document.getElementById('mobBackdrop');
-  
   function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
   function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
-  
   if (btn) btn.addEventListener('click', openMenu);
   if (close) close.addEventListener('click', closeMenu);
   if (backdrop) backdrop.addEventListener('click', closeMenu);
-  
-  // Close on link click
-  panel.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', closeMenu);
-  });
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
 })();
 </script>
 <section class="sec-tight">
@@ -252,30 +179,30 @@
 
 <section class="sec-tight">
   <div class="wrap two-col">
-    <nav class="toc" aria-label="Contents"><ol><li><a href="#functions">Functions</a></li>
-<li><a href="#types">Scalar types</a></li>
-<li><a href="#collections">Lists and maps</a></li>
-<li><a href="#classes">Classes</a></li>
-<li><a href="#enums">Enums — no enum keyword</a></li>
-<li><a href="#residence">+R — where the value lives</a></li>
-<li><a href="#cycles">+R(parent) — no GC needed</a></li>
-<li><a href="#mutation">±M — who can mutate what</a></li>
-<li><a href="#errors">x — errors with typed handlers</a></li>
-<li><a href="#globals">+G — static and global state</a></li>
-<li><a href="#mvcc">MVCC — the &lt;&lt; operator</a></li>
-<li><a href="#transactions">Transactions — &lt;&lt; ( ... )</a></li>
-<li><a href="#async">+A — async fibers</a></li>
-<li><a href="#events">Events — e(obj).on()</a></li>
-<li><a href="#http">HTTP server</a></li>
-<li><a href="#database">Database queries</a></li>
-<li><a href="#templates">Templates</a></li>
-<li><a href="#effects">±E ±D — effects and determinism</a></li>
-<li><a href="#generators">Generators and +W streams</a></li>
-<li><a href="#compiletime">z f — compile-time evaluation</a></li>
-<li><a href="#copy">c — explicit copies</a></li>
-<li><a href="#ai">u — AI-managed functions</a></li>
-<li><a href="#vector">+V — vector lanes</a></li>
-<li><a href="#gpu">+R(GPU) — device memory</a></li></ol></nav>
+    <nav class="toc" aria-label="Contents"><ol><li><a href="learn.html#functions">Functions</a></li>
+<li><a href="learn.html#types">Scalar types</a></li>
+<li><a href="learn.html#collections">Lists and maps</a></li>
+<li><a href="learn.html#classes">Classes</a></li>
+<li><a href="learn.html#enums">Enums — no enum keyword</a></li>
+<li><a href="learn.html#residence">+R — where the value lives</a></li>
+<li><a href="learn.html#cycles">+R(parent) — no GC needed</a></li>
+<li><a href="learn.html#mutation">±M — who can mutate what</a></li>
+<li><a href="learn.html#errors">x — errors with typed handlers</a></li>
+<li><a href="learn.html#globals">+G — static and global state</a></li>
+<li><a href="learn.html#mvcc">MVCC — the &lt;&lt; operator</a></li>
+<li><a href="learn.html#transactions">Transactions — &lt;&lt; ( ... )</a></li>
+<li><a href="learn.html#async">+A — async fibers</a></li>
+<li><a href="learn.html#events">Events — e(obj).on()</a></li>
+<li><a href="learn.html#http">HTTP server</a></li>
+<li><a href="learn.html#database">Database queries</a></li>
+<li><a href="learn.html#templates">Templates</a></li>
+<li><a href="learn.html#effects">±C ±U — effects and determinism</a></li>
+<li><a href="learn.html#generators">Generators and +W streams</a></li>
+<li><a href="learn.html#compiletime">z f — compile-time evaluation</a></li>
+<li><a href="learn.html#copy">c — explicit copies</a></li>
+<li><a href="learn.html#ai">u — AI-managed functions</a></li>
+<li><a href="learn.html#vector">+V — vector lanes</a></li>
+<li><a href="learn.html#gpu">+R(GPU) — device memory</a></li></ol></nav>
     <div class="prose">
       <h2 id="functions">Functions</h2>
 <p>A function is <code>f</code>, a name, typed parameters, and a return type.
@@ -291,9 +218,9 @@ f log_it(msg: S)
 	System.stderr(msg)</pre></div>
 
 <h2 id="types">Scalar types</h2>
-<p><code>I</code> integer, <code>R</code> float, <code>S</code> string, <code>L</code> boolean, <code>Q</code> rational, <code>D</code> date, <code>B</code> byte. Sized variants: <code>I8 I16 I32 I64 U8 U16 U32 U64 R32 R64</code>.</p>
+<p><code>I</code> integer, <code>N</code> float, <code>S</code> string, <code>L</code> boolean, <code>Q</code> rational, <code>D</code> date, <code>B</code> byte. Sized variants: <code>I8 I16 I32 I64 U8 U16 U32 U64 N32 N64</code>.</p>
 <div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
-<pre data-lang="u">f area(width: R, height: R) -&gt; N
+<pre data-lang="u">f area(width: N, height: N) -&gt; N
 	r =&gt; width * height
 
 f is_even(num: I) -&gt; L
@@ -307,8 +234,8 @@ Pipelines chain, and the compiler fuses them into one pass.</p>
 	r =&gt; nums.filter(num =&gt; num % 2 == 0).map(num =&gt; num * nn)
 
 // Accumulator needs +M — locals are immutable by default
-f total(prices: [R]) -&gt; N
-	sum: R +M = 0.0
+f total(prices: [N]) -&gt; N
+	sum: N +M = 0.0
 	prices.on(price =&gt; (
 		sum = sum + price
 		none
@@ -319,11 +246,11 @@ f total(prices: [R]) -&gt; N
 <p><code>d</code> declares a type. Fields are <code>+M</code> by default — the class's own methods (<code>t</code>) can mutate them. Mark <code>-M</code> for frozen-after-construction fields.</p>
 <div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
 <pre data-lang="u">d Point
-	x: R             // +M by default — instance field
-	y: R
+	x: N             // +M by default — instance field
+	y: N
 	id: I -M          // frozen after construction
 
-	f move(dx: R, dy: R)
+	f move(dx: N, dy: N)
 		t.x = t.x + dx   // t = self
 		t.y = t.y + dy
 
@@ -340,14 +267,14 @@ are subtypes, and dispatch is <code>.on()</code> with typed handlers — the sam
 	color: S
 
 d Circle : Shape
-	radius: R
+	radius: N
 
 d Rect : Shape
-	width: R
-	height: R
+	width: N
+	height: N
 
 d Triangle : Shape
-	base: R
+	base: N
 	height: N</pre></div>
 
 <p><code>Circle</code>, <code>Rect</code>, and <code>Triangle</code> are subtypes of <code>Shape</code>.
@@ -415,7 +342,7 @@ f abs(val: I) -&gt; I
 	r =&gt; val                    // otherwise, return as-is
 
 // ! in the signature replaces throws/try/catch:
-f parse(input: S) -&gt; Config ! ParseError ! IoError
+f parse(input: S) -&gt; Config +X(ParseError) +X(IoError)
 	// callers MUST handle both errors or declare them in their own !
 
 // :: replaces instanceof/is:
@@ -542,7 +469,7 @@ Statement: register reusable policies. No try/catch. No catch(Throwable). No sil
 	required: Q -M
 	available: Q -M
 
-f withdraw(account: Account +R, amount: Q) -&gt; Q ! InsufficientFunds
+f withdraw(account: Account +R, amount: Q) -&gt; Q +X(InsufficientFunds)
 	account.balance &lt; amount ? x InsufficientFunds({
 		required: amount, available: account.balance
 	})
@@ -566,7 +493,7 @@ log, observe. They return <code>L +N</code> (true=handled, none=propagate) and a
 define once, use across many functions.</p>
 
 <div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — policies + fallbacks together</span></div>
-<pre data-lang="u">f process(input: S) -&gt; Dashboard ! AuthError
+<pre data-lang="u">f process(input: S) -&gt; Dashboard +X(AuthError)
 	x.on(retry_policy)                           // retry timeouts (reusable)
 	x.on(logging_policy)                         // log all errors (reusable)
 
@@ -632,16 +559,16 @@ d AccB
 	name: S +G +M = ""
 	last_tx: I +G +M = 0
 
-f transfer(amount: Q, tx_id: I) ! InsufficientFunds
-	rate = get_rate()             // +D — before the block
+f transfer(amount: Q, tx_id: I) +X(InsufficientFunds)
+	rate = get_rate()             // +U — before the block
 	&lt;&lt; (
-		fee = compute_fee(AccA.bal, rate)    // -E -D only ✓
+		fee = compute_fee(AccA.bal, rate)    // -C -U only ✓
 		AccA.bal &lt; amount + fee ? x Rollback("insufficient")
 		AccA &lt;&lt; { bal: AccA.bal - amount - fee, last_tx: tx_id }
 		AccB &lt;&lt; { bal: AccB.bal + amount, last_tx: tx_id }
 		// name is NOT patched — stays unchanged
 	)                             // all-or-nothing
-	log("transferred")            // +E — after the block</pre></div>
+	log("transferred")            // +C — after the block</pre></div>
 
 <h2 id="async">+A — async fibers</h2>
 <p><code>a</code> before a call makes it async — a fiber. The scheduler handles concurrency
@@ -713,7 +640,7 @@ f top_users(min_score: I) -&gt; [User]
 		.fetchAll()
 
 // Transactions work with database rows too
-f award(from_id: I, to_id: I, points: I) ! NotEnough
+f award(from_id: I, to_id: I, points: I) +X(NotEnough)
 	&lt;&lt; (
 		sender = Database.Query({ store: "users" }).where("id", "=", from_id).fetchRow()
 		recipient = Database.Query({ store: "users" }).where("id", "=", to_id).fetchRow()
@@ -734,34 +661,34 @@ f page(title: S, body: S) -&gt; S
 f find_user(email: S) -&gt; Tree
 	r =&gt; SQL`SELECT * FROM users WHERE email = {{email}}`</pre></div>
 
-<h2 id="effects">±E ±D — effects and determinism</h2>
+<h2 id="effects">±C ±U — effects and determinism</h2>
 <p>Two orthogonal axes that track what a function <em>does</em>:
-<code>+E</code> = has side effects (I/O, logging, network).
-<code>+D</code> = nondeterministic (random, clock, external input).
-The defaults are <code>-E -D</code> — pure and deterministic. This is what makes <code>&lt;&lt; ( )</code> transactions safe: the compiler only allows <code>-E -D</code> code inside.</p>
+<code>+C</code> = has side effects (I/O, logging, network).
+<code>+U</code> = nondeterministic (random, clock, external input).
+The defaults are <code>-C -U</code> — pure and deterministic. This is what makes <code>&lt;&lt; ( )</code> transactions safe: the compiler only allows <code>-C -U</code> code inside.</p>
 <div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
 <pre data-lang="u">// Pure, deterministic — safe for transactions, memoization, vectorization
 f compute_fee(balance: Q, rate: Q) -&gt; Q
 	r =&gt; balance * rate * 0.01
 
 // Effectful — writes to the outside world
-f+E save_log(msg: S)
+f+C save_log(msg: S)
 	File.append("/var/log/app.log", msg)
 
 // Nondeterministic — reads from unpredictable source
-f+D roll_dice() -&gt; I
+f+U roll_dice() -&gt; I
 	r =&gt; Random.int(1, 6)
 
 // Both — effectful AND nondeterministic
-f+E+D record_timestamp()
-	ts = Time.now()                  // +D: reads clock
-	File.append("log.txt", ts.__string__())  // +E: writes file
+f+C+U record_timestamp()
+	ts = Time.now()                  // +U: reads clock
+	File.append("log.txt", ts.__string__())  // +C: writes file
 
 // This is why transactions work:
 &lt;&lt; (
-	fee = compute_fee(bal, rate)    // -E -D ✓ — allowed
-	// save_log("hi")              // +E — compile error!
-	// dice = roll_dice()          // +D — compile error!
+	fee = compute_fee(bal, rate)    // -C -U ✓ — allowed
+	// save_log("hi")              // +C — compile error!
+	// dice = roll_dice()          // +U — compile error!
 	Account &lt;&lt; { balance: bal - fee }
 )</pre></div>
 
@@ -789,7 +716,7 @@ f even_fibs() -&gt; [I]
 	r =&gt; fib().filter(num =&gt; num % 2 == 0).take(5)</pre></div>
 
 <h2 id="compiletime">z f — compile-time evaluation</h2>
-<p><code>z f</code> declares a function that runs at compile time. The compiler evaluates it, inlines the result, and emits no runtime call. Must be <code>-E -D</code> (pure, deterministic) — the compiler can't do I/O.</p>
+<p><code>z f</code> declares a function that runs at compile time. The compiler evaluates it, inlines the result, and emits no runtime call. Must be <code>-C -U</code> (pure, deterministic) — the compiler can't do I/O.</p>
 <div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
 <pre data-lang="u">// Computed at compile time — no runtime cost
 z f factorial(num: I) -&gt; I
@@ -856,8 +783,8 @@ The emitted C uses SIMD intrinsics — SSE/AVX on x86, NEON on ARM.</p>
 <pre data-lang="u">f scale_all(arr: [I +V] +R) -&gt; [I +V] +R
 	r =&gt; arr.map(val =&gt; val * 3)
 
-f dot_product(values: [R], weights: [R]) -&gt; N
-	sum: R +M = 0.0
+f dot_product(values: [N], weights: [N]) -&gt; N
+	sum: N +M = 0.0
 	[1..values.len].on(idx =&gt; (
 		sum = sum + values[idx] * weights[idx]
 		none
@@ -888,7 +815,7 @@ f dot_product(values: [R], weights: [R]) -&gt; N
         <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
         <p style="font-size:.93rem;max-width:34ch">A language where the type
         annotation decides the machinery. Compiles to portable C.</p>
-        <span class="status"><span class="d"></span>reference compiler, in development</span>
+        <span class="status"><span class="d"></span>reference compiler — 1,137 tests passing</span>
       </div>
       <div><h4>Start</h4>
         <a href="learn.html">Learn U</a><a href="playground.html">Playground</a><a href="snippets.html">Snippets</a></div>
