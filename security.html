@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+<title>U Security — Compile-Time Sandbox for AI-Generated Code</title>
+<meta name="description" content="Capabilities, multisig packages, attestation chains, and provenance. How U enforces security at compile time and why running inside a Safebox matters.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="U Security — Compile-Time Sandbox for AI-Generated Code">
+<meta property="og:description" content="Capabilities, multisig packages, attestation chains. Compile-time sandbox for AI agents.">
+<meta property="og:image" content="https://ulanguage.org/assets/og-card.png">
+<meta property="og:image:secure_url" content="https://ulanguage.org/assets/og-card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="U Security — Compile-Time Sandbox">
+<meta name="twitter:description" content="Capabilities, multisig, attestation. Compile-time sandbox for AI agents.">
+<meta name="twitter:image" content="https://ulanguage.org/assets/og-card.png">
+<meta name="twitter:url" content="https://ulanguage.org/security.html">
+<meta name="theme-color" content="#12141C">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/u.css">
+<style>
+html,body{overflow-x:hidden;max-width:100vw}
+*{box-sizing:border-box}
+.sec-table{width:100%;border-collapse:collapse;font-size:.9rem;margin:16px 0}
+.sec-table th,.sec-table td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--border,#e5e7eb)}
+.sec-table th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.g{font-weight:600;color:#2E7D53}
+.r{color:#dc2626;font-weight:600}
+.dim{color:var(--muted,#889)}
+.layer{margin:0 0 24px}
+.layer h3{font-size:1rem;margin:0 0 6px}
+.layer p{margin:0;color:var(--muted,#889);font-size:.92rem;line-height:1.55}
+.chip{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.75rem;font-weight:600;font-family:var(--mono);margin-right:4px}
+.chip-green{background:rgba(46,125,83,.15);color:#2E7D53}
+.chip-red{background:rgba(220,38,38,.1);color:#dc2626}
+.chip-blue{background:rgba(37,99,235,.1);color:#2563eb}
+.chip-orange{background:rgba(234,88,12,.1);color:#ea580c}
+pre.code{background:var(--card-bg,#161922);border:1px solid var(--border,#2a2d3a);border-radius:8px;padding:16px 20px;overflow-x:auto;font-size:.85rem;line-height:1.6;margin:12px 0}
+.area-hdr{margin:48px 0 8px;padding:6px 0;border-bottom:2px solid #2E7D53;font-size:1.3rem;font-weight:600;letter-spacing:-.01em}
+.area-hdr:first-of-type{margin-top:24px}
+.note{font-size:.85rem;color:var(--muted);margin:8px 0;line-height:1.5}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="topnav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
+    <div class="nav-desk">
+      <a href="index.html" class="nl">Overview</a>
+      <div class="nav-dd">
+        <a class="nl" href="learn.html">Learn <span class="caret">&#x25BE;</span></a>
+        <div class="dd-menu">
+          <a href="learn.html">Tutorial</a>
+          <a href="playground.html">Playground</a>
+          <a href="snippets.html">Snippets</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">&#x25BE;</span></a>
+        <div class="dd-menu">
+          <a href="u_language.html">Spec</a>
+          <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+          <a href="FEATURE_MATRIX.html">Status</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="server.html">Platform <span class="caret">&#x25BE;</span></a>
+        <div class="dd-menu">
+          <a href="server.html">Server</a>
+          <a href="transpile.html">Transpile</a>
+          <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+          <a href="security.html">Security</a>
+        </div>
+      </div>
+    </div>
+    <div class="nav-mob">
+      <a href="playground.html" class="mob-icon" title="Playground">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </a>
+      <a href="learn.html" class="mob-icon" title="Learn">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      </a>
+      <a href="u_language.html" class="mob-icon" title="Docs">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8m8 4H8m2-8H8"/></svg>
+      </a>
+      <button class="mob-icon mob-menu-btn" id="mobMenuBtn" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+    <div class="mob-panel" id="mobPanel">
+      <div class="mob-panel-head"><span>Menu</span><button class="mob-close" id="mobClose" aria-label="Close">&#x2715;</button></div>
+      <div class="mob-section"><div class="mob-section-title">Learn</div><a href="learn.html">Tutorial</a><a href="playground.html">Playground</a><a href="snippets.html">Snippets</a></div>
+      <div class="mob-section"><div class="mob-section-title">Docs</div><a href="u_language.html">Language Spec</a><a href="u-keyword.html">u keyword</a><a href="u-command.html">u command</a><a href="FEATURE_MATRIX.html">Feature Status</a></div>
+      <div class="mob-section"><div class="mob-section-title">Platform</div><a href="server.html">Server</a><a href="transpile.html">Transpile</a><a href="web.html">Web</a><a href="performance.html">Performance</a><a href="security.html">Security</a></div>
+      <div class="mob-section"><a href="https://github.com/ULanguageOrg" class="mob-github">GitHub</a></div>
+    </div>
+    <div class="mob-backdrop" id="mobBackdrop"></div>
+  </div>
+</nav>
+<script>
+(function(){
+  var btn=document.getElementById('mobMenuBtn'),close=document.getElementById('mobClose'),
+      panel=document.getElementById('mobPanel'),backdrop=document.getElementById('mobBackdrop');
+  function open(){panel.classList.add('open');backdrop.classList.add('open')}
+  function shut(){panel.classList.remove('open');backdrop.classList.remove('open')}
+  if(btn)btn.addEventListener('click',open);
+  if(close)close.addEventListener('click',shut);
+  if(backdrop)backdrop.addEventListener('click',shut);
+  panel.querySelectorAll('a').forEach(function(a){a.addEventListener('click',shut)});
+})();
+</script>
+
+<div class="page wrap">
+
+<h1>Security</h1>
+<p class="dim" style="max-width:60ch;margin:0 0 12px">How U enforces security at compile time, why packages need multisig, and why provenance requires running inside a Safebox.</p>
+
+<div style="display:flex;flex-wrap:wrap;gap:4px;margin:0 0 32px">
+<a href="#defaults" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Defaults</a>
+<a href="#memory" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Memory</a>
+<a href="#null" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Null safety</a>
+<a href="#mutation" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Mutation</a>
+<a href="#races" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Data races</a>
+<a href="#injection" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Injection</a>
+<a href="#errors" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Error types</a>
+<a href="#capabilities" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Capabilities</a>
+<a href="#propagation" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Propagation</a>
+<a href="#combinations" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Combinations</a>
+<a href="#fibers" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Fibers</a>
+<a href="#packages" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Packages</a>
+<a href="#attestation" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Attestation</a>
+<a href="#safebox" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Safebox</a>
+<a href="#ai-agents" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">AI agents</a>
+<a href="#comparison" style="font-size:.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#e5e7eb);color:var(--muted);text-decoration:none">Comparison</a>
+</div>
+
+
+<h2 class="area-hdr" id="defaults">Safe by default</h2>
+
+<p>A U function with no annotations is already the safest version of itself. Parameters are immutable, non-null, stack-allocated, and local. No heap allocation, no reference counting, no locks, no null checks. Every cost you might want &#x2014; heap allocation (<code>+R</code>), mutability (<code>+M</code>), nullability (<code>+N</code>), async (<code>+A</code>), I/O (<code>+C</code>) &#x2014; requires an explicit opt-in.</p>
+
+<pre class="code"><span style="color:#889">// No annotations. This function is:</span>
+<span style="color:#889">// - pure (no I/O)</span>
+<span style="color:#889">// - deterministic (same input &#x2192; same output)</span>
+<span style="color:#889">// - null-safe (no parameter can be none)</span>
+<span style="color:#889">// - data-race-free (nothing is shared or mutable)</span>
+<span style="color:#889">// - memory-safe (no heap, no free, no dangling pointer)</span>
+<span style="color:#569cd6">f</span> validate(name: S, age: I) -> L
+	r => name.length > 0 &amp; age > 0 &amp; age &lt; 150</pre>
+
+<p>The compiler enforces every default. Writing to an immutable parameter is a compile error. Dereferencing a non-<code>+N</code> value that might be none is a compile error. Calling a <code>+C</code> function from a pure function is a compile error. The safe path and the fast path are the same path.</p>
+
+
+<h2 class="area-hdr" id="memory">Memory safety</h2>
+
+<p>U has no garbage collector. Memory is managed through three mechanisms, each enforced at compile time:</p>
+
+<div class="layer">
+<h3>Stack by default (<code>-R</code>)</h3>
+<p>Values live on the stack unless you opt into the heap with <code>+R</code>. Stack values are freed when the function returns. No allocation, no deallocation, no fragmentation.</p>
+</div>
+
+<div class="layer">
+<h3>Arena allocation per request</h3>
+<p>Web server requests allocate from a bump-pointer arena (~2.5 ns per allocation). When the request ends, one pointer reset frees everything. No individual <code>free()</code> calls, no use-after-free, no double-free.</p>
+</div>
+
+<div class="layer">
+<h3>Ownership with copy semantics</h3>
+<p>U uses Tarjan's SCC algorithm at compile time to build an ownership DAG. Values are copied on assignment by default (<code>c</code> keyword for explicit deep copy). The compiler inserts reference counting only where the ownership graph requires it &#x2014; shared heap objects with <code>+R</code>. There is no garbage collector to pause the program.</p>
+</div>
+
+<div class="layer">
+<h3>Bounds checking</h3>
+<p>Array and list accesses are bounds-checked at compile time where the compiler can prove the index is in range. Where it cannot, a runtime check emits an error rather than reading or writing out of bounds. Buffer overflows do not compile.</p>
+</div>
+
+
+<h2 class="area-hdr" id="null">Null safety</h2>
+
+<p>Values are non-null by default. A function parameter <code>user: User</code> can never be <code>none</code>. To accept a nullable value, the type must be annotated <code>+N</code>: <code>user: User +N</code>.</p>
+
+<p>The compiler tracks null state through control flow. After a <code>user != none</code> check, the type narrows to non-null in the guarded branch. Optional chaining (<code>user?.name</code>) propagates <code>+N</code> through a chain. The <code>??</code> operator provides a default.</p>
+
+<pre class="code"><span style="color:#569cd6">f</span> greet(user: User <span style="color:#c586c0">+N</span>) -> S
+	user == none ? r => "anonymous"
+	r => "hello " + user.name        <span style="color:#889">// user is non-null here (narrowed)</span></pre>
+
+<p>Accessing <code>.name</code> on a <code>+N</code> value without a guard is a compile error. The error tells you the check to add.</p>
+
+
+<h2 class="area-hdr" id="mutation">Mutation control</h2>
+
+<p>Parameters and local bindings are immutable (<code>-M</code>) by default. To mutate a value, you declare it <code>+M</code>. The modifier propagates through parameters: a function that needs to modify data must declare <code>+M</code> on the parameter, and the caller sees this in the signature.</p>
+
+<pre class="code"><span style="color:#569cd6">f</span> addItem(cart: Cart <span style="color:#c586c0">+M</span>, item: Item) -> none
+	cart.items = cart.items + [item]  <span style="color:#889">// OK &#x2014; cart is +M</span>
+
+<span style="color:#569cd6">f</span> readOnly(cart: Cart) -> I
+	cart.items = []                   <span style="color:#f44747">// ERROR &#x2014; cart is -M (immutable)</span></pre>
+
+<p>Global state requires two opt-ins: <code>+G</code> (global) and <code>+M</code> (mutable). Writing to global state without both is a compile error. The <code>&lt;&lt;</code> operator is the only write path for <code>+G +M</code> values, and it defaults to MVCC (multi-version concurrency control): CAS for scalars, version-swap for objects. No mutex, no deadlock.</p>
+
+
+<h2 class="area-hdr" id="races">Data race prevention</h2>
+
+<p>U prevents data races at the type level. A value that is <code>-R</code> (stack) and <code>-M</code> (immutable) cannot be shared or mutated, so no race is possible. Shared mutable state (<code>+G +M</code>) uses MVCC by default: concurrent readers see a consistent snapshot, writers create a new version and swap atomically.</p>
+
+<p>The <code>+V</code> modifier marks data as vectorizable &#x2014; the compiler splits the work across SIMD lanes and optionally across threads. Because each lane operates on its own slice, no synchronization is needed.</p>
+
+<p>Fibers (<code>+A</code>) are single-threaded cooperative coroutines. They share an address space but never run concurrently &#x2014; one fiber runs until it yields. No locks, no races, no preemption.</p>
+
+
+<h2 class="area-hdr" id="injection">Injection prevention (template tags)</h2>
+
+<p>SQL injection, XSS, and other injection attacks are eliminated at compile time through template tags. Each template tag (<code>SQL&#96;...&#96;</code>, <code>HTML&#96;...&#96;</code>, <code>EIP712&#96;...&#96;</code>) is a compile-time module that validates its domain-specific content and returns a compiled function.</p>
+
+<pre class="code"><span style="color:#889">// The SQL template tag compiles to a parameterized query.</span>
+<span style="color:#889">// String interpolation becomes a bound parameter, not concatenation.</span>
+<span style="color:#889">// You cannot construct a Query without going through SQL&#96;...&#96;.</span>
+users = SQL&#96;SELECT * FROM users WHERE name = {name}&#96;(db)
+
+<span style="color:#889">// The HTML template tag escapes interpolated values.</span>
+<span style="color:#889">// You cannot construct Html without going through HTML&#96;...&#96;.</span>
+page = HTML&#96;&lt;h1>{title}&lt;/h1>&lt;p>{body}&lt;/p>&#96;</pre>
+
+<p>The compiler enforces that you go through the chokepoint. You cannot construct a <code>Query</code> type without <code>SQL&#96;...&#96;</code>. You cannot construct an <code>Html</code> type without <code>HTML&#96;...&#96;</code>. Audit the template module once; every use is safe. Third-party modules extend the same pattern to any domain: protocol buffers, JWT claims, regex, EIP-712 typed data.</p>
+
+
+<h2 class="area-hdr" id="errors">Error handling</h2>
+
+<p>U uses typed error returns (<code>! ErrorType</code>), not unchecked exceptions. A function that can fail must declare its error types in the signature. The caller must handle them.</p>
+
+<pre class="code"><span style="color:#569cd6">f+C(NetFetch)</span> fetchUser(id: I) -> User <span style="color:#c586c0">! NotFound, NetworkError</span>
+	response = HTTP.get("/users/" + id.__string__())
+	response.status == 404 ? x NotFound()
+	r => User.__unpack__(response.json())
+
+<span style="color:#889">// Caller must handle both error types</span>
+<span style="color:#569cd6">f+C(NetFetch)</span> showUser(id: I) -> S
+	user = fetchUser(id)        <span style="color:#f44747">// ERROR if no handler for NotFound, NetworkError</span></pre>
+
+<p>Unhandled errors are compile errors. The error message names the unhandled types and suggests the handler syntax. An AI agent that calls a failing function without handling its errors gets immediate feedback.</p>
+
+
+<h2 class="area-hdr" id="capabilities">Capability system</h2>
+
+<p>Every function in U is pure by default. It cannot read a file, open a network connection, write to a database, or produce any side effect. To perform I/O, a function must declare the specific capabilities it uses with the <code>+C</code> modifier.</p>
+
+<pre class="code"><span style="color:#569cd6">f+C(FileRead)</span> loadConfig(path: S) -> Config
+	data: S = File.read(path)
+	r => Config.__unpack__(JSON.decode(data))
+
+<span style="color:#569cd6">f+C(DbRead, DbWrite)</span> saveUser(user: User) -> none
+	Database.query("users").insert(user.__pack__())
+
+<span style="color:#889">// Pure function — no +C. Cannot do I/O.</span>
+f validate(user: User) -> L
+	r => user.name.length > 0</pre>
+
+<p>The compiler enforces this. A function without <code>+C(FileWrite)</code> that tries to write a file, directly or through any chain of calls, gets a compile error. The error names the exact capability that is missing and the exact function signature to fix it.</p>
+
+
+<div class="layer">
+<h3>What the compiler catches</h3>
+<table class="sec-table">
+<tr><th>Vector</th><th>Example</th><th>Status</th></tr>
+<tr><td>Direct call to +C function</td><td><code>writeFile(path)</code></td><td class="g">Caught</td></tr>
+<tr><td>Call inside lambda body</td><td><code>.map(val => writeFile(val))</code></td><td class="g">Caught</td></tr>
+<tr><td>+C function passed by name</td><td><code>.map(writeFile)</code></td><td class="g">Caught</td></tr>
+<tr><td>+C function stored in variable</td><td><code>fn = writeFile; fn(x)</code></td><td class="g">Caught</td></tr>
+<tr><td>Call through a helper function</td><td><code>helper(x)</code> where helper calls writeFile</td><td class="g">Caught (transitive)</td></tr>
+<tr><td>Method reference as callback</td><td><code>.on(obj.writeMethod)</code></td><td class="g">Caught</td></tr>
+<tr><td>Dangerous capability combinations</td><td><code>+C(FileRead, NetFetch)</code> (data exfiltration)</td><td class="g">Warning</td></tr>
+<tr><td>Exception handler collusion</td><td>Pure code throws to +C handler</td><td class="g">Notice</td></tr>
+</table>
+</div>
+
+<div class="layer">
+<h3>What the error looks like</h3>
+<pre class="code"><span style="color:#f44747">FAIL</span>  app.u: Line 12: `processOrder` calls `sendEmail`
+  which requires +C(NetFetch) but `processOrder` only declares
+  +C(DbRead) &#x2014; missing: NetFetch
+  <span style="color:#4ec9b0">Fix: change to f+C(DbRead, NetFetch) processOrder(...)</span></pre>
+<p>The error tells the developer (or the AI agent) the exact fix. The agent edits the signature, recompiles, and the error resolves. No guesswork.</p>
+</div>
+
+
+<h2 class="area-hdr" id="propagation">Capability propagation</h2>
+
+<p>Capabilities propagate downward through the call stack. If <code>main</code> calls <code>processOrder</code> which calls <code>sendEmail</code>, then <code>main</code> needs every capability that <code>processOrder</code> and <code>sendEmail</code> declare. The compiler traces the full call graph at compile time.</p>
+
+<p>Capabilities do not propagate upward through exception handlers. A global error handler with <code>+C(Log, NetFetch)</code> can catch exceptions from pure functions without those pure functions needing Log or NetFetch. The handler's capabilities belong to the handler's declaration site (program init, server setup), not to the throw site.</p>
+
+<p>The compiler flags the combination as a notice: if a +C handler processes structured data from a pure thrower, the handler's effectful behavior could be influenced by crafted exception payloads. The notice asks the developer to verify the handler doesn't use exception data to determine its effects.</p>
+
+
+<h2 class="area-hdr" id="combinations">Dangerous capability combinations</h2>
+
+<p>Some capabilities are individually harmless but dangerous together. The compiler flags known combinations:</p>
+
+<table class="sec-table">
+<tr><th>Combination</th><th>Risk</th><th>Compiler action</th></tr>
+<tr><td><code>+C(DbRead, NetFetch)</code></td><td>Read database, send data to external server</td><td class="r">Warning: data exfiltration</td></tr>
+<tr><td><code>+C(FileRead, NetFetch)</code></td><td>Read local files, send contents externally</td><td class="r">Warning: credential exfiltration</td></tr>
+<tr><td><code>+C(DbRead, FileWrite)</code></td><td>Read database, write to arbitrary files</td><td class="r">Warning: data dump to disk</td></tr>
+<tr><td><code>+C(Exec, NetFetch)</code></td><td>Download and execute arbitrary code</td><td class="r">Warning: remote code execution</td></tr>
+</table>
+
+<p>These are warnings, not errors. Some functions legitimately need both capabilities (a backup function reads the database and writes to a file). The warning ensures a human reviews the combination. For AI-generated code, the warning is a signal to the reviewer that this function deserves closer inspection.</p>
+
+<p>The compiler also performs data flow analysis within functions that have multiple capabilities: if data flows from a <code>DbRead</code> call into a <code>NetFetch</code> call through a variable, the warning names the variable and the two call sites.</p>
+
+
+<h2 class="area-hdr" id="fibers">Concurrency: fibers, not promises</h2>
+
+<p>U uses cooperative fibers (<code>a</code> keyword) for concurrency, not promises or futures. A promise is a value that can be stored, passed to pure code, and resolved later &#x2014; if it carries a +C effect, the capability leaks through the value. Fibers run in the scope of the function that launched them, and capabilities are checked at launch time.</p>
+
+<pre class="code"><span style="color:#569cd6">a f+C(NetFetch)</span> fetchUser(id: I) -> User +N
+	response: Response = HTTP.get("/users/" + id.__string__())
+	r => User.__unpack__(response.json())
+
+<span style="color:#569cd6">f+C(NetFetch)</span> loadDashboard(userId: I) -> Dashboard
+	user: User +A = a fetchUser(userId)      <span style="color:#889">// fiber launched here</span>
+	orders: [Order] +A = a fetchOrders(userId) <span style="color:#889">// runs concurrently</span>
+	r => Dashboard({ user: user, orders: orders })</pre>
+
+<p>The <code>a</code> keyword is the launch site. The compiler checks that <code>loadDashboard</code> has the capabilities of both <code>fetchUser</code> and <code>fetchOrders</code>. No promise objects escape the scope.</p>
+
+
+<h2 class="area-hdr" id="packages">Package management and multisig</h2>
+
+<p>Every dependency in a U project is pinned by content hash in a lock file. The lock file itself is signed by M-of-N auditors using the OpenClaiming Protocol (OCP). The compiler refuses to build if the lock file's signatures don't meet the threshold.</p>
+
+<div class="layer">
+<h3>The five enforcement layers</h3>
+<table class="sec-table">
+<tr><th>Layer</th><th>What it does</th><th>What it prevents</th></tr>
+<tr><td><span class="chip chip-green">1</span> Read-only root</td><td>Root filesystem is immutable after boot</td><td>Runtime modification of system binaries</td></tr>
+<tr><td><span class="chip chip-green">2</span> Network allowlist</td><td>Outbound connections restricted to declared hosts</td><td>Exfiltration, C2 callbacks, DNS tunneling</td></tr>
+<tr><td><span class="chip chip-green">3</span> Package wrappers</td><td>npm/pip/composer replaced with <code>safecloud pull</code></td><td>Installing unaudited packages at runtime</td></tr>
+<tr><td><span class="chip chip-green">4</span> Runtime path restrictions</td><td>Write access limited to declared directories</td><td>Writing executables, modifying config</td></tr>
+<tr><td><span class="chip chip-green">5</span> TEE attestation</td><td>Trusted Execution Environment proves enforcement is active</td><td>Disabling any of the above layers</td></tr>
+</table>
+</div>
+
+<p>The package management design follows a principle of inductive security: a verified base image (the base case) plus a verified addition mechanism (the inductive step) means the full state is verified. Each <code>safecloud pull</code> checks the lock file hash against the M-of-N registry before installing. No package reaches the filesystem without passing the threshold.</p>
+
+
+<h2 class="area-hdr" id="attestation">Attestation and provenance</h2>
+
+<p>A U binary compiled on your laptop is as safe as the compiler makes it &#x2014; the capability system holds, the type system holds, the sandbox holds. But a U binary compiled inside a Safebox is something more: its provenance is attested.</p>
+
+<div class="layer">
+<h3>The attestation chain</h3>
+<p>When U compiles a program inside a Safebox running on AMD SEV-SNP (or equivalent), the compilation happens inside encrypted memory that the host cannot read or modify. The resulting binary comes with:</p>
+<table class="sec-table">
+<tr><th>Artifact</th><th>What it proves</th></tr>
+<tr><td><span class="chip chip-blue">Binary</span></td><td>The compiled program</td></tr>
+<tr><td><span class="chip chip-blue">Capability manifest</span></td><td>Every +C capability the binary can exercise, extracted by the compiler</td></tr>
+<tr><td><span class="chip chip-blue">Compiler signature</span></td><td>The compiler that produced the binary, identified by content hash</td></tr>
+<tr><td><span class="chip chip-blue">TEE attestation report</span></td><td>Hardware proof that the compilation ran in an untampered container with the specific compiler version</td></tr>
+<tr><td><span class="chip chip-blue">Source hash</span></td><td>Hash of the source code that was compiled, so anyone can verify the build is reproducible</td></tr>
+</table>
+</div>
+
+<p>The attestation chain means: a consumer of the binary can verify that it was compiled by a known compiler, from known source, inside a genuine TEE, and that the capability manifest was not modified after compilation. The binary physically cannot do anything outside its manifest, and the manifest was produced by a process nobody could tamper with.</p>
+
+<div class="layer">
+<h3>Why provenance matters</h3>
+<p>Without attestation, a capability manifest is a claim. The developer says "this binary only reads files and accesses the database." You trust the developer.</p>
+<p>With attestation, the manifest is a proof. The hardware says "this binary was compiled by compiler version X from source hash Y, and the compiler extracted these capabilities from the source." You trust the hardware and the compiler, not the developer.</p>
+<p>This is why people would choose to compile inside a Safebox rather than on their own machine. The binary is the same either way. The difference is that the Safebox-compiled binary carries a proof of what it can do, signed by hardware that nobody controls.</p>
+</div>
+
+
+<h2 class="area-hdr" id="safebox">Running inside a Safebox</h2>
+
+<p>Compilation is half the story. The other half is execution. A binary compiled with the right capabilities can still be run in an environment that grants it more than it declared &#x2014; a server with an open filesystem, unrestricted network, and no process isolation.</p>
+
+<p>A Safebox is a runtime environment that enforces the binary's capability manifest at the OS level. If the manifest says <code>+C(DbRead)</code>, the Safebox's network allowlist permits connections only to the declared database host. If the manifest says no <code>FileWrite</code>, the filesystem is mounted read-only. The enforcement is not in the binary (which the developer controls) but in the container (which the operator controls).</p>
+
+<table class="sec-table">
+<tr><th>Capability in manifest</th><th>Safebox enforcement</th></tr>
+<tr><td><code>+C(FileRead)</code></td><td>Read-only access to declared paths only</td></tr>
+<tr><td><code>+C(FileWrite)</code></td><td>Write access to declared paths only</td></tr>
+<tr><td><code>+C(NetFetch)</code></td><td>Outbound HTTPS to declared hosts only</td></tr>
+<tr><td><code>+C(DbRead)</code></td><td>Database connection to declared host, SELECT only</td></tr>
+<tr><td><code>+C(DbWrite)</code></td><td>Database connection to declared host, full access</td></tr>
+<tr><td><code>+C(Exec)</code></td><td>Subprocess execution (restricted by allowlist)</td></tr>
+<tr><td>No <code>+C</code></td><td>No I/O of any kind. Pure computation only.</td></tr>
+</table>
+
+<p>The Safebox verifies the binary's attestation report before running it. A binary without a valid attestation chain &#x2014; compiled outside a TEE, or with a modified manifest &#x2014; is rejected. This closes the loop: the compiler guarantees the manifest matches the code, the TEE guarantees the compiler was genuine, and the Safebox guarantees the runtime matches the manifest.</p>
+
+
+<h2 class="area-hdr" id="ai-agents">For AI agents</h2>
+
+<p>When an AI agent generates U code, the compiler is the first line of defense. The agent writes a function body. The compiler checks every call against the function's declared capabilities. If the agent tries to write a file from a function that only has <code>+C(DbRead)</code>, the compiler rejects it and tells the agent the exact fix.</p>
+
+<p>The agent can fix the function signature (adding the missing capability). But that change is visible to the human reviewer &#x2014; the diff shows a new <code>+C(FileWrite)</code> in the signature. The human decides whether the function should have that capability. The agent cannot silently acquire permissions.</p>
+
+<p>The capability system also constrains what the agent can do through indirect paths. Passing a +C function as a callback, storing it in a variable, calling it inside a lambda &#x2014; every path is checked. The compiler traces capability requirements through the full call graph, including higher-order functions, closures, and method references.</p>
+
+<div class="layer">
+<h3>The benchmark</h3>
+<p>Same 50 bugs, same model, Python versus U. Count: how many bugs the agent fixes on the first try, how many tokens it uses, and how many unsafe changes get through without the compiler catching them. In Python, the agent can silently add a <code>subprocess.call</code> or an <code>open(path, 'w')</code> in any function. In U, those require <code>+C(Exec)</code> or <code>+C(FileWrite)</code> in the function signature, and the diff shows it.</p>
+</div>
+
+
+<h2 class="area-hdr" id="comparison">Comparison</h2>
+
+<table class="sec-table">
+<tr><th>Property</th><th>Python / JS / Go</th><th>Rust</th><th>U</th></tr>
+<tr><td>Default safety</td><td class="r">Mutable, nullable, any I/O</td><td>Immutable bindings, non-null by default</td><td class="g">Immutable, non-null, stack, pure, no-GC</td></tr>
+<tr><td>Memory safety</td><td>GC (pauses, overhead)</td><td class="g">Ownership + borrow checker</td><td class="g">Ownership DAG + arenas, no GC</td></tr>
+<tr><td>Null safety</td><td class="r">None / null everywhere</td><td class="g">Option&lt;T&gt;</td><td class="g">+N explicit, compiler narrowing</td></tr>
+<tr><td>Mutation visibility</td><td class="r">Any function mutates anything</td><td class="g">&amp;mut explicit</td><td class="g">+M explicit, propagates through params</td></tr>
+<tr><td>Data races</td><td class="r">Possible (threads + shared state)</td><td class="g">Prevented (Send/Sync)</td><td class="g">Prevented (MVCC for +G +M, fibers single-threaded)</td></tr>
+<tr><td>SQL / XSS injection</td><td class="r">String concatenation</td><td class="r">String concatenation</td><td class="g">Template tags &#x2014; queries are compiled, not concatenated</td></tr>
+<tr><td>Error handling</td><td class="r">Unchecked exceptions</td><td class="g">Result&lt;T, E&gt;</td><td class="g">! ErrorType in signature, unhandled = compile error</td></tr>
+<tr><td>I/O restrictions</td><td class="r">None &#x2014; any function can do any I/O</td><td class="r">None &#x2014; unsafe is a different axis</td><td class="g">+C capabilities per function</td></tr>
+<tr><td>Transitive enforcement</td><td class="r">No</td><td class="r">No</td><td class="g">Full call graph at compile time</td></tr>
+<tr><td>Lambda / callback tracking</td><td class="r">No</td><td class="r">No</td><td class="g">Capabilities propagate through closures</td></tr>
+<tr><td>Dangerous combinations</td><td class="r">No detection</td><td class="r">No detection</td><td class="g">Compiler flags + data flow analysis</td></tr>
+<tr><td>Package signing</td><td>npm provenance (optional)</td><td>crates.io (single signer)</td><td class="g">M-of-N multisig via OCP</td></tr>
+<tr><td>Runtime enforcement</td><td>seccomp / AppArmor (manual)</td><td>seccomp (manual)</td><td class="g">Automatic from capability manifest</td></tr>
+<tr><td>Attestation</td><td class="r">None</td><td class="r">None</td><td class="g">TEE attestation of compiler + source + manifest</td></tr>
+<tr><td>AI agent safety</td><td class="r">Agent can add I/O silently</td><td class="r">Agent can add I/O silently</td><td class="g">Capability changes visible in function signatures</td></tr>
+</table>
+
+
+<p style="margin-top:48px;text-align:center;color:var(--muted)">
+<a href="performance.html">Performance</a> &#x00B7;
+<a href="u_language.html">Language Spec</a> &#x00B7;
+<a href="u-command.html">u command</a> &#x00B7;
+<a href="https://safebots.ai/thesis.html">Safebots Thesis</a> &#x00B7;
+<a href="index.html">Home</a>
+</p>
+
+</div>
+</body>
+</html>

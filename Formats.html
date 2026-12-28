@@ -556,7 +556,7 @@ safe_query(SQL`SELECT * WHERE id = {{id}}`)       // ✅ parameterized
 <h3>Capability gating</h3>
 <p>Template tags run at compile time but are capability-gated. A <code>SQL</code>...`` tag with no capabilities can parse and type-check queries — nothing else. No tag can modify another module&#39;s types, inject code, or escalate beyond its declared capabilities.</p>
 <h3>SQL statement type routing</h3>
-<p><code>SQL</code>INSERT INTO users ...<code> doesn&#39;t emit a generic `execute()`. The tag parses the SQL, determines the statement type, and emits `conn.insert()`. A function with only `+E(DbRead)` that writes `SQL`INSERT ...</code> gets a compile error — <code>DbRead</code> doesn&#39;t grant <code>DbWrite</code>.</p>
+<p><code>SQL</code>INSERT INTO users ...<code> doesn&#39;t emit a generic `execute()`. The tag parses the SQL, determines the statement type, and emits `conn.insert()`. A function with only `+C(DbRead)` that writes `SQL`INSERT ...</code> gets a compile error — <code>DbRead</code> doesn&#39;t grant <code>DbWrite</code>.</p>
 <h3>Dangerous combination warnings</h3>
 <p>The compiler flags capability pairs that create attack vectors:</p>
 <ul>

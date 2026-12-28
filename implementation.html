@@ -133,6 +133,7 @@ tr:last-child td{border-bottom:none;}
       <a href="server.html">Server</a>
       <a href="web.html">Web &amp; Templates</a>
       <a href="performance.html">Performance</a>
+          <a href="security.html">Security</a>
       <a href="webview.html">WebViews</a>
       <a href="qbix.html">Qbix</a>
     </span>
@@ -180,6 +181,7 @@ tr:last-child td{border-bottom:none;}
           <a href="transpile.html">Transpile</a>
           <a href="web.html">Web</a>
           <a href="performance.html">Performance</a>
+          <a href="security.html">Security</a>
         </div>
       </div>
     </div>
@@ -228,6 +230,7 @@ tr:last-child td{border-bottom:none;}
         <a href="transpile.html">Transpile</a>
         <a href="web.html">Web & Templates</a>
         <a href="performance.html">Performance</a>
+          <a href="security.html">Security</a>
       </div>
       <div class="mob-section">
         <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
@@ -1044,9 +1047,9 @@ Example: the compiler detects <code>Node.children: [Node +R]</code> and <code>No
 <strong>Regions for bulk allocation.</strong> <code>+R(pool)</code> objects bypass the slab and bump-allocate into an arena. The arena doubles its backing chunk when full. Region objects get <code>refcount = -1</code> (sentinel: "region-owned, don't free individually"). <code>u_retain</code> and <code>u_release</code> skip objects with negative refcount. <code>u_region_free()</code> frees all chunks in one pass. Use for graph building, batch processing, or any allocation pattern where many objects share a lifecycle.
 </div>
 
-<h3>Capabilities — <code>+E(param)</code> as typed middleware</h3>
+<h3>Capabilities — <code>+C(param)</code> as typed middleware</h3>
 <div class="rationale">
-<strong>The problem.</strong> <code>-E</code> is too restrictive for sandbox code that needs to read databases and streams. <code>+E</code> is too permissive — it allows arbitrary I/O. The gap is controlled I/O through specific, auditable channels. The solution: <code>+E(param)</code>, where the parenthetical names the capability parameters the function may use. The compiler verifies that every <code>+E</code> call traces back to a declared capability — no ambient File, Network, or Process access.
+<strong>The problem.</strong> <code>-E</code> is too restrictive for sandbox code that needs to read databases and streams. <code>+E</code> is too permissive — it allows arbitrary I/O. The gap is controlled I/O through specific, auditable channels. The solution: <code>+C(param)</code>, where the parenthetical names the capability parameters the function may use. The compiler verifies that every <code>+E</code> call traces back to a declared capability — no ambient File, Network, or Process access.
 </div>
 <div class="rationale">
 <strong>Capabilities are middleware, not annotations.</strong> A <code>Capability[In, Out]</code> is a vtable-dispatched object with: a handler (the actual I/O operation), a policy (M-of-N governed rules), and a hook chain (pre/post middleware for logging, rate limiting, validation). Every invocation goes through the policy and hooks before reaching the handler.
@@ -1058,11 +1061,11 @@ Example: the compiler detects <code>Node.children: [Node +R]</code> and <code>No
 <strong>Hook options validated against 50 real-world scenarios.</strong> See <code>docs/CAPABILITY_USE_CASES.md</code> for the full exercise: HIPAA audit trails, multi-sig wallets, circuit breakers, fraud detection, FOIA redaction, A/B test routing, anti-cheat rate limiting, and 43 more. The exercise found 6 seams — all resolved. The final options map has 10 options and 5 timing values, each justified by at least two concrete scenarios. Key findings: (1) <code>timing: "transform_out"</code> needed for result modification (redaction, content filtering). (2) <code>timing: "error"</code> needed for error hooks (circuit breakers, error aggregation). (3) <code>on_timeout: "allow" | "deny"</code> needed because fraud checks should allow on timeout while content moderation should deny. (4) <code>HookContext</code> provides elapsed_ms, caller, timestamp for after-hooks that need performance data. (5) Hook handlers are <code>+E</code> (unrestricted) because they're governed code — M-of-N governance IS the trust boundary.
 </div>
 <div class="rationale">
-<strong>Compiler enforcement.</strong> For a function declared <code>f+E(cap1, cap2)</code>, the linter walks every call site in the body. For each call to a <code>+E</code> method, it traces the receiver: if the receiver chains back to <code>cap1</code> or <code>cap2</code> (directly or through field access), the call is allowed. If the receiver is anything else — a global, an import, another parameter — the call is rejected. This is a data-flow check on the AST, not a whole-program analysis.
+<strong>Compiler enforcement.</strong> For a function declared <code>f+C(cap1, cap2)</code>, the linter walks every call site in the body. For each call to a <code>+E</code> method, it traces the receiver: if the receiver chains back to <code>cap1</code> or <code>cap2</code> (directly or through field access), the call is allowed. If the receiver is anything else — a global, an import, another parameter — the call is rejected. This is a data-flow check on the AST, not a whole-program analysis.
 </div>
 <div class="rationale">
 <strong>The Safebox mapping.</strong> This directly implements the Safebox execution model:<br>
-<code>f+E(read_caps) process(...)</code> — the sandbox. Reads through mediated capabilities. Accumulates proposed write-actions on <code>t</code>.<br>
+<code>f+C(read_caps) process(...)</code> — the sandbox. Reads through mediated capabilities. Accumulates proposed write-actions on <code>t</code>.<br>
 <code>f-E check(actions, sigs)</code> — the policy. Pure function. Verifies M-of-N signatures. No I/O.<br>
 <code>f+E execute(approved_actions)</code> — the executor. Unrestricted I/O. Runs only after policy approval.<br>
 The modifier system replaces DeterministicJS, the WASM sandbox, the capability injection framework, the write-intent queue, and the policy enforcement layer.

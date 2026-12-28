@@ -304,6 +304,7 @@ table{min-width:0;}
           <a href="transpile.html">Transpile</a>
           <a href="web.html">Web</a>
           <a href="performance.html">Performance</a>
+          <a href="security.html">Security</a>
         </div>
       </div>
     </div>
@@ -352,6 +353,7 @@ table{min-width:0;}
         <a href="transpile.html">Transpile</a>
         <a href="web.html">Web & Templates</a>
         <a href="performance.html">Performance</a>
+          <a href="security.html">Security</a>
       </div>
       <div class="mob-section">
         <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
@@ -770,10 +772,10 @@ See the <a href="implementation.html" style="color:#4ec9b0">Implementation Notes
 <div class="ib t" style="border-color:#dcdcaa;margin-top:24px">
 <strong style="color:#dcdcaa;font-size:15px">The notation is the analysis</strong>
 <p style="margin:10px 0 4px">Consider what a single U function signature tells you — human or LLM — without reading the body:</p>
-<pre class="ln" style="margin:8px 0"><span class="l"><span class="k">f</span><span class="m">+E(DbRead, HTTP) +A</span> get_user(req: <span class="t">Q.Request</span>, id: <span class="t">S</span>) -> <span class="t">User</span> <span class="m">+N</span> ! <span class="t">NotFound</span>, <span class="t">DbError</span></span></pre>
+<pre class="ln" style="margin:8px 0"><span class="l"><span class="k">f</span><span class="m">+C(DbRead, HTTP) +A</span> get_user(req: <span class="t">Q.Request</span>, id: <span class="t">S</span>) -> <span class="t">User</span> <span class="m">+N</span> ! <span class="t">NotFound</span>, <span class="t">DbError</span></span></pre>
 <p style="margin:4px 0">One line. An auditor reads: async function, needs database read and HTTP capabilities, takes a request and string, might return null, might throw NotFound or DbError. No inference required. No compiler run. No tracing through call stacks. The security surface, the error contract, the effect boundary, the nullability — all visible in the declaration.</p>
 <p style="margin:8px 0 4px">In other languages that same information is scattered or implicit. Go hides errors in return tuples you must trace. Rust infers lifetimes you can't see. Python has none of it. TypeScript has <code>Promise&lt;User | null&gt;</code> but no effect tracking, no capability tracking, no error specificity. Java has checked exceptions but they're so verbose people suppress them.</p>
-<p style="margin:8px 0 4px">U hoists <em>everything</em> to the surface: what the function does (<code>+A</code>, <code>+E</code>), what it's allowed to do (<code>+E(DbRead, HTTP)</code>), what it needs (typed params), what it returns (<code>User +N</code>), what can go wrong (<code>! NotFound, DbError</code>), what it <em>doesn't</em> do (no <code>+D</code> means deterministic). The compiler enforces all of it. But the analysis doesn't require the compiler — anyone reading the signature has the full contract.</p>
+<p style="margin:8px 0 4px">U hoists <em>everything</em> to the surface: what the function does (<code>+A</code>, <code>+E</code>), what it's allowed to do (<code>+C(DbRead, HTTP)</code>), what it needs (typed params), what it returns (<code>User +N</code>), what can go wrong (<code>! NotFound, DbError</code>), what it <em>doesn't</em> do (no <code>+D</code> means deterministic). The compiler enforces all of it. But the analysis doesn't require the compiler — anyone reading the signature has the full contract.</p>
 <p style="margin:8px 0 0">This is why capability manifests, security audits, and LLM-driven code review work so well with U. The function signatures form a typed, capability-annotated call graph that can be hashed into a Merkle DAG, cryptographically signed, and incrementally re-verified when code changes. <strong>You don't analyse first and then write the notation. You write the notation and the analysis falls out of it.</strong></p>
 </div>
 
@@ -1804,8 +1806,8 @@ The visual distinction is deliberate. <code>-&gt;</code> is the classical type-t
 
 <div class="ib g"><strong>Why declare what the compiler could infer.</strong> The compiler and IDE <em>can</em> infer <code>-E</code>/<code>-D</code> by the same call-closure analysis, and they autofill it — you rarely type it by hand. But the recorded annotation does three things inference cannot. It <strong>survives change</strong>: add a <code>Time.now()</code> three calls deep and a declared <code>-D</code> turns the silent loss of determinism into a compile error at the offending site, instead of a memoization that quietly goes wrong. It <strong>crosses library boundaries</strong>: determinism only composes across a dependency if it is declared <em>on the signature</em>, where a caller can read it without re-analyzing source it may not have. And it <strong>records intent</strong>: an inferred fact is what the code currently <em>is</em>; a declared contract is what the author <em>meant</em>, which is exactly the thing a future editor — human or automated, with no memory of the original reasoning — needs on the signature rather than buried in the body. A writer has many readers downstream; each annotation is written once and read on every future query, every dependency, every regeneration. The small discipline of reasoning it through compounds outward.</p>
 
-<h3>Capabilities — <code>+E(param)</code></h3>
-<p><code>+E</code> alone means "can do anything effectful." <code>+E(param)</code> restricts effects to named capability parameters. The compiler verifies that every <code>+E</code> call traces back to a declared capability. A capability is a class — its methods are the whitelist, its hooks are the governance layer.</p>
+<h3>Capabilities — <code>+C(param)</code></h3>
+<p><code>+E</code> alone means "can do anything effectful." <code>+C(param)</code> restricts effects to named capability parameters. The compiler verifies that every <code>+E</code> call traces back to a declared capability. A capability is a class — its methods are the whitelist, its hooks are the governance layer.</p>
 
 <div class="cb"><div class="cb-hdr"><span class="lang">U</span>capability classes</div>
 <pre class="ln"><span class="l"><span class="k">d</span> <span class="t">Capability</span></span>
@@ -1826,10 +1828,10 @@ The visual distinction is deliberate. <code>-&gt;</code> is the classical type-t
 
 <div class="cb"><div class="cb-hdr"><span class="lang">U</span>sandboxed function</div>
 <pre class="ln"><span class="l"><span class="c">// This function can read. Period. The type system says so.</span></span>
-<span class="l"><span class="k">f</span><span class="m">+E(db)</span> analyze(input: <span class="t">S</span>, db: <span class="t">StreamRead</span>) -> [<span class="t">Action</span>]</span>
+<span class="l"><span class="k">f</span><span class="m">+C(db)</span> analyze(input: <span class="t">S</span>, db: <span class="t">StreamRead</span>) -> [<span class="t">Action</span>]</span>
 <span class="l">    rows = db.list(<span class="s">"users:"</span>)             <span class="c">// OK — StreamRead has .list()</span></span>
 <span class="l">    <span class="c">// db.delete("users:1")              ← COMPILE ERROR: StreamRead has no .delete()</span></span>
-<span class="l">    <span class="c">// File.write("x")                   ← COMPILE ERROR: File not declared in +E(db)</span></span>
+<span class="l">    <span class="c">// File.write("x")                   ← COMPILE ERROR: File not declared in +C(db)</span></span>
 <span class="l">    <span class="k">r</span> => [<span class="t">Action</span>({ type: <span class="s">"report"</span>, params: { count: rows.len.__string__() } })]</span>
 </pre></div>
 
@@ -1881,9 +1883,9 @@ The visual distinction is deliberate. <code>-&gt;</code> is the classical type-t
 
 <div class="ib g"><strong>Three tiers of effects.</strong><br>
 <code>-E</code> — pure. No I/O. Memoizable, parallelizable, replayable. The default.<br>
-<code>+E(param)</code> — controlled. I/O only through named capabilities. Compiler-verified. Each capability's methods are the whitelist, hooks are M-of-N governed.<br>
+<code>+C(param)</code> — controlled. I/O only through named capabilities. Compiler-verified. Each capability's methods are the whitelist, hooks are M-of-N governed.<br>
 <code>+E</code> — unrestricted. The executor. Runs only after policy approval.<br>
-The restriction is end-to-end: if a <code>+E(db)</code> function forwards <code>db</code> to a helper, the helper must also declare <code>+E(db)</code>. No laundering.
+The restriction is end-to-end: if a <code>+C(db)</code> function forwards <code>db</code> to a helper, the helper must also declare <code>+C(db)</code>. No laundering.
 </div>
 
 <div class="ib y"><strong>Dispatch cost.</strong> Capabilities use vtable dispatch: one L2-cached load (~3-5ns). For I/O operations (1ms+ for DB, 10ms+ for network), this is irrelevant. The compiler devirtualizes monomorphic capabilities automatically. See <code>docs/CAPABILITY_USE_CASES.md</code> for 50 real-world scenarios that validate the options map — from HIPAA audit trails to circuit breakers to multi-sig wallets.</div>
@@ -1891,14 +1893,14 @@ The restriction is end-to-end: if a <code>+E(db)</code> function forwards <code>
 <div class="ib t" style="border-color:#dcdcaa">
 <strong style="color:#dcdcaa">Compiler-assisted capability management.</strong>
 <p style="margin:6px 0"><code>u2c --suggest-caps</code> infers the minimum capability set from the function body and suggests it. The compiler already walks every call — one extra pass collects the +E methods, maps them to named capabilities, and reports:</p>
-<pre class="ln" style="margin:8px 0"><span class="l">SUGGEST  `get_user` makes effectful calls — suggested: f+E(DbRead) get_user(...)</span>
+<pre class="ln" style="margin:8px 0"><span class="l">SUGGEST  `get_user` makes effectful calls — suggested: f+C(DbRead) get_user(...)</span>
 <span class="l">SUGGEST  `admin_page` declares capabilities it doesn't use — can remove: Push</span>
 <span class="l"><span style="color:#f44">WARNING</span>  `export_data` has capabilities {DbRead, Email} — data exfiltration vector</span></pre>
 <p style="margin:6px 0"><strong>Dangerous combination warnings</strong> are always on. The compiler maintains a table of capability pairs that create attack vectors: <code>DbRead + NetFetch</code> (exfiltration via HTTP), <code>DbRead + Email</code> (exfiltration via email), <code>DbDDL</code> (schema destruction), <code>CryptoSign + NetFetch</code> (key theft). When a function's transitive capability set hits a flagged pair, the compiler warns. The warning is precise: it names the vector, not just the pair.</p>
-<p style="margin:6px 0"><strong>Template tags route to typed methods.</strong> <code>sql`INSERT INTO users ...`</code> doesn't emit a generic <code>execute()</code> — the tag's compile-time <code>z f __output__</code> parses the SQL, determines the statement type, and emits <code>conn.insert()</code>. The capability system then checks whether <code>DbWrite</code> is granted. A function with only <code>+E(DbRead)</code> that writes <code>sql`INSERT ...`</code> gets a compile error — not because the SQL is invalid, but because the tag emitted <code>conn.insert()</code> and <code>DbRead</code> doesn't grant it. Capability checking on SQL is automatic.</p>
+<p style="margin:6px 0"><strong>Template tags route to typed methods.</strong> <code>sql`INSERT INTO users ...`</code> doesn't emit a generic <code>execute()</code> — the tag's compile-time <code>z f __output__</code> parses the SQL, determines the statement type, and emits <code>conn.insert()</code>. The capability system then checks whether <code>DbWrite</code> is granted. A function with only <code>+C(DbRead)</code> that writes <code>sql`INSERT ...`</code> gets a compile error — not because the SQL is invalid, but because the tag emitted <code>conn.insert()</code> and <code>DbRead</code> doesn't grant it. Capability checking on SQL is automatic.</p>
 <p style="margin:12px 0 6px"><strong>15 mechanical analyses, zero LLM.</strong> The compiler performs all of these on every <code>+E</code> function:</p>
 <table class="mod" style="font-size:13px"><tbody>
-<tr><td>1. Capability inference</td><td>Suggest minimum <code>+E(caps)</code> from the function body</td></tr>
+<tr><td>1. Capability inference</td><td>Suggest minimum <code>+C(caps)</code> from the function body</td></tr>
 <tr><td>2. Over-declaration</td><td>Flag capabilities declared but never used</td></tr>
 <tr><td>3. Dangerous combinations</td><td>Known attack-vector pairs: DbRead + NetFetch, DbRead + Email, etc.</td></tr>
 <tr><td>4. Data flow taint</td><td>Track whether data from capability A actually reaches capability B</td></tr>

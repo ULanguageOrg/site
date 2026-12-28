@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>U Language — Sandbox Model</title>
-<meta name="description" content="How U's modifier system replaces runtime sandboxes with compile-time capability verification. +E(capabilities) is the sandbox.">
+<meta name="description" content="How U's modifier system replaces runtime sandboxes with compile-time capability verification. +C(capabilities) is the sandbox.">
 <meta name="theme-color" content="#12141C">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -69,6 +69,7 @@ a{color:var(--accent)}
           <a href="transpile.html">Transpile</a>
           <a href="web.html">Web</a>
           <a href="performance.html">Performance</a>
+          <a href="security.html">Security</a>
         </div>
       </div>
     </div>
@@ -117,6 +118,7 @@ a{color:var(--accent)}
         <a href="transpile.html">Transpile</a>
         <a href="web.html">Web & Templates</a>
         <a href="performance.html">Performance</a>
+          <a href="security.html">Security</a>
       </div>
       <div class="mob-section">
         <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
@@ -270,7 +272,7 @@ a{color:var(--accent)}
     <p>Pure. No I/O at all. Memoizable, parallelizable, replayable. The default for every function.</p>
   </div>
   <div class="tier-card">
-    <h4 style="color:var(--warn)">+E(caps)</h4>
+    <h4 style="color:var(--warn)">+C(caps)</h4>
     <p>Controlled I/O through named capabilities only. The compiler rejects any I/O outside
     the declared capabilities. Each capability has a policy.</p>
   </div>
@@ -285,17 +287,17 @@ a{color:var(--accent)}
 <div class="oc"><span class="c">// This function can read users and send email. Nothing else.</span>
 <span class="c">// The whitelist IS the type — StreamRead has no .delete().</span>
 
-<span class="k">f</span><span class="m">+E(db, email)</span> handle_order(
+<span class="k">f</span><span class="m">+C(db, email)</span> handle_order(
     order: <span class="t">Order</span>,
     db: <span class="t">StreamRead</span>,
     email: <span class="t">EmailCap</span>
 ) -> [<span class="t">Action</span>]
     customer = db.get(order.customer_id)     <span class="c">// OK — StreamRead has .get()</span>
     <span class="c">// db.delete("users:1")                  ← COMPILE ERROR: no .delete()</span>
-    <span class="c">// File.write("x")                       ← COMPILE ERROR: not in +E(db, email)</span>
+    <span class="c">// File.write("x")                       ← COMPILE ERROR: not in +C(db, email)</span>
     <span class="k">r</span> => [<span class="t">Action</span>({ type: <span class="s">"charge"</span>, amount: order.total })]</div>
 
-<p style="font-size:15px;line-height:1.65;color:var(--muted)">The <code>+E(users, email)</code> annotation
+<p style="font-size:15px;line-height:1.65;color:var(--muted)">The <code>+C(users, email)</code> annotation
 tells the compiler: every <code>+E</code> call in this body must trace back to <code>users</code> or
 <code>email</code>. No ambient File, Network, or Process access. The function reads and processes
 data freely through its capabilities — it can await reads, think, read more — but it cannot
@@ -337,7 +339,7 @@ cryptographic signatures from authorized auditors.</p>
 
 <h2 style="font-family:'Space Grotesk',sans-serif;font-size:22px;margin-top:40px">The Safebox execution cycle</h2>
 <div class="oc"><span class="c">// 1. SANDBOX — reads through capabilities, proposes writes</span>
-<span class="k">f</span><span class="m">+E(db)</span> process(input: <span class="t">S</span>, db: <span class="t">Capability</span>[<span class="t">Query</span>, [<span class="t">Row</span>]]) -> [<span class="t">Action</span>]
+<span class="k">f</span><span class="m">+C(db)</span> process(input: <span class="t">S</span>, db: <span class="t">Capability</span>[<span class="t">Query</span>, [<span class="t">Row</span>]]) -> [<span class="t">Action</span>]
     customer = db.invoke(<span class="t">Query</span>({ table: <span class="s">"users"</span>, id: input }))
     <span class="k">r</span> => [<span class="t">Action</span>({ type: <span class="s">"charge"</span>, amount: customer.balance })]
 
@@ -359,7 +361,7 @@ throws, MVCC rollback — proposed actions revert. Clean.</p>
 <h2 style="font-family:'Space Grotesk',sans-serif;font-size:22px;margin-top:40px">Why this beats runtime sandboxes</h2>
 <p style="font-size:15px;line-height:1.65;color:var(--muted)">JavaScript sandboxes (DeterministicJS)
 and WASM memory isolation work at runtime — they can't tell you WHAT the code will do until it
-runs. U's <code>+E(capabilities)</code> is a compile-time guarantee: the compiler proves the
+runs. U's <code>+C(capabilities)</code> is a compile-time guarantee: the compiler proves the
 function only uses its declared capabilities before the code ever executes. You know the attack
 surface from the type signature, not from running the code in a cage.</p>
 

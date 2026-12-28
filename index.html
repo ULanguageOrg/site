@@ -62,6 +62,7 @@
         <div class="dd-menu">
           <a href="u_language.html">Spec</a>
           <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
         </div>
       </div>
@@ -72,6 +73,7 @@
           <a href="transpile.html">Transpile</a>
           <a href="web.html">Web</a>
           <a href="performance.html">Performance</a>
+          <a href="security.html">Security</a>
         </div>
       </div>
     </div>
@@ -112,6 +114,7 @@
         <div class="mob-section-title">Docs</div>
         <a href="u_language.html">Language Spec</a>
         <a href="u-keyword.html">u keyword</a>
+        <a href="u-command.html">u command</a>
         <a href="FEATURE_MATRIX.html">Feature Status</a>
       </div>
       <div class="mob-section">
@@ -120,6 +123,7 @@
         <a href="transpile.html">Transpile</a>
         <a href="web.html">Web & Templates</a>
         <a href="performance.html">Performance</a>
+          <a href="security.html">Security</a>
       </div>
       <div class="mob-section">
         <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
@@ -263,9 +267,9 @@
       No garbage collector, no data races, no ceremony. LLMs generate correct U on the first try
       because the defaults are already safe.</p>
       <div class="btn-row">
-        <a class="btn btn-pos" href="playground.html">Try it in the browser</a>
+        <a class="btn btn-pos" href="u-command.html">Download the compiler</a>
+        <a class="btn btn-ghost" href="playground.html">Try it in the browser</a>
         <a class="btn btn-ghost" href="learn.html">Learn U</a>
-        <a class="btn btn-ghost" href="server.html">⚡ WebServer</a>
       </div>
     </div>
     <div class="code" aria-label="A U function and the C it produces">
@@ -358,6 +362,25 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
     <div style="text-align:center;margin:32px 0 0">
       <a class="btn btn-pos" href="transpile.html">Try the transpiler</a>
       <a class="btn btn-ghost" href="playground.html">Try it now</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding:48px 0;background:#0e1018">
+  <div class="wrap" style="max-width:860px">
+    <div class="sec-head">
+      <h2>Analyze your code without rewriting it</h2>
+      <p><code>u analyze</code> runs your Python, PHP, or JavaScript through the U compiler's type checker in waves. Each wave refines annotations and accumulates diagnostics. What comes back: null dereferences, capability violations, mutation bugs, dead code, security patterns, and type mismatches the original language can't see.</p>
+    </div>
+    <div style="background:#161922;border-radius:12px;padding:32px;margin:0 0 24px;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.8">
+      <div style="color:#6a7a8a;margin:0 0 8px">$ u analyze app.py</div>
+      <div><span style="color:#f44747">[error]</span> <span style="color:#dcdcaa">line 63:</span> <span style="color:#ccc">'db' may be None but is dereferenced without a check</span></div>
+      <div><span style="color:#d7ba7d">[warning]</span> <span style="color:#dcdcaa">line 18:</span> <span style="color:#ccc">'load' performs FileRead but has no capability annotation</span></div>
+      <div><span style="color:#569cd6">[info]</span> <span style="color:#dcdcaa">line 91:</span> <span style="color:#ccc">Function 'unused_method' is defined but never called</span></div>
+      <div style="color:#6a7a8a;margin:12px 0 0">3 waves, 11 diagnostics, 1 suggested fix</div>
+    </div>
+    <div style="text-align:center">
+      <a class="btn btn-pos" href="u-command.html">See all commands</a>
     </div>
   </div>
 </section>
@@ -487,7 +510,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
       <div style="background:#161922;padding:24px;border-radius:8px">
         <h4 style="color:#4ec9b0;margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:1px">U + Safebox</h4>
         <p style="color:#c0c8d0;font-size:14px;line-height:1.7;margin:0">
-          Functions declare <code>+E(DbRead, HTTP)</code> — their exact effects. The compiler
+          Functions declare <code>+C(DbRead, HTTP)</code> — their exact effects. The compiler
           rejects code that calls outside its grant. This is structural enforcement, not a review.
           The compiled binary physically cannot make an unauthorized network call because
           the instructions don't exist in it. There's nothing to probe.</p>
@@ -499,14 +522,14 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;font-size:13px;line-height:1.6">
         <div>
           <div style="color:#4ec9b0;font-weight:600;margin:0 0 6px">Effect isolation</div>
-          <p style="color:#8899aa;margin:0">A function with <code>+E(DbRead)</code> can read the database
+          <p style="color:#8899aa;margin:0">A function with <code>+C(DbRead)</code> can read the database
           but can't write to it, can't make HTTP calls, can't touch the filesystem.
           A function with no <code>+E</code> is pure — zero side effects, guaranteed.</p>
         </div>
         <div>
           <div style="color:#c586c0;font-weight:600;margin:0 0 6px">Transitive closure</div>
           <p style="color:#8899aa;margin:0">If <code>processOrder</code> calls <code>sendEmail</code>,
-          the compiler requires <code>processOrder</code> to declare <code>+E(Email)</code>.
+          the compiler requires <code>processOrder</code> to declare <code>+C(Email)</code>.
           Capabilities propagate up the call graph. Nothing hides.</p>
         </div>
         <div>
@@ -529,7 +552,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
         Safebox runs compiled U code in a pristine environment. The binary's capability manifest
         is cryptographically signed, listing every effect the code uses. The runtime verifies the
         signature and checks the manifest against the environment's policy. If the manifest says
-        <code>+E(DbRead, Config)</code> and nothing else, the environment grants only those
+        <code>+C(DbRead, Config)</code> and nothing else, the environment grants only those
         effects — defense in depth with both compile-time and runtime enforcement.</p>
       <p style="color:#c0c8d0;font-size:14px;line-height:1.8;margin:0">
         This is the difference between "we reviewed the code and didn't find anything bad" and
@@ -612,7 +635,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
       <div class="card">
         <span class="k">AUDITABLE</span>
         <h3>The notation is the analysis</h3>
-        <p>A single function signature tells you everything: <code>f+E(DbRead, HTTP) +A get_user(...) -> User +N ! NotFound</code>
+        <p>A single function signature tells you everything: <code>f+C(DbRead, HTTP) +A get_user(...) -> User +N ! NotFound</code>
         — async, reads the database, handles HTTP, might return null, might throw NotFound.
         No inference needed, no compiler run, no tracing call stacks.
         The compiler infers capabilities from the code (<code>--suggest-caps</code>), warns about
@@ -648,7 +671,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0 0 20px">
       <div style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#4ec9b0;margin:0 0 8px">Capability-gated effects</h4>
-        <p style="color:#8899aa;font-size:14px;line-height:1.6;margin:0">Functions declare <code>+E(DbRead, HTTP)</code> — exactly which I/O they can do.
+        <p style="color:#8899aa;font-size:14px;line-height:1.6;margin:0">Functions declare <code>+C(DbRead, HTTP)</code> — exactly which I/O they can do.
         Pure functions need no capabilities at all. The compiler rejects any call outside the granted set.
         Capabilities compose: <code>WebHandler = HTTP + Config + Session</code>.</p>
       </div>
@@ -666,7 +689,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
       </div>
       <div style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#dcdcaa;margin:0 0 8px">Transitive attack surface</h4>
-        <p style="color:#8899aa;font-size:14px;line-height:1.6;margin:0">If function A has DbRead and calls function B which has Email, A's transitive surface is
+        <p style="color:#8899aa;font-size:14px;line-height:1.6;margin:0">If function A has DbRead and calls function B which has +Cmail, A's transitive surface is
         DbRead + Email. The manifest captures this. Auditors reason about capability combinations —
         exactly how real attacks work.</p>
       </div>
@@ -693,7 +716,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
 <span style="color:#fa3">INJECT</span> SQL via string concat — use sql tag<br>
 <span style="color:#fa3">LOGS</span> &nbsp;&nbsp;sensitive data <code>secrets</code> → log()<br>
 <span style="color:#fa3">GLOBAL</span> Cache.leaked — leaks between requests<br>
-<span style="color:#4ec9b0">SUGGEST</span> f+E(DbRead, NetFetch) export(...)
+<span style="color:#4ec9b0">SUGGEST</span> f+C(DbRead, NetFetch) export(...)
         </div>
       </div>
       <p style="color:#556;font-size:13px;text-align:center;margin:12px 0 0">15 mechanical analyses. No LLM needed. Every warning names the line, the variable, and the risk.</p>
@@ -863,7 +886,7 @@ fee == amount * 3 / 100   // true, always — exact comparison</pre>
     <div class="grid g3">
       <a class="card doc" href="sandbox.html">
         <h3>Sandbox &amp; Capabilities</h3>
-        <p><code>+E(capabilities)</code> — controlled I/O through typed middleware with M-of-N
+        <p><code>+C(capabilities)</code> — controlled I/O through typed middleware with M-of-N
         governed policies. The compile-time sandbox that replaces DeterministicJS and WASM isolation.</p>
       </a>
       <a class="card doc" href="safebots.html">
