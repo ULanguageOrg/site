@@ -937,7 +937,7 @@ button[data-p="3"] { display: none !important; }
               view.setUint32(nwritten, written, true);
               return 0;
             },
-            proc_exit: function(code) {},
+            proc_exit: function(code) { throw {__wasi_exit: true, code: code}; },
             args_get: function() { return 0; },
             args_sizes_get: function(argc, argvBufSize) {
               if (!_mem.b) return 0;
@@ -1000,10 +1000,14 @@ button[data-p="3"] { display: none !important; }
             runOut.innerHTML = '<span style="color:#94a3b8">(program produced no output)</span>';
           }
         }).catch(function(e) {
-          // Show stdout collected before crash + the error:
           var output = stdout.trim();
-          runOut.innerHTML = (output ? '<span style="color:#4ade80">' + output.replace(/</g,'&lt;') + '</span>\n' : '') +
-            '<span style="color:#fbbf24">WASM execution error: ' + e.message + '</span>';
+          if (e && e.__wasi_exit) {
+            // Clean exit via proc_exit — not an error
+            runOut.innerHTML = (output ? '<span style="color:#4ade80">' + output.replace(/</g,'&lt;') + '</span>' : '<span style="color:#94a3b8">(program produced no output)</span>');
+          } else {
+            runOut.innerHTML = (output ? '<span style="color:#4ade80">' + output.replace(/</g,'&lt;') + '</span>\n' : '') +
+              '<span style="color:#fbbf24">WASM execution error: ' + e.message + '</span>';
+          }
         });
       }).catch(function(e) {
         runOut.innerHTML = '<span style="color:#f87171">Error: ' + e.message + '</span>';
@@ -1317,7 +1321,7 @@ button[data-p="3"] { display: none !important; }
           for(var i=0;i<iovsLen;i++){var p=v.getUint32(iovs+i*8,true);var l=v.getUint32(iovs+i*8+4,true);
           stdout+=new TextDecoder().decode(new Uint8Array(mem.buf,p,l));w+=l;}
           v.setUint32(nw,w,true);return 0;},
-        proc_exit:function(){},args_get:function(){return 0;},
+        proc_exit:function(code){throw {__wasi_exit:true,code:code}},args_get:function(){return 0;},
         args_sizes_get:function(a,b){if(!mem.buf)return 0;var v=new DataView(mem.buf);v.setUint32(a,0,true);v.setUint32(b,0,true);return 0;},
         environ_get:function(){return 0;},
         environ_sizes_get:function(a,b){if(!mem.buf)return 0;var v=new DataView(mem.buf);v.setUint32(a,0,true);v.setUint32(b,0,true);return 0;},
@@ -1341,7 +1345,15 @@ button[data-p="3"] { display: none !important; }
           replRender(newOut.trimEnd());
         }
       }).catch(function(e) {
-        replAppend('<span style="color:#fbbf24">runtime: ' + e.message + '</span>');
+        if (e && e.__wasi_exit) {
+          // Clean exit — extract any new output
+          var newOut = stdout;
+          if (newOut.startsWith(replPrevOutput)) newOut = newOut.substring(replPrevOutput.length);
+          replPrevOutput = stdout;
+          if (newOut.trim()) replRender(newOut.trimEnd());
+        } else {
+          replAppend('<span style="color:#fbbf24">runtime: ' + e.message + '</span>');
+        }
       });
     }).catch(function(e) {
       replAppend('<span style="color:#f87171">' + e.message + '</span>');

@@ -524,7 +524,7 @@ function doRun(){
         for(var i=0;i<iovsLen;i++){var ptr=view.getUint32(iovs+i*8,true);var len=view.getUint32(iovs+i*8+4,true);
           stdout+=new TextDecoder().decode(new Uint8Array(_mem.b,ptr,len));written+=len}
         view.setUint32(nwritten,written,true);return 0},
-      proc_exit:function(){},args_get:function(){return 0},
+      proc_exit:function(code){throw {__wasi_exit:true,code:code}},args_get:function(){return 0},
       args_sizes_get:function(argc,argvBufSize){if(!_mem.b)return 0;var v=new DataView(_mem.b);v.setUint32(argc,0,true);v.setUint32(argvBufSize,0,true);return 0},
       environ_get:function(){return 0},
       environ_sizes_get:function(count,size){if(!_mem.b)return 0;var v=new DataView(_mem.b);v.setUint32(count,0,true);v.setUint32(size,0,true);return 0},
@@ -542,11 +542,15 @@ function doRun(){
       var output=stdout.trim();
       if(output)cLog('<span class="o">'+output.replace(/</g,'&lt;')+'</span>');
       else cLog('<span class="d">(no output)</span>');
-      cLog('<span class="d">exit 0</span>');
+      cLog('<span class="d">exit 0</span>');  // _start returned normally = exit 0
     }).catch(function(e){
       var output=stdout.trim();
       if(output)cLog('<span class="o">'+output.replace(/</g,'&lt;')+'</span>');
-      cLog('<span class="w">WASM error: '+e.message+'</span>');
+      if(e&&e.__wasi_exit){
+        cLog('<span class="d">exit '+e.code+'</span>');
+      }else{
+        cLog('<span class="w">WASM error: '+e.message+'</span>');
+      }
     });
   }).catch(function(e){cLog('<span class="e">'+e.message+'</span>')})
   .finally(function(){document.getElementById('conStatus').textContent=''});
