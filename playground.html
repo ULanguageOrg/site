@@ -187,6 +187,40 @@
 .pl-status ul{margin:8px 0 0;padding-left:20px}
 .pl-status li{margin:3px 0}
 
+/* ── Gutter: error/warning markers beside textareas ── */
+.pl-editor-wrap{display:flex;flex:1 1 auto;min-height:0;position:relative;overflow:hidden}
+.pl-editor-wrap textarea,.pl-editor-wrap pre{flex:1 1 auto;min-width:0}
+.pl-gutter{width:22px;min-width:22px;overflow:hidden;position:relative;background:var(--bg2,#0d0f14);border-right:1px solid #1e2230;flex-shrink:0}
+.gutter-line{display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.gutter-dot{width:10px;height:10px;border-radius:50%;display:block}
+.gutter-err .gutter-dot{background:#ef4444;box-shadow:0 0 6px #ef444480}
+.gutter-warn .gutter-dot{background:#eab308;box-shadow:0 0 6px #eab30880}
+.gutter-note .gutter-dot{background:#3b82f6;box-shadow:0 0 6px #3b82f680}
+.gutter-err,.gutter-warn,.gutter-note{cursor:pointer}
+.pl-annot-tip{position:fixed;z-index:200;background:#1a1d2e;color:#e2e8f0;border:1px solid #334155;
+  border-radius:8px;padding:8px 12px;font:400 .82rem/1.5 var(--mono);max-width:min(400px,80vw);
+  white-space:pre-wrap;word-break:break-word;box-shadow:0 4px 16px #0008;pointer-events:none;display:none}
+.diag-item{padding:8px 12px;border-bottom:1px solid #1a1d2e;line-height:1.6}
+.diag-error{border-left:3px solid #ef4444}
+.diag-warn{border-left:3px solid #eab308}
+.diag-note{border-left:3px solid #3b82f6}
+.diag-badge{display:inline-block;font:600 .72rem/1 var(--mono);text-transform:uppercase;
+  letter-spacing:.06em;padding:2px 6px;border-radius:4px;vertical-align:middle}
+.diag-error .diag-badge{background:#2a1215;color:#f87171}
+.diag-warn .diag-badge{background:#1e1a0e;color:#eab308}
+.diag-note .diag-badge{background:#0e1a2e;color:#60a5fa}
+.diag-loc{color:#6b7280;font-size:.85em}
+.diag-msg{color:#e2e8f0}
+.diag-code{margin:4px 0 2px;padding:4px 8px;background:#080a0e;border-radius:4px;font-size:.82em;color:#9ca3af;overflow-x:auto}
+.diag-suggestion{margin-top:4px;color:#4ade80;font-size:.85em}
+@media(max-width:700px){
+  .pl-gutter{width:18px;min-width:18px}
+  .gutter-dot{width:8px;height:8px}
+  .pl-annot-tip{max-width:85vw;font-size:.78rem}
+  .diag-item{padding:6px 8px;font-size:.85rem}
+  .diag-code{font-size:.75rem}
+}
+
 .pl-tabs{display:none;gap:8px;margin:0 0 12px}
 .pl-tabs button{flex:1;font:600 .92rem/1 var(--disp);padding:12px;border-radius:10px;
   border:1px solid #252a36;background:#0d0f14;color:#6a7a8a;cursor:pointer;transition:all .15s}
@@ -363,6 +397,8 @@ button[data-p="3"] { display: none !important; }
           <a href="server.html">Server</a>
           <a href="transpile.html">About Transpilation</a>
           <a href="web.html">Web</a>
+          <a href="performance.html">Performance</a>
+          <a href="security.html">Security</a>
         </div>
       </div>
       <div class="nav-dd">
@@ -435,6 +471,8 @@ button[data-p="3"] { display: none !important; }
     <a href="server.html">Server</a>
     <a href="transpile.html">About Transpilation</a>
     <a href="web.html">Web &amp; Templates</a>
+    <a href="performance.html">Performance</a>
+    <a href="security.html">Security</a>
   </div>
   <div class="mob-section">
     <div class="mob-section-title">Safebox</div>
@@ -550,13 +588,19 @@ button[data-p="3"] { display: none !important; }
     <div class="pl-pane pl-active" data-p="0">
       <div class="pl-pane-h"><span id="srcLabel">your U</span><span class="pl-sp"></span>
         <button data-copy="src">Copy</button></div>
-      <textarea id="src" spellcheck="false" autocapitalize="off" autocorrect="off"
-        aria-label="Source code"></textarea>
+      <div class="pl-editor-wrap">
+        <div class="pl-gutter" id="srcGutter"></div>
+        <textarea id="src" spellcheck="false" autocapitalize="off" autocorrect="off"
+          aria-label="Source code"></textarea>
+      </div>
     </div>
     <div class="pl-pane" data-p="1">
       <div class="pl-pane-h"><span>U</span><span class="pl-sp"></span>
         <button data-copy="u">Copy</button></div>
-      <pre id="uOut">— pick a language and paste code, or write U on the left</pre>
+      <div class="pl-editor-wrap">
+        <div class="pl-gutter" id="uGutter"></div>
+        <pre id="uOut">— pick a language and paste code, or write U on the left</pre>
+      </div>
     </div>
     <div class="pl-pane" data-p="2">
       <div class="pl-pane-h"><span>emitted C</span><span class="pl-sp"></span>

@@ -1,23 +1,5 @@
 <!DOCTYPE html>
-<!-- saved from ur
-
-<div class="ib y">
-<strong>Key design decisions — session summary.</strong>
-
-<p style="margin:10px 0 6px"><strong>Template tags are "load-bearing" modules.</strong> Each template tag (<code>SQL`\`</code>, <code>HTML`\`</code>, <code>capnProtobuf`\`</code>, <code>EIP712`\`</code>) is the <em>sole responsible party</em> for compile-time validation of its domain. Security is not sprinkled across the codebase — it is isolated in the module. Audit the <code>sql</code> module once: every query is safe. The compiler enforces you go through the chokepoint. You cannot construct <code>Html</code> without <code>HTML`\`</code>; you cannot issue a query without <code>SQL`\`</code>. Third-party modules extend this: <code>capnProtobuf`Foo/User\`(bytes)</code> reads the schema at compile time, verifies the U type matches, and returns a compiled <code>[B] → User+N</code> decoder. Same pattern, same guarantee, any domain. Template tags return compiled functions — the inline form <code>SQL`SELECT ...\`(args)</code> compiles and calls immediately; the stored form is a prepared statement, compiled once, called on hot paths.</p>
-
-<p style="margin:6px 0"><strong><code>__pack__</code> / <code>__unpack__</code> replace <code>__serialize__</code> / <code>__unserialize__</code>.</strong> Serialization is orthogonal to the object model. <code>__pack__(): {S: JsonValue}</code> converts an object to format-agnostic plain data. <code>z f __unpack__(data)</code> reconstructs it. <code>Json.encode(obj)</code> calls <code>__pack__()</code> then encodes; <code>Protobuf.encode(obj)</code> calls the same <code>__pack__()</code>. Swap the encoder, same method. The compiler auto-derives <code>__pack__</code>/<code>__unpack__</code> from field metadata for the common case; override only when you need custom field names or transformations.</p>
-
-<p style="margin:6px 0"><strong>Defaulting maps <code>{K: V!}</code>.</strong> <code>map[key]</code> on a <code>!</code> map always materialises the zero/empty value if absent — <code>0</code> for <code>I</code>, <code>[]</code> for lists (as <code>+R</code> reference), etc. No context-sensitivity: access always materialises. To probe without creating: <code>map.has(key)</code> or <code>map.get(key, default)</code>. <code>map[key] ?? foo</code> materialises first, then <code>??</code> handles stored <code>none</code> (only meaningful for <code>V+N!</code> maps, which is a degenerate case). This makes the two-statement mutation pattern work: <code>baz = groups["key"]</code> materialises a <code>+R</code> list; <code>baz.append(x)</code> updates the stored list through the reference.</p>
-
-<p style="margin:6px 0"><strong>Storage model.</strong> Lists pack elements inline (<code>-R</code> by default) — <code>[Foo]</code> is contiguous Foo structs, like a C list (U calls these Lists). <code>[[T]]</code> is a 2D contiguous block (matrix); <code>[[[T]]]</code> a rank-3 tensor. Nothing goes between brackets — inner brackets are stride dimensions, not separate allocations. For independently-sized inner lists, define a class. In maps, scalar and class values are <code>-R</code> (inline in slot); collection values (<code>[]</code>, <code>{K:V}</code>, <code>{K}</code>) are <code>+R</code> by default — mutation through subscript requires a stable reference that survives reallocation.</p>
-
-<p style="margin:6px 0"><strong>Null model.</strong> U nudges — not pushes — away from the JavaScript three-way confusion (key missing / key set to <code>undefined</code> / key set to <code>null</code>, where <code>undefined</code> conflates two states). <code>+N</code> on map values and set members is allowed for unstructured data (NoSQL, dynamic JSON). For typed schemas, use <code>has()</code> + separate structures or union types. <code>?.foo</code> optional chaining propagates <code>+N</code> through a chain; after a <code>!= none</code> check, the compiler narrows the type automatically. <code>{foo, bar}</code> is type-directed: when the target type is <code>{T}</code> (Set), it constructs a set; otherwise it is property shorthand (<code>{foo: foo, bar: bar}</code>). <code>{}</code> defaults to an empty map unless the target type is a Set. Spread: <code>{...base, extra: val}</code> constructs a new map. Patch: <code>obj &lt;&lt; {key: val}</code> mutates in-place.</p>
-
-<p style="margin:6px 0"><strong>Maps and sets: <code>.insert(key, val)</code> / <code>.delete(key)</code> return <code>L</code></strong> (true if the operation had an effect). <code>.add()</code> and <code>.remove()</code> are gone — <code>insert</code>/<code>delete</code> are the symmetric SQL-style pair, both with meaningful returns. <code>map[key]</code> never throws — returns <code>V+N</code>. <code>+N</code> on map values or set members is allowed but nudged away from when schema is known.</p>
-
-<p style="margin:6px 0"><strong>Bytes.</strong> <code>B</code> is the byte primitive; <code>[B]</code> is the byte list (like <code>ArrayBuffer</code>). Endianness is explicit: <code>bytes.readI32(offset, endian: .le)</code>. Layout casting uses the template syntax: <code>capnProtobuf`Foo/User\`(bytes)</code> (schema-validated, safe) or <code>le\`User\`(bytes)</code> (raw cast, requires <code>Unsafe.layout</code> capability). The template tag module is — again — the sole responsible party.</p>
-</div>l=(0028)https://magarshak.com/U.html -->
+<!-- U Language Specification -->
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>U Language Specification</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -74,6 +56,7 @@ body{
   font-size:14px;
   line-height:1.6;
   display:flex;
+  flex-direction:column;
   min-height:100vh;
   overflow-x:hidden;
 }
@@ -82,7 +65,7 @@ body{
   width:240px;min-width:240px;
   background:var(--bg-sidebar);
   border-right:1px solid var(--border);
-  position:sticky;top:0;height:100vh;
+  position:sticky;top:0;height:calc(100vh - 66px);
   overflow-y:auto;display:flex;flex-direction:column;
 }
 .sb-logo{
@@ -123,12 +106,6 @@ body{
 /* MAIN */
 
 /* TAB BAR */
-
-
-
-
-
-
 
 
 /* BREADCRUMB */
@@ -248,7 +225,8 @@ th.uc{color:var(--const);}td.uc{background:rgba(79,193,255,.04);}
 .cw{overflow-x:auto;margin:14px 0;}
 /* ── Responsive ── */
 html,body{overflow-x:hidden;}
-.main{flex:1;max-width:870px;min-width:0;overflow-x:hidden;overflow-y:auto;height:100vh;}
+.spec-wrap{display:flex;flex:1;min-height:0;}
+.main{flex:1;max-width:870px;min-width:0;overflow-x:hidden;overflow-y:auto;}
 .cb{overflow:hidden;border-radius:4px;}
 .cb pre,.cw,.err-card pre{overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:pre;}
 .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
@@ -257,7 +235,8 @@ html,body{overflow-x:hidden;}
 table{min-width:0;}
 @media(max-width:900px){
   .sb{display:none;}
-  .main{max-width:100%;width:100%;}
+  .spec-wrap{flex-direction:column;}
+  .main{max-width:100%;width:100%;height:auto;}
   .sec{padding:24px 16px;}
   .mc-grid{grid-template-columns:1fr 1fr;}
   .two{grid-template-columns:1fr;}
@@ -274,25 +253,39 @@ table{min-width:0;}
 </head>
 <body>
 
+
 <nav class="nav" id="topnav">
   <div class="wrap nav-in">
-    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
-
-    <!-- Desktop: horizontal links -->
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
     <div class="nav-desk">
-      <a href="index.html" class="nl">Overview</a>
       <div class="nav-dd">
         <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
         <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
           <a href="learn.html">Tutorial</a>
-          <a href="playground.html">Playground</a>
           <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
         </div>
       </div>
       <div class="nav-dd">
-        <a class="nl" href="u_language.html" class="active">Docs <span class="caret">▾</span></a>
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
           <a href="u-keyword.html">u keyword</a>
           <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
@@ -302,14 +295,20 @@ table{min-width:0;}
         <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="server.html">Server</a>
-          <a href="transpile.html">Transpile</a>
+          <a href="transpile.html">About Transpilation</a>
           <a href="web.html">Web</a>
-          <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
         </div>
       </div>
     </div>
-
     <!-- Mobile: icon bar + slide-out -->
     <div class="nav-mob">
       <a href="playground.html" class="mob-icon" title="Playground">
@@ -329,183 +328,71 @@ table{min-width:0;}
           <path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
     </div>
-
-    <!-- Mobile slide-out panel -->
-    <div class="mob-panel" id="mobPanel">
-      <div class="mob-panel-head">
-        <span>Menu</span>
-        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Learn</div>
-        <a href="learn.html">Tutorial</a>
-        <a href="playground.html">Playground</a>
-        <a href="snippets.html">Snippets</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Docs</div>
-        <a href="u_language.html">Language Spec</a>
-        <a href="u-keyword.html">u keyword</a>
-          <a href="u-command.html">u command</a>
-        <a href="FEATURE_MATRIX.html">Feature Status</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Platform</div>
-        <a href="server.html">Server</a>
-        <a href="transpile.html">Transpile</a>
-        <a href="web.html">Web & Templates</a>
-        <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
-      </div>
-      <div class="mob-section">
-        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
-      </div>
-    </div>
   </div>
 </nav>
-
-<style>
-/* ── Mobile nav: icon bar + slide-out panel ── */
-.nav-mob { display: none; }
-
-@media (max-width: 860px) {
-  .nav-desk { display: none !important; }
-  .nav-mob {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: auto;
-  }
-  .mob-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px; height: 40px;
-    border-radius: 8px;
-    color: #8899aa;
-    text-decoration: none;
-    transition: background .15s, color .15s;
-  }
-  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
-  .mob-menu-btn { background: none; border: none; cursor: pointer; }
-  
-  /* Slide-out panel */
-  .mob-panel {
-    position: fixed;
-    top: 0; right: -280px;
-    width: 280px; height: 100vh;
-    background: #12141c;
-    border-left: 1px solid #1e2230;
-    z-index: 1000;
-    transition: right .25s ease;
-    overflow-y: auto;
-    padding: 0 0 40px;
-  }
-  .mob-panel.open { right: 0; }
-  .mob-panel-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid #1e2230;
-    font-weight: 600;
-    color: #e0e0e0;
-  }
-  .mob-close {
-    background: none; border: none; color: #8899aa;
-    font-size: 20px; cursor: pointer; padding: 4px 8px;
-  }
-  .mob-section {
-    padding: 12px 20px 4px;
-    border-bottom: 1px solid #1a1d28;
-  }
-  .mob-section-title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: #4e5a6a;
-    margin: 0 0 8px;
-    font-weight: 600;
-  }
-  .mob-section a {
-    display: block;
-    padding: 10px 0;
-    color: #b0b8c4;
-    text-decoration: none;
-    font-size: 15px;
-  }
-  .mob-section a:active { color: #fff; }
-  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
-  
-  /* Backdrop */
-  .mob-backdrop {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,.5);
-    z-index: 999;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .25s;
-  }
-  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
-}
-
-@media (min-width: 861px) {
-  .mob-panel, .mob-backdrop { display: none !important; }
-}
-
-/* Fix: desktop nav display */
-.nav-dd { position: relative; }
-.nav-desk { display: flex; align-items: center; gap: 26px; }
-.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
-  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
-  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
-.nav-desk .nav-dd:hover .dd-menu { display: block; }
-.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
-.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
-.nav-in { display: flex; align-items: center; justify-content: space-between; }
-</style>
-
+<div class="mob-panel" id="mobPanel">
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
 <div class="mob-backdrop" id="mobBackdrop"></div>
-
 <script>
 (function() {
   var btn = document.getElementById('mobMenuBtn');
   var panel = document.getElementById('mobPanel');
   var close = document.getElementById('mobClose');
   var backdrop = document.getElementById('mobBackdrop');
-  
   function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
   function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
-  
   if (btn) btn.addEventListener('click', openMenu);
   if (close) close.addEventListener('click', closeMenu);
   if (backdrop) backdrop.addEventListener('click', closeMenu);
-  
-  // Close on link click
-  panel.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', closeMenu);
-  });
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
 })();
 </script>
-
-
-<div id="u-sitebar" style="position:sticky;top:0;z-index:9999;background:#12141C;
- border-bottom:1px solid #2B3040;font:500 14px/1 'IBM Plex Sans',system-ui,sans-serif">
- <div style="max-width:1140px;margin:0 auto;padding:11px 24px;display:flex;
-   align-items:center;gap:22px;flex-wrap:wrap">
-  <a href="index.html" style="display:flex;align-items:center;gap:9px;color:#fff;
-    text-decoration:none;font-weight:700;font-size:16px;margin-right:auto">
-    <img src="assets/u-logo.png" alt="" style="width:22px;height:22px">U</a>
-  <a href="index.html"       style="color:#9AA2B4;text-decoration:none">Overview</a>
-  <a href="learn.html"       style="color:#9AA2B4;text-decoration:none">Learn</a>
-  <a href="playground.html"  style="color:#9AA2B4;text-decoration:none">Playground</a>
-  <a href="snippets.html"    style="color:#9AA2B4;text-decoration:none">Snippets</a>
-  <a href="u_language.html"  style="color:#9AA2B4;text-decoration:none">Spec</a>
-  <a href="FEATURE_MATRIX.html" style="color:#9AA2B4;text-decoration:none">Status</a>
- </div>
-</div>
-
 <!-- TRACKING: session, clicks, load, return visits, section views -> U.php (next to this page) -->
 <script>
 (function(){
@@ -572,7 +459,8 @@ function clicked(label){
 }
 </script>
 
-<!-- SIDEBAR -->
+<!-- SIDEBAR + MAIN WRAPPER -->
+<div class="spec-wrap">
 <aside class="sb">
   <div class="sb-logo">
     <div class="lu">U</div>
@@ -580,69 +468,69 @@ function clicked(label){
   </div>
   <div class="sb-grp">
     <div class="sb-grp-title">Getting Started</div>
-    <a href="#intro"><span class="ico">📄</span>Introduction</a>
-    <a href="#why"><span class="ico">💡</span>Why U?</a>
-    <a href="#comments"><span class="ico">💬</span>Comments</a>
-    <a href="#primitives"><span class="ico">🔢</span>Primitives &amp; Literals</a>
-    <a href="#parens"><span class="ico">( )</span>Parentheses</a>
-    <a href="#comprehensions"><span class="ico">{}</span>Comprehensions</a>
-    <a href="#variables"><span class="ico">📦</span>Variables &amp; Inference</a>
-    <a href="#functions"><span class="ico">⚡</span>Functions &amp; Lambdas</a>
-    <a href="#keywords"><span class="ico">🔑</span>Keywords — all 10</a>
+    <a href="u_language.html#intro"><span class="ico">📄</span>Introduction</a>
+    <a href="u_language.html#why"><span class="ico">💡</span>Why U?</a>
+    <a href="u_language.html#comments"><span class="ico">💬</span>Comments</a>
+    <a href="u_language.html#primitives"><span class="ico">🔢</span>Primitives &amp; Literals</a>
+    <a href="u_language.html#parens"><span class="ico">( )</span>Parentheses</a>
+    <a href="u_language.html#comprehensions"><span class="ico">{}</span>Comprehensions</a>
+    <a href="u_language.html#variables"><span class="ico">📦</span>Variables &amp; Inference</a>
+    <a href="u_language.html#functions"><span class="ico">⚡</span>Functions &amp; Lambdas</a>
+    <a href="u_language.html#keywords"><span class="ico">🔑</span>Keywords — all 10</a>
   </div>
   <div class="sb-grp">
     <div class="sb-grp-title">Type System</div>
-    <a href="#modifiers"><span class="ico">🎛</span>Modifiers</a>
-    <a href="#classes"><span class="ico">🏗</span>Classes &amp; Self</a>
-    <a href="#fmodifier"><span class="ico">⚡</span>+F Function Modifier</a>
-    <a href="#typehierarchy"><span class="ico">🌳</span>Type Hierarchies</a>
-    <a href="#interfaces"><span class="ico">🔷</span>Interfaces</a>
-    <a href="#maps"><span class="ico">🗃</span>Maps</a>
-    <a href="#null"><span class="ico">🛡</span>Null Safety</a>
-    <a href="#guard-vs-nullcheck"><span class="ico">⚖</span>Guard vs Null-Check</a>
+    <a href="u_language.html#modifiers"><span class="ico">🎛</span>Modifiers</a>
+    <a href="u_language.html#classes"><span class="ico">🏗</span>Classes &amp; Self</a>
+    <a href="u_language.html#fmodifier"><span class="ico">⚡</span>+F Function Modifier</a>
+    <a href="u_language.html#typehierarchy"><span class="ico">🌳</span>Type Hierarchies</a>
+    <a href="u_language.html#interfaces"><span class="ico">🔷</span>Interfaces</a>
+    <a href="u_language.html#maps"><span class="ico">🗃</span>Maps</a>
+    <a href="u_language.html#null"><span class="ico">🛡</span>Null Safety</a>
+    <a href="u_language.html#guard-vs-nullcheck"><span class="ico">⚖</span>Guard vs Null-Check</a>
   </div>
   <div class="sb-grp">
     <div class="sb-grp-title">Control &amp; Flow</div>
-    <a href="#cond"><span class="ico">🔀</span>Conditionals</a>
-    <a href="#iter"><span class="ico">🔄</span>Iteration (.on)</a>
-    <a href="#gen"><span class="ico">🌀</span>Generators (w)</a>
-    <a href="#errors"><span class="ico">⚠</span>Error Handling</a>
+    <a href="u_language.html#cond"><span class="ico">🔀</span>Conditionals</a>
+    <a href="u_language.html#iter"><span class="ico">🔄</span>Iteration (.on)</a>
+    <a href="u_language.html#gen"><span class="ico">🌀</span>Generators (w)</a>
+    <a href="u_language.html#errors"><span class="ico">⚠</span>Error Handling</a>
   </div>
   <div class="sb-grp">
     <div class="sb-grp-title">Concurrency</div>
-    <a href="#coroutines"><span class="ico">🧵</span>Async &amp; Red-Blue</a>
-    <a href="#asynctype"><span class="ico">⏳</span>+A as Pending Type</a>
-    <a href="#scheduler"><span class="ico">🔄</span>Scheduler &amp; Yield</a>
-    <a href="#zerocost"><span class="ico">⚡</span>Zero-Cost Principle</a>
-    <a href="#backpressure"><span class="ico">🌊</span>Backpressure (.on)</a>
-    <a href="#async"><span class="ico">⏳</span>Async (a keyword)</a>
-    <a href="#proxy"><span class="ico">🔒</span>Proxy &amp; Policies</a>
+    <a href="u_language.html#coroutines"><span class="ico">🧵</span>Async &amp; Red-Blue</a>
+    <a href="u_language.html#asynctype"><span class="ico">⏳</span>+A as Pending Type</a>
+    <a href="u_language.html#scheduler"><span class="ico">🔄</span>Scheduler &amp; Yield</a>
+    <a href="u_language.html#zerocost"><span class="ico">⚡</span>Zero-Cost Principle</a>
+    <a href="u_language.html#backpressure"><span class="ico">🌊</span>Backpressure (.on)</a>
+    <a href="u_language.html#async"><span class="ico">⏳</span>Async (a keyword)</a>
+    <a href="u_language.html#proxy"><span class="ico">🔒</span>Proxy &amp; Policies</a>
   </div>
   <div class="sb-grp">
     <div class="sb-grp-title">Safety</div>
-    <a href="#templates"><span class="ico">🛡</span>Templates &amp; i18n</a>
-    <a href="#arith"><span class="ico">➕</span>Arithmetic Safety</a>
+    <a href="u_language.html#templates"><span class="ico">🛡</span>Templates &amp; i18n</a>
+    <a href="u_language.html#arith"><span class="ico">➕</span>Arithmetic Safety</a>
   </div>
   <div class="sb-grp">
     <div class="sb-grp-title">Memory</div>
-    <a href="#memory"><span class="ico">💾</span>Memory &amp; ARC</a>
-    <a href="#copy"><span class="ico">📋</span>Copy (c)</a>
-    <a href="#returns"><span class="ico">↩</span>Zero-Copy Returns</a>
+    <a href="u_language.html#memory"><span class="ico">💾</span>Memory &amp; ARC</a>
+    <a href="u_language.html#copy"><span class="ico">📋</span>Copy (c)</a>
+    <a href="u_language.html#returns"><span class="ico">↩</span>Zero-Copy Returns</a>
   </div>
   <div class="sb-grp">
     <div class="sb-grp-title">Reference</div>
-    <a href="#defaults"><span class="ico">✅</span>Defaults</a>
-    <a href="#safety"><span class="ico">🛡</span>Safety by Construction</a>
-    <a href="#policies"><span class="ico">🔒</span>Access Policies</a>
-    <a href="#mvcc"><span class="ico">🔄</span>MVCC Default</a>
-    <a href="#compare-errors"><span class="ico">⚖</span>vs C++/Java/Rust/Go</a>
-    <a href="#compare-async"><span class="ico">⚡</span>Async: Go/JS/Swift</a>
-    <a href="#compare-ownership"><span class="ico">🔒</span>Memory: Rust/Zig</a>
-    <a href="#compare"><span class="ico">⚖</span>Full Table</a>
-    <a href="#swift"><span class="ico">🍎</span>vs Swift</a>
-    <a href="#jit"><span class="ico">⚡</span>JIT Loading</a>
-    <a href="#dataflow"><span class="ico">◈</span>Program = Graph</a>
-    <a href="#theorems"><span class="ico">📐</span>Formal Guarantees</a>
+    <a href="u_language.html#defaults"><span class="ico">✅</span>Defaults</a>
+    <a href="u_language.html#safety"><span class="ico">🛡</span>Safety by Construction</a>
+    <a href="u_language.html#policies"><span class="ico">🔒</span>Access Policies</a>
+    <a href="u_language.html#mvcc"><span class="ico">🔄</span>MVCC Default</a>
+    <a href="u_language.html#compare-errors"><span class="ico">⚖</span>vs C++/Java/Rust/Go</a>
+    <a href="u_language.html#compare-async"><span class="ico">⚡</span>Async: Go/JS/Swift</a>
+    <a href="u_language.html#compare-ownership"><span class="ico">🔒</span>Memory: Rust/Zig</a>
+    <a href="u_language.html#compare"><span class="ico">⚖</span>Full Table</a>
+    <a href="u_language.html#swift"><span class="ico">🍎</span>vs Swift</a>
+    <a href="u_language.html#jit"><span class="ico">⚡</span>JIT Loading</a>
+    <a href="u_language.html#dataflow"><span class="ico">◈</span>Program = Graph</a>
+    <a href="u_language.html#theorems"><span class="ico">📐</span>Formal Guarantees</a>
   </div>
 </aside>
 
@@ -695,16 +583,16 @@ See the <a href="implementation.html" style="color:#4ec9b0">Implementation Notes
 <tbody>
 <tr><td><strong>Auto-vectorizable loops</strong></td><td>Locals are -M → accumulators need explicit <code>+M</code> → the compiler sees a local reduction into a register → GCC/Clang splits it across SIMD lanes automatically</td><td>C/C++: hope the optimizer sees through your global writes. Rust: same. Java: can’t.</td></tr>
 <tr><td><strong>Lock-free concurrent data</strong></td><td>+G +M defaults to MVCC → <code>&lt;&lt;</code> is the only write path → CAS for scalars, version-swap for objects → no mutex, no deadlock</td><td>C++: <code>std::atomic</code> + manual CAS loops. Go: <code>sync.Mutex</code>. Java: <code>synchronized</code> or <code>AtomicReference</code> with manual retry.</td></tr>
-<tr><td><strong>Correct multi-object transactions</strong></td><td><code>&lt;&lt; ( ... )</code> → compiler enforces -E -D inside → no duplicated side effects on retry → optimistic STM with zero ceremony</td><td>Database: BEGIN/COMMIT. Clojure: <code>dosync</code> + <code>ref</code> + <code>alter</code>. Haskell: <code>atomically</code> + <code>STM</code> monad. Everyone else: ad-hoc locking.</td></tr>
+<tr><td><strong>Correct multi-object transactions</strong></td><td><code>&lt;&lt; ( ... )</code> → compiler enforces -C -U inside → no duplicated side effects on retry → optimistic STM with zero ceremony</td><td>Database: BEGIN/COMMIT. Clojure: <code>dosync</code> + <code>ref</code> + <code>alter</code>. Haskell: <code>atomically</code> + <code>STM</code> monad. Everyone else: ad-hoc locking.</td></tr>
 <tr><td><strong>Caller-visible mutation intent</strong></td><td>-M propagation through params → a function that needs to modify data MUST declare <code>+M</code> on the parameter → the caller sees this in the signature</td><td>C++: pass by const-ref vs ref. Rust: <code>&amp;</code> vs <code>&amp;mut</code>. Python/JS: nothing — mutation is invisible.</td></tr>
 <tr><td><strong>Safe reference passing</strong></td><td>-M propagation + element +M hole-punch → <code>[Point +M]</code> says “elements writable, container frozen” → fine-grained access control with no runtime cost</td><td>C++: const iterator vs iterator. Rust: <code>&amp;mut [T]</code> vs <code>&amp;[T]</code>. No language has per-level control.</td></tr>
 <tr><td><strong>No global-state accidents</strong></td><td>+G fields are -M by default → constants need zero annotation, mutable globals need <code>+G +M</code> AND <code>&lt;&lt;</code> → the developer physically cannot write to global state without two deliberate opt-ins</td><td>Every other language: globals are mutable by default. The unsafe path is the easy path.</td></tr>
-<tr><td><strong>Memoisation-safe functions</strong></td><td>-E -D on a function → compiler can memoize → <code>z f</code> compile-time evaluation → same function is safe for transactions, caching, CSE, and parallel execution</td><td>Haskell gets this from purity. Everyone else: hope and prayer.</td></tr>
+<tr><td><strong>Memoisation-safe functions</strong></td><td>-C -U on a function → compiler can memoize → <code>z f</code> compile-time evaluation → same function is safe for transactions, caching, CSE, and parallel execution</td><td>Haskell gets this from purity. Everyone else: hope and prayer.</td></tr>
 </tbody>
 </table></div>
 
 <div class="ib y">
-<strong>The key insight: these are not separate features.</strong> Every row in the table above is a consequence of the SAME three defaults (-R, -M, -N) interacting with the SAME effect system (±E, ±D) and the SAME write operator (<code>&lt;&lt;</code>). An LLM generating U code doesn’t need to know about vectorization, transactions, or lock-free concurrency — it writes the obvious code, the defaults do the rest. A human reading U code doesn’t need to audit for concurrency bugs — if it compiles, the compiler already verified every interaction.
+<strong>The key insight: these are not separate features.</strong> Every row in the table above is a consequence of the SAME three defaults (-R, -M, -N) interacting with the SAME effect system (±C, ±U) and the SAME write operator (<code>&lt;&lt;</code>). An LLM generating U code doesn’t need to know about vectorization, transactions, or lock-free concurrency — it writes the obvious code, the defaults do the rest. A human reading U code doesn’t need to audit for concurrency bugs — if it compiles, the compiler already verified every interaction.
 </div>
 
 <div class="cb"><div class="cb-hdr"><span class="lang">U</span>all interactions — one function</div>
@@ -713,25 +601,25 @@ See the <a href="implementation.html" style="color:#4ec9b0">Implementation Notes
 <span class="l">    balance: <span class="t">Q</span> <span class="m">+G +M</span> = <span class="n">0</span>     <span class="c">// global, mutable, MVCC-managed</span></span>
 <span class="l">    id:      <span class="t">I</span> <span class="m">-M</span>             <span class="c">// frozen after construction</span></span>
 <span class="l"></span>
-<span class="l"><span class="c">// -E -D: pure, deterministic — safe for transactions, memoization, vectorization</span></span>
+<span class="l"><span class="c">// -C -U: pure, deterministic — safe for transactions, memoization, vectorization</span></span>
 <span class="l"><span class="k">f</span> <span class="f">compute_fee</span>(bal: <span class="t">Q</span>, rate: <span class="t">Q</span>) -> <span class="t">Q</span></span>
 <span class="l">    <span class="k">r</span> =&gt; bal * rate * <span class="n">0.01</span></span>
 <span class="l"></span>
 <span class="l"><span class="c">// Safe concurrent transfer — every interaction enforced at compile time</span></span>
 <span class="l"><span class="k">f</span> <span class="f">transfer</span>(amount: <span class="t">Q</span>) -> <span class="t">none</span></span>
-<span class="l">    rate = get_rate()                <span class="c">// +D — before the block</span></span>
+<span class="l">    rate = get_rate()                <span class="c">// +U — before the block</span></span>
 <span class="l">    &lt;&lt; (</span>
-<span class="l">        fee = compute_fee(Account.balance, rate)  <span class="c">// -E -D ✓</span></span>
+<span class="l">        fee = compute_fee(Account.balance, rate)  <span class="c">// -C -U ✓</span></span>
 <span class="l">        Account.balance &lt; amount + fee ? <span class="k">e</span> Rollback(<span class="s">"insufficient"</span>)</span>
 <span class="l">        Account &lt;&lt; { balance: Account.balance - amount - fee }</span>
 <span class="l">    )                                <span class="c">// atomic commit or retry</span></span>
-<span class="l">    log(<span class="s">"transferred"</span>)             <span class="c">// +E — after the block</span></span>
+<span class="l">    log(<span class="s">"transferred"</span>)             <span class="c">// +C — after the block</span></span>
 </pre></div>
 
 <h3>Pit 2 — For tooling: declared structure beats inferred structure</h3>
 <p>Today when a compiler, static analyser, or LLM inspects a codebase, it performs expensive reconstruction work: inferring ownership patterns, guessing threading assumptions, rebuilding the call graph, reconstructing what each binding is supposed to mean. That work is paid on every query, produces approximations, and is discarded at session end.</p>
-<p>In a U codebase, every binding site is a machine-readable declaration of intent. <code>+R+M(MVCC)</code> says exactly how a shared object behaves under concurrent writes. <code>+N</code> marks every nullable boundary. <code>! NetworkError</code> declares exactly what can fail. The entire semantic structure of the program is explicit in the syntax — not buried in conventions, comments, or commit history.</p>
-<p><strong>A property the compiler could infer is not the same thing as a property the author declares.</strong> Inference recovers what the code currently <em>is</em>; a declaration records what the author <em>meant</em> — and only the second survives change, crosses a library boundary, and outlives the moment it was written. A declared <code>-E</code>/<code>-D</code> turns a later edit that violates it into a compile error at the offending site, instead of a downstream assumption that silently goes wrong. A caller reads a declared contract off the signature without re-analysing source it may not even have. So a writer carries a real responsibility toward many readers downstream: the annotation is written once and read on every future query, dependency, and edit, and the small discipline of declaring intent compounds into coherence across a codebase and across everyone — human or model — who touches it later. This is sharpest when the author is an LLM, which has no memory of what it intended in a previous session: the declared annotation on the signature <em>is</em> that externalised memory, read by the next invocation as a fact rather than re-derived, possibly differently, from an intent that was never recorded. The cost is paid by inference-autofill and is near zero; the benefit — a persistent, contract-checked, O(1)-readable statement of intent — is exactly what an author without persistent memory needs most.</p>
+<p>In a U codebase, every binding site is a machine-readable declaration of intent. <code>+R+M(MVCC)</code> says exactly how a shared object behaves under concurrent writes. <code>+N</code> marks every nullable boundary. <code>+X(NetworkError)</code> declares exactly what can fail. The entire semantic structure of the program is explicit in the syntax — not buried in conventions, comments, or commit history.</p>
+<p><strong>A property the compiler could infer is not the same thing as a property the author declares.</strong> Inference recovers what the code currently <em>is</em>; a declaration records what the author <em>meant</em> — and only the second survives change, crosses a library boundary, and outlives the moment it was written. A declared <code>-C</code>/<code>-U</code> turns a later edit that violates it into a compile error at the offending site, instead of a downstream assumption that silently goes wrong. A caller reads a declared contract off the signature without re-analysing source it may not even have. So a writer carries a real responsibility toward many readers downstream: the annotation is written once and read on every future query, dependency, and edit, and the small discipline of declaring intent compounds into coherence across a codebase and across everyone — human or model — who touches it later. This is sharpest when the author is an LLM, which has no memory of what it intended in a previous session: the declared annotation on the signature <em>is</em> that externalised memory, read by the next invocation as a fact rather than re-derived, possibly differently, from an intent that was never recorded. The cost is paid by inference-autofill and is near zero; the benefit — a persistent, contract-checked, O(1)-readable statement of intent — is exactly what an author without persistent memory needs most.</p>
 
 <div class="two">
 <div>
@@ -751,7 +639,7 @@ See the <a href="implementation.html" style="color:#4ec9b0">Implementation Notes
 <div>
 <h4 style="color:var(--good)">U — structure declared once, read forever</h4>
 <div class="cb"><pre style="font-size:12.5px"><span style="color:#6a9955">// Declared ONCE on the function:</span>
-<span style="color:#569cd6">f</span><span style="color:#d4d4d4"> load_config(): </span><span style="color:#4ec9b0">Config</span><span style="color:#c586c0">+R+M(MVCC)</span><span style="color:#d4d4d4"> ! NetworkError ...</span>
+<span style="color:#569cd6">f</span><span style="color:#c586c0">+X(NetworkError)</span><span style="color:#d4d4d4"> load_config(): </span><span style="color:#4ec9b0">Config</span><span style="color:#c586c0">+R+M(MVCC)</span><span style="color:#d4d4d4"> ...</span>
 <span style="color:#6a9955">// Call site is clean — type inferred:</span>
 <span style="color:#9cdcfe">config</span><span style="color:#d4d4d4"> = load_config()        </span><span style="color:#6a9955">// Config+R+M(MVCC) — inferred</span>
 <span style="color:#d4d4d4">config </span><span style="color:#d4d4d4">&lt;&lt; { host: new_host }  </span><span style="color:#6a9955">// MVCC policy known from type</span>
@@ -777,7 +665,7 @@ See the <a href="implementation.html" style="color:#4ec9b0">Implementation Notes
 <pre class="ln" style="margin:8px 0"><span class="l"><span class="k">f</span><span class="m">+C(DbRead, HTTP) +A</span> get_user(req: <span class="t">Q.Request</span>, id: <span class="t">S</span>) -> <span class="t">User</span> <span class="m">+N</span> ! <span class="t">NotFound</span>, <span class="t">DbError</span></span></pre>
 <p style="margin:4px 0">One line. An auditor reads: async function, needs database read and HTTP capabilities, takes a request and string, might return null, might throw NotFound or DbError. No inference required. No compiler run. No tracing through call stacks. The security surface, the error contract, the effect boundary, the nullability — all visible in the declaration.</p>
 <p style="margin:8px 0 4px">In other languages that same information is scattered or implicit. Go hides errors in return tuples you must trace. Rust infers lifetimes you can't see. Python has none of it. TypeScript has <code>Promise&lt;User | null&gt;</code> but no effect tracking, no capability tracking, no error specificity. Java has checked exceptions but they're so verbose people suppress them.</p>
-<p style="margin:8px 0 4px">U hoists <em>everything</em> to the surface: what the function does (<code>+A</code>, <code>+E</code>), what it's allowed to do (<code>+C(DbRead, HTTP)</code>), what it needs (typed params), what it returns (<code>User +N</code>), what can go wrong (<code>! NotFound, DbError</code>), what it <em>doesn't</em> do (no <code>+D</code> means deterministic). The compiler enforces all of it. But the analysis doesn't require the compiler — anyone reading the signature has the full contract.</p>
+<p style="margin:8px 0 4px">U hoists <em>everything</em> to the surface: what the function does (<code>+A</code>, <code>+C</code>), what it's allowed to do (<code>+C(DbRead, HTTP)</code>), what it needs (typed params), what it returns (<code>User +N</code>), what can go wrong (<code>! NotFound, DbError</code>), what it <em>doesn't</em> do (no <code>+U</code> means deterministic). The compiler enforces all of it. But the analysis doesn't require the compiler — anyone reading the signature has the full contract.</p>
 <p style="margin:8px 0 0">This is why capability manifests, security audits, and LLM-driven code review work so well with U. The function signatures form a typed, capability-annotated call graph that can be hashed into a Merkle DAG, cryptographically signed, and incrementally re-verified when code changes. <strong>You don't analyse first and then write the notation. You write the notation and the analysis falls out of it.</strong></p>
 </div>
 
@@ -875,7 +763,7 @@ See the <a href="implementation.html" style="color:#4ec9b0">Implementation Notes
 <a href="https://magarshak.com/U.html#variables" class="toc-row"><span class="toc-head"><span class="toc-rn">03</span><span class="toc-rt">Variables</span></span><span class="toc-rd">Inferred types · ASCII identifiers · names are 2+ chars (single letters are properties only)</span></a>
 <a href="https://magarshak.com/U.html#functions" class="toc-row"><span class="toc-head"><span class="toc-rn">04</span><span class="toc-rt">Functions &amp; Lambdas</span></span><span class="toc-rd"><code>f</code> named · <code>=&gt;</code> lambda · <code>r</code> return · zero-copy DPS</span></a>
 <a href="https://magarshak.com/U.html#closures" class="toc-row"><span class="toc-head"><span class="toc-rn">04.5</span><span class="toc-rt">Closures &amp; Arrows</span></span><span class="toc-rd"><code>f</code> hoisted + named · <code>() =&gt;</code> anonymous + captures <code>t</code> · modifier rules apply</span></a>
-<a href="https://magarshak.com/U.html#keywords" class="toc-row"><span class="toc-head"><span class="toc-rn">05</span><span class="toc-rt">Keywords</span></span><span class="toc-rd">All 13, single letter — complete and settled</span></a>
+<a href="https://magarshak.com/U.html#keywords" class="toc-row"><span class="toc-head"><span class="toc-rn">05</span><span class="toc-rt">Keywords</span></span><span class="toc-rd">All 12, single letter — complete and settled</span></a>
 <a href="https://magarshak.com/U.html#modifiers" class="toc-row"><span class="toc-head"><span class="toc-rn">06</span><span class="toc-rt">Modifiers</span></span><span class="toc-rd">8 commutative dimensions · zero annotation = safest &amp; fastest</span></a>
 <a href="https://magarshak.com/U.html#namespaces" class="toc-row"><span class="toc-head"><span class="toc-rn">05.5</span><span class="toc-rt">Namespaces &amp; Modules</span></span><span class="toc-rd"><code>o</code> keyword · import · export · <code>t</code> inference · multi-file extension</span></a>
 <a href="https://magarshak.com/U.html#fmodifier" class="toc-row"><span class="toc-head"><span class="toc-rn">06.5</span><span class="toc-rt">+F Function Modifier</span></span><span class="toc-rd"><code>T +F</code> = any callable producing T · bare form most general</span></a>
@@ -889,7 +777,7 @@ See the <a href="implementation.html" style="color:#4ec9b0">Implementation Notes
 <a href="https://magarshak.com/U.html#iter" class="toc-row"><span class="toc-head"><span class="toc-rn">11</span><span class="toc-rt">Iteration</span></span><span class="toc-rd"><code>.on()</code> replaces all loops · always bounded · pipelines</span></a>
 <a href="https://magarshak.com/U.html#ranges" class="toc-row"><span class="toc-head"><span class="toc-rn">11.5</span><span class="toc-rt">Ranges</span></span><span class="toc-rd"><code>1..5</code> · <code>*</code> step · scalar lift · list slicing · zero allocation</span></a>
 <a href="https://magarshak.com/U.html#gen" class="toc-row"><span class="toc-head"><span class="toc-rn">12</span><span class="toc-rt">Generators</span></span><span class="toc-rd"><code>w</code> loop · <code>y</code> yield · <code>w+I</code> intentionally infinite</span></a>
-<a href="https://magarshak.com/U.html#errors" class="toc-row"><span class="toc-head"><span class="toc-rn">13</span><span class="toc-rt">Error Handling</span></span><span class="toc-rd"><code>x</code> throw · <code>x.on()</code> typed handler chain · object interfaces · <code>x: ErrType</code></span></a>
+<a href="https://magarshak.com/U.html#errors" class="toc-row"><span class="toc-head"><span class="toc-rn">13</span><span class="toc-rt">Error Handling</span></span><span class="toc-rd"><code>x</code> throw · <code>x.on()</code> typed handler chain · object interfaces · <code>+X(ErrType)</code></span></a>
 <a href="https://magarshak.com/U.html#coroutines" class="toc-row"><span class="toc-head"><span class="toc-rn">14</span><span class="toc-rt">Async &amp; Red-Blue</span></span><span class="toc-rd">Coroutines · V8-style continuations · async coloring solved</span></a>
 <a href="https://magarshak.com/U.html#async" class="toc-row"><span class="toc-head"><span class="toc-rn">15</span><span class="toc-rt">Async — f+A and a</span></span><span class="toc-rd">Auto-await default · <code>f+A</code> async modifier · <code>T +A</code> pending type</span></a>
 <a href="https://magarshak.com/U.html#asynctype" class="toc-row"><span class="toc-head"><span class="toc-rn">15.5</span><span class="toc-rt">+A as Pending Type</span></span><span class="toc-rd"><code>a</code> and <code>+A</code> inferred from <code>a</code> · exactly two valid call forms</span></a>
@@ -923,8 +811,8 @@ The zero-annotation default is the safest path and the fastest path.
 <div class="sec-hdr"><span class="badge">Overview</span></div>
 <h1><strong>U</strong> — Where the Easy Path Is the Safe Path</h1>
 <p class="lead">U is a systems programming language built around one insight: type annotations serve two clients simultaneously. The programmer gets safety guarantees. The compiler gets optimization licenses. Same annotation. Both benefits.</p>
-<div class="ib t"><strong>Default costs:</strong> The zero-annotation default <code>-R -M -N</code> is the safest path and the fastest path. Every cost — heap allocation, mutability, nullability, sharing, async survival — is opt-in with an explicit <code>+</code>. You cannot accidentally pay for something you didn't ask for.</p>
-<p><strong>Scannability.</strong> Single-character keywords (<code>f d a r t w e x o c z</code>) act as visual anchors — your eye recognises structure before reading words. <code>f+A</code> is an async function. <code>r =&gt;</code> is the return. <code>a</code> forks without waiting. Experienced readers parse a function's shape in under a second, the way a musician reads notation rather than spelling out note names. Combined with no braces, no semicolons, and safety that eliminates defensive boilerplate, U code is typically 30–40% shorter than equivalent Python or TypeScript — and faster to scan than either.</div>
+<div class="ib t"><strong>Default costs:</strong> The zero-annotation default <code>-R -M -N</code> is the safest path and the fastest path. Every cost — heap allocation, mutability, nullability, sharing, async survival — is opt-in with an explicit <code>+</code>. You cannot accidentally pay for something you didn't ask for.
+<p><strong>Scannability.</strong> Single-character keywords (<code>f d a r t w e x o c z</code>) act as visual anchors — your eye recognises structure before reading words. <code>f+A</code> is an async function. <code>r =&gt;</code> is the return. <code>a</code> forks without waiting. Experienced readers parse a function's shape in under a second, the way a musician reads notation rather than spelling out note names. Combined with no braces, no semicolons, and safety that eliminates defensive boilerplate, U code is typically 30–40% shorter than equivalent Python or TypeScript — and faster to scan than either.</p></div>
 
 <div class="ib g"><strong>Naming convention: <code>snake_case</code> everywhere except types.</strong>
 Methods, fields, variables, parameters, and module names use <code>snake_case</code>.
@@ -979,18 +867,18 @@ config << {port: "8080"}  // ✗ immutable</pre></td>
 
 <tr><td><strong>Ignoring an error</strong></td>
 <td><pre style="margin:0;font-size:11px">// parse() can fail with ParseError:
-f parse(raw: S) -> I ! ParseError
+f+X(ParseError) parse(raw: S) -> I
 
 result = parse("abc")
 use(result)  // ✗ error not handled</pre></td>
-<td>If a function declares <code>! ErrorType</code>, the caller must handle it — can't silently ignore.</td></tr>
+<td>If a function declares <code>+X(ErrorType)</code>, the caller must handle it — can't silently ignore.</td></tr>
 
 <tr><td><strong>Wrong error caught</strong></td>
 <td><pre style="margin:0;font-size:11px">// JS: catch(e) { } — catches everything
 // Go: if err != nil — loses the type
 
 // U: set up policies, then happy path
-f load_user(id: I) -> User ! NetworkError ! ParseError
+f+X(NetworkError, ParseError) load_user(id: I) -> User
 	e.on(network_policy, parse_policy)
 	// happy path — no try/catch nesting
 	raw = fetch("/users/" + id)
@@ -1001,12 +889,12 @@ network_policy = [
 	(err: Timeout) => retry(),
 	(err: DnsError) => fallback()
 ]</pre></td>
-<td><code>x.on()</code> (or <code>x.on()</code>) registers typed handler lists at the top. Happy path reads linearly. Add a new type to <code>x:</code> → compiler can flag unhandled exceptions.</td></tr>
+<td><code>x.on()</code> (or <code>x.on()</code>) registers typed handler lists at the top. Happy path reads linearly. Add a new type to <code>+X()</code> → compiler can flag unhandled exceptions.</td></tr>
 
 <tr><td><strong>Forgotten enum case</strong></td>
 <td><pre style="margin:0;font-size:11px">// Shape gains a new variant Triangle:
 d Triangle : Shape
-	base: R = 0.0
+	base: N = 0.0
 
 // Every .on() with Shape handlers:
 shapes.on(
@@ -1022,7 +910,7 @@ query = SQL`SELECT * FROM {{table}}\`
 <td>Template tags validate what goes in. A raw <code>S</code> in a SQL template is rejected at compile time.</td></tr>
 
 <tr><td><strong>Missing parallelism</strong></td>
-<td><pre style="margin:0;font-size:11px">prices: [R] = load_prices()
+<td><pre style="margin:0;font-size:11px">prices: [N] = load_prices()
 totals = prices.map(calc)  // ⚠ warning</pre></td>
 <td>You have a list of numbers but didn't mark it <code>+V</code>. Add <code>+V</code> and the loop auto-vectorizes.</td></tr>
 
@@ -1042,7 +930,7 @@ log(result.name)  // auto-awaits here ✓</pre></td>
 // U: exact until you need a float
 ratio = 1 / 3          // Q(1,3) — exact
 total = ratio * 3       // Q(1,1) = 1 — exact
-price: R = 1 / 3        // 0.333... — only now
+price: N = 1 / 3        // 0.333... — only now
 cents: I = 499 / 100    // 4 — truncates here</pre></td>
 <td><code>I/I</code> produces <code>Q</code> (deferred rational). Arithmetic stays exact until assigned to <code>N</code> or <code>I</code>, avoiding classic float surprises.</td></tr>
 
@@ -1088,9 +976,6 @@ account.balance = 500  // ✗ error</pre></td>
 <span class="l"><span class="c">// The compiler emits zero allocation, zero null check, zero ARC operation.</span></span>
 </pre></div>
 </section>
-
-
-
 
 
 <!-- COMMENTS -->
@@ -1284,7 +1169,7 @@ account.balance = 500  // ✗ error</pre></td>
 <p>U infers types from the right-hand side. Annotations are optional — add them only when you want to change the defaults. Default modifiers depend on <strong>position</strong> — who owns the data:</p>
 <ul style="color:var(--text);margin:8px 0 12px 24px;line-height:1.8;font-size:13.5px;">
 <li><strong>Class fields</strong> (object properties, including collections): <code>+M</code> by default — the class's own methods are the intended writers. Mark <code>-M</code> explicitly only for fields frozen after construction (e.g. <code>id: I -M</code>).</li>
-<li><strong>+G (static) fields</strong>: <code>-M</code> by default — global shared state is the most dangerous kind, so it must opt in to mutability. Write <code>count: I +G +M = 0</code> for a mutable global; a bare <code>PI: R +G = 3.14</code> is a global constant.</li>
+<li><strong>+G (static) fields</strong>: <code>-M</code> by default — global shared state is the most dangerous kind, so it must opt in to mutability. Write <code>count: I +G +M = 0</code> for a mutable global; a bare <code>PI: N +G = 3.14</code> is a global constant.</li>
 <li><strong>Local variables</strong>: <code>-R -M -N</code> — local, immutable, non-null. Safest and fastest. Add <code>+M</code> when you need an accumulator (e.g. in a loop).</li>
 <li><strong>Function parameters</strong>: <code>-R -M -N</code> — the callee borrows read-only. Add <code>+M</code> to declare that a function will modify what it receives.</li>
 </ul>
@@ -1382,7 +1267,7 @@ account.balance = 500  // ✗ error</pre></td>
 <section class="sec" id="functions">
 <div class="sec-hdr"><span class="sec-num">04</span><span class="badge y">Functions</span></div>
 <h2>Functions &amp; Lambdas</h2>
-<div class="ib b"><strong>Modifiers follow the keyword they qualify: <code>f+G</code>, <code>f+V</code>, <code>f+A</code>.</strong> A modifier on a function attaches directly to the <code>f</code> (<code>f+G decompress(...) -&gt; [B]</code>), never before it — the same rule as data modifiers (<code>R32+V</code>, <code>Vec2+R</code>) and the copy operator (<code>c+R(GPU)</code>). The modifier always trails the token it modifies. The return type uses the arrow <code>-&gt;</code>: <code>f+G variant(id: S) -&gt; L</code>. Multiple modifiers concatenate: <code>f+G+E log(...)</code>.</div>
+<div class="ib b"><strong>Modifiers follow the keyword they qualify: <code>f+G</code>, <code>f+V</code>, <code>f+A</code>.</strong> A modifier on a function attaches directly to the <code>f</code> (<code>f+G decompress(...) -&gt; [B]</code>), never before it — the same rule as data modifiers (<code>N32+V</code>, <code>Vec2+R</code>) and the copy operator (<code>c+R(GPU)</code>). The modifier always trails the token it modifies. The return type uses the arrow <code>-&gt;</code>: <code>f+G variant(id: S) -&gt; L</code>. Multiple modifiers concatenate: <code>f+G+C log(...)</code>.</div>
 <div class="ib"><strong><code>t.</code> is optional for own-member access.</strong> Inside a method, a bare name that resolves to a field or method of the enclosing class needs no <code>t.</code> prefix — <code>from_hex(x)</code> and <code>t.from_hex(x)</code> are equivalent when <code>from_hex</code> is a member. Write <code>t.</code> explicitly only to disambiguate a shadowed local or for emphasis. This mirrors the zero-annotation-common-case philosophy: the compiler already knows statically whether a name is a member.</div>
 <p>Named functions use <code class="k" style="padding:2px 6px;border-radius:3px;background:rgba(86,156,214,.12)">f</code>. Lambdas use <code>=&gt;</code> alone.
 <strong>Two distinct return models:</strong>
@@ -1482,8 +1367,8 @@ account.balance = 500  // ✗ error</pre></td>
 <span class="l"></span>
 <span class="l"><span class="c">// Call sites:</span></span>
 <span class="l">alice = <span class="t">User</span>(<span class="n">1</span>, <span class="s">"Alice"</span>)                              <span class="c">// required only</span></span>
-<span class="l">bob   = <span class="t">User</span>(<span class="n">2</span>, <span class="s">"Bob"</span>, { email: <span class="s">"b@x.com"</span> })          <span class="c">// one optional</span></span>
-<span class="l">admin = <span class="t">User</span>(<span class="n">3</span>, <span class="s">"Admin"</span>, { email: <span class="s">"a@x.com"</span>, admin: <span class="k">true</span> }) <span class="c">// two optional</span></span>
+<span class="l">bob   = <span class="t">User</span>(<span class="n">2</span>, <span class="s">"Bob"</span>, { email: <span class="s">"<a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="9cfedce4b2fff3f1">[email&#160;protected]</a>"</span> })          <span class="c">// one optional</span></span>
+<span class="l">admin = <span class="t">User</span>(<span class="n">3</span>, <span class="s">"Admin"</span>, { email: <span class="s">"<a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="b0d1f0c89ed3dfdd">[email&#160;protected]</a>"</span>, admin: <span class="k">true</span> }) <span class="c">// two optional</span></span>
 <span class="l">guest = <span class="t">User</span>(opts_bag)                                  <span class="c">// variable works too — destructured</span></span>
 <span class="l"></span>
 <span class="l"><span class="c">// Custom __setup__ — same rule, just written explicitly:</span></span>
@@ -1544,7 +1429,6 @@ account.balance = 500  // ✗ error</pre></td>
 <span class="l"><span class="c">// Compile error — declared param type must match what's supplied:</span></span>
 <span class="l"><span class="c">// scores.on((score: I) =&gt; ...)  ← ✗ N supplied, I declared</span></span>
 </pre></div>
-
 
 
 </section>
@@ -1634,20 +1518,20 @@ The visual distinction is deliberate. <code>-&gt;</code> is the classical type-t
 <section class="sec" id="keywords">
 <div class="sec-hdr"><span class="sec-num">05</span><span class="badge">Language</span></div>
 <h2>Keywords — 12 single letters, nothing else</h2>
-<p>Thirteen keywords total: ten single-letter (<code>a c d e f o r t w z</code>) and three multi-letter literals (<code>none</code>, <code>true</code>, <code>false</code>). You can memorize the entire language vocabulary in five minutes.</p>
-<p><strong><code>x</code> is contextual, not a keyword.</strong> It is reserved <em>only</em> in the two error-handling positions below — a declaration <code>x: ErrType, ...</code> and a handler registration <code>x.on(...)</code> (§13). Everywhere else it is an ordinary identifier, as the examples throughout this document use it: <code>Vec2(x: 1.0, y: 2.0)</code>, <code>f bad(x: I, ...)</code>, <code>first.map(x =&gt; x * 2)</code>. Reserving it outright would cost the most common variable name in programming; removing it outright would break <code>x: ErrType</code>. <code>x.on()</code> is the equivalent of <code>x.on()</code> and needs no such rule.</p>
+<p>Twelve keywords, all single-letter: <code>a c d e f o r t u w x z</code>. Three built-in constants — <code>none</code>, <code>true</code>, <code>false</code> — round out the vocabulary. You can memorize the entire language in five minutes.</p>
+<p><strong><code>x</code> is contextual, not a keyword.</strong> It is reserved <em>only</em> in error-handling positions — a throw <code>x ErrorType()</code>, a handler registration <code>x.on(...)</code>, and a catch <code>expr x fallback</code> (§13). Everywhere else it is an ordinary identifier, as the examples throughout this document use it: <code>Vec2(x: 1.0, y: 2.0)</code>, <code>f bad(x: I, ...)</code>, <code>first.map(x =&gt; x * 2)</code>. Reserving it outright would cost the most common variable name in programming; contextual reservation keeps both the identifier and the error-handling syntax.</p>
 <div class="kw-grid">
 <div class="kw-card"><span class="kw-l">a</span><div class="kw-d"><div class="nm">async (don't await)</div><div class="ds"><code>a fetch(url)</code> — fork: spawn coroutine, result is <code>+A</code> future. Auto-await when the value is used. That's it — one meaning. Async functions declared with <code>f+A</code>. Cooperative yield: <code>Process.yield()</code>. Sleep: <code>Process.sleep(ms)</code>.</div></div></div>
 
 <div class="kw-card"><span class="kw-l">c</span><div class="kw-d"><div class="nm">copy</div><div class="ds"><code>c expr</code> — shallow copy. <code>c+R expr</code> — copy to heap; <code>c+R(GPU) expr</code> — to device memory. The target region rides the operator.</div></div></div>
 <div class="kw-card"><span class="kw-l">z</span><div class="kw-d"><div class="nm">compile-time</div><div class="ds"><code>z f func()</code> — runs at compile time. <code>z f __load__()</code> — module initializer. <code>z memoize(func, 60)</code> — apply at call site.</div></div></div>
 <div class="kw-card"><span class="kw-l">d</span><div class="kw-d"><div class="nm">define class</div><div class="ds">Class definition. No separate struct — modifiers determine layout and cost.</div></div></div>
-<div class="kw-card"><span class="kw-l">e</span><div class="kw-d"><div class="nm">emit / event</div><div class="ds"><code>e value</code> — emit a value (yield from generator or push to event stream). <code>e(obj)</code> — wrap an object as an <code>EventEmitter</code>; call <code>.on(handler, {owner: t})</code> to subscribe, <code>.off(handler)</code> to unsubscribe.</div></div></div>
+<div class="kw-card"><span class="kw-l">e</span><div class="kw-d"><div class="nm">emit / event</div><div class="ds"><code>e value</code> — emit a value (yield from generator or push to event stream). <code>e(obj)</code> — wrap an object as an <code>EventEmitter</code>; call <code>.on(handler, {owner: t})</code> to subscribe, <code>.off(handler)</code> to unsubscribe. Event declarations use the <code>+C(EventType)</code> modifier on the type.</div></div></div>
 <div class="kw-card"><span class="kw-l">f</span><div class="kw-d"><div class="nm">function</div><div class="ds">Named function declaration. Lambdas use <code>=&gt;</code> without <code>f</code>.</div></div></div>
 <div class="kw-card"><span class="kw-l">r</span><div class="kw-d"><div class="nm">return target</div><div class="ds"><code>r =&gt; value</code> or <code>r.field = ...</code> for zero-copy return-by-construction.</div></div></div>
 <div class="kw-card"><span class="kw-l">t</span><div class="kw-d"><div class="nm">this / self</div><div class="ds">Self reference inside a method. Like <code>this</code> in JS or <code>self</code> in Python.</div></div></div>
 <div class="kw-card"><span class="kw-l">w</span><div class="kw-d"><div class="nm">∞ (infinity)</div><div class="ds"><code>[1..w]</code> or <code>[1..]</code> — infinite range. <code>[0..w]*2</code> — evens. No while loops — use <code>[1..].on()</code>. For yields/events, use <code>e</code>.</div></div></div>
-<div class="kw-card"><span class="kw-l">x</span><div class="kw-d"><div class="nm">exception / throw</div><div class="ds"><code>x ErrorType(...)</code> — throw a typed error. <code>x.on(handler)</code> — catch exceptions with typed handlers. <code>! ErrorType</code> in return type declares what a function can throw.</div></div></div>
+<div class="kw-card"><span class="kw-l">x</span><div class="kw-d"><div class="nm">exception / throw</div><div class="ds"><code>x ErrorType(...)</code> — throw a typed error. <code>x.on(handler)</code> — catch exceptions with typed handlers. Error declarations use the <code>+X(ErrorType)</code> modifier on the function.</div></div></div>
 <div class="kw-card"><span class="kw-l">u</span><div class="kw-d"><div class="nm">you / AI-managed</div><div class="ds"><code>u f name(...)</code> — the body is generated by an LLM from the signature, modifiers, UDoc, and call sites across the project. The compiler type-checks and modifier-checks the result. Cached in <code>.u.gen</code> files; <code>u2c --regen</code> regenerates. Requires <code>--ai</code> flag.<br><br><strong>CLI:</strong> <code>u2c --ai=anthropic file.u</code> (also: <code>openai</code>). <code>--regen</code> forces regeneration. <code>--ai-model claude-sonnet-4-6</code> selects the model. <code>--ai-budget 5.00</code> sets a cost ceiling.<br><strong>Pipeline:</strong> parse → find <code>u f</code> → check fingerprint → build context (callee UDoc + constraints + call sites) → call LLM → parse result → type-check → cache in <code>.u.gen</code>. On type error: append error to prompt, retry up to 3 times.<br><strong>Cache:</strong> <code>.u.gen</code> is a JSON file mapping function names to {fingerprint, body, model, tokens}. The fingerprint is a SHA-256 of the contract (params, types, return, errors, modifiers). If the fingerprint matches, the cached body is used — zero tokens.<br><strong>Adapters:</strong> Provider-agnostic. Anthropic adapter uses prefix caching for KV efficiency. OpenAI adapter uses the chat completions API. Both support structured output for constrained generation.<br>Remove <code>u</code> to take over the function; add <code>u</code> to delegate it. The toggle IS the human-AI boundary.</div></div></div>
 
 <div class="kw-card"><span class="kw-l">o</span><div class="kw-d"><div class="nm">outside / namespace</div><div class="ds">Import or export a namespace. <code>o Math.Linear</code> imports, <code>o Math.Linear =&gt; (...)</code> exports. Four import forms: plain, <code>.*</code> glob, scoped <code>(...)</code>, scoped glob <code>.*(...).</code></div></div></div>
@@ -1665,7 +1549,7 @@ The visual distinction is deliberate. <code>-&gt;</code> is the classical type-t
 <span class="l">    <span class="k">f</span> <span class="f">push</span>(stack: <span class="t">Stack</span><span class="m">+R+M</span>, item: T)</span>
 <span class="l">        <span class="k">t</span>.items.append(item)      <span class="c">// t — self/this</span></span>
 <span class="l">    <span class="k">f</span> <span class="f">pop</span>(stack: <span class="t">Stack</span><span class="m">+R+M</span>) -> T</span>
-<span class="l">        <span class="k">t</span>.items.is_empty() <span class="o">&amp;</span> <span class="k">e</span> StackUnderflow()  <span class="c">// e — throw error</span></span>
+<span class="l">        <span class="k">t</span>.items.is_empty() <span class="o">&amp;</span> <span class="k">x</span> StackUnderflow()  <span class="c">// x — throw error</span></span>
 <span class="l">        <span class="k">r</span> =&gt; <span class="k">t</span>.items.remove_last()  <span class="c">// r — return</span></span>
 <span class="l"></span>
 <span class="l"><span class="c">// w — infinity literal (∞)</span></span>
@@ -1706,7 +1590,7 @@ The visual distinction is deliberate. <code>-&gt;</code> is the classical type-t
 <p><strong style="color:#9cdcfe">-N</strong> Guaranteed non-null. No null check emitted.<br><strong style="color:#c586c0">+N</strong> May be none. Must handle before use.</p>
 <div class="mc-def">default: -N</div></div>
 <div class="mc-card"><div class="mc-sym">+V</div><div class="mc-name">Vectorize</div>
-<p><strong>On a function:</strong> vectorizable computation — compiles to CPU SIMD lanes or GPU warps. Earns the <code>V</code> by being <strong><code>-E -D</code></strong> (pure) plus bounded control flow and lane-representable operations; mutually exclusive with <code>+E</code>. Inferred where a handler qualifies; writing <code>+V</code> forces a compile error instead of a silent scalar fallback.<br><strong>On data:</strong> vector-ready layout (contiguous, aligned, fixed-width) — can be fed to a <code>+V</code> function without repacking. Applies to numeric types: <code>R32+V</code>, <code>I8+V</code>. Invalid on <code>L</code>, <code>S</code>, <code>B</code> — compile error.</p>
+<p><strong>On a function:</strong> vectorizable computation — compiles to CPU SIMD lanes or GPU warps. Earns the <code>V</code> by being <strong><code>-C -U</code></strong> (pure) plus bounded control flow and lane-representable operations; mutually exclusive with <code>+C</code>. Inferred where a handler qualifies; writing <code>+V</code> forces a compile error instead of a silent scalar fallback.<br><strong>On data:</strong> vector-ready layout (contiguous, aligned, fixed-width) — can be fed to a <code>+V</code> function without repacking. Applies to numeric types: <code>N32+V</code>, <code>I8+V</code>. Invalid on <code>L</code>, <code>S</code>, <code>B</code> — compile error.</p>
 <div class="mc-def">default: scalar / unprepared</div></div>
 <div class="mc-card"><div class="mc-sym">+C</div><div class="mc-name">Cache Domain</div>
 <p>Near-memory, cache-line aligned. Compiler emits prefetch hints. Useful for hot loop data.</p>
@@ -1714,17 +1598,17 @@ The visual distinction is deliberate. <code>-&gt;</code> is the classical type-t
 <div class="mc-card"><div class="mc-sym">+A</div><div class="mc-name">Async Domain</div>
 <p>Pending value — result of <code>a f()</code> at the call site. <strong>Inferred automatically</strong> by the compiler when <code>a</code> is used; explicit annotation optional. Survives suspension (captured into the continuation closure). Works on any function — <code>a</code> at the call site launches concurrent work regardless of whether <code>f</code> was declared <code>a f</code>.</p>
 <div class="mc-def">inferred from <code>a</code></div></div>
-<div class="mc-card"><div class="mc-sym">±E</div><div class="mc-name">Effects</div>
-<p><strong style="color:#9cdcfe">-E</strong> Effect-free: writes nothing observable to the world — no I/O, no mutation of non-owned state, no suspension.<br><strong style="color:#c586c0">+E</strong> May have side effects. The <em>E</em> is for <em>Effect</em>.</p>
-<div class="mc-def">default: -E</div></div>
-<div class="mc-card"><div class="mc-sym">±D</div><div class="mc-name">Depends</div>
-<p><strong style="color:#9cdcfe">-D</strong> Deterministic: output depends only on its inputs (parameters and <code>t</code>).<br><strong style="color:#c586c0">+D</strong> May depend on ambient mutable state — clock, RNG, mutable global, mutable capture. The <em>D</em> is for <em>Depends</em>.</p>
-<div class="mc-def">default: -D</div></div>
+<div class="mc-card"><div class="mc-sym">±C</div><div class="mc-name">Capabilities</div>
+<p><strong style="color:#9cdcfe">-C</strong> Capability-free: writes nothing observable to the world — no I/O, no mutation of non-owned state, no suspension.<br><strong style="color:#c586c0">+C</strong> May use capabilities / have side effects. The <em>C</em> is for <em>Capability</em>.</p>
+<div class="mc-def">default: -C</div></div>
+<div class="mc-card"><div class="mc-sym">±U</div><div class="mc-name">Predictability</div>
+<p><strong style="color:#9cdcfe">-U</strong> Predictable: output depends only on its inputs (parameters and <code>t</code>).<br><strong style="color:#c586c0">+U</strong> Unpredictable — may depend on ambient mutable state: clock, RNG, mutable global, mutable capture. The <em>U</em> is for <em>Unpredictable</em>.</p>
+<div class="mc-def">default: -U</div></div>
 
 </div>
 <div class="ib y"><strong>Default modifiers depend on position — who owns the data?</strong>
 <strong>Class fields</strong> (object properties, collections) default to <strong>+M</strong> — the class's own methods are the intended writers, so mutability is the useful starting point. Mark a field <code>-M</code> to freeze it after construction (e.g. <code>id: I -M</code>).
-<strong>+G (static) fields</strong> default to <strong>-M</strong> — global shared state must opt in to mutability with <code>+G +M</code>. A bare <code>PI: R +G = 3.14</code> is a global constant.
+<strong>+G (static) fields</strong> default to <strong>-M</strong> — global shared state must opt in to mutability with <code>+G +M</code>. A bare <code>PI: N +G = 3.14</code> is a global constant.
 <strong>Local variables and function parameters</strong> default to <strong>-R -M -N</strong> — local, immutable, non-null. The pit of success: you cannot accidentally mutate what you received or declared. Add <code>+M</code> when you need an accumulator or intend to modify a parameter.
 <strong>-M propagates inward.</strong> A <code>-M</code> binding makes <em>everything reachable through it</em> read-only — fields, elements, nested containers. <code>f process(user: User)</code> cannot modify <code>user.name</code> even though <code>name</code> is <code>+M</code> in the class. <code>f scan(items: [I])</code> cannot call <code>items.push()</code> or write <code>items[1] = x</code>. The class's own methods (<code>t</code>) are exempt — they are the owner. To modify through a parameter, declare it <code>+M</code>: <code>f fill(items: [I] +M)</code>.</div>
 <div class="cb"><div class="cb-hdr"><span class="lang">U</span>modifiers.u</div>
@@ -1783,33 +1667,33 @@ The visual distinction is deliberate. <code>-&gt;</code> is the classical type-t
 </tbody>
 </table></div>
 
-<h3>Effects and Determinism — <code>±E</code> and <code>±D</code></h3>
+<h3>Capabilities and Predictability — <code>±C</code> and <code>±U</code></h3>
 <p>Two axes describe what a function <em>does</em> beyond returning a value. They are independent, and together they give four honest categories. Both default to the restricted (safe, capable) pole, like the others.</p>
 <ul style="color:var(--text);margin:8px 0 12px 24px;line-height:1.8;font-size:13.5px;">
-<li><strong><code>-E</code> (effect-free):</strong> writes nothing observable — no I/O, no mutation of state it doesn't own, no suspension. <strong><code>+E</code></strong> may have side effects.</li>
-<li><strong><code>-D</code> (deterministic):</strong> output is a function of its inputs only. <strong><code>+D</code></strong> may depend on ambient mutable state.</li>
+<li><strong><code>-C</code> (capability-free):</strong> writes nothing observable — no I/O, no mutation of state it doesn't own, no suspension. <strong><code>+C</code></strong> may have side effects.</li>
+<li><strong><code>-U</code> (predictable):</strong> output is a function of its inputs only. <strong><code>+U</code></strong> may depend on ambient mutable state.</li>
 </ul>
 <div class="tbl-wrap"><table>
 <thead><tr><th>Category</th><th>Meaning</th><th>Example</th><th>Licenses</th></tr></thead>
 <tbody>
-<tr><td><code>-E -D</code></td><td>pure — no effects, inputs-only</td><td>a parser, a formatter, <code>add(a,b)</code></td><td>everything below</td></tr>
-<tr><td><code>-E +D</code></td><td>effect-free but reads ambient state</td><td><code>Math.random()</code>, <code>Time.now()</code></td><td>reorder, DCE, parallelize, retry — <em>not</em> memoize</td></tr>
-<tr><td><code>+E -D</code></td><td>deterministic but writes the world</td><td>a logger that always appends the same line</td><td>memoize the pure part — <em>not</em> reorder/DCE</td></tr>
-<tr><td><code>+E +D</code></td><td>fully effectful</td><td>an HTTP handler, a DB write</td><td>none — CEI discipline applies</td></tr>
+<tr><td><code>-C -U</code></td><td>pure — no effects, inputs-only</td><td>a parser, a formatter, <code>add(a,b)</code></td><td>everything below</td></tr>
+<tr><td><code>-C +U</code></td><td>effect-free but reads ambient state</td><td><code>Math.random()</code>, <code>Time.now()</code></td><td>reorder, DCE, parallelize, retry — <em>not</em> memoize</td></tr>
+<tr><td><code>+C -U</code></td><td>deterministic but writes the world</td><td>a logger that always appends the same line</td><td>memoize the pure part — <em>not</em> reorder/DCE</td></tr>
+<tr><td><code>+C +U</code></td><td>fully effectful</td><td>an HTTP handler, a DB write</td><td>none — CEI discipline applies</td></tr>
 </tbody>
 </table></div>
-<p><strong>The licenses split by axis, and this is the whole point of keeping them separate.</strong> Memoization, common-subexpression elimination, and compile-time evaluation need <strong>determinism</strong> (<code>-D</code>): you can only cache or fold a value keyed on its inputs. Reordering, dead-code elimination, parallelization, and retry-after-failure need <strong>effect-freedom</strong> (<code>-E</code>): you can delete, move, or re-run something that writes nothing. <code>Math.random()</code> is the case that forces the split — it is <code>-E</code> (harmless to reorder or delete) but <code>+D</code> (impossible to memoize, since there is no input to key on). A single axis would wrongly license memoizing it.</p>
+<p><strong>The licenses split by axis, and this is the whole point of keeping them separate.</strong> Memoization, common-subexpression elimination, and compile-time evaluation need <strong>determinism</strong> (<code>-U</code>): you can only cache or fold a value keyed on its inputs. Reordering, dead-code elimination, parallelization, and retry-after-failure need <strong>effect-freedom</strong> (<code>-C</code>): you can delete, move, or re-run something that writes nothing. <code>Math.random()</code> is the case that forces the split — it is <code>-C</code> (harmless to reorder or delete) but <code>+U</code> (impossible to memoize, since there is no input to key on). A single axis would wrongly license memoizing it.</p>
 
-<div class="ib p"><strong>The one propagation rule, uniform across both axes: <code>-X</code> may only call <code>-X</code>.</strong> An effect-free function calls only effect-free functions — any <code>+E</code> callee could write during its execution, so it would not be effect-free. A deterministic function calls only deterministic functions — any <code>+D</code> callee's ambient dependence would reach its result. This makes both properties <em>verifiable by reading one function and the annotations of what it calls</em> — a local check, never a whole-program trace. That locality is the property an automated reader depends on: the hazard is isolated by the annotations, not reconstructed by analysis.</p>
+<div class="ib p"><strong>The one propagation rule, uniform across both axes: <code>-X</code> may only call <code>-X</code>.</strong> An effect-free function calls only effect-free functions — any <code>+C</code> callee could write during its execution, so it would not be effect-free. A deterministic function calls only deterministic functions — any <code>+U</code> callee's ambient dependence would reach its result. This makes both properties <em>verifiable by reading one function and the annotations of what it calls</em> — a local check, never a whole-program trace. That locality is the property an automated reader depends on: the hazard is isolated by the annotations, not reconstructed by analysis.</div>
 
-<div class="ib y"><strong>What counts as <code>+D</code> — reachable-from-inputs, not mutable-vs-immutable.</strong> Reading <code>t</code>'s fields is <code>-D</code>, even mutable ones: the receiver is an <em>input</em>, so <code>user.full_name()</code> reading mutable <code>first</code>/<code>last</code> is deterministic (memoizable keyed on the receiver's state). What breaks <code>-D</code> is reading mutable state <em>not reachable from the inputs</em>: a clock, an RNG, a mutable global (<code>+G+M</code>), or a mutable <em>capture</em> from an enclosing scope. Immutable state is always <code>-D</code>, wherever it lives — a frozen <code>-M</code> global is a constant. This is why, given how much you can do with mutable fields and lists reached <em>through inputs</em>, most well-factored functions are honestly <code>-D</code>: the common patterns stay deterministic, and <code>+D</code> becomes a rare, meaningful signal that a function genuinely reads the environment.</p>
+<div class="ib y"><strong>What counts as <code>+U</code> — reachable-from-inputs, not mutable-vs-immutable.</strong> Reading <code>t</code>'s fields is <code>-U</code>, even mutable ones: the receiver is an <em>input</em>, so <code>user.full_name()</code> reading mutable <code>first</code>/<code>last</code> is deterministic (memoizable keyed on the receiver's state). What breaks <code>-U</code> is reading mutable state <em>not reachable from the inputs</em>: a clock, an RNG, a mutable global (<code>+G+M</code>), or a mutable <em>capture</em> from an enclosing scope. Immutable state is always <code>-U</code>, wherever it lives — a frozen <code>-M</code> global is a constant. This is why, given how much you can do with mutable fields and lists reached <em>through inputs</em>, most well-factored functions are honestly <code>-U</code>: the common patterns stay deterministic, and <code>+U</code> becomes a rare, meaningful signal that a function genuinely reads the environment.</div>
 
-<div class="ib teal"><strong>Conservative and static by design.</strong> A function that writes then undoes the write is <code>+E</code>, not effect-free — the algebra credits no runtime cancellation, because "do these effects net to zero" is a whole-program, undecidable question, and answering it would destroy the local-readability that is the entire point. Any statically-reachable effect makes a function <code>+E</code>; any statically-reachable ambient read makes it <code>+D</code>. The author either accepts the mark or refactors so the thing isn't there to cancel. The conservative definition is what <em>buys</em> the "read one function to know its contract" guarantee.</p>
+<div class="ib teal"><strong>Conservative and static by design.</strong> A function that writes then undoes the write is <code>+C</code>, not effect-free — the algebra credits no runtime cancellation, because "do these effects net to zero" is a whole-program, undecidable question, and answering it would destroy the local-readability that is the entire point. Any statically-reachable effect makes a function <code>+C</code>; any statically-reachable ambient read makes it <code>+U</code>. The author either accepts the mark or refactors so the thing isn't there to cancel. The conservative definition is what <em>buys</em> the "read one function to know its contract" guarantee.</div>
 
-<div class="ib g"><strong>Why declare what the compiler could infer.</strong> The compiler and IDE <em>can</em> infer <code>-E</code>/<code>-D</code> by the same call-closure analysis, and they autofill it — you rarely type it by hand. But the recorded annotation does three things inference cannot. It <strong>survives change</strong>: add a <code>Time.now()</code> three calls deep and a declared <code>-D</code> turns the silent loss of determinism into a compile error at the offending site, instead of a memoization that quietly goes wrong. It <strong>crosses library boundaries</strong>: determinism only composes across a dependency if it is declared <em>on the signature</em>, where a caller can read it without re-analyzing source it may not have. And it <strong>records intent</strong>: an inferred fact is what the code currently <em>is</em>; a declared contract is what the author <em>meant</em>, which is exactly the thing a future editor — human or automated, with no memory of the original reasoning — needs on the signature rather than buried in the body. A writer has many readers downstream; each annotation is written once and read on every future query, every dependency, every regeneration. The small discipline of reasoning it through compounds outward.</p>
+<div class="ib g"><strong>Why declare what the compiler could infer.</strong> The compiler and IDE <em>can</em> infer <code>-C</code>/<code>-U</code> by the same call-closure analysis, and they autofill it — you rarely type it by hand. But the recorded annotation does three things inference cannot. It <strong>survives change</strong>: add a <code>Time.now()</code> three calls deep and a declared <code>-U</code> turns the silent loss of determinism into a compile error at the offending site, instead of a memoization that quietly goes wrong. It <strong>crosses library boundaries</strong>: determinism only composes across a dependency if it is declared <em>on the signature</em>, where a caller can read it without re-analyzing source it may not have. And it <strong>records intent</strong>: an inferred fact is what the code currently <em>is</em>; a declared contract is what the author <em>meant</em>, which is exactly the thing a future editor — human or automated, with no memory of the original reasoning — needs on the signature rather than buried in the body. A writer has many readers downstream; each annotation is written once and read on every future query, every dependency, every regeneration. The small discipline of reasoning it through compounds outward.</div>
 
 <h3>Capabilities — <code>+C(param)</code></h3>
-<p><code>+E</code> alone means "can do anything effectful." <code>+C(param)</code> restricts effects to named capability parameters. The compiler verifies that every <code>+E</code> call traces back to a declared capability. A capability is a class — its methods are the whitelist, its hooks are the governance layer.</p>
+<p><code>+C</code> alone means "may use any capability." <code>+C(param)</code> restricts capabilities to named parameters. The compiler verifies that every <code>+C</code> call traces back to a declared capability. A capability is a class — its methods are the whitelist, its hooks are the governance layer.</p>
 
 <div class="cb"><div class="cb-hdr"><span class="lang">U</span>capability classes</div>
 <pre class="ln"><span class="l"><span class="k">d</span> <span class="t">Capability</span></span>
@@ -1817,13 +1701,13 @@ The visual distinction is deliberate. <code>-&gt;</code> is the classical type-t
 <span class="l">    governance: <span class="t">Governance</span> <span class="m">-M</span></span>
 <span class="l"></span>
 <span class="l"><span class="k">d</span> <span class="t">StreamRead</span> : <span class="t">Capability</span></span>
-<span class="l">    <span class="k">f</span><span class="m">+E</span> get(key: <span class="t">S</span>) -> <span class="t">Tree</span> <span class="m">+N</span> ! <span class="t">PolicyDenied</span></span>
-<span class="l">    <span class="k">f</span><span class="m">+E</span> list(prefix: <span class="t">S</span>) -> [<span class="t">S</span>] ! <span class="t">PolicyDenied</span></span>
+<span class="l">    <span class="k">f</span><span class="m">+C</span><span class="m">+X(PolicyDenied)</span> get(key: <span class="t">S</span>) -> <span class="t">Tree</span> <span class="m">+N</span></span>
+<span class="l">    <span class="k">f</span><span class="m">+C</span><span class="m">+X(PolicyDenied)</span> list(prefix: <span class="t">S</span>) -> [<span class="t">S</span>]</span>
 <span class="l">    <span class="c">// No put(). No delete(). The whitelist IS the type.</span></span>
 <span class="l"></span>
 <span class="l"><span class="k">d</span> <span class="t">StreamWrite</span> : <span class="t">StreamRead</span></span>
-<span class="l">    <span class="k">f</span><span class="m">+E</span> put(key: <span class="t">S</span>, value: <span class="t">Tree</span>) -> none ! <span class="t">PolicyDenied</span></span>
-<span class="l">    <span class="k">f</span><span class="m">+E</span> delete(key: <span class="t">S</span>) -> none ! <span class="t">PolicyDenied</span></span>
+<span class="l">    <span class="k">f</span><span class="m">+C</span><span class="m">+X(PolicyDenied)</span> put(key: <span class="t">S</span>, value: <span class="t">Tree</span>) -> none</span>
+<span class="l">    <span class="k">f</span><span class="m">+C</span><span class="m">+X(PolicyDenied)</span> delete(key: <span class="t">S</span>) -> none</span>
 </pre></div>
 
 <p>The whitelist is the type. If <code>StreamRead</code> has no <code>delete()</code>, the compiler rejects the call — not as a runtime check, but as a type error. Narrowing uses the parent type; widening uses the child (Liskov-correct).</p>
@@ -1884,9 +1768,9 @@ The visual distinction is deliberate. <code>-&gt;</code> is the classical type-t
 </table></div>
 
 <div class="ib g"><strong>Three tiers of effects.</strong><br>
-<code>-E</code> — pure. No I/O. Memoizable, parallelizable, replayable. The default.<br>
+<code>-C</code> — no capabilities. No I/O. Memoizable, parallelizable, replayable. The default.<br>
 <code>+C(param)</code> — controlled. I/O only through named capabilities. Compiler-verified. Each capability's methods are the whitelist, hooks are M-of-N governed.<br>
-<code>+E</code> — unrestricted. The executor. Runs only after policy approval.<br>
+<code>+C</code> — unrestricted capabilities. The executor. Runs only after policy approval.<br>
 The restriction is end-to-end: if a <code>+C(db)</code> function forwards <code>db</code> to a helper, the helper must also declare <code>+C(db)</code>. No laundering.
 </div>
 
@@ -1894,13 +1778,13 @@ The restriction is end-to-end: if a <code>+C(db)</code> function forwards <code>
 
 <div class="ib t" style="border-color:#dcdcaa">
 <strong style="color:#dcdcaa">Compiler-assisted capability management.</strong>
-<p style="margin:6px 0"><code>u2c --suggest-caps</code> infers the minimum capability set from the function body and suggests it. The compiler already walks every call — one extra pass collects the +E methods, maps them to named capabilities, and reports:</p>
+<p style="margin:6px 0"><code>u2c --suggest-caps</code> infers the minimum capability set from the function body and suggests it. The compiler already walks every call — one extra pass collects the +C methods, maps them to named capabilities, and reports:</p>
 <pre class="ln" style="margin:8px 0"><span class="l">SUGGEST  `get_user` makes effectful calls — suggested: f+C(DbRead) get_user(...)</span>
 <span class="l">SUGGEST  `admin_page` declares capabilities it doesn't use — can remove: Push</span>
 <span class="l"><span style="color:#f44">WARNING</span>  `export_data` has capabilities {DbRead, Email} — data exfiltration vector</span></pre>
 <p style="margin:6px 0"><strong>Dangerous combination warnings</strong> are always on. The compiler maintains a table of capability pairs that create attack vectors: <code>DbRead + NetFetch</code> (exfiltration via HTTP), <code>DbRead + Email</code> (exfiltration via email), <code>DbDDL</code> (schema destruction), <code>CryptoSign + NetFetch</code> (key theft). When a function's transitive capability set hits a flagged pair, the compiler warns. The warning is precise: it names the vector, not just the pair.</p>
 <p style="margin:6px 0"><strong>Template tags route to typed methods.</strong> <code>sql`INSERT INTO users ...`</code> doesn't emit a generic <code>execute()</code> — the tag's compile-time <code>z f __output__</code> parses the SQL, determines the statement type, and emits <code>conn.insert()</code>. The capability system then checks whether <code>DbWrite</code> is granted. A function with only <code>+C(DbRead)</code> that writes <code>sql`INSERT ...`</code> gets a compile error — not because the SQL is invalid, but because the tag emitted <code>conn.insert()</code> and <code>DbRead</code> doesn't grant it. Capability checking on SQL is automatic.</p>
-<p style="margin:12px 0 6px"><strong>15 mechanical analyses, zero LLM.</strong> The compiler performs all of these on every <code>+E</code> function:</p>
+<p style="margin:12px 0 6px"><strong>15 mechanical analyses, zero LLM.</strong> The compiler performs all of these on every <code>+C</code> function:</p>
 <table class="mod" style="font-size:13px"><tbody>
 <tr><td>1. Capability inference</td><td>Suggest minimum <code>+C(caps)</code> from the function body</td></tr>
 <tr><td>2. Over-declaration</td><td>Flag capabilities declared but never used</td></tr>
@@ -1915,7 +1799,7 @@ The restriction is end-to-end: if a <code>+C(db)</code> function forwards <code>
 <tr><td>11. Sensitive data in logs</td><td>Capability-derived data passed to log() / print()</td></tr>
 <tr><td>12. SQL string concatenation</td><td>Building SQL via <code>+</code> instead of template tag — injection risk</td></tr>
 <tr><td>13. Multiple writes no transaction</td><td>2+ DB writes without begin/commit — partial failure</td></tr>
-<tr><td>14. Global state in handlers</td><td>Writing to <code>+G</code> from a <code>+E</code> function — cross-request leaks</td></tr>
+<tr><td>14. Global state in handlers</td><td>Writing to <code>+G</code> from a <code>+C</code> function — cross-request leaks</td></tr>
 <tr><td>15. Response over-exposure</td><td>SELECT * result sent directly to client — should project fields</td></tr>
 </tbody></table>
 </div>
@@ -1946,7 +1830,7 @@ The restriction is end-to-end: if a <code>+C(db)</code> function forwards <code>
 
 <h3>Exporting — <code>o Name =&gt; (...)</code></h3>
 <div class="ib y"><strong>Combined declare-and-export: <code>o =&gt; d Name</code>.</strong> A module that declares a class and exports it under the same name can fuse the two: <code>o =&gt; d Data</code> both declares class <code>Data</code> and exports it, replacing the <code>d Data ... </code> / trailing <code>o Data =&gt; Data</code> pair. The stdlib uses this form throughout. The longer <code>o Name =&gt; d Name</code> (explicit both sides) and the separate forms remain valid.</div>
-<p>The <code>=&gt;</code> direction makes intent unambiguous: this block <em>produces</em> into the namespace. Multiple files can contribute to the same namespace — open extension, like traits. <strong>This is not prototype pollution:</strong> adding methods to a class you don't own requires the <code>o</code> declaration to explicitly claim that capability. The <a href="#cf">compile-time capability system</a> enforces that a module can only extend classes whose namespaces it has declared access to — an undeclared extension is a compile error, not a silent mutation of someone else's type.</p>
+<p>The <code>=&gt;</code> direction makes intent unambiguous: this block <em>produces</em> into the namespace. Multiple files can contribute to the same namespace — open extension, like traits. <strong>This is not prototype pollution:</strong> adding methods to a class you don't own requires the <code>o</code> declaration to explicitly claim that capability. The <a href="u_language.html#cf">compile-time capability system</a> enforces that a module can only extend classes whose namespaces it has declared access to — an undeclared extension is a compile error, not a silent mutation of someone else's type.</p>
 
 <div class="cb"><div class="cb-hdr"><span class="lang">U</span>export / namespace declaration</div>
 <pre class="ln"><span class="l"><span class="c">// file: math/linear.u</span></span>
@@ -2379,8 +2263,6 @@ The restriction is end-to-end: if a <code>+C(db)</code> function forwards <code>
 </section>
 
 
-
-
 <section class="sec" id="typehierarchy">
 <div class="sec-hdr"><span class="sec-num">07.5</span><span class="badge t">Types</span></div>
 <h2>Type hierarchies instead of enums</h2>
@@ -2530,9 +2412,6 @@ Add a field to an interface → it becomes a class → downstream multi-parent u
 <span class="l"><span class="c">// { timeout }  ← ✗ compile error: missing type in named param</span></span>
 </pre></div>
 </section>
-
-
-
 
 
 <!-- PROPERTY BAGS -->
@@ -2736,7 +2615,7 @@ render(shapes)                   <span class="c">// calls the {Shape} overload</
 <span class="l"></span>
 <span class="l"><span class="c">// .keys() / .values() — explicit projection</span></span>
 <span class="l">names:   [<span class="t">S</span>]        = scores.keys()     <span class="c">// [S] in insertion order</span></span>
-<span class="l">vals:    [<span class="t">N</span>]        = scores.values()   <span class="c">// [R] in insertion order</span></span>
+<span class="l">vals:    [<span class="t">N</span>]        = scores.values()   <span class="c">// [N] in insertion order</span></span>
 <span class="l">back:    {<span class="t">S</span>:<span class="t">N</span>}      = Map(names, vals)  <span class="c">// round-trips — no pairs needed</span></span>
 <span class="l"></span>
 <span class="l"><span class="c">// There is no .items(): the handler already receives BOTH.</span></span>
@@ -2762,12 +2641,11 @@ render(shapes)                   <span class="c">// calls the {Shape} overload</
 
 <div class="ib p">
 <strong>Generics in v1: <code>[T]</code> and <code>{K: V}</code>.</strong> These are the only parameterized types — and they compose.
-</p>
 <p><strong>Multidimensional lists — all or nothing.</strong> <code>[[T]]</code> is a matrix (2D contiguous block). <code>[[[T]]]</code> is a rank-3 tensor. Arbitrary rank by nesting brackets — no new mechanism, no rank parameters. No modifiers go between brackets: inner brackets are stride dimensions, not separate allocations. <code>[[I]]-M(2,8)</code> fixes dimensions. <code>+V</code> on the outside hints SIMD. <code>+R(GPU)</code> puts the whole block on GPU.</p>
 <p>If you need a growable outer list of independently-sized inner lists, define a class holding a <code>[I]+M</code> property — it almost certainly needs methods anyway. There is no <code>[[I]+M]</code> syntax; inner modifiers require <code>+R</code> on the inner type: <code>[[I]+R+M]+M</code> = jagged list (list of ARC pointers to independently-allocated rows).</p>
 <p><strong>List elements are always packed (<code>-R</code> by default).</strong> <code>[Foo]</code> stores Foo structs contiguously like a C list of structs. <code>[Foo+R]</code> stores ARC pointers contiguously. Foo's internal collection fields are still <code>+R</code> (pointer-sized), so <code>[Foo]</code> is a block of fixed-size structs regardless of what Foo contains internally.</p>
 <p><strong>Map value storage.</strong> Scalar and class values are <code>-R</code> by default (inline in slot). Collection values (<code>[]</code>, <code>{K:V}</code>, <code>{K}</code>) are <code>+R</code> by default (ARC pointer in slot) — mutation through subscript requires a stable reference that survives reallocation.</p>
-<p><strong>Set keys</strong> must be hashable. Mutable collections (<code>+M</code>) cannot be set keys — their hash changes with content. Scalar and <code>-M</code> collection keys are stored inline.
+<p><strong>Set keys</strong> must be hashable. Mutable collections (<code>+M</code>) cannot be set keys — their hash changes with content. Scalar and <code>-M</code> collection keys are stored inline.</p>
 </div>
 </section><section class="sec" id="string-methods">
 <div class="sec-hdr"><span class="sec-num">08.2</span><span class="badge">Strings</span></div>
@@ -2795,7 +2673,7 @@ render(shapes)                   <span class="c">// calls the {Shape} overload</
 <tr><td><code>.repeat(n)</code></td><td><code>S</code></td><td><code>"ab".repeat(3)</code> → <code>"ababab"</code>.</td></tr>
 <tr><td><code>.pad_start(n, ch?)</code></td><td><code>S</code></td><td>Pad to length <code>n</code> on the left.</td></tr>
 <tr><td><code>.pad_end(n, ch?)</code></td><td><code>S</code></td><td>Pad to length <code>n</code> on the right.</td></tr>
-<tr><td><code>I(s)</code> / <code>R(s)</code></td><td><code>I</code> / <code>N</code></td><td>Constructor, not a method. Parse; <strong>throws</strong> if invalid.</td></tr>
+<tr><td><code>I(s)</code> / <code>N(s)</code></td><td><code>I</code> / <code>N</code></td><td>Constructor, not a method. Parse; <strong>throws</strong> if invalid.</td></tr>
 <tr><td><code>I+N(s)</code> / <code>N+N(s)</code></td><td><code>I+N</code> / <code>N+N</code></td><td>Nullable constructor — <code>none</code> if invalid, never throws.</td></tr>
 <tr><td><code>.is_empty()</code></td><td><code>L</code></td><td>Sugar for <code>s.length == 0</code>.</td></tr>
 <tr><td><code>.__string__()</code></td><td><code>S</code></td><td>Called by compiler for interpolation. Override on any class.</td></tr>
@@ -2889,7 +2767,7 @@ render(shapes)                   <span class="c">// calls the {Shape} overload</
 <tr><td><code>.reverse()</code></td><td><code>[T]</code></td><td>Reversed copy. Non-mutating.</td></tr>
 <tr><td><code>.unique()</code></td><td><code>[T]</code></td><td>Remove duplicates, preserve first occurrence.</td></tr>
 <tr><td><code>Set(list)</code></td><td><code>{T}</code></td><td>Constructor, not a method. Deduplicates.</td></tr>
-<tr><td><code>.sum(fn?)</code></td><td><code>T</code></td><td>Sum. Optional key: <code>.sum(u =&gt; u.score)</code>. Returns the element type: <code>[I].sum()</code> is <code>I</code>, <code>[R].sum()</code> is <code>N</code>.</td></tr>
+<tr><td><code>.sum(fn?)</code></td><td><code>T</code></td><td>Sum. Optional key: <code>.sum(u =&gt; u.score)</code>. Returns the element type: <code>[I].sum()</code> is <code>I</code>, <code>[N].sum()</code> is <code>N</code>.</td></tr>
 <tr><td><code>.min(fn?)</code></td><td><code>T+N</code></td><td>Minimum. Optional key. <code>none</code> if empty.</td></tr>
 <tr><td><code>.max(fn?)</code></td><td><code>T+N</code></td><td>Maximum. Optional key. <code>none</code> if empty.</td></tr>
 <tr><td><code>.zip(other, fn)</code></td><td><code>[U]</code></td><td>Pair-wise combine. Callback IS the loop body — no tuple, no unpack. Stops at shorter list.</td></tr>
@@ -2919,7 +2797,6 @@ render(shapes)                   <span class="c">// calls the {Shape} overload</
 </pre>
 </div>
 </section>
-
 
 
 <section class="sec" id="magic">
@@ -3019,7 +2896,7 @@ render(shapes)                   <span class="c">// calls the {Shape} overload</
 <span class="l">user_map: {<span class="t">User</span>: <span class="t">Session</span>} = {}      <span class="c">// User as map key — uses __hash__ and __equals__</span></span>
 <span class="l"></span>
 <span class="l">alice = <span class="t">User</span>( id: <span class="n">1</span>, name: <span class="s">"Alice"</span>, email: <span class="s">"a[at]x.com"</span> )</span>
-<span class="l">packed = alice.__pack__()                <span class="c">// { id: 1, name: "Alice", email: "a@x.com" }</span></span>
+<span class="l">packed = alice.__pack__()                <span class="c">// { id: 1, name: "Alice", email: "<a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="cfae8fb7e1aca0a2">[email&#160;protected]</a>" }</span></span>
 <span class="l">back  = <span class="t">User</span>.__unpack__(packed)        <span class="c">// User({ id: 1, name: "Alice", ... })</span></span>
 <span class="l">alice == back                          <span class="c">// true — same id, __equals__ passes</span></span>
 <span class="l"></span>
@@ -3112,9 +2989,6 @@ order = Database.get[Order](id)   // Order + nested User + [Item] all hydrated i
 </section>
 
 
-
-
-
 <!-- NULL SAFETY -->
 <section class="sec" id="null">
 <div class="sec-hdr"><span class="sec-num">09</span><span class="badge">Safety</span></div>
@@ -3166,7 +3040,7 @@ order = Database.get[Order](id)   // Order + nested User + [Item] all hydrated i
 <span class="l">ok:  <span class="t">N</span> = scores[<span class="s">"alice"</span>] ?? <span class="n">0.0</span>  <span class="c">// ✓ N — ?? resolves to non-null</span></span>
 <span class="l"></span>
 <span class="l"><span class="c">// Null narrowing — compiler tracks type through branches</span></span>
-<span class="l">val = scores[<span class="s">"alice"</span>]         <span class="c">// val: R+N</span></span>
+<span class="l">val = scores[<span class="s">"alice"</span>]         <span class="c">// val: N+N</span></span>
 <span class="l">val == none</span>
 <span class="l">    ? skip()</span>
 <span class="l">    ! val * <span class="n">2</span>                  <span class="c">// ✓ val is N here — compiler narrowed it</span></span>
@@ -3233,7 +3107,6 @@ order = Database.get[Order](id)   // Order + nested User + [Item] all hydrated i
 </section>
 
 
-
 <!-- CONDITIONALS -->
 <section class="sec" id="cond">
 <div class="sec-hdr"><span class="sec-num">10</span><span class="badge y">Control Flow</span></div>
@@ -3256,7 +3129,7 @@ order = Database.get[Order](id)   // Order + nested User + [Item] all hydrated i
 <thead><tr><th>Precedence</th><th>Operators</th><th>Notes</th></tr></thead>
 <tbody>
 <tr><td>1 — lowest</td><td><code>=</code></td><td>Assignment. Right side evaluated first.</td></tr>
-<tr><td>2</td><td><code>? ! |  &amp;&amp; ?? r =&gt;</code></td><td>Conditional, fallback, null-coalesce, return. <code>a = b ? foo</code> means <code>a = (b ? foo)</code>.</td></tr>
+<tr><td>2</td><td><code>? : |  &amp;&amp; ?? r =&gt;</code></td><td>Conditional, fallback, null-coalesce, return. <code>a = b ? foo</code> means <code>a = (b ? foo)</code>.</td></tr>
 <tr><td>3</td><td><code>&amp;</code></td><td>Guard (short-circuit). <code>a = b &amp; foo</code> means <code>a = (b &amp; foo)</code>.</td></tr>
 <tr><td>4</td><td><code>== != &lt; &gt; &lt;= &gt;=</code></td><td>Comparison. <code>a == b ? foo</code> means <code>(a == b) ? foo</code> — comparison binds tighter than <code>?</code>.</td></tr>
 <tr><td>5</td><td><code>+ - ++ ~+</code></td><td>Additive.</td></tr>
@@ -3338,7 +3211,7 @@ Convert explicitly: <code>L(expr)</code> or <code>!!(expr)</code>.
 <section class="sec" id="iter">
 <div class="sec-hdr"><span class="sec-num">11</span><span class="badge y">Control Flow</span></div>
 <h2>Iteration — List Methods</h2>
-<p>No <code>for</code>, no <code>while</code>. All iteration uses named methods — all native, all bounded by default, all sharing one underlying engine. The engine is <strong><code>.on()</code></strong> — the handler-registration primitive that attaches a function to a source, whether that source is a collection's elements, an error channel, or an async resolution; <code>.map()</code>, <code>.filter()</code>, and <code>.reduce()</code> are the <em>same machine</em> differing only in how the handler's return value is interpreted — as control, as data, as selection, or as an accumulator. All share the <code>(fn, { max: I })</code> and <code>(arrayOfFns, { max: I })</code> signatures — <code>max</code> controls the maximum number of concurrent items in flight. For unbounded / infinite iteration over pipes and generators, see <a href="#gen">generators</a>.</p>
+<p>No <code>for</code>, no <code>while</code>. All iteration uses named methods — all native, all bounded by default, all sharing one underlying engine. The engine is <strong><code>.on()</code></strong> — the handler-registration primitive that attaches a function to a source, whether that source is a collection's elements, an error channel, or an async resolution; <code>.map()</code>, <code>.filter()</code>, and <code>.reduce()</code> are the <em>same machine</em> differing only in how the handler's return value is interpreted — as control, as data, as selection, or as an accumulator. All share the <code>(fn, { max: I })</code> and <code>(arrayOfFns, { max: I })</code> signatures — <code>max</code> controls the maximum number of concurrent items in flight. For unbounded / infinite iteration over pipes and generators, see <a href="u_language.html#gen">generators</a>.</p>
 
 <h3>Compiler-transparent parallelism: <code>.map</code>/<code>.filter</code>/<code>.on</code> are parallel by construction</h3>
 <p>The reason these combinators can lower to SIMD lanes or a GPU kernel is <em>structural</em>, not heuristic. <code>.map</code>, <code>.filter</code>, and <code>.on</code> are <strong>element-independent</strong>: each handler invocation reads one element and produces one output, with no dependence on any other element's result. Element-independence is exactly the property that makes work <em>embarrassingly parallel</em> — the N invocations may run in any order, or all at once, and yield the identical result. In a C <code>for</code> loop this same fact must be <em>recovered</em> by loop-carried-dependence analysis, which is conservative and often fails; in U it is guaranteed by what the combinator <em>means</em>, so no analysis is required. This is the compiler-transparent thesis applied to parallelism: the combinator's shape, plus <code>−M</code>/<code>−R</code> on the element type (no aliasing, no mutation), is the parallelization license.</p>
@@ -3364,23 +3237,23 @@ Convert explicitly: <code>L(expr)</code> or <code>!!(expr)</code>.
 
 <p>The parallelism above lowers to CPU SIMD by default. The same combinator chain lowers to a <strong>GPU warp kernel</strong> when the handler is a <code>+V</code> function over <code>+V</code> data. <code>+V</code> means one thing on two carriers: on a <em>function</em> it is <em>vectorizable computation</em> (this code can run in lanes); on <em>data</em> it is <em>vector-ready layout</em> (this data can be fed to such code without repacking). The two are the two ends of one requirement — a <code>+V</code> function consumes <code>+V</code> data with zero marshalling. The only separate modifier is <code>+R(GPU)</code>, which places data in device memory.</p>
 
-<p><strong>Purity is exactly what earns the <code>V</code> on a function.</strong> A GPU is SIMT: a warp of 32 (or a wavefront of 64) threads shares one instruction pointer and steps in lockstep. That is precisely what a pure function tolerates and an impure one does not — no I/O, no syscalls, no suspension, no writes to shared mutable state, because a lockstep lane can do none of these. And impurity is also exactly what stops CPU auto-vectorization, so "vectorizable" and "pure numeric" are one condition, not two — which is why <code>+V</code> needs no companion kernel modifier. In U's algebra purity is already two axes: <code>-E</code> (effect-free — the spec's <code>-E</code> already forbids suspension) and <code>-D</code> (deterministic). So <code>+V</code> on a function <strong>entails <code>-E -D</code></strong> plus statically-bounded control flow (no unbounded recursion; trip counts the compiler can see) and lane-representable operations. <code>+V</code> and <code>+E</code> are mutually exclusive — a function cannot both opt into effects and vectorize.</p>
+<p><strong>Purity is exactly what earns the <code>V</code> on a function.</strong> A GPU is SIMT: a warp of 32 (or a wavefront of 64) threads shares one instruction pointer and steps in lockstep. That is precisely what a pure function tolerates and an impure one does not — no I/O, no syscalls, no suspension, no writes to shared mutable state, because a lockstep lane can do none of these. And impurity is also exactly what stops CPU auto-vectorization, so "vectorizable" and "pure numeric" are one condition, not two — which is why <code>+V</code> needs no companion kernel modifier. In U's algebra purity is already two axes: <code>-C</code> (effect-free — the spec's <code>-C</code> already forbids suspension) and <code>-U</code> (deterministic). So <code>+V</code> on a function <strong>entails <code>-C -U</code></strong> plus statically-bounded control flow (no unbounded recursion; trip counts the compiler can see) and lane-representable operations. <code>+V</code> and <code>+C</code> are mutually exclusive — a function cannot both opt into effects and vectorize.</p>
 
-<div class="mc-def">+V (function) &nbsp;⟹&nbsp; -E -D &nbsp;+&nbsp; bounded control flow &nbsp;+&nbsp; lane-representable ops</div>
+<div class="mc-def">+V (function) &nbsp;⟹&nbsp; -C -U &nbsp;+&nbsp; bounded control flow &nbsp;+&nbsp; lane-representable ops</div>
 
 <p>This is the pit of success reaching the GPU: the <em>subtractive</em> constraints earn an <em>additive</em> capability. You do not annotate a function to make it fast; being pure is what <em>licenses</em> the lane/warp lowering, and <code>+V</code> is the receipt. Like <code>+A</code>, it is <strong>inferred where a handler qualifies</strong> (so the fast path is the default path) and <strong>assertable on demand</strong> — writing <code>+V</code> forces a compile error if the body is not vectorizable, instead of a silent fall back to scalar. That turns "why is my GPU code secretly running on the host?" — the classic CUDA footgun — into a diagnostic at the offending line. The compiler then places a <code>+V</code> computation on the best available target along a graceful ladder: <strong>GPU warps</strong> (data is <code>+R(GPU)</code>, device present, list large enough to amortize transfer) → <strong>CPU SIMD lanes</strong> → <strong>CPU threads across cores</strong> (element-independence + <code>max</code>, via GCD or a thread pool) → <strong>scalar</strong>. Same source, every backend.</p>
 
 <p><strong>The data side: <code>+V</code> is the no-copy license, and the preparation gradient is visible in the type.</strong> A <code>+V</code> function consumes <code>+V</code> data directly. Feeding it non-<code>+V</code> data means the compiler must first repack into vector-ready layout (and, for GPU, stage it into device memory) — a real cost that U forbids to happen implicitly, so it surfaces as an explicit <code>c</code> and a compile error if omitted. The data annotations compose into a gradient where each step removes one preparation cost:</p>
 
-<div class="cb"><pre style="font-size:12.5px">grid: [[R32]]              <span class="c">// unprepared: needs repack + ship to feed a +V fn</span>
-grid: [[R32<span class="m">+V</span>]]           <span class="c">// vector-ready layout, but host-resident: still ships to GPU</span>
-grid: [[R32<span class="m">+V</span>]]<span class="m">+R(GPU)</span>   <span class="c">// vector-ready AND device-resident: zero-cost kernel feed</span>
+<div class="cb"><pre style="font-size:12.5px">grid: [[N32]]              <span class="c">// unprepared: needs repack + ship to feed a +V fn</span>
+grid: [[N32<span class="m">+V</span>]]           <span class="c">// vector-ready layout, but host-resident: still ships to GPU</span>
+grid: [[N32<span class="m">+V</span>]]<span class="m">+R(GPU)</span>   <span class="c">// vector-ready AND device-resident: zero-cost kernel feed</span>
 
 out = grid.on(<span class="k">f+V</span> (px) =&gt; px * gain)     <span class="c">// +V handler ⇒ lane/warp kernel</span>
              .filter(<span class="k">f+V</span> (px) =&gt; px &gt; floor) <span class="c">// fused into the same kernel</span>
 result = <span class="k">c</span><span class="m">+R</span> out                     <span class="c">// explicit readback to host</span></pre></div>
 
-<p><strong>The execution hierarchy maps onto the modifiers, not onto new syntax.</strong> The iteration space of <code>[[R32+V]]+R(GPU)</code> is the <em>grid</em>; the compiler tiles it into <em>thread blocks</em> (up to 1024 threads, sharing one streaming multiprocessor's resources) and <em>warps/wavefronts</em> (32/64 lockstep lanes). <code>max</code> for a GPU source is the <strong>block/tile size</strong> — elements per launch, bounded by register and shared-memory pressure, exactly the SM-resource limit. A chained <code>.on(…).filter(…).map(…)</code> becomes a single <strong>fused kernel</strong>: each element flows through the whole chain in registers without materialising intermediates, the way XLA and <code>torch.compile</code> fuse elementwise ops.</p>
+<p><strong>The execution hierarchy maps onto the modifiers, not onto new syntax.</strong> The iteration space of <code>[[N32+V]]+R(GPU)</code> is the <em>grid</em>; the compiler tiles it into <em>thread blocks</em> (up to 1024 threads, sharing one streaming multiprocessor's resources) and <em>warps/wavefronts</em> (32/64 lockstep lanes). <code>max</code> for a GPU source is the <strong>block/tile size</strong> — elements per launch, bounded by register and shared-memory pressure, exactly the SM-resource limit. A chained <code>.on(…).filter(…).map(…)</code> becomes a single <strong>fused kernel</strong>: each element flows through the whole chain in registers without materialising intermediates, the way XLA and <code>torch.compile</code> fuse elementwise ops.</p>
 
 <p><strong>Latency hiding falls out of element-independence.</strong> When one wavefront stalls waiting on a global-memory fetch, the SM scheduler instantly swaps in another ready wavefront to keep the cores busy. That swap is only <em>sound</em> because the elements are independent — there is no cross-element dependency that a reordered wavefront could violate. So the same structural independence that licenses parallelization (Prop 6.2 in the paper) is what licenses latency-hiding scheduling: the chained combinators <em>are</em> the wavefronts, and their independence is what lets the scheduler interleave them freely.</p>
 
@@ -3580,11 +3453,7 @@ Arithmetic is element-wise: <code>[1..5]*2</code> = <code>[2,4,6,8,10]</code><br
 </section>
 
 
-
-
 <!-- GENERATORS -->
-
-</div>
 
 
 <section class="sec" id="gen">
@@ -3779,7 +3648,7 @@ Arithmetic is element-wise: <code>[1..5]*2</code> = <code>[2,4,6,8,10]</code><br
 <tr><td><code>enum</code> / <code>union</code> / <code>sealed</code></td><td><code>.on()</code> over a class hierarchy</td><td>Variants are subclasses; overloads cover each one</td></tr>
 <tr><td><code>try</code> / <code>catch</code></td><td><code>.on()</code> over error types</td><td>Errors are typed values — same dispatch</td></tr>
 <tr><td>Event listeners</td><td><code>sourcx.on(handler)</code></td><td>Events are values; handlers are overloads</td></tr>
-<tr><td><code>if</code> / <code>else if</code> / <code>else</code> chains</td><td><code>.on()</code> or inline <code>? !</code></td><td>Type-test chains are single-element <code>.on()</code></td></tr>
+<tr><td><code>if</code> / <code>else if</code> / <code>else</code> chains</td><td><code>.on()</code> or inline <code>? :</code></td><td>Type-test chains are single-element <code>.on()</code></td></tr>
 <tr><td>Generators / <code>yield</code></td><td><code>e</code> + <code>.on()</code></td><td><code>e value</code> yields; consumer iterates via <code>.on()</code></td></tr>
 <tr><td>Backpressure / pipes</td><td>Pipes + three-signal</td><td><code>true</code> = stop = backpressure; <code>max</code> bounds concurrency</td></tr>
 <tr><td>Iterator protocol</td><td><code>.on()</code> <em>is</em> the protocol</td><td>No <code>next()</code> / <code>done</code> / <code>value</code> ceremony</td></tr>
@@ -3822,7 +3691,7 @@ Arithmetic is element-wise: <code>[1..5]*2</code> = <code>[2,4,6,8,10]</code><br
 <tr><td><code>a</code></td><td>async</td><td><code>async</code> / <code>await</code></td><td>No coloring; <code>a f</code> symmetric with <code>z f</code></td></tr>
 <tr><td><code>z</code></td><td>compile-time</td><td>macros, decorators, AOP, DI</td><td>Same mechanism as <code>a</code>, different domain</td></tr>
 <tr><td><code>d</code></td><td>class</td><td><code>class</code> / <code>struct</code> / <code>type</code></td><td>Layout from modifiers, not keyword</td></tr>
-<tr><td><code>e</code></td><td>throw error</td><td><code>throw</code> / <code>raise</code></td><td>Typed; surface on signature via <code>!</code></td></tr>
+<tr><td><code>x</code></td><td>throw / catch error</td><td><code>throw</code> / <code>raise</code></td><td>Typed; surface on signature via <code>+X()</code></td></tr>
 <tr><td><code>o</code></td><td>outside</td><td><code>import</code> / <code>export</code> / <code>module</code></td><td>One keyword, both directions</td></tr>
 <tr><td><code>r</code></td><td>return</td><td><code>return</code></td><td><code>r =&gt; expr</code></td></tr>
 <tr><td><code>t</code></td><td>this / self</td><td><code>this</code> / <code>self</code></td><td>Optional for own members</td></tr>
@@ -3833,7 +3702,7 @@ Arithmetic is element-wise: <code>[1..5]*2</code> = <code>[2,4,6,8,10]</code><br
 
 <div class="ib g"><strong>The chainable generator.</strong> These three primitives compose. <code>.on()</code> returns a value, so pipelines chain: <code>data.filter(pred).map(transform).reduce(combine)</code>. Each stage is <code>.on()</code> composition — the pipeline <em>is</em> the iteration, with no separate iterator object or generator state machine. Add <code>+W</code> and the chain is lazy (each stage pulls chunk-at-a-time). Add <code>+V</code> and adjacent stages fuse into one vectorized pass. Wrap it in <code>Dataframe`\`</code> and <code>__validate__</code> optimizes the pipeline at compile time — predicate pushdown, projection pruning, join reordering. Add <code>+R(GPU)</code> and the fused pipeline emits a GPU kernel. Same chain, same <code>.on()</code>, same three-signal return. Twenty-eight constructs, three primitives, one mechanism.</div>
 <h3>Event emitters — <code>w context value</code></h3>
-<p>A generator function yields via <code>e value</code> to its stream. <code>e:</code> on a type declares event types, making it an event emitter (push, pushes via <code>e(t).emit(value)</code>). <code>e value</code> yields from generators; <code>e(obj).emit(value)</code> pushes to event streams.</p>
+<p>A generator function yields via <code>e value</code> to its stream. <code>+C()</code> on a type declares event types, making it an event emitter (push, pushes via <code>e(t).emit(value)</code>). <code>e value</code> yields from generators; <code>e(obj).emit(value)</code> pushes to event streams.</p>
 
 <div class="cb"><pre class="ln"><span class="l"><span class="c">// Event emitter: +W on a type, .emit() pushes values</span></span>
 <span class="l"><span class="k">d</span> Sensor
@@ -3842,7 +3711,7 @@ e: TempReading, OverheatAlert</span>
 <span class="l"></span>
 <span class="l">    <span class="k">f</span> start() -> none</span>
 <span class="l">        [1..w].on(() => (</span>
-<span class="l">            reading: R = read_hardware()</span>
+<span class="l">            reading: N = read_hardware()</span>
 <span class="l">            e(t).emit(reading)             <span class="c">// emit to this instance's subscribers</span></span>
 <span class="l">            delay(100)</span>
 <span class="l">        ))</span>
@@ -3862,13 +3731,12 @@ e: TempReading, OverheatAlert</span>
 <thead><tr><th>Form</th><th>Where</th><th>Meaning</th></tr></thead>
 <tbody>
 <tr><td><code>e value</code></td><td>Generator function</td><td>Yield value to pipe — suspend and continue</td></tr>
-<tr>
-<tr><td><code>e(obj)</code></td><td>Expression</td><td>Access the event stream of a class with <code>e:</code> declarations declarations</td></tr>
+<tr><td><code>e(obj)</code></td><td>Expression</td><td>Access the event stream of a class with <code>+C()</code> declarations declarations</td></tr>
 <tr><td><code>e(obj).emit(value)</code></td><td>Anywhere</td><td>Push event (blocks until handler accepts, <code>! HeapOverflow</code> on saturation)</td></tr>
 <tr><td><code>e(obj).dispatch(value)</code></td><td>Anywhere</td><td>Capture → target → bubble on <code>+R(Events)</code> ownership tree</td></tr>
 <tr><td><code>[1..]</code></td><td>Expression</td><td>Infinite range (shorthand for <code>[1..w]</code>)</td></tr>
 <tr><td><code>[1..11; 2]</code></td><td>Expression</td><td>Range with step: <code>[1, 3, 5, 7, 9, 11]</code></td></tr>
-<tr><td><code>e(obj)</code></td><td>Expression</td><td>Access the event stream of a class with <code>e:</code> declarations — supports full Rx algebra</td></tr>
+<tr><td><code>e(obj)</code></td><td>Expression</td><td>Access the event stream of a class with <code>+C()</code> declarations — supports full Rx algebra</td></tr>
 </tbody>
 </table></div>
 
@@ -3876,7 +3744,7 @@ e: TempReading, OverheatAlert</span>
 
 <div class="ib g"><strong>Handlers run in parallel, three-signal controls the iterator.</strong> All handlers in a policy that type-match a given event run in parallel (with <code>max</code> concurrency). The three-signal return controls the <em>iterator</em>, not handler dispatch: <code>none</code> = processed, crank next event; <code>false</code> = rejected/skipped, crank next; <code>true</code> = done, stop listening (unsubscribe). Type matching determines which handlers fire — not order, not priority. No "try first match, skip rest." This is the same model as <code>.on()</code> on lists: the signal tells the source whether to keep producing.</div>
 
-<div class="ib y"><strong>Declaring event types.</strong> <code>d Foo +W !EventType1 !EventType2</code> declares which types the class can emit — same <code>!</code> syntax as function error declarations (<code>f fetch() -> S !NetworkError</code>). The compiler enforces: <code>e(t).emit(value)</code> must emit a declared type, <code>e(obj).on((ev: T) => ...)</code> must reference a declared type, <code>e(obj).off(T)</code> must reference a declared type. No undeclared events pass silently.</div>
+<div class="ib y"><strong>Declaring event types.</strong> <code>d Foo +C(EventType1, EventType2)</code> declares which types the class can emit. The compiler enforces: <code>e(t).emit(value)</code> must emit a declared type, <code>e(obj).on((ev: T) => ...)</code> must reference a declared type, <code>e(obj).off(T)</code> must reference a declared type. No undeclared events pass silently. <code>+C()</code> on types, <code>+X()</code> on functions — each modifier owns one concept end to end.</div>
 
 <div class="ib b"><strong>Generators vs event emitters.</strong> Generators are <em>pull</em>: the consumer cranks the generator to produce the next value. Without cranking, no value is produced — backpressure is automatic. Event emitters are <em>push</em>: <code>.emit(value)</code> <strong>blocks</strong> until a handler slot opens. This is correct — blocking naturally propagates backpressure upstream. An HTTP server that can't push events downstream simply stops accepting requests (429). If blocked closures pile up past the system threshold, <code>! HeapOverflow</code> is thrown — catchable via <code>x.on()</code>, debuggable with full stack trace. Overflow strategies (<code>.drop()</code>, <code>.latest()</code>, <code>.buffer(n)</code>) prevent the error entirely by never accumulating blocked closures.</div>
 
@@ -3929,7 +3797,7 @@ e: TempReading, OverheatAlert</span>
 <div class="sec-hdr"><span class="sec-num">13</span><span class="badge y">Control Flow</span></div>
 <h2>Error Handling — x</h2>
 
-<p><code>x</code> works in three positions. Prefix: <code>x ErrorType(...)</code> throws. Postfix on an expression: <code>expr x fallback</code> provides a substitute value, or <code>expr x.on(...)</code> dispatches by error type. At the top of a function: <code>x.on(policy)</code> registers reusable middleware — retry, log, observe. No try/catch. No catch(Throwable). No silent swallowing. Every error is either handled at the expression (with a value), handled by middleware (retry/log), or propagated (declared in <code>!</code>).</p>
+<p><code>x</code> works in three positions. Prefix: <code>x ErrorType(...)</code> throws. Postfix on an expression: <code>expr x fallback</code> provides a substitute value, or <code>expr x.on(...)</code> dispatches by error type. At the top of a function: <code>x.on(policy)</code> registers reusable middleware — retry, log, observe. No try/catch. No catch(Throwable). No silent swallowing. Every error is either handled at the expression (with a value), handled by middleware (retry/log), or propagated (declared with <code>+X()</code>).</p>
 
 <h3>Throwing — prefix <code>x</code></h3>
 <div class="cb"><div class="cb-hdr"><span class="lang">U</span>throw.u</div>
@@ -3940,7 +3808,8 @@ e: TempReading, OverheatAlert</span>
 <span class="l">    required: <span class="t">Q</span> <span class="m">-M</span></span>
 <span class="l">    available: <span class="t">Q</span> <span class="m">-M</span></span>
 <span class="l"></span>
-<span class="l"><span class="k">f</span> withdraw(account: <span class="t">Account</span> <span class="m">+R</span>, amount: <span class="t">Q</span>) -> <span class="t">Q</span> ! <span class="t">InsufficientFunds</span></span>
+<span class="l"><span class="k">f</span> withdraw(account: <span class="t">Account</span> <span class="m">+R</span>, amount: <span class="t">Q</span>) -> <span class="t">Q</span></span>
+<span class="l"><span class="k">x</span>: <span class="t">InsufficientFunds</span></span>
 <span class="l">    account.balance &lt; amount ? <span class="k">x</span> <span class="t">InsufficientFunds</span>({</span>
 <span class="l">        required: amount, available: account.balance</span>
 <span class="l">    })</span>
@@ -3948,7 +3817,7 @@ e: TempReading, OverheatAlert</span>
 <span class="l">    <span class="k">r</span> => account.balance</span>
 </pre></div>
 
-<p>The <code>!</code> in the signature is the contract: callers see what can go wrong. The compiler enforces it — if you throw a type not in your <code>!</code>, compile error. If a caller doesn't handle a type from a callee's <code>!</code>, compile error.</p>
+<p>The <code>+X()</code> modifier is the contract: callers see what can go wrong. The compiler enforces it — if you throw a type not in your <code>+X()</code> list, compile error. If a caller doesn't handle a type from a callee's <code>+X()</code>, compile error.</p>
 
 <h3>Capturing — postfix <code>x</code></h3>
 <div class="cb"><div class="cb-hdr"><span class="lang">U</span>capture.u</div>
@@ -3997,7 +3866,7 @@ e: TempReading, OverheatAlert</span>
 </div>
 
 <div class="ib g">
-<strong>Handle it or propagate it.</strong> Every error must be resolved at the expression (with a fallback value via <code>x</code> or <code>x.on()</code>), handled by a policy (middleware at function scope), or propagated (declared in <code>!</code>). There is no "capture and check later" — that's Go's <code>if err != nil</code> pattern, which U eliminates. You decide at the point of failure, not three lines later.
+<strong>Handle it or propagate it.</strong> Every error must be resolved at the expression (with a fallback value via <code>x</code> or <code>x.on()</code>), handled by a policy (middleware at function scope), or propagated (declared with <code>+X()</code>). There is no "capture and check later" — that's Go's <code>if err != nil</code> pattern, which U eliminates. You decide at the point of failure, not three lines later.
 </div>
 
 <h3>Policies — <code>x.on()</code> at the top of a function</h3>
@@ -4036,18 +3905,18 @@ e: TempReading, OverheatAlert</span>
 <strong>Over-broad catching:</strong> <code>x.on()</code> dispatches by type. Unhandled types propagate automatically. No catch(Exception).<br>
 <strong>Scope leakage:</strong> <code>expr x fallback</code> is an expression, not a block. No <code>var x; try { x = ... }</code>.<br>
 <strong>Non-reusable:</strong> policies are values. Define once, spread across functions.<br>
-<strong>Forgetting to handle:</strong> the <code>!</code> in the signature is a compile error if not handled or declared.
+<strong>Forgetting to handle:</strong> the <code>+X()</code> modifier is a compile error if not handled or declared.
 </div>
 
 <h3>Exhaustiveness</h3>
-<p>If a function calls a callee that throws <code>! Timeout ! AuthError</code>, the caller must either:</p>
+<p>If a function calls a callee that throws <code>+X(Timeout, AuthError)</code>, the caller must either:</p>
 <p style="line-height:2;font-size:14px;padding-left:16px">
 Handle it: <code>risky() x.on((err: Timeout) =&gt; fallback)</code><br>
 Capture it: <code>risky() x</code> (then narrow with <code>::</code>)<br>
-Propagate it: declare <code>! Timeout</code> in their own signature<br>
+Propagate it: declare <code>+X(Timeout)</code> on their own function<br>
 Catch all: <code>risky() x fallback</code> (handles everything — visually obvious)
 </p>
-<p>The compiler checks: for every error type in the callee's <code>!</code>, at least one of these four paths applies. If not, compile error. Adding a new error type to a callee forces every caller to update — same exhaustiveness as adding a variant to an enum.</p>
+<p>The compiler checks: for every error type in the callee's <code>+X()</code>, at least one of these four paths applies. If not, compile error. Adding a new error type to a callee forces every caller to update — same exhaustiveness as adding a variant to an enum.</p>
 
 <h3>Summary</h3>
 <div class="tbl-wrap"><table>
@@ -4057,10 +3926,9 @@ Catch all: <code>risky() x fallback</code> (handles everything — visually obvi
 <tr><td><code>expr x fallback</code></td><td><code>T</code></td><td>Catch all — substitute fallback value on any error</td></tr>
 <tr><td><code>expr x.on((err: E) =&gt; val)</code></td><td><code>T</code></td><td>Typed dispatch — per-type fallback values</td></tr>
 <tr><td><code>x.on(policy)</code> (statement)</td><td><code>L +N</code></td><td>Middleware — retry, log, observe (generic, reusable)</td></tr>
-<tr><td>(no handler)</td><td>propagates</td><td>Must declare <code>! ErrorType</code> in function signature</td></tr>
+<tr><td>(no handler)</td><td>propagates</td><td>Must declare <code>+X(ErrorType)</code> in function signature</td></tr>
 </tbody>
 </table></div>
-</section>
 <div class="cb"><div class="cb-hdr"><span class="lang">U</span>every-any.u</div>
 <pre class="ln"><span class="l"><span class="c">// every — false stops chain early</span></span>
 <span class="l">all_paid     = orders.on((order) =&gt; order.paid)       <span class="c">// false if any not paid</span></span>
@@ -4072,7 +3940,7 @@ Catch all: <code>risky() x fallback</code> (handles everything — visually obvi
 </pre></div>
 
 <div class="ib g">
-<strong>Runtime-configurable policies.</strong> Because <code>x.on()</code> references policy lists by name, and those lists can be global <code>+M</code> variables, administrators can modify error handling behavior across an entire application without touching function code. A logging team adds a handler to <code>network_policy</code> → every function that calls <code>e.on(network_policy)</code> picks it up automatically. An ops team swaps retry strategies in production. The pattern encourages reuse: developers reach for the shared policy list instead of writing inline handlers, which means a single edit propagates everywhere. This turns error handling from per-function boilerplate into an organizational-level concern — configurable at deploy time, auditable in one place, and impossible to forget because the compiler checks exhaustiveness against the function's declared <code>x: ErrType</code> list.
+<strong>Runtime-configurable policies.</strong> Because <code>x.on()</code> references policy lists by name, and those lists can be global <code>+M</code> variables, administrators can modify error handling behavior across an entire application without touching function code. A logging team adds a handler to <code>network_policy</code> → every function that calls <code>e.on(network_policy)</code> picks it up automatically. An ops team swaps retry strategies in production. The pattern encourages reuse: developers reach for the shared policy list instead of writing inline handlers, which means a single edit propagates everywhere. This turns error handling from per-function boilerplate into an organizational-level concern — configurable at deploy time, auditable in one place, and impossible to forget because the compiler checks exhaustiveness against the function's declared <code>+X(ErrType)</code> list.
 </div>
 
 <div class="ib y">
@@ -4387,7 +4255,6 @@ You opt <em>into</em> unbounded concurrency with <code>.map((x) =&gt; a f(x))</c
 </div>
 
 
-
 <div class="ib t" style="border-color:#4ec9b0">
 <strong>Unified primitive table:</strong><br><br>
 <code>e.on((err: T) =&gt; ...)</code> — handler fires when error of type T arrives<br>
@@ -4660,7 +4527,6 @@ All are <strong>typed arrival dispatch</strong>. Types are events. The type name
 </div>
 
 
-
 <h3>Interpolation rules for <code>HTML`...`</code></h3>
 
 <div class="tbl-wrap"><table>
@@ -4869,7 +4735,6 @@ All are <strong>typed arrival dispatch</strong>. Types are events. The type name
 </div>
 
 
-
 </section>
 
 <section class="sec" id="arith">
@@ -4949,12 +4814,11 @@ All are <strong>typed arrival dispatch</strong>. Types are events. The type name
 <span class="l">a &lt;= b() &lt;= c                     <span class="c">// b() called at most once</span></span>
 <span class="l"></span>
 <span class="l"><span class="c">// Works in conditions</span></span>
-<span class="l"><span class="n">0</span> &lt;= score &lt;= <span class="n">100</span>
+<span class="l"><span class="n">0</span> &lt;= score &lt;= <span class="n">100</span></span>
 <span class="l">    ? grade(score)</span>
 <span class="l">    ! error(<span class="s">"out of range"</span>)</span>
 </pre>
 </div>
-
 
 
 <h3>Matrix and complex arithmetic</h3>
@@ -4972,7 +4836,7 @@ All are <strong>typed arrival dispatch</strong>. Types are events. The type name
 <span class="l">a: [<span class="t">N32</span>] = [<span class="n">1.0</span>, <span class="n">2.0</span>, <span class="n">3.0</span>]</span>
 <span class="l">b: [<span class="t">N32</span>] = [<span class="n">4.0</span>, <span class="n">5.0</span>, <span class="n">6.0</span>]</span>
 <span class="l">a.dot(b)      <span class="c">// scalar dot product: 32.0</span></span>
-<span class="l">v.cross(w)    <span class="c">// 3D cross product — [R32] length 3 only</span></span>
+<span class="l">v.cross(w)    <span class="c">// 3D cross product — [N32] length 3 only</span></span>
 <span class="l"></span>
 <span class="l"><span class="c">// Complex numbers:</span></span>
 <span class="l">z: <span class="t">C64</span>  = (<span class="n">3.0</span>, <span class="n">4.0</span>)    <span class="c">// real=3.0, imag=4.0  (two N32)</span></span>
@@ -4984,7 +4848,7 @@ All are <strong>typed arrival dispatch</strong>. Types are events. The type name
 <span class="l"><span class="c">// Signed traps, unsigned wraps:</span></span>
 <span class="l">total: <span class="t">I32</span> = balance + deposit   <span class="c">// traps on overflow — always</span></span>
 <span class="l">hash:  <span class="t">U32</span> = seed * prime         <span class="c">// wraps — by definition of U32</span></span>
-</pre>
+</pre></div>
 
 </section>
 
@@ -5654,7 +5518,6 @@ Modifiers on function <em>types as values</em> are fine: <code>F() +R</code> (es
 <span class="l"><span class="c">// Compiler inserts copy at a; or steal. User code is unaffected.</span></span>
 </pre>
 </div>
-</div>
 </section>
 
 
@@ -5853,7 +5716,7 @@ b +M .append(4) <span class="ok">// OK: b is its own list</span>
 <div class="err-table-wrap"><table>
 <thead><tr><th>Error</th><th>How U prevents it</th><th>Languages where it's runtime</th></tr></thead>
 <tbody>
-<tr><td>Unhandled error type</td><td>Declared <code>x: ErrType</code> errors checked for exhaustive handling at call site</td><td>All languages (runtime)</td></tr>
+<tr><td>Unhandled error type</td><td>Declared <code>+X(ErrType)</code> errors checked for exhaustive handling at call site</td><td>All languages (runtime)</td></tr>
 <tr><td>Non-logical condition</td><td><code>?!</code> condition and <code>&amp;</code> require <code>L</code>; <code>5 ? 2 ! 8</code> is a type error</td><td>C, JS, Python, Ruby</td></tr>
 <tr><td>Use-after-free</td><td><code>-R</code> cannot be assigned to <code>+R</code> — type error</td><td>C, C++, Zig (manual)</td></tr>
 <tr><td>Null dereference</td><td><code>-N</code> default — <code>+N</code> access without guard is type error</td><td>C, Java, JS, Go, Swift (partial)</td></tr>
@@ -5950,7 +5813,7 @@ b +M .append(4) <span class="ok">// OK: b is its own list</span>
 <tr><td><strong>Readers</strong></td><td>Never block. Each reader sees a consistent snapshot at the moment it starts reading.</td></tr>
 <tr><td><strong>Writers</strong></td><td>Optimistic. Write completes; if another coroutine modified the same object between your read and write, your write retries automatically.</td></tr>
 <tr><td><strong>Atomicity unit</strong></td><td>The <code>+R +M(MVCC)</code> object plus all its inline (<code>-R</code>) properties and inline maps. They change as one version. <code>+R</code> properties inside have their own separate versioning.</td></tr>
-<tr><td><strong>Cross-object transactions</strong></td><td><code>&lt;&lt; ( ... )</code> — groups multiple <code>&lt;&lt;</code> patches into one atomic commit. All reads are snapshots; all writes are buffered; at <code>)</code> all versions are checked and either all commit or the block retries. Only pure, deterministic code allowed inside (<code>-E -D</code>).</td></tr>
+<tr><td><strong>Cross-object transactions</strong></td><td><code>&lt;&lt; ( ... )</code> — groups multiple <code>&lt;&lt;</code> patches into one atomic commit. All reads are snapshots; all writes are buffered; at <code>)</code> all versions are checked and either all commit or the block retries. Only pure, deterministic code allowed inside (<code>-C -U</code>).</td></tr>
 </tbody>
 </table></div>
 
@@ -5968,7 +5831,7 @@ b +M .append(4) <span class="ok">// OK: b is its own list</span>
 <h3>Transaction blocks — <code>&lt;&lt; ( ... )</code></h3>
 <p>When multiple MVCC objects must change atomically, wrap the patches in <code>&lt;&lt; ( ... )</code>. This is a <strong>restricted scope</strong> — the pit of success:</p>
 <ul style="color:var(--text);margin:8px 0 12px 24px;line-height:1.8;font-size:13.5px;">
-<li><strong>Only <code>-E -D</code> calls</strong> — pure, deterministic. No effects, no randomness. The block may retry on conflict; effects would duplicate, nondeterminism would produce inconsistent values.</li>
+<li><strong>Only <code>-C -U</code> calls</strong> — pure, deterministic. No effects, no randomness. The block may retry on conflict; effects would duplicate, unpredictability would produce inconsistent values.</li>
 <li><strong>No <code>a</code> (async)</strong> — awaiting inside a transaction lets other work run, invalidating snapshots. Compute async results BEFORE the block.</li>
 <li><strong><code>c</code> is eager</strong> — not copy-on-write. Snapshots have bounded lifetime; COW could read freed memory on retry.</li>
 <li><strong><code>x Rollback(...)</code></strong> — exits without committing. Any other exception also discards and re-throws.</li>
@@ -5977,23 +5840,24 @@ b +M .append(4) <span class="ok">// OK: b is its own list</span>
 
 <div class="cb"><div class="cb-hdr"><span class="lang">U</span>transaction.u</div>
 <pre class="ln"><span class="l"><span class="c">// Compute non-deterministic values BEFORE the block</span></span>
-<span class="l">rate = get_exchange_rate()      <span class="c">// +D — fine here</span></span>
-<span class="l">ts   = now()                    <span class="c">// +D — fine here</span></span>
+<span class="l">rate = get_exchange_rate()      <span class="c">// +U — fine here</span></span>
+<span class="l">ts   = now()                    <span class="c">// +U — fine here</span></span>
 <span class="l"></span>
 <span class="l"><span class="c">// Transaction: all-or-nothing, retries on conflict</span></span>
 <span class="l">&lt;&lt; (</span>
-<span class="l">    fee = compute_fee(AccA.bal, rate)  <span class="c">// -E -D: pure ✓</span></span>
+<span class="l">    fee = compute_fee(AccA.bal, rate)  <span class="c">// -C -U: pure ✓</span></span>
 <span class="l">    AccA.bal &lt; fee + amount ? <span class="k">e</span> Rollback(<span class="s">"insufficient"</span>)</span>
 <span class="l">    AccA &lt;&lt; { bal: AccA.bal - amount - fee }</span>
 <span class="l">    AccB &lt;&lt; { bal: AccB.bal + amount }</span>
 <span class="l">)</span>
 <span class="l"><span class="c">// Either both balances changed, or neither did</span></span>
-<span class="l">log(<span class="s">"transferred "</span> + amount.__string__())  <span class="c">// +E — after the block</span></span>
+<span class="l">log(<span class="s">"transferred "</span> + amount.__string__())  <span class="c">// +C — after the block</span></span>
 </pre></div>
 
 <p>The compiler enforces every restriction statically — there is nothing you can write inside <code>&lt;&lt; ( ... )</code> that would be unsafe, because the linter rejects it at compile time. This is the pit of success: the only code that compiles is correct code.</p>
-<span class="l"></span>
-<span class="l"><span class="c">// Writing host + port + flags atomically — one version, one commit</span></span>
+
+<div class="cb"><div class="cb-hdr"><span class="lang">U</span>atomic writes</div>
+<pre class="ln"><span class="l"><span class="c">// Writing host + port + flags atomically — one version, one commit</span></span>
 <span class="l">config.host  = <span class="s">"newhost"</span></span>
 <span class="l">config.port  = <span class="n">9090</span></span>
 <span class="l">config.flags[<span class="s">"debug"</span>] = true</span>
@@ -6109,12 +5973,12 @@ b +M .append(4) <span class="ok">// OK: b is its own list</span>
 <tr><td><strong>Go</strong></td><td>Return <code>(T, error)</code> — no exceptions</td><td class="ok">Yes</td><td class="bad">Ignored silently if you forget to check</td><td class="bad">High — <code>if err != nil</code> everywhere</td></tr>
 <tr><td><strong>Rust</strong></td><td><code>Result&lt;T,E&gt;</code> + <code>?</code> operator — no exceptions</td><td class="great">Yes</td><td class="good">Compiler enforces handling</td><td class="ok">Medium — <code>?</code> at every fallible call</td></tr>
 <tr><td><strong>JavaScript</strong></td><td><code>try/catch/finally</code> — untyped, Promise.catch async</td><td class="bad">No</td><td class="bad">none</td><td class="bad">High + async split</td></tr>
-<tr class="uc"><td><strong>U</strong></td><td><code>x.on()</code> typed handlers, object interfaces, library policies</td><td class="great">Yes</td><td class="great">Compiler checks <code>! Type</code> vs <code>x.on()</code> registrations</td><td class="great">Zero — handlers declared once, happy path clean</td></tr>
+<tr class="uc"><td><strong>U</strong></td><td><code>x.on()</code> typed handlers, object interfaces, library policies</td><td class="great">Yes</td><td class="great">Compiler checks <code>+X(Type)</code> vs <code>x.on()</code> registrations</td><td class="great">Zero — handlers declared once, happy path clean</td></tr>
 </tbody>
 </table></div>
 
 <div class="ib t">
-<strong>The Java lesson:</strong> Checked exceptions were the right idea — declare what you throw, check at call sites. The problem was verbosity: you had to list every subtype at every frame. Java programmers responded by writing <code>throws Exception</code> everywhere, defeating the purpose. U solves this with inheritance: <code>! NetworkError</code> covers <code>TimeoutError : NetworkError</code> and every future subtype. One declaration covers the whole family.
+<strong>The Java lesson:</strong> Checked exceptions were the right idea — declare what you throw, check at call sites. The problem was verbosity: you had to list every subtype at every frame. Java programmers responded by writing <code>throws Exception</code> everywhere, defeating the purpose. U solves this with inheritance: <code>+X(NetworkError)</code> covers <code>TimeoutError : NetworkError</code> and every future subtype. One declaration covers the whole family.
 </div>
 
 
@@ -6182,12 +6046,12 @@ b +M .append(4) <span class="ok">// OK: b is its own list</span>
 <span class="l"><span class="k">a</span> <span class="k">f</span> <span class="f">run</span>(url: <span class="t">S</span>)</span>
 <span class="l">    <span class="k">e</span>.on(MyLib.network_policies)     <span class="c">// spread list onto chain</span></span>
 <span class="l">    <span class="k">e</span>.on(MyLib.ssl_policies)         <span class="c">// multiple lists composable</span></span>
-<span class="l">    <span class="c">// compiler: all ! NetworkError ! SSLError covered ✅</span></span>
+<span class="l">    <span class="c">// compiler: all +X(NetworkError, SSLError) covered ✅</span></span>
 <span class="l"></span>
 <span class="l">    result = <span class="k">a</span> fetch(url)          <span class="c">// happy path reads first, clean</span></span>
 <span class="l">    process(result)</span>
 <span class="l"></span>
-<span class="l"><span class="c">// Inheritance: ! NetworkError covers TimeoutError : NetworkError</span></span>
+<span class="l"><span class="c">// Inheritance: +X(NetworkError) covers TimeoutError : NetworkError</span></span>
 <span class="l"><span class="c">// No need to list every subtype — the Java checked-exception trap avoided</span></span>
 <span class="l"><span class="c">// Zero-cost happy path — handler tables built statically, no stack unwinding</span></span>
 </pre></div>
@@ -6196,10 +6060,10 @@ b +M .append(4) <span class="ok">// OK: b is its own list</span>
 <strong>What policy lists give you that Java and C++ cannot:</strong>
 <ul style="margin:8px 0 0 20px;line-height:1.9;color:var(--text);font-size:13.5px">
 <li>Define handlers once in a library, use at 100 call sites — <code>e.on(MyLib.network_policies)</code></li>
-<li>Compiler verifies all declared <code>! Type</code> errors are covered — no missed cases</li>
+<li>Compiler verifies all declared <code>+X(Type)</code> errors are covered — no missed cases</li>
 <li>Early-exit chain: one handler returning <code>false</code> stops that type's chain, others unaffected</li>
 <li>Happy path appears first and reads clean — error handling is a preamble, not a wrapper</li>
-<li>Inheritance means <code>! NetworkError</code> covers all subtypes — no Java-style subtype explosion</li>
+<li>Inheritance means <code>+X(NetworkError)</code> covers all subtypes — no Java-style subtype explosion</li>
 <li>Static dispatch tables — zero cost when no exception is thrown, no stack unwinding on throw</li>
 </ul>
 </div>
@@ -6800,7 +6664,7 @@ counter.increment()
 <span class="l">    <span class="c">// UserService.load = fn_returning_I  // I ≠ User+N → rejected</span></span>
 <span class="l"></span>
 <span class="l">    <span class="c">// ✗ drops error surface → compile error:</span></span>
-<span class="l">    <span class="c">// UserService.load = fn_without_error  // missing ! DatabaseError → rejected</span></span>
+<span class="l">    <span class="c">// UserService.load = fn_without_error  // missing +X(DatabaseError) → rejected</span></span>
 <span class="l"></span>
 <span class="l">    <span class="c">// ✗ wrong modifier → compile error:</span></span>
 <span class="l">    <span class="c">// UserService.load = sync_fn  // sync fn can't replace a f → rejected</span></span>
@@ -6889,7 +6753,7 @@ counter.increment()
 <tr><td>Element-wise ops</td><td><code>numpy</code> external</td><td><code>+ - * /</code> built-in on lists</td><td>U wins — no import needed</td></tr>
 <tr><td>Dot / cross product</td><td><code>numpy.dot()</code> / <code>numpy.cross()</code></td><td><code>.dot(b)</code> / <code>.cross(b)</code></td><td>Equivalent</td></tr>
 <tr><td>Complex numbers</td><td><code>complex</code> (two float64)</td><td><code>C64</code> (two N32), <code>C128</code> (two N64)</td><td>NumPy convention — equivalent</td></tr>
-<tr><td>Vectorized</td><td><code>numpy.ndarray</code> (external)</td><td><code>R32+V</code> — built-in modifier</td><td>U wins</td></tr>
+<tr><td>Vectorized</td><td><code>numpy.ndarray</code> (external)</td><td><code>N32+V</code> — built-in modifier</td><td>U wins</td></tr>
 <tr><td>GPU</td><td><code>cupy</code> / <code>torch</code> (external)</td><td><code>+R(GPU)</code> — built-in location policy</td><td>U wins</td></tr>
 </tbody>
 </table></div>
@@ -6980,7 +6844,6 @@ What Python can do that U intentionally omits
 <strong>The honest tradeoff:</strong> Python's list comprehensions — <code>[x*2 for x in y if x &gt; 0]</code> — are more concise than <code>.filter().map()</code> for simple one-liners. This is real. It is the price of method-based iteration. Everything else U either matches or wins on safety, performance, and clarity.
 </div>
 </section>
-
 
 
 <section class="sec" id="jit">
@@ -7087,7 +6950,7 @@ What Python can do that U intentionally omits
 <span class="l"></span>
 <span class="l">Network.SMTP.Transactional.send({ to: user.email, subject, body })</span>
 <span class="l"><span class="c">// Runtime: org policy injected at startup:</span></span>
-<span class="l"><span class="c">//   { from: ["noreply@myapp.com"], bodyTemplate: "emails/transactional/*" }</span></span>
+<span class="l"><span class="c">//   { from: ["<a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="a4cacbd6c1d4c8dde4c9ddc5d4d48ac7cbc9">[email&#160;protected]</a>"], bodyTemplate: "emails/transactional/*" }</span></span>
 <span class="l"><span class="c">// Standard library checks:</span></span>
 <span class="l"><span class="c">//   body.source matches "emails/transactional/*" ✓</span></span>
 <span class="l"><span class="c">//   body.hash matches compiled hash ✓  (Safebox seals this)</span></span>
@@ -7120,7 +6983,6 @@ What Python can do that U intentionally omits
 </div>
 
 </section>
-
 
 
 <section class="sec" id="cf">
@@ -7222,7 +7084,7 @@ What Python can do that U intentionally omits
 <span class="l"><span class="k">z</span> <span class="k">f</span> <span class="f">getter</span>[<span class="t">T_Out</span>](original: <span class="t">F</span>(…) -> <span class="t">T_Out</span>, options: GetterOptions) -> <span class="t">F</span>(…) -> <span class="t">T_Out</span></span>
 <span class="l">    <span class="c">// At compile time, reflect over the wrapped function:</span></span>
 <span class="l">    <span class="c">//   · its inputs (…), including the receiver, become the cache key</span></span>
-<span class="l">    <span class="c">//   · its effect class (±E / ±D) selects which machinery to emit</span></span>
+<span class="l">    <span class="c">//   · its effect class (±C / ±U) selects which machinery to emit</span></span>
 <span class="l">    <span class="c">//   · its key type must satisfy Canonical (below), else compile error</span></span>
 <span class="l">    <span class="c">// The emitted wrapper: check cache → on miss call original(…) → store.</span></span>
 <span class="l"></span>
@@ -7234,15 +7096,15 @@ What Python can do that U intentionally omits
 <p>When a getter's purpose is to hit an HTTP endpoint and cache the response — the common case — the key cannot be a raw field-order-sensitive hash: two logically identical requests with different in-memory field order must produce the <em>same</em> key, or you cache-miss and issue duplicate calls. The key is therefore a <strong>canonical serialization</strong> of the inputs. A type satisfies the <code>Canonical</code> bound when it has a stable RFC 8785 (JSON Canonicalization Scheme) serialization — recursively sorted keys, normalized numbers, with out-of-safe-range integers required to be canonical strings. The compiler checks this from the param types at generation time, turning what a runtime cache validates on every call into a single compile-time check: <em>"cannot cache — parameter type is not canonicalizable"</em> is caught once, at the wrapper. Canonicalization is a template-tag domain like <code>SQL``</code> — one module owns the transform — and using the same canonicalizer for cache keys as for signed claims (e.g. an OpenClaiming/RFC-8785 implementation) makes a cached request and a signature over that request byte-consistent.</p>
 
 <h4>Effect-class drives what is emitted — and what the cache launders</h4>
-<p>The <code>±E</code>/<code>±D</code> algebra determines the caching contract, and a getter caching an HTTP fetch is <em>not</em> memoizing a pure function — the endpoint is ambient mutable state, so the fetch is <code>+E+D</code>. Two contracts result:</p>
+<p>The <code>±C</code>/<code>±U</code> algebra determines the caching contract, and a getter caching an HTTP fetch is <em>not</em> memoizing a pure function — the endpoint is ambient mutable state, so the fetch is <code>+C+U</code>. Two contracts result:</p>
 <div class="tbl-wrap"><table>
 <thead><tr><th>Wrapped function</th><th>Caching contract</th></tr></thead>
 <tbody>
-<tr><td><code>-D</code> (deterministic)</td><td>Sound permanent memoization — key on inputs, no expiry needed; the answer never changes.</td></tr>
-<tr><td><code>+D+E</code> (a fetch)</td><td>TTL-bounded best-effort cache — key on the canonical request, expiry required because the result <em>can</em> change. This is the common HTTP case.</td></tr>
+<tr><td><code>-U</code> (deterministic)</td><td>Sound permanent memoization — key on inputs, no expiry needed; the answer never changes.</td></tr>
+<tr><td><code>+U+C</code> (a fetch)</td><td>TTL-bounded best-effort cache — key on the canonical request, expiry required because the result <em>can</em> change. This is the common HTTP case.</td></tr>
 </tbody>
 </table></div>
-<div class="ib g"><strong>The cache launders the effect class — with one honest asymmetry.</strong> Within a live cache entry, the wrapped fetch behaves as <code>-E</code> (a cache read has no side effect) and as <code>-D</code> (it returns a fixed value). This is genuinely useful: pure code may depend on cached-fetched data without itself becoming <code>+E</code> — the effect is absorbed at the cache boundary, and the purity propagates upward to callers. The asymmetry to keep honest: the <code>-E</code> laundering is <em>sound</em> (a cache read really has no effect), while the <code>-D</code> laundering is a <em>hint</em> — it holds only until eviction. Determinism is always relative to what is held fixed; a cache holds its entry fixed until eviction, so cache-sourced <code>-D</code> is deterministic-within-that-frame, not intrinsically. The compiler keeps this safe with one rule rather than a frame-tracking type system: <strong>permanent memoization is applied only to intrinsic <code>-D</code></strong> (empty frame), never to cache-sourced <code>-D</code> — so a downstream optimization is never stacked permanently on a temporarily-true guarantee. An LLM reading <code>-D</code> on a getter squints at it correctly: treat as deterministic, modulo the cache caveat, which is exactly the right mental model.</div>
+<div class="ib g"><strong>The cache launders the capability class — with one honest asymmetry.</strong> Within a live cache entry, the wrapped fetch behaves as <code>-C</code> (a cache read has no side effect) and as <code>-U</code> (it returns a fixed value). This is genuinely useful: pure code may depend on cached-fetched data without itself becoming <code>+C</code> — the effect is absorbed at the cache boundary, and the purity propagates upward to callers. The asymmetry to keep honest: the <code>-C</code> laundering is <em>sound</em> (a cache read really has no effect), while the <code>-U</code> laundering is a <em>hint</em> — it holds only until eviction. Determinism is always relative to what is held fixed; a cache holds its entry fixed until eviction, so cache-sourced <code>-U</code> is deterministic-within-that-frame, not intrinsically. The compiler keeps this safe with one rule rather than a frame-tracking type system: <strong>permanent memoization is applied only to intrinsic <code>-U</code></strong> (empty frame), never to cache-sourced <code>-U</code> — so a downstream optimization is never stacked permanently on a temporarily-true guarantee. An LLM reading <code>-U</code> on a getter squints at it correctly: treat as deterministic, modulo the cache caveat, which is exactly the right mental model.</div>
 
 <h3>Middleware injection — compile-time and runtime</h3>
 <div class="cb"><div class="cb-hdr"><span class="lang">U</span>middleware.u</div>
@@ -7449,7 +7311,6 @@ What Python can do that U intentionally omits
 </div>
 
 
-
 <h3>Reusable wrapped function variables</h3>
 <div class="prose">
 <p>Assign a compiled template function to a variable, wrap it with <code>z f</code> decorators, and reuse it anywhere. Libraries can return pre-wrapped getters — the caller gets memoisation, debounce, and batching in one line.</p>
@@ -7639,14 +7500,14 @@ What Python can do that U intentionally omits
 <span class="l">hash     = <span class="s">"sha256-a3f8b29c4d1e7f..."</span></span>
 <span class="l">version  = <span class="s">"1.4.0"</span></span>
 <span class="l">required_sigs = <span class="n">2</span></span>
-<span class="l">sigs     = [<span class="s">"alice@org.com:sha256:3f7a..."</span>, <span class="s">"bob@sec.io:sha256:8c2d..."</span>]</span>
+<span class="l">sigs     = [<span class="s">"<a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="781914111b1d38170a1f561b1715">[email&#160;protected]</a>:sha256:3f7a..."</span>, <span class="s">"<a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="b8dad7daf8cbdddb96d1d7">[email&#160;protected]</a>:sha256:8c2d..."</span>]</span>
 <span class="l">log_url  = <span class="s">"https://u.registry/log/12345"</span></span>
 <span class="l"></span>
 <span class="l"><span class="c"># Dynamic loads — must be pre-registered:</span></span>
 <span class="l">[dynamic.<span class="s">"auth_middleware"</span>]</span>
 <span class="l">hash     = <span class="s">"sha256-b1c4d7e2f3a8..."</span></span>
 <span class="l">required_sigs = <span class="n">2</span></span>
-<span class="l">sigs     = [<span class="s">"carol@org.com:sha256:7d2e..."</span>, <span class="s">"dave@sec.io:sha256:1b3f..."</span>]</span>
+<span class="l">sigs     = [<span class="s">"<a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="5d3e3c2f32311d322f3a733e3230">[email&#160;protected]</a>:sha256:7d2e..."</span>, <span class="s">"<a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="fe9a9f889bbe8d9b9dd09791">[email&#160;protected]</a>:sha256:1b3f..."</span>]</span>
 <span class="l">log_url  = <span class="s">"https://u.registry/log/12346"</span></span>
 </pre></div>
 
@@ -7675,8 +7536,8 @@ What Python can do that U intentionally omits
 <span class="l">u publish                           <span class="c"># uploads draft, registry computes required sigs from caps</span></span>
 <span class="l"></span>
 <span class="l"><span class="c"># Designated reviewers audit source and sign:</span></span>
-<span class="l">u cosign Auth.Middleware@1.2.3      <span class="c"># reviewer 1 — runs u audit, reviews __load__</span></span>
-<span class="l">u cosign Auth.Middleware@1.2.3      <span class="c"># reviewer 2 — M=2 reached → module goes live</span></span>
+<span class="l">u cosign <a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="034276776b2d4e6a67676f667462716643322d312d30">[email&#160;protected]</a>      <span class="c"># reviewer 1 — runs u audit, reviews __load__</span></span>
+<span class="l">u cosign <a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="beffcbcad690f3d7dadad2dbc9dfccdbfe8f908c908d">[email&#160;protected]</a>      <span class="c"># reviewer 2 — M=2 reached → module goes live</span></span>
 <span class="l"></span>
 <span class="l"><span class="c"># All signatures logged to public transparency log — immutable:</span></span>
 <span class="l"><span class="c"># https://u.registry/log/Auth.Middleware/1.2.3</span></span>
@@ -7695,9 +7556,9 @@ What Python can do that U intentionally omits
 <span class="l"></span>
 <span class="l"><span class="c"># Covers:</span></span>
 <span class="l"><span class="c">#   main.u bytes</span></span>
-<span class="l"><span class="c">#     └── Analytics.HTTP@1.4.0  (hash + 2 sigs)</span></span>
-<span class="l"><span class="c">#     └── Auth.Middleware@1.2.3 (hash + 2 sigs)</span></span>
-<span class="l"><span class="c">#          └── Network.HTTP@2.0.1 (hash + 1 sig)</span></span>
+<span class="l"><span class="c">#     └── <a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ebaa858a87929f828898c5a3bfbfbbabdac5dfc5db">[email&#160;protected]</a>  (hash + 2 sigs)</span></span>
+<span class="l"><span class="c">#     └── <a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="044571706c2a496d606068617365766144352a362a37">[email&#160;protected]</a> (hash + 2 sigs)</span></span>
+<span class="l"><span class="c">#          └── <a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="0b456e7f7c64796025435f5f5b4b39253b253a">[email&#160;protected]</a> (hash + 1 sig)</span></span>
 <span class="l"></span>
 <span class="l">u diff sha256-7f3a9b2c sha256-4d1e8f3a  <span class="c"># what changed between two deployments?</span></span>
 <span class="l"><span class="c"># Auth.Middleware: line 47 modified</span></span>
@@ -7863,7 +7724,6 @@ What Python can do that U intentionally omits
 </section>
 
 
-
 <section class="sec" id="dataflow">
 <div class="sec-hdr"><span class="sec-num">30</span><span class="badge a">Insight</span></div>
 <h2>Your program is a dataflow graph</h2>
@@ -7965,9 +7825,10 @@ Likewise, U doesn't need Kahn's algorithm because suspension and value dependenc
 </section>
 
 
-
 </main>
-<script>
+</div><!-- /spec-wrap -->
+
+<script data-cfasync="false" src="cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 const secs = document.querySelectorAll("section[id]");
 const links = document.querySelectorAll(".sb a");
 const obs = new IntersectionObserver(entries => {

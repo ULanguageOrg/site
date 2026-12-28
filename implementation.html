@@ -101,76 +101,38 @@ tr:last-child td{border-bottom:none;}
 </style>
 </head>
 <body>
-<div id="u-sitebar" style="position:sticky;top:0;z-index:9999;background:#12141C;
- border-bottom:1px solid #2B3040;font:500 14px/1 'IBM Plex Sans',system-ui,sans-serif">
- <div style="max-width:1140px;margin:0 auto;padding:11px 24px;display:flex;
-   align-items:center;gap:22px;flex-wrap:wrap">
-  <a href="index.html" style="display:flex;align-items:center;gap:9px;color:#fff;
-    text-decoration:none;font-weight:700;font-size:16px;margin-right:auto">
-    <img src="assets/u-logo.png" alt="" style="width:22px;height:22px">U</a>
-  <a href="index.html" style="color:#9AA2B4;text-decoration:none">Overview</a>
-  <span style="position:relative;display:inline-block" class="dark-dd">
-    <a href="learn.html" style="color:#9AA2B4;text-decoration:none">Learn ▾</a>
-    <span class="dark-dd-menu">
-      <a href="learn.html">Tutorial</a>
-      <a href="playground.html">Playground</a>
-      <a href="snippets.html">Snippets</a>
-      <a href="interview.html">Interview</a>
-    </span>
-  </span>
-  <span style="position:relative;display:inline-block" class="dark-dd">
-    <a href="u_language.html" style="color:#9AA2B4;text-decoration:none">Docs ▾</a>
-    <span class="dark-dd-menu">
-      <a href="u_language.html">Spec</a>
-      <a href="u-keyword.html">u keyword</a>
-          <a href="u-command.html">u command</a>
-      <a href="orthodoxies.html">Orthodoxies</a>
-      <a href="FEATURE_MATRIX.html">Status</a>
-    </span>
-  </span>
-  <span style="position:relative;display:inline-block" class="dark-dd">
-    <a href="server.html" style="color:#9AA2B4;text-decoration:none">Platform ▾</a>
-    <span class="dark-dd-menu">
-      <a href="server.html">Server</a>
-      <a href="web.html">Web &amp; Templates</a>
-      <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
-      <a href="webview.html">WebViews</a>
-      <a href="qbix.html">Qbix</a>
-    </span>
-  </span>
- </div>
-</div>
-<style>
-.dark-dd-menu{display:none;position:absolute;top:100%;left:-12px;margin-top:8px;
-  background:#1a1c28;border:1px solid #2B3040;border-radius:8px;padding:6px 0;
-  min-width:150px;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,.3)}
-.dark-dd:hover .dark-dd-menu{display:block}
-.dark-dd-menu a{display:block;padding:8px 16px;color:#9AA2B4;text-decoration:none;font-size:13px;white-space:nowrap}
-.dark-dd-menu a:hover{background:#252836;color:#fff}
-</style>
-
-
-
 <nav class="nav" id="topnav">
   <div class="wrap nav-in">
-    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
-
-    <!-- Desktop: horizontal links -->
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
     <div class="nav-desk">
-      <a href="index.html" class="nl">Overview</a>
       <div class="nav-dd">
         <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
         <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
           <a href="learn.html">Tutorial</a>
-          <a href="playground.html">Playground</a>
           <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
         </div>
       </div>
       <div class="nav-dd">
         <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
           <a href="u-keyword.html">u keyword</a>
           <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
@@ -180,14 +142,20 @@ tr:last-child td{border-bottom:none;}
         <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="server.html">Server</a>
-          <a href="transpile.html">Transpile</a>
+          <a href="transpile.html">About Transpilation</a>
           <a href="web.html">Web</a>
-          <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
         </div>
       </div>
     </div>
-
     <!-- Mobile: icon bar + slide-out -->
     <div class="nav-mob">
       <a href="playground.html" class="mob-icon" title="Playground">
@@ -207,165 +175,79 @@ tr:last-child td{border-bottom:none;}
           <path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
     </div>
-
-    <!-- Mobile slide-out panel -->
-    <div class="mob-panel" id="mobPanel">
-      <div class="mob-panel-head">
-        <span>Menu</span>
-        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Learn</div>
-        <a href="learn.html">Tutorial</a>
-        <a href="playground.html">Playground</a>
-        <a href="snippets.html">Snippets</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Docs</div>
-        <a href="u_language.html">Language Spec</a>
-        <a href="u-keyword.html">u keyword</a>
-          <a href="u-command.html">u command</a>
-        <a href="FEATURE_MATRIX.html">Feature Status</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Platform</div>
-        <a href="server.html">Server</a>
-        <a href="transpile.html">Transpile</a>
-        <a href="web.html">Web & Templates</a>
-        <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
-      </div>
-      <div class="mob-section">
-        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
-      </div>
-    </div>
   </div>
 </nav>
-
-<style>
-/* ── Mobile nav: icon bar + slide-out panel ── */
-.nav-mob { display: none; }
-
-@media (max-width: 860px) {
-  .nav-desk { display: none !important; }
-  .nav-mob {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: auto;
-  }
-  .mob-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px; height: 40px;
-    border-radius: 8px;
-    color: #8899aa;
-    text-decoration: none;
-    transition: background .15s, color .15s;
-  }
-  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
-  .mob-menu-btn { background: none; border: none; cursor: pointer; }
-  
-  /* Slide-out panel */
-  .mob-panel {
-    position: fixed;
-    top: 0; right: -280px;
-    width: 280px; height: 100vh;
-    background: #12141c;
-    border-left: 1px solid #1e2230;
-    z-index: 1000;
-    transition: right .25s ease;
-    overflow-y: auto;
-    padding: 0 0 40px;
-  }
-  .mob-panel.open { right: 0; }
-  .mob-panel-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid #1e2230;
-    font-weight: 600;
-    color: #e0e0e0;
-  }
-  .mob-close {
-    background: none; border: none; color: #8899aa;
-    font-size: 20px; cursor: pointer; padding: 4px 8px;
-  }
-  .mob-section {
-    padding: 12px 20px 4px;
-    border-bottom: 1px solid #1a1d28;
-  }
-  .mob-section-title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: #4e5a6a;
-    margin: 0 0 8px;
-    font-weight: 600;
-  }
-  .mob-section a {
-    display: block;
-    padding: 10px 0;
-    color: #b0b8c4;
-    text-decoration: none;
-    font-size: 15px;
-  }
-  .mob-section a:active { color: #fff; }
-  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
-  
-  /* Backdrop */
-  .mob-backdrop {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,.5);
-    z-index: 999;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .25s;
-  }
-  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
-}
-
-@media (min-width: 861px) {
-  .mob-panel, .mob-backdrop { display: none !important; }
-}
-
-/* Fix: desktop nav display */
-.nav-dd { position: relative; }
-.nav-desk { display: flex; align-items: center; gap: 26px; }
-.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
-  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
-  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
-.nav-desk .nav-dd:hover .dd-menu { display: block; }
-.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
-.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
-.nav-in { display: flex; align-items: center; justify-content: space-between; }
-</style>
-
+<div class="mob-panel" id="mobPanel">
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
 <div class="mob-backdrop" id="mobBackdrop"></div>
-
 <script>
 (function() {
   var btn = document.getElementById('mobMenuBtn');
   var panel = document.getElementById('mobPanel');
   var close = document.getElementById('mobClose');
   var backdrop = document.getElementById('mobBackdrop');
-  
   function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
   function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
-  
   if (btn) btn.addEventListener('click', openMenu);
   if (close) close.addEventListener('click', closeMenu);
   if (backdrop) backdrop.addEventListener('click', closeMenu);
-  
-  // Close on link click
-  panel.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', closeMenu);
-  });
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
 })();
 </script>
+<style>
+.dark-dd-menu{display:none;position:absolute;top:100%;left:-12px;margin-top:8px;
+  background:#1a1c28;border:1px solid #2B3040;border-radius:8px;padding:6px 0;
+  min-width:150px;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.dark-dd:hover .dark-dd-menu{display:block}
+.dark-dd-menu a{display:block;padding:8px 16px;color:#9AA2B4;text-decoration:none;font-size:13px;white-space:nowrap}
+.dark-dd-menu a:hover{background:#252836;color:#fff}
+</style>
 
 <main class="main">
 
@@ -849,7 +731,7 @@ cfg &lt;&lt; { port: <span class="n">9090</span> }</pre></div>
 <strong>Why instance fields are +M by default.</strong> A class declaration defines instance-level state. The class's own methods (<code>t</code>) are the intended writers. Making fields -M by default would force <code>+M</code> on every field of every class — pure ceremony, since a class with all-immutable fields is a frozen record, not a living object. The rare case (a field set once at construction and never modified, like <code>id: I -M</code>) is the one that deserves annotation.
 </div>
 <div class="rationale">
-<strong>Why +G static fields are -M by default.</strong> A +G field is global shared state — the most dangerous kind. Making it +M by default would mean every <code>PI: R +G = 3.14</code> is silently mutable. The constant case is overwhelmingly more common (PI, E, STDIN, store names, key names, indexes), so it gets the zero-annotation default. Mutable global state requires explicit <code>+G +M</code> — and even then, all writes must go through <code>&lt;&lt;</code> because +G +M is MVCC-managed.
+<strong>Why +G static fields are -M by default.</strong> A +G field is global shared state — the most dangerous kind. Making it +M by default would mean every <code>PI: N +G = 3.14</code> is silently mutable. The constant case is overwhelmingly more common (PI, E, STDIN, store names, key names, indexes), so it gets the zero-annotation default. Mutable global state requires explicit <code>+G +M</code> — and even then, all writes must go through <code>&lt;&lt;</code> because +G +M is MVCC-managed.
 </div>
 <div class="rationale">
 <strong>Why -M propagates inward.</strong> Without propagation, <code>-M</code> on a parameter is a lie. <code>f process(user: User)</code> with -M on <code>user</code> but +M on <code>User.name</code> means the function can silently modify <code>user.name</code>. The -M bought nothing — it protected the <em>binding</em> (can't reassign <code>user</code>) while leaving the <em>data</em> exposed. Propagation makes -M a real guarantee: nothing reachable through this reference will be modified. <code>t</code> (self) is exempt because the class's own methods ARE the owner — that's the whole point of fields being +M.
@@ -871,7 +753,7 @@ cfg &lt;&lt; { port: <span class="n">9090</span> }</pre></div>
 <strong>Multi-object atomic commits.</strong> A single <code>&lt;&lt;</code> is one atomic operation. <code>&lt;&lt; ( ... )</code> groups multiple patches into one atomic commit — all version checks at <code>)</code>, all-or-nothing. The implementation is optimistic: reads return snapshots, writes are buffered, conflict triggers automatic retry (invisible <code>setjmp</code>/<code>longjmp</code>). This is software transactional memory (STM) with database semantics.
 </div>
 <div class="rationale">
-<strong>Why only -E -D (pure, deterministic) code inside.</strong> The block may retry on conflict. If a function inside has side effects (+E), the effect executes again on retry — a log entry appears twice, an email sends twice. If a function is nondeterministic (+D), retry produces different values — <code>random()</code> returns a new number, <code>now()</code> returns a different timestamp. Both are category errors. The restriction is enforced at compile time: the linter checks every call site inside <code>&lt;&lt; ( ... )</code>.
+<strong>Why only -C -U (pure, deterministic) code inside.</strong> The block may retry on conflict. If a function inside has side effects (+C), the effect executes again on retry — a log entry appears twice, an email sends twice. If a function is nondeterministic (+U), retry produces different values — <code>random()</code> returns a new number, <code>now()</code> returns a different timestamp. Both are category errors. The restriction is enforced at compile time: the linter checks every call site inside <code>&lt;&lt; ( ... )</code>.
 </div>
 <div class="rationale">
 <strong>Why no <code>a</code> (async) inside.</strong> Awaiting suspends the coroutine and lets other work run — including work that modifies the same MVCC state. The transaction's snapshots go stale. And <code>longjmp</code> (used for retry) cannot cross fiber/coroutine boundaries. The solution is simple: compute async results BEFORE the block and pass them in as values.
@@ -917,7 +799,7 @@ cfg &lt;&lt; { port: <span class="n">9090</span> }</pre></div>
 <strong>Why <code>u</code> is a toggle.</strong> Add <code>u</code> — the AI takes over. Remove <code>u</code> — the <code>.gen.u</code> content inlines into the source and the human owns it. This is delegation, not abdication. The same function can move between human and AI ownership over its lifetime. A prototype starts as <code>u f</code>, the human takes over the critical path, the AI keeps managing the rest.
 </div>
 <div class="rationale">
-<strong>Why modifiers ARE the spec.</strong> Other tools rely on natural-language prompts to guide generation. In U, the modifier system provides a formal specification for free: <code>-M</code> means the AI can't mutate inputs. <code>-E</code> means no side effects. <code>+V</code> means the result must be vectorizable. <code>! ErrorType</code> means it must handle that error. The AI isn't generating freestyle code — it's filling a constrained slot. The compiler checks the result against the same rules that apply to human code.
+<strong>Why modifiers ARE the spec.</strong> Other tools rely on natural-language prompts to guide generation. In U, the modifier system provides a formal specification for free: <code>-M</code> means the AI can't mutate inputs. <code>-C</code> means no side effects. <code>+V</code> means the result must be vectorizable. <code>+X(ErrorType)</code> means it must handle that error. The AI isn't generating freestyle code — it's filling a constrained slot. The compiler checks the result against the same rules that apply to human code.
 </div>
 <div class="rationale">
 <strong>Why comments are a dual, not documentation.</strong> For regular <code>f</code>, the compiler derives documentation mechanically from the AST: what the function reads, writes, guards on, throws — all deterministic, can never go out of sync. For <code>u f</code>, the comment is the INPUT to generation — it prescribes intent the types can't express ("prefer cheaper carriers," "break ties by speed"). The compiler can diff the prescribed intent against the derived behavior: if the UDoc says "never exceed budget" but the generated code has a rounding edge case that exceeds by one cent, the compiler flags it. No LLM needed for the diff — it's mechanical.
@@ -1052,7 +934,7 @@ Example: the compiler detects <code>Node.children: [Node +R]</code> and <code>No
 
 <h3>Capabilities — <code>+C(param)</code> as typed middleware</h3>
 <div class="rationale">
-<strong>The problem.</strong> <code>-E</code> is too restrictive for sandbox code that needs to read databases and streams. <code>+E</code> is too permissive — it allows arbitrary I/O. The gap is controlled I/O through specific, auditable channels. The solution: <code>+C(param)</code>, where the parenthetical names the capability parameters the function may use. The compiler verifies that every <code>+E</code> call traces back to a declared capability — no ambient File, Network, or Process access.
+<strong>The problem.</strong> <code>-C</code> is too restrictive for sandbox code that needs to read databases and streams. <code>+C</code> is too permissive — it allows arbitrary I/O. The gap is controlled I/O through specific, auditable channels. The solution: <code>+C(param)</code>, where the parenthetical names the capability parameters the function may use. The compiler verifies that every <code>+C</code> call traces back to a declared capability — no ambient File, Network, or Process access.
 </div>
 <div class="rationale">
 <strong>Capabilities are middleware, not annotations.</strong> A <code>Capability[In, Out]</code> is a vtable-dispatched object with: a handler (the actual I/O operation), a policy (M-of-N governed rules), and a hook chain (pre/post middleware for logging, rate limiting, validation). Every invocation goes through the policy and hooks before reaching the handler.
@@ -1061,16 +943,16 @@ Example: the compiler detects <code>Node.children: [Node +R]</code> and <code>No
 <strong>Dispatch cost.</strong> Capabilities use vtable dispatch: one L2-cached load (~3-5ns overhead). For I/O operations (1ms+ for DB, 10ms+ for network), this is 0.0003% overhead. The compiler devirtualizes monomorphic capabilities automatically — if the handler is never reassigned, the vtable call becomes a direct branch. No <code>z</code> annotation needed for the common case.
 </div>
 <div class="rationale">
-<strong>Hook options validated against 50 real-world scenarios.</strong> See <code>docs/CAPABILITY_USE_CASES.md</code> for the full exercise: HIPAA audit trails, multi-sig wallets, circuit breakers, fraud detection, FOIA redaction, A/B test routing, anti-cheat rate limiting, and 43 more. The exercise found 6 seams — all resolved. The final options map has 10 options and 5 timing values, each justified by at least two concrete scenarios. Key findings: (1) <code>timing: "transform_out"</code> needed for result modification (redaction, content filtering). (2) <code>timing: "error"</code> needed for error hooks (circuit breakers, error aggregation). (3) <code>on_timeout: "allow" | "deny"</code> needed because fraud checks should allow on timeout while content moderation should deny. (4) <code>HookContext</code> provides elapsed_ms, caller, timestamp for after-hooks that need performance data. (5) Hook handlers are <code>+E</code> (unrestricted) because they're governed code — M-of-N governance IS the trust boundary.
+<strong>Hook options validated against 50 real-world scenarios.</strong> See <code>docs/CAPABILITY_USE_CASES.md</code> for the full exercise: HIPAA audit trails, multi-sig wallets, circuit breakers, fraud detection, FOIA redaction, A/B test routing, anti-cheat rate limiting, and 43 more. The exercise found 6 seams — all resolved. The final options map has 10 options and 5 timing values, each justified by at least two concrete scenarios. Key findings: (1) <code>timing: "transform_out"</code> needed for result modification (redaction, content filtering). (2) <code>timing: "error"</code> needed for error hooks (circuit breakers, error aggregation). (3) <code>on_timeout: "allow" | "deny"</code> needed because fraud checks should allow on timeout while content moderation should deny. (4) <code>HookContext</code> provides elapsed_ms, caller, timestamp for after-hooks that need performance data. (5) Hook handlers are <code>+C</code> (unrestricted) because they're governed code — M-of-N governance IS the trust boundary.
 </div>
 <div class="rationale">
-<strong>Compiler enforcement.</strong> For a function declared <code>f+C(cap1, cap2)</code>, the linter walks every call site in the body. For each call to a <code>+E</code> method, it traces the receiver: if the receiver chains back to <code>cap1</code> or <code>cap2</code> (directly or through field access), the call is allowed. If the receiver is anything else — a global, an import, another parameter — the call is rejected. This is a data-flow check on the AST, not a whole-program analysis.
+<strong>Compiler enforcement.</strong> For a function declared <code>f+C(cap1, cap2)</code>, the linter walks every call site in the body. For each call to a <code>+C</code> method, it traces the receiver: if the receiver chains back to <code>cap1</code> or <code>cap2</code> (directly or through field access), the call is allowed. If the receiver is anything else — a global, an import, another parameter — the call is rejected. This is a data-flow check on the AST, not a whole-program analysis.
 </div>
 <div class="rationale">
 <strong>The Safebox mapping.</strong> This directly implements the Safebox execution model:<br>
 <code>f+C(read_caps) process(...)</code> — the sandbox. Reads through mediated capabilities. Accumulates proposed write-actions on <code>t</code>.<br>
-<code>f-E check(actions, sigs)</code> — the policy. Pure function. Verifies M-of-N signatures. No I/O.<br>
-<code>f+E execute(approved_actions)</code> — the executor. Unrestricted I/O. Runs only after policy approval.<br>
+<code>f-C check(actions, sigs)</code> — the policy. Pure function. Verifies M-of-N signatures. No I/O.<br>
+<code>f+C execute(approved_actions)</code> — the executor. Unrestricted I/O. Runs only after policy approval.<br>
 The modifier system replaces DeterministicJS, the WASM sandbox, the capability injection framework, the write-intent queue, and the policy enforcement layer.
 </div>
 
@@ -1187,7 +1069,7 @@ The modifier system replaces DeterministicJS, the WASM sandbox, the capability i
 </div>
 
 <h3>Reversed this round: <code>Object</code> / <code>Exception</code> universal roots</h3>
-<p>The previous round added these on the reasoning "every OOP language has an Object root." Pushed on directly — "what is the point of Object or Exception as a base class, where would it ever be used that's not an anti-pattern?" — and the honest answer is: nowhere found. Every concrete mechanism actually in u_language.html dispatches on <em>specific</em> declared types — <code>! ErrType</code> lists specific types, <code>x.on((err: NetworkError) => ...)</code> registers for a specific type, type hierarchies (<code>Color</code>, <code>Shape</code>) are small purpose-built groupings, and the spec's own stated philosophy is "open dispatch over closed enumeration," explicitly avoiding generic/untyped patterns. The one thing a universal root would have actually enabled — <code>x.on((err: Exception) => log(err))</code> as a catch-everything handler — is not a neutral convenience, it's the specific anti-pattern (bare <code>except:</code>, catching bare <code>Exception</code>) that broad exception hierarchies get criticized for in every language that has them. Reverted from u_language.html. The dangling <code>BaseError</code> reference that motivated the addition in the first place was real and is still fixed — <code>NetworkError</code> now simply has no parent, matching how the language's other error-type examples already work without one.</p>
+<p>The previous round added these on the reasoning "every OOP language has an Object root." Pushed on directly — "what is the point of Object or Exception as a base class, where would it ever be used that's not an anti-pattern?" — and the honest answer is: nowhere found. Every concrete mechanism actually in u_language.html dispatches on <em>specific</em> declared types — <code>+X(ErrType)</code> lists specific types, <code>x.on((err: NetworkError) => ...)</code> registers for a specific type, type hierarchies (<code>Color</code>, <code>Shape</code>) are small purpose-built groupings, and the spec's own stated philosophy is "open dispatch over closed enumeration," explicitly avoiding generic/untyped patterns. The one thing a universal root would have actually enabled — <code>x.on((err: Exception) => log(err))</code> as a catch-everything handler — is not a neutral convenience, it's the specific anti-pattern (bare <code>except:</code>, catching bare <code>Exception</code>) that broad exception hierarchies get criticized for in every language that has them. Reverted from u_language.html. The dangling <code>BaseError</code> reference that motivated the addition in the first place was real and is still fixed — <code>NetworkError</code> now simply has no parent, matching how the language's other error-type examples already work without one.</p>
 
 <h3>First correction: <code>#</code>, not <code>:</code></h3>
 <p>The type-test's first draft proposed reusing <code>:</code> (<code>shape : Shape.Circle</code>), on the reasoning that <code>:</code> already means "is-a" for inheritance (<code>d Dog : Animal</code>) and unifying the two seemed elegant — reasoning that was <em>already stated in u_language.html itself</em> at the time ("freeing <code>:</code> makes it available for type tests... both mean is-a, consistently"), not something invented that round. Pushed on directly, and checked against the actual reference parser rather than reasoned about abstractly: genuinely ambiguous, not just superficially odd-looking. <code>:</code> already means "type annotation" the instant it follows a bare identifier at statement start — exactly the shape a type-test needs — and confirmed three concrete ways it breaks: as a bare statement it silently parses as a corrupted <code>VarDecl</code> (drops everything after the first dotted-name segment, zero error reported); as an assignment RHS the <code>: Type</code> suffix is silently discarded entirely; and — the one neither round anticipated — even <em>parenthesized</em>, <code>(shape : Shape.Circle)</code> collided with the unrelated multi-statement-paren-block rule from an earlier round, parsing as a 3-item list instead of one boolean expression. Switched to <code>#</code> at the time — confirmed unclaimed anywhere in the grammar.</p>
@@ -1288,7 +1170,7 @@ The modifier system replaces DeterministicJS, the WASM sandbox, the capability i
 
 <h3>Vectorization, <code>@</code>, and the CPU/GPU scheduling model (design + implementation plan)</h3>
 
-<p><strong>What <code>+V</code> means, on two carriers.</strong> The <code>+V</code> modifier is one concept read two ways. On a <em>function</em> it is a capability &mdash; vectorizable computation &mdash; <em>earned by</em> being <code>-E -D</code> (pure) plus statically-bounded control flow and lane-representable operations; it is mutually exclusive with <code>+E</code>. On <em>data</em> it is vector-ready layout (contiguous, aligned, fixed-width) &mdash; the licence to feed a <code>+V</code> function without a repacking copy. The two are the two ends of one requirement: a <code>+V</code> function consumes <code>+V</code> data with zero marshalling; feeding it non-<code>+V</code> data forces an explicit <code>.c()</code> repack, a compile error if omitted. The preparation gradient is visible in the type: <code>[[R32]]</code> (needs repack + ship) &rarr; <code>[[R32+V]]</code> (vector-ready, host-resident, still ships) &rarr; <code>[[R32+V]]+R(GPU)</code> (vector-ready and device-resident, zero-cost feed). This replaces the earlier notion of a separate <code>+K</code> kernel modifier: &ldquo;vectorizable&rdquo; and &ldquo;pure numeric&rdquo; are one condition (impurity is exactly what stops vectorization on <em>either</em> CPU or GPU), so no companion modifier is needed &mdash; <code>+V</code> on the function is the kernel marker.</p>
+<p><strong>What <code>+V</code> means, on two carriers.</strong> The <code>+V</code> modifier is one concept read two ways. On a <em>function</em> it is a capability &mdash; vectorizable computation &mdash; <em>earned by</em> being <code>-C -U</code> (pure) plus statically-bounded control flow and lane-representable operations; it is mutually exclusive with <code>+C</code>. On <em>data</em> it is vector-ready layout (contiguous, aligned, fixed-width) &mdash; the licence to feed a <code>+V</code> function without a repacking copy. The two are the two ends of one requirement: a <code>+V</code> function consumes <code>+V</code> data with zero marshalling; feeding it non-<code>+V</code> data forces an explicit <code>.c()</code> repack, a compile error if omitted. The preparation gradient is visible in the type: <code>[[N32]]</code> (needs repack + ship) &rarr; <code>[[N32+V]]</code> (vector-ready, host-resident, still ships) &rarr; <code>[[N32+V]]+R(GPU)</code> (vector-ready and device-resident, zero-cost feed). This replaces the earlier notion of a separate <code>+K</code> kernel modifier: &ldquo;vectorizable&rdquo; and &ldquo;pure numeric&rdquo; are one condition (impurity is exactly what stops vectorization on <em>either</em> CPU or GPU), so no companion modifier is needed &mdash; <code>+V</code> on the function is the kernel marker.</p>
 
 <p><strong>The three-tier op taxonomy &mdash; which ops parallelize by construction, which dispatch to a library.</strong> This distinction is load-bearing and must be honest in the codegen, because it is where a naive &ldquo;<code>.on()</code> gives you everything for free&rdquo; claim would be false:</p>
 <div class="tbl-wrap"><table>
@@ -1303,7 +1185,7 @@ The modifier system replaces DeterministicJS, the WASM sandbox, the capability i
 
 <p><strong>Why <code>@</code> is an operator and not a library function.</strong> A library <code>matmul(a,b)</code> is opaque: the compiler sees a call and cannot reason about operand shape without interprocedural analysis. An <em>operator</em> <code>@</code> is syntax the compiler owns, which grants it a licence to <strong>inspect the operands&rsquo; static shapes at the use site</strong> and pick the realization &mdash; the same &ldquo;the notation is a licence&rdquo; move as the rest of the algebra. That inspection licence is what makes two things possible that a function call forfeits: (1) <strong>dual lowering by size</strong> &mdash; statically-small fixed dimensions (a 3&times;3 or 4&times;4 per-element transform, common in graphics) unroll to inline fused-multiply-adds <em>inside</em> a <code>+V</code> lane, while large or dynamic dimensions dispatch to BLAS at the pipeline level; and (2) <strong>compile-time shape conformability checking</strong> &mdash; a shape mismatch is a type error at the call site, not a runtime crash as in NumPy/PyTorch.</p>
 
-<p><strong><code>@</code> at any rank = batched matmul.</strong> <code>@</code> generalizes to tensors of any rank by the trailing-two-dims rule: the last two dimensions are &ldquo;the matrix,&rdquo; the leading dimensions are batch. <code>A @ B</code> on rank-3 <code>[[[R]]]</code> matmuls each corresponding matrix pair and batches over the leading dim; rank-<em>n</em> batches over the leading <em>n</em>&minus;2 dims. This is exactly <code>torch.matmul</code>/<code>numpy</code> semantics on &gt;2D, and it composes perfectly: <strong>the batch dimensions are element-independent (Prop 6.2, parallelize freely), and each matrix-pair is an inline-or-BLAS <code>@</code>.</strong> Conformability of the trailing dims and broadcast of the batch dims are checked statically from the ranks. General tensor contraction (arbitrary-axis <code>einsum</code>) is deliberately <em>out of scope</em> for <code>@</code> &mdash; it needs an index specification the operator cannot carry &mdash; and would get its own notation if ever wanted; overloading <code>@</code> to mean it would destroy the shape-inspection licence.</p>
+<p><strong><code>@</code> at any rank = batched matmul.</strong> <code>@</code> generalizes to tensors of any rank by the trailing-two-dims rule: the last two dimensions are &ldquo;the matrix,&rdquo; the leading dimensions are batch. <code>A @ B</code> on rank-3 <code>[[[N]]]</code> matmuls each corresponding matrix pair and batches over the leading dim; rank-<em>n</em> batches over the leading <em>n</em>&minus;2 dims. This is exactly <code>torch.matmul</code>/<code>numpy</code> semantics on &gt;2D, and it composes perfectly: <strong>the batch dimensions are element-independent (Prop 6.2, parallelize freely), and each matrix-pair is an inline-or-BLAS <code>@</code>.</strong> Conformability of the trailing dims and broadcast of the batch dims are checked statically from the ranks. General tensor contraction (arbitrary-axis <code>einsum</code>) is deliberately <em>out of scope</em> for <code>@</code> &mdash; it needs an index specification the operator cannot carry &mdash; and would get its own notation if ever wanted; overloading <code>@</code> to mean it would destroy the shape-inspection licence.</p>
 
 <p><strong>The scheduling model: <code>+V</code>-ness of the source selects the width regime, per stage.</strong> The elegant part is that the compiler needs no new annotation to schedule a mixed pipeline &mdash; it reads the <code>+V</code>-ness of what each <code>.on()</code> is called on and picks <code>maxInFlight</code>&rsquo;s <em>default</em> accordingly:</p>
 <div class="cb"><pre style="font-size:12.5px">bar = <span class="k">a</span> foo.on(...).filter(...)   <span class="c">// foo is +V  &rarr; GPU warps, maxInFlight ~ 1024 (grid width)</span>
@@ -1318,7 +1200,7 @@ baz = <span class="k">a</span> moo.on(...)              <span class="c">// moo n
 <p>Concrete slices, each a bounded sprint, ordered by dependency. None blocks the synchronous v1.0 thesis proof; this is the numeric/GPU subsystem layered on the modifier algebra already implemented.</p>
 <ol>
 <li><strong>CPU-SIMD elementwise codegen.</strong> Lower <code>.map</code>/<code>.filter</code>/<code>.on</code> over <code>[N+V]</code> to SIMD intrinsics (SSE/AVX/NEON) via the C backend&rsquo;s vector types or compiler intrinsics. Verify against a scalar reference. This is the floor and needs no GPU.</li>
-<li><strong>Purity gate for <code>+V</code> functions.</strong> Enforce <code>+V &rArr; -E -D</code> + bounded control flow + lane-representable operands as a compile-time check, with a regression test per rejected pattern (I/O in a <code>+V</code> body, unbounded recursion, non-numeric operand). Reuses the existing <code>-E</code>/<code>-D</code> effect analysis.</li>
+<li><strong>Purity gate for <code>+V</code> functions.</strong> Enforce <code>+V &rArr; -C -U</code> + bounded control flow + lane-representable operands as a compile-time check, with a regression test per rejected pattern (I/O in a <code>+V</code> body, unbounded recursion, non-numeric operand). Reuses the existing <code>-C</code>/<code>-U</code> effect analysis.</li>
 <li><strong><code>@</code> operator: shape inference + dual lowering.</strong> Static shape/rank inference on operands; conformability check (trailing-two-dims, batch broadcast) as a type error; small-fixed &rarr; inline unrolled FMAs; large/dynamic &rarr; a <code>u_gemm</code> dispatch shim. Ship the shim first as a call into <strong>oneMKL/OpenBLAS on CPU</strong> (no GPU needed to validate the operator, shapes, and batching).</li>
 <li><strong>Re-batch buffer + per-stage width scheduling.</strong> Implement <code>maxInFlight</code> default selection from source <code>+V</code>-ness; the one-tile re-batch buffer at <code>+V</code>&harr;non-<code>+V</code> seams; adjacent-<code>+V</code>-stage fusion. Testable entirely on CPU (SIMD stage feeding a scalar stage).</li>
 <li><strong><code>+R(GPU)</code> residency + <code>.c()</code> transfer.</strong> The R-regime crossing to device memory as an explicit typed copy; residency tracking (host-use-of-device = compile error); policy-strip at a <code>+M(MVCC)</code>&rarr;<code>+R(GPU)</code> boundary (snapshot out, unmediated buffer in).</li>
@@ -1326,44 +1208,38 @@ baz = <span class="k">a</span> moo.on(...)              <span class="c">// moo n
 <li><strong>Portable backend matrix.</strong> Add SPIR-V / Metal / WebGPU / CUDA-PTX as targets behind the same lowering; unified-memory backends collapse <code>.c()</code> to a migration hint.</li>
 </ol>
 <p><strong>What is explicitly NOT reimplemented:</strong> GEMM, convolution, and the DNN primitives &mdash; these dispatch to the platform library. U owns the operator surface, the shape checking, the transfer discipline, and the elementwise/reduction kernel generation; the vendor owns the tuned contraction kernels. This is the same division of labor every serious array framework uses, and it is the honest boundary of the &ldquo;replaces CUDA C++/PyTorch&rdquo; claim: U replaces the <em>ergonomics and safety</em>, and generates the elementwise/reduction kernels, but stands on vendor BLAS for peak contraction throughput.</p>
-<p>The <em>safe</em> subset of shared-memory parallelism — many parallel readers over shared <em>immutable</em> (<code>+R-M</code>) data, e.g. one large read-only model tensor with many concurrent scorers — is already race-free by the same logic that makes <code>+R-M</code> lock-free in the existing algebra, and it is the case where processes would waste memory duplicating the shared data. But this needs no new modifier: the existing annotations already <em>determine</em> what is safe to run on another OS thread. A <code>-E-D</code> function is trivially parallelizable (no effects, no shared-state dependence); a function reading only <code>+R-M</code> shares immutable data safely; a function touching <code>+R+M</code> already routes through its declared proxy policy (MVCC/Actor/Mutex). So the safety of threading is <em>fully determined by the axes U already has</em>. The conclusion: multithreading belongs in a <strong>threaded executor (a runtime/library) that consumes the existing annotations</strong>, not in a new axis — exactly as durable execution and memoization stay in libraries that consume purity and serializable continuations. The genuinely exotic remainder (true shared-mutable-memory threading) is best handled by a visible C FFI boundary, the Python approach, keeping the dangerous capability isolated at a call the reader can see rather than diffused into the type algebra. A declared <code>+T</code> was considered and rejected on these grounds; were one ever added, its honest semantic content would be "this function leaves the cooperative pit, so the soft cooperative-model checks (capture, CEI, race) become hard synchronized requirements" — worth making visible precisely because it is the one capability that costs the guarantees, but not worth the wart when the executor-plus-FFI path covers the space without it.</p>
+<p>The <em>safe</em> subset of shared-memory parallelism — many parallel readers over shared <em>immutable</em> (<code>+R-M</code>) data, e.g. one large read-only model tensor with many concurrent scorers — is already race-free by the same logic that makes <code>+R-M</code> lock-free in the existing algebra, and it is the case where processes would waste memory duplicating the shared data. But this needs no new modifier: the existing annotations already <em>determine</em> what is safe to run on another OS thread. A <code>-C-U</code> function is trivially parallelizable (no effects, no shared-state dependence); a function reading only <code>+R-M</code> shares immutable data safely; a function touching <code>+R+M</code> already routes through its declared proxy policy (MVCC/Actor/Mutex). So the safety of threading is <em>fully determined by the axes U already has</em>. The conclusion: multithreading belongs in a <strong>threaded executor (a runtime/library) that consumes the existing annotations</strong>, not in a new axis — exactly as durable execution and memoization stay in libraries that consume purity and serializable continuations. The genuinely exotic remainder (true shared-mutable-memory threading) is best handled by a visible C FFI boundary, the Python approach, keeping the dangerous capability isolated at a call the reader can see rather than diffused into the type algebra. A declared <code>+T</code> was considered and rejected on these grounds; were one ever added, its honest semantic content would be "this function leaves the cooperative pit, so the soft cooperative-model checks (capture, CEI, race) become hard synchronized requirements" — worth making visible precisely because it is the one capability that costs the guarantees, but not worth the wart when the executor-plus-FFI path covers the space without it.</p>
 <p><strong>Historical stacks.</strong> A final simplification: U doesn't preserve the logical call stack at runtime at all. Production runs the lean closure chain; debug builds emit await-point metadata so a debugger can reconstruct the async trace on demand — V8's split between lean release and dev-tools async-stack-tagging. So "cactus-quality debugging" survives as a debug-build feature, not a runtime cost, which was the last remaining thing the stackful model was buying.</p>
 <p><strong>Spec impact.</strong> Removed/rewritten in <code>u_language.html</code>: the three-region (Stack/Heap/Cactus) model → two regions; the cactus-performance, work-stealing-and-affinity, and cactus-WASM sections → coroutine equivalents; the <code>+R</code> "cactus" explanation and the deferred-copy box → escape-analysis framing; and the Go/Rust/Swift comparison cells that credited the cactus. The <code>.c()</code> capture-across-suspension rule (copy to break sharing when a mutable is captured by an escaping async closure and still reachable across a suspension) is added and is the same hazard, from the capture side, as the concurrent-loop accumulation race.</p>
 
-<h3>Effects and determinism: the <code>±E</code> / <code>±D</code> algebra (design + reasoning)</h3>
-<p>Two new modifier axes were added — <code>±E</code> (effects) and <code>±D</code> (determinism, read as "Depends on hidden state"). The path to them ran through several wrong turns worth recording, because each correction is load-bearing.</p>
-<p><strong>Why two axes, not one.</strong> The first attempt was a single "pure" modifier folding no-side-effects and determinism together. <code>Math.random()</code> breaks that: it is effect-free (writes nothing, safe to reorder or delete) yet non-deterministic (impossible to memoize — there is no input to key on). So the two properties are independent and license <em>different</em> optimizations: memoization / CSE / compile-time-eval need determinism (<code>-D</code>); reordering / DCE / parallelization / retry need effect-freedom (<code>-E</code>). A single axis would have wrongly licensed memoizing <code>Math.random()</code>. Two bits give four honest categories — pure (<code>-E-D</code>), effect-free-but-nondeterministic (<code>-E+D</code>, <code>Math.random</code>), deterministic-but-effectful (<code>+E-D</code>, a fixed-line logger), fully effectful (<code>+E+D</code>).</p>
-<p><strong>The propagation rule, and the degenerate objection that nearly derailed it.</strong> The clean rule is <em>"<code>-X</code> may only call <code>-X</code>"</em>, uniform across both axes. An apparent counterexample: a deterministic function calling <code>Math.random()</code> but discarding the result stays deterministic — so "<code>-D</code> calls only <code>-D</code>" seemed to fail. But the mirror move breaks the effect axis too (call a <code>+E</code> function, then undo its write, "net zero" effect). The resolution is that <em>both</em> degenerate moves must be rejected symmetrically: the algebra is <strong>conservative and static</strong> — it credits no discard and no runtime cancellation, because "do these net to zero" is a whole-program undecidable question whose answering would destroy local readability. Once cancellation is disallowed on both sides, both rules hold cleanly: any genuine, load-bearing use of a <code>+X</code> callee makes the caller <code>+X</code>. The conservative static definition is not a limitation to apologize for — it is what <em>buys</em> the "read one function plus its callees' annotations to know its contract" guarantee.</p>
-<p><strong>The determinism criterion — reachable-from-inputs, not mutable-vs-immutable.</strong> The initial criterion "reading a <code>+M</code> field makes you <code>+D</code>" was wrong, and the correction matters because it decides whether <code>-D</code> is a realistic default. A method reading <code>t</code>'s mutable fields is <em>reading an input</em> — the receiver is passed in, nameable in the signature — so it is deterministic (memoizable keyed on the receiver's state), exactly as a free function reading a parameter's fields is. <code>Math.random()</code> differs categorically: it reaches for a source that is <em>not</em> an argument. So the real line is passed-in-as-input vs. reached-from-ambient. <code>+D</code> ⟺ reads mutable state not reachable from inputs (params + <code>t</code>): clock, RNG, mutable global (<code>+G+M</code>), or mutable capture. Immutable state is always <code>-D</code>. This correction removed the main objection to <code>-D</code>-as-default: the feared "<code>+M</code>-field-reads are everywhere, so <code>+D</code> explodes" was an artifact of the wrong criterion; with self-field reads correctly <code>-D</code>, ordinary well-factored methods are honestly deterministic and <code>+D</code> becomes a rare, meaningful signal.</p>
-<p><strong>Effect-free is the safety axis; determinism is (mostly) the performance axis — but both are mandated defaults.</strong> <code>-E</code> prevents harm (double-charges, corruption) and its wins are unconditional, so it earns a mandated safe default the way <code>-M</code> does. <code>-D</code>'s marquee win (memoization) is conditional (only pays for expensive, repeated calls), which briefly argued for inferring rather than mandating it. What tipped it back to a mandated default, symmetric with <code>-E</code>, was the corrected criterion (most code is genuinely <code>-D</code>, so the tax is small and <code>+D</code> is a real signal) together with the writer/reader argument below.</p>
-<p><strong>Why declare what the compiler could infer — the decisive argument.</strong> The compiler and IDE infer <code>-E</code>/<code>-D</code> by the same call-closure analysis and autofill them, so the annotation is rarely hand-typed. But inference computes what the code <em>currently is</em>; the recorded annotation records what the author <em>meant</em>, and only the latter (a) survives change — a later <code>Time.now()</code> three calls deep turns a declared <code>-D</code> into a compile error at the offending site instead of a silently-broken memoization; (b) crosses library boundaries — determinism composes across a dependency only if declared on the signature, where a caller reads it without re-analyzing unavailable source; and (c) records intent for a future editor with no memory of the original reasoning — which, for an automated author regenerating code across sessions, is the <em>only</em> place intent can live, since "what I meant last time" is not in context. This is the U thesis applied to effects: a writer has many readers downstream, each annotation is written once and read on every future query, dependency, and regeneration, so the small discipline of reasoning it through compounds outward. Inference proposes; declaration commits.</p>
+<h3>Effects and determinism: the <code>±C</code> / <code>±U</code> algebra (design + reasoning)</h3>
+<p>Two new modifier axes were added — <code>±C</code> (effects) and <code>±U</code> (determinism, read as "Depends on hidden state"). The path to them ran through several wrong turns worth recording, because each correction is load-bearing.</p>
+<p><strong>Why two axes, not one.</strong> The first attempt was a single "pure" modifier folding no-side-effects and determinism together. <code>Math.random()</code> breaks that: it is effect-free (writes nothing, safe to reorder or delete) yet non-deterministic (impossible to memoize — there is no input to key on). So the two properties are independent and license <em>different</em> optimizations: memoization / CSE / compile-time-eval need determinism (<code>-U</code>); reordering / DCE / parallelization / retry need effect-freedom (<code>-C</code>). A single axis would have wrongly licensed memoizing <code>Math.random()</code>. Two bits give four honest categories — pure (<code>-C-U</code>), effect-free-but-nondeterministic (<code>-C+U</code>, <code>Math.random</code>), deterministic-but-effectful (<code>+C-U</code>, a fixed-line logger), fully effectful (<code>+C+U</code>).</p>
+<p><strong>The propagation rule, and the degenerate objection that nearly derailed it.</strong> The clean rule is <em>"<code>-X</code> may only call <code>-X</code>"</em>, uniform across both axes. An apparent counterexample: a deterministic function calling <code>Math.random()</code> but discarding the result stays deterministic — so "<code>-U</code> calls only <code>-U</code>" seemed to fail. But the mirror move breaks the effect axis too (call a <code>+C</code> function, then undo its write, "net zero" effect). The resolution is that <em>both</em> degenerate moves must be rejected symmetrically: the algebra is <strong>conservative and static</strong> — it credits no discard and no runtime cancellation, because "do these net to zero" is a whole-program undecidable question whose answering would destroy local readability. Once cancellation is disallowed on both sides, both rules hold cleanly: any genuine, load-bearing use of a <code>+X</code> callee makes the caller <code>+X</code>. The conservative static definition is not a limitation to apologize for — it is what <em>buys</em> the "read one function plus its callees' annotations to know its contract" guarantee.</p>
+<p><strong>The determinism criterion — reachable-from-inputs, not mutable-vs-immutable.</strong> The initial criterion "reading a <code>+M</code> field makes you <code>+U</code>" was wrong, and the correction matters because it decides whether <code>-U</code> is a realistic default. A method reading <code>t</code>'s mutable fields is <em>reading an input</em> — the receiver is passed in, nameable in the signature — so it is deterministic (memoizable keyed on the receiver's state), exactly as a free function reading a parameter's fields is. <code>Math.random()</code> differs categorically: it reaches for a source that is <em>not</em> an argument. So the real line is passed-in-as-input vs. reached-from-ambient. <code>+U</code> ⟺ reads mutable state not reachable from inputs (params + <code>t</code>): clock, RNG, mutable global (<code>+G+M</code>), or mutable capture. Immutable state is always <code>-U</code>. This correction removed the main objection to <code>-U</code>-as-default: the feared "<code>+M</code>-field-reads are everywhere, so <code>+U</code> explodes" was an artifact of the wrong criterion; with self-field reads correctly <code>-U</code>, ordinary well-factored methods are honestly deterministic and <code>+U</code> becomes a rare, meaningful signal.</p>
+<p><strong>Effect-free is the safety axis; determinism is (mostly) the performance axis — but both are mandated defaults.</strong> <code>-C</code> prevents harm (double-charges, corruption) and its wins are unconditional, so it earns a mandated safe default the way <code>-M</code> does. <code>-U</code>'s marquee win (memoization) is conditional (only pays for expensive, repeated calls), which briefly argued for inferring rather than mandating it. What tipped it back to a mandated default, symmetric with <code>-C</code>, was the corrected criterion (most code is genuinely <code>-U</code>, so the tax is small and <code>+U</code> is a real signal) together with the writer/reader argument below.</p>
+<p><strong>Why declare what the compiler could infer — the decisive argument.</strong> The compiler and IDE infer <code>-C</code>/<code>-U</code> by the same call-closure analysis and autofill them, so the annotation is rarely hand-typed. But inference computes what the code <em>currently is</em>; the recorded annotation records what the author <em>meant</em>, and only the latter (a) survives change — a later <code>Time.now()</code> three calls deep turns a declared <code>-U</code> into a compile error at the offending site instead of a silently-broken memoization; (b) crosses library boundaries — determinism composes across a dependency only if declared on the signature, where a caller reads it without re-analyzing unavailable source; and (c) records intent for a future editor with no memory of the original reasoning — which, for an automated author regenerating code across sessions, is the <em>only</em> place intent can live, since "what I meant last time" is not in context. This is the U thesis applied to effects: a writer has many readers downstream, each annotation is written once and read on every future query, dependency, and regeneration, so the small discipline of reasoning it through compounds outward. Inference proposes; declaration commits.</p>
 <p><strong>Optimized for an automated author.</strong> The usual objection to mandating annotations is human ergonomic cost. That cost nearly vanishes when the primary author is an LLM: a character of annotation is free to a machine that isn't fatigued, and a dense explicit effect surface is <em>ideal</em> for a machine reader while merely verbose for a human one. More importantly, the annotations convert the effect-straddles-suspension hazard from a <em>global</em> property (trace the whole scheduler to know if a mutation races an await) into a <em>local, textual</em> one (two marks in one function body) — turning the bug class LLMs cannot reason about (global, concurrent, emergent) into the one they can (local, declared, pattern-matchable). This reframes the whole thread's direction: prefer explicit-and-visible over implicit-and-clever wherever they trade off, because the reader is a text-pattern-matcher, not a whole-program analyzer — with the caveat that explicitness must stay <em>regular</em> (one uniform rule applied identically) rather than sprawl into many lookalike special cases.</p>
 <p><strong>CEI as a downstream consequence.</strong> Checks-Effects-Interactions (from Ethereum, to avoid reentrancy) folds into the same machinery: "interactions" are suspension points (where another coroutine can observe you), so the enforceable core is "no writes to owned <code>+M</code> state after the first suspension point." This is not a separate feature but the fourth face of the single effect-straddles-suspension rule that already underlies the <code>.c()</code> capture rule, the concurrent-loop race, and cursor-retry — all flagged the same way (a warning, since the author may have made the effect safe by external means the types can't see). Pure-default shrinks the effectful shell that CEI must police; CEI disciplines the thin remainder. Durable resumption and memoization stay in <em>libraries</em> that consume these guarantees (serializable continuations, declared purity), not in the language core — the language's job is to make those libraries sound and cheap, not to implement their eviction, durability, and crash-recovery policies.</p>
 
-<p><strong>Why this matters most for a growing codebase.</strong> The cumulative effect of the whole modifier algebra — and of <code>±E</code>/<code>±D</code> specifically — is that adding code becomes a sequence of <em>locally decidable contract checks</em> rather than a slow erosion of implicit invariants. Because each binding declares a contract and every composition is checked against it locally (the downward-composition rule: a <code>-X</code> function may only call <code>-X</code> functions), each addition is verified against the intent already recorded in the code, at the point it is introduced. A change three calls deep that quietly acquires an effect, a nondeterministic read, a nullable value, or an unpoliced shared mutation does not silently propagate; it fails at the call site whose declared contract it violates. This is the property no mainstream language provides to this degree: they let implicit structure drift as a codebase grows and conventions loosen, and the cost of re-establishing coherence scales with size. U inverts that — coherence is maintained incrementally, because the contracts that hold the codebase together are declared once and re-checked on every composition. The argument is sharpest for an LLM accreting code across sessions: it has no memory of the reasoning behind earlier code, so the only thing keeping its later additions coherent with its earlier ones is the checked contract on the signature. The language is, in effect, the shared memory and the reviewer that a stateless author cannot be for itself.</p>
+<p><strong>Why this matters most for a growing codebase.</strong> The cumulative effect of the whole modifier algebra — and of <code>±C</code>/<code>±U</code> specifically — is that adding code becomes a sequence of <em>locally decidable contract checks</em> rather than a slow erosion of implicit invariants. Because each binding declares a contract and every composition is checked against it locally (the downward-composition rule: a <code>-X</code> function may only call <code>-X</code> functions), each addition is verified against the intent already recorded in the code, at the point it is introduced. A change three calls deep that quietly acquires an effect, a nondeterministic read, a nullable value, or an unpoliced shared mutation does not silently propagate; it fails at the call site whose declared contract it violates. This is the property no mainstream language provides to this degree: they let implicit structure drift as a codebase grows and conventions loosen, and the cost of re-establishing coherence scales with size. U inverts that — coherence is maintained incrementally, because the contracts that hold the codebase together are declared once and re-checked on every composition. The argument is sharpest for an LLM accreting code across sessions: it has no memory of the reasoning behind earlier code, so the only thing keeping its later additions coherent with its earlier ones is the checked contract on the signature. The language is, in effect, the shared memory and the reviewer that a stateless author cannot be for itself.</p>
 
 <h3>The <code>z f getter</code> worked example and the machinery it requires (design + build order)</h3>
 <p>A signature-preserving <code>z f</code> wrapper — <code>getter</code>, <code>batcher</code>, <code>throttle</code>, <code>retry</code> — is the forcing function for the compile-time subsystem: it exercises every hard part, so specifying it precisely defines what the subsystem must provide. The design is settled; the implementation is staged. Recording both here so the gap is explicit rather than implied.</p>
 <p><strong>Why <code>getter</code> is the right driving example.</strong> The Qbix <code>Q.getter</code> and the OpenClaiming reference implementation both hand-roll this pattern several times over (a keyed cache with TTL, check-expiry, fetch-on-miss — <code>fetchJson</code>, <code>resolveKeyString</code>, and the key-import cache are three copies of it in one OpenClaiming file). That triplication <em>is</em> the argument for the abstraction: <code>z f getter</code> is the generator that would emit those from their signatures, with TTL and canonicalization as parameters, instead of three hand-maintained copies.</p>
 <p><strong>The notation it introduced.</strong> Type variables begin with <code>T</code> (bare <code>T</code>, or <code>T_Out</code>/<code>T_Key</code> for several) — lexically distinct from concrete types, so a reader classifies identifiers without scope analysis, and disjoint from user types like <code>Transaction</code> once the <code>T_</code> form is used. The parameter pack <code>…</code> means "the arguments, verbatim," appears in the type (<code>F(…) -> T_Out</code>) and is forwarded whole (<code>original(…)</code>), with no index/spread syntax because a wrapper only forwards params, never dissects them in type position — the notation forbids the unsupported operation. Named packs <code>P…</code>/<code>Q…</code> are the escape hatch for wrappers handling two independent signatures; deferred until a two-function combinator needs them. The receiver rides along in <code>…</code> and is reused at the call — no <code>apply</code>-style substitution, so the receiver stays typed and unspoofable, which is both safer than the dynamic-<code>this</code> pattern this comes from and necessary for correct method caching (the receiver's read-set is part of the key).</p>
 <p><strong>The cache key is canonicalization, not a structural hash.</strong> An endpoint-hitting getter must map logically-identical requests (differing only in in-memory field order) to the <em>same</em> key, or it issues duplicate calls. So the key is an RFC 8785 canonical serialization of the inputs, and the bound the generator enforces is <code>Canonical</code> (stable serialization; out-of-safe-range integers must be canonical strings) — stronger than mere hashability, and checked once at compile time from the param types rather than on every call at runtime (the OpenClaiming <code>validateNumbers</code> check, lifted from runtime-throw to compile-error). Canonicalization is a template-tag domain like <code>sql``</code>; sharing the OpenClaiming/RFC-8785 canonicalizer between cache keys and signed claims makes a cached request and a signature over it byte-consistent — real leverage for the Qbix+Intercoin+OpenClaiming stack, where a cache entry can then carry a verifiable claim about what was fetched.</p>
-<p><strong>Effect class selects the caching contract, and the cache launders effects.</strong> A fetch is <code>+E+D</code> (the endpoint is ambient mutable state), so it is not memoization but TTL-bounded best-effort caching; an intrinsic <code>-D</code> function gets sound permanent memoization. Within a live entry the wrapped fetch behaves as <code>-E</code> (a cache read has no side effect — this laundering is <em>sound</em>) and <code>-D</code> (returns a fixed value — this is a <em>hint</em>, true until eviction). The relativity insight: determinism is always relative to what is held fixed, and a cache holds its entry fixed until eviction, so cache-sourced <code>-D</code> is deterministic-within-that-frame. This was deliberately <em>not</em> formalized into a frame-tracking type system (too much surface for a reader-facing hint); instead one optimizer rule carries the whole guard rail — <strong>permanent memoization is applied only to intrinsic <code>-D</code>, never to cache-sourced <code>-D</code></strong> — so a permanent downstream optimization is never stacked on a temporarily-true guarantee. The distinction lives where it is cheap (the compiler knows it generated the getter) rather than in the type (where a frame would be noise). An LLM reading <code>-D</code> on a getter squints correctly: deterministic modulo the cache caveat, which is the right model.</p>
-<p><strong>Build order (the machinery, smallest-to-largest).</strong> The transpiler parses <code>z f</code> but has no compile-time evaluator, reflection, or code emission yet — so this example is design-intent, and "make <code>z f getter</code> work" decomposes into: (1) <em>signature-polymorphic function types</em> (<code>F(…) -> T_Out</code>, the <code>…</code> pack, <code>T_</code> vars) — parser + type representation, self-contained and testable without an evaluator, the natural next code sprint; (2) <em>compile-time reflection</em> over a function value (params, return, <code>±E</code>/<code>±D</code>, attached properties like <code>.batch</code>) — the API <code>getter</code> reads; (3) <em>compile-time code emission</em> — constructing and splicing the monomorphized wrapper and its generated key-struct (a quasiquote/template system, the largest piece, with hygiene and generated-code error-message hazards); and (4) a <em>compile-time evaluator</em> to run the <code>z f</code> at all — const-eval of U, foundational to (2) and (3). (4) is a project, not a sprint; (1) is the honest incremental step that unblocks writing wrapper signatures before the emit engine exists.</p>
+<p><strong>Effect class selects the caching contract, and the cache launders effects.</strong> A fetch is <code>+C+U</code> (the endpoint is ambient mutable state), so it is not memoization but TTL-bounded best-effort caching; an intrinsic <code>-U</code> function gets sound permanent memoization. Within a live entry the wrapped fetch behaves as <code>-C</code> (a cache read has no side effect — this laundering is <em>sound</em>) and <code>-U</code> (returns a fixed value — this is a <em>hint</em>, true until eviction). The relativity insight: determinism is always relative to what is held fixed, and a cache holds its entry fixed until eviction, so cache-sourced <code>-U</code> is deterministic-within-that-frame. This was deliberately <em>not</em> formalized into a frame-tracking type system (too much surface for a reader-facing hint); instead one optimizer rule carries the whole guard rail — <strong>permanent memoization is applied only to intrinsic <code>-U</code>, never to cache-sourced <code>-U</code></strong> — so a permanent downstream optimization is never stacked on a temporarily-true guarantee. The distinction lives where it is cheap (the compiler knows it generated the getter) rather than in the type (where a frame would be noise). An LLM reading <code>-U</code> on a getter squints correctly: deterministic modulo the cache caveat, which is the right model.</p>
+<p><strong>Build order (the machinery, smallest-to-largest).</strong> The transpiler parses <code>z f</code> but has no compile-time evaluator, reflection, or code emission yet — so this example is design-intent, and "make <code>z f getter</code> work" decomposes into: (1) <em>signature-polymorphic function types</em> (<code>F(…) -> T_Out</code>, the <code>…</code> pack, <code>T_</code> vars) — parser + type representation, self-contained and testable without an evaluator, the natural next code sprint; (2) <em>compile-time reflection</em> over a function value (params, return, <code>±C</code>/<code>±U</code>, attached properties like <code>.batch</code>) — the API <code>getter</code> reads; (3) <em>compile-time code emission</em> — constructing and splicing the monomorphized wrapper and its generated key-struct (a quasiquote/template system, the largest piece, with hygiene and generated-code error-message hazards); and (4) a <em>compile-time evaluator</em> to run the <code>z f</code> at all — const-eval of U, foundational to (2) and (3). (4) is a project, not a sprint; (1) is the honest incremental step that unblocks writing wrapper signatures before the emit engine exists.</p>
 <p><strong>A phase distinction to keep straight when this is scheduled.</strong> <code>T+F</code> (which already parses) and <code>(…)-&gt;T</code> (deferred here) are different constructs at different times. <code>T+F</code> is a runtime callable value with erased input types — "any callable producing <code>T</code>." <code>(…)-&gt;T</code> is the compile-time signature pack a <code>z f</code> reasons about and regenerates: it captures the wrapped function's parameters <em>verbatim, including the receiver <code>t</code></em>, and forwards them whole. The runtime <code>+F</code> cannot express "same params in, same params out" because it has discarded the input types; the compile-time pack can, because it preserves them — which is exactly why signature-preserving wrappers need the pack and not merely <code>+F</code>. Bare <code>…</code> is the single ambient pack (one function's params — the common case: getter, batcher, throttle); named <code>P…</code>/<code>Q…</code> are for a <code>z f</code> that juggles two independent signatures (a combinator like <code>compose</code>/<code>pipe</code>). Both carry the receiver; both are compile-time-only. This construct is genuinely useful for JIT-compile-time metaprogramming precisely because it sees the whole calling convention — receiver, params, their types and modifiers — as one forwarded unit it can specialize.</p>
 
 
-
 <h3>Declared-type-driven array element coercion (built this round)</h3>
-<p><strong>What shipped.</strong> An array literal now coerces its elements to the element type declared on the left-hand side, and an empty <code>[]</code> literal takes its type from that declaration. Concretely: <code>xs: [R] = [1, 2, 3]</code> compiles (integer literals widen to <code>N</code> floats), <code>xs: [Q] = [3]</code> compiles (integer into a <code>Q</code> slot), and <code>xs: [S] = []</code> / <code>xs: [R] = []</code> compile (the empty literal is given the declared element type). Narrowing is still rejected — <code>[I] = [1.5]</code> and <code>[S] = [1]</code> remain type errors — because coercion only ever widens.</p>
-<p><strong>Why declared-type-driven, and why this shape.</strong> For <code>-M</code> values the element type can be inferred, since they are effectively constants and the first element fixes the type. But for a <code>+M</code> array (the collection default — recall an array's element <code>I</code> is <code>+M</code>) the intended element type is genuinely a choice the author or IDE makes: the literal <code>[3]</code> is a valid initializer for <code>[I]</code>, <code>[R]</code>, <code>[Q]</code>, or <code>[I]-M(1)</code>, and only the declaration disambiguates. So the annotation supplies the element type and the literal coerces to it, rather than the literal's first element dictating a type the author then has to fight. This keeps the pit-of-success property: the common case (<code>[1,2,3]</code> into whatever numeric array you declared) just works, and the compiler does the widening it is licensed to do for free.</p>
+<p><strong>What shipped.</strong> An array literal now coerces its elements to the element type declared on the left-hand side, and an empty <code>[]</code> literal takes its type from that declaration. Concretely: <code>xs: [N] = [1, 2, 3]</code> compiles (integer literals widen to <code>N</code> floats), <code>xs: [Q] = [3]</code> compiles (integer into a <code>Q</code> slot), and <code>xs: [S] = []</code> / <code>xs: [N] = []</code> compile (the empty literal is given the declared element type). Narrowing is still rejected — <code>[I] = [1.5]</code> and <code>[S] = [1]</code> remain type errors — because coercion only ever widens.</p>
+<p><strong>Why declared-type-driven, and why this shape.</strong> For <code>-M</code> values the element type can be inferred, since they are effectively constants and the first element fixes the type. But for a <code>+M</code> array (the collection default — recall an array's element <code>I</code> is <code>+M</code>) the intended element type is genuinely a choice the author or IDE makes: the literal <code>[3]</code> is a valid initializer for <code>[I]</code>, <code>[N]</code>, <code>[Q]</code>, or <code>[I]-M(1)</code>, and only the declaration disambiguates. So the annotation supplies the element type and the literal coerces to it, rather than the literal's first element dictating a type the author then has to fight. This keeps the pit-of-success property: the common case (<code>[1,2,3]</code> into whatever numeric array you declared) just works, and the compiler does the widening it is licensed to do for free.</p>
 <p><strong>Why widening only, never narrowing.</strong> Widening (<code>I</code>→<code>N</code>, <code>I</code>→<code>Q</code>) is value-preserving and the compiler can do it silently without surprise; narrowing (<code>N</code>→<code>I</code>) loses information and must stay an explicit error, or a stray <code>1.5</code> in an <code>[I]</code> would be silently truncated. The widening set is deliberately small and closed — the same discipline as the scalar <code>I</code>→<code>N</code> rule that already existed — applied element-wise inside one array bracket.</p>
-<p><strong>How it is implemented, and the bug that made the codegen slice necessary.</strong> The check has two halves that had to agree. The linter's <code>_numeric_widens</code> helper accepts <code>[I]</code> against a declared <code>[R]</code>/<code>[Q]</code> element-wise, and an empty-array <code>[?]</code> unifies with any declared <code>[X]</code>. But making the linter accept the program is not enough: the first attempt accepted <code>[R] = [1,2,3]</code> yet the code generator still emitted <code>u_array_from_int32_t(...)</code> — an <code>int</code> array assigned to a <code>double*</code> — which gcc flagged as an incompatible-pointer initialization and which ran to the wrong answer (0.0 instead of 6.0). This is exactly the class of bug that only surfaces by compiling and running the generated C, not by inspecting the analysis. The fix threads the declared element type into array-literal emission (<code>emit_typed_array_init</code> → <code>emit_array_literal(declared_elem=...)</code>): the C element type is taken from the declaration, integer literals render in the target form (<code>1</code>→<code>1.0</code> for a float array), and an empty literal emits a zero-length array of the declared C type. The declared type is available only at the variable declaration, so the coercion is driven from there — the literal in isolation has no way to know what it is being coerced <em>to</em>.</p>
+<p><strong>How it is implemented, and the bug that made the codegen slice necessary.</strong> The check has two halves that had to agree. The linter's <code>_numeric_widens</code> helper accepts <code>[I]</code> against a declared <code>[N]</code>/<code>[Q]</code> element-wise, and an empty-array <code>[?]</code> unifies with any declared <code>[X]</code>. But making the linter accept the program is not enough: the first attempt accepted <code>[N] = [1,2,3]</code> yet the code generator still emitted <code>u_array_from_int32_t(...)</code> — an <code>int</code> array assigned to a <code>double*</code> — which gcc flagged as an incompatible-pointer initialization and which ran to the wrong answer (0.0 instead of 6.0). This is exactly the class of bug that only surfaces by compiling and running the generated C, not by inspecting the analysis. The fix threads the declared element type into array-literal emission (<code>emit_typed_array_init</code> → <code>emit_array_literal(declared_elem=...)</code>): the C element type is taken from the declaration, integer literals render in the target form (<code>1</code>→<code>1.0</code> for a float array), and an empty literal emits a zero-length array of the declared C type. The declared type is available only at the variable declaration, so the coercion is driven from there — the literal in isolation has no way to know what it is being coerced <em>to</em>.</p>
 <p><strong>Scoping honesty.</strong> <code>Q</code> currently lowers to a raw <code>__int128</code> in the C backend (the full rational-pair runtime is not yet emitted), so an integer into a <code>[Q]</code> slot is emitted directly as a valid <code>__int128</code> rather than through a rational constructor; when the rational runtime lands, that one element path becomes a pair constructor with no change to the linter rule. Separately, string arrays still hit a pre-existing runtime-macro limitation (<code>U_ARRAY_DECLARE(char*)</code> does not expand cleanly) that predates this change and affects any <code>[S]</code> array, empty or not — tracked as its own slice, not part of this one. Tests added: six linter cases (widen, empty-typed, and the two narrowing rejections) and two gcc compile-and-run cases (the int→float array summing to 6.0 with no incompatible-pointer warning, and the empty typed array). Suite now 154 (75 linter + 24 parser + 6 optimize + 49 codegen).</p>
-
-
-
-
-
 
 
 <h3>Two loose defects cleared before resuming async</h3>
@@ -1384,8 +1260,8 @@ baz = <span class="k">a</span> moo.on(...)              <span class="c">// moo n
 <p><strong>Also found, NOT this feature's bug, left documented not silently patched:</strong> variable type-inference caches on node identity, so referencing the same array variable three times in one expression (<code>nums[1] + nums[2] + nums[3]</code>) resolves the type for the first reference and returns <code>None</code> for the rest — the later same-name Identifiers are distinct nodes that miss the cache and then fail scope lookup. Reproduces on a plain array, unrelated to async; latent because few existing tests reference one array variable 3× in a single expression. The <code>.all()</code> tests sidestep it by binding each subscript to its own variable. Worth a dedicated fix in a future sprint — it's a real correctness gap in multi-reference type inference. 133 tests pass now (66 linter + 37 codegen + 6 optimize + 24 parser).</p>
 
 <h3>Parser precedence / paren / ternary stress suite — and a real paren bug it caught</h3>
-<p>Added a dedicated fourth test file (<code>tests/test_parser.py</code>, 24 cases) that asserts the exact AST <em>shape</em> — which operator binds which operands — against u_language.html's documented precedence table (assignment &lt; <code>? ! | &amp;&amp; ??</code> &lt; <code>&amp;</code> &lt; comparison &lt; additive &lt; multiplicative &lt; power/bitwise &lt; member/call/index), including every worked example the spec states explicitly (<code>a == b ? foo</code> → <code>(a==b)?foo</code>; <code>a &amp; b ? c ! d</code> → <code>a &amp; (b?c!d)</code>; etc.). Precedence bugs are silent-miscompile bugs a runtime test wouldn't necessarily surface, so pinning the tree structure directly is the right level. All documented precedence, right-associativity (<code>??</code>/<code>|</code>/<code>&amp;</code>/<code>^</code> chains, and chained ternary nesting into if/elif/else), and paren-override behavior verified correct as-built — the precedence climber was already right.</p>
-<p><strong>The suite did catch one genuine bug</strong>, in the multi-statement parenthesized-block path (the one that supports fork/guard blocks). That path collected statements by skipping layout unconditionally, so <code>(first ! second)</code> — a dangling ternary-<code>!</code> with no matching <code>?</code> — was silently gathered as a bogus two-element statement list instead of being rejected. Dropped into a ternary branch (<code>point ? (first ! second) ! config</code>), that produced a ternary whose <code>then</code> was a Python list rather than an expression, which crashes downstream. Root cause: a multi-statement <code>(...)</code> block separates statements by NEWLINES (that's the actual fork-block form), but the loop never required a newline boundary before collecting another statement. Fixed to require a real layout boundary and emit a clear error otherwise (<em>"statements in a parenthesized block must be newline-separated (a bare '!' needs a matching '?')"</em>); the legitimate newline-separated fork/guard blocks still parse, confirmed by the existing codegen suite staying green. 131 tests pass now (66 linter + 35 codegen + 6 optimize + 24 parser).</p>
+<p>Added a dedicated fourth test file (<code>tests/test_parser.py</code>, 24 cases) that asserts the exact AST <em>shape</em> — which operator binds which operands — against u_language.html's documented precedence table (assignment &lt; <code>? : | &amp;&amp; ??</code> &lt; <code>&amp;</code> &lt; comparison &lt; additive &lt; multiplicative &lt; power/bitwise &lt; member/call/index), including every worked example the spec states explicitly (<code>a == b ? foo</code> → <code>(a==b)?foo</code>; <code>a &amp; b ? c : d</code> → <code>a &amp; (b?c:d)</code>; etc.). Precedence bugs are silent-miscompile bugs a runtime test wouldn't necessarily surface, so pinning the tree structure directly is the right level. All documented precedence, right-associativity (<code>??</code>/<code>|</code>/<code>&amp;</code>/<code>^</code> chains, and chained ternary nesting into if/elif/else), and paren-override behavior verified correct as-built — the precedence climber was already right.</p>
+<p><strong>The suite did catch one genuine bug</strong>, in the multi-statement parenthesized-block path (the one that supports fork/guard blocks). That path collected statements by skipping layout unconditionally, so <code>(first : second)</code> — a dangling ternary-<code>:</code> with no matching <code>?</code> — was silently gathered as a bogus two-element statement list instead of being rejected. Dropped into a ternary branch (<code>point ? (first : second) : config</code>), that produced a ternary whose <code>then</code> was a Python list rather than an expression, which crashes downstream. Root cause: a multi-statement <code>(...)</code> block separates statements by NEWLINES (that's the actual fork-block form), but the loop never required a newline boundary before collecting another statement. Fixed to require a real layout boundary and emit a clear error otherwise (<em>"statements in a parenthesized block must be newline-separated (a bare ':' needs a matching '?')"</em>); the legitimate newline-separated fork/guard blocks still parse, confirmed by the existing codegen suite staying green. 131 tests pass now (66 linter + 35 codegen + 6 optimize + 24 parser).</p>
 </section>
 
 <!-- ══════════════════ RANGES ══════════════════ -->
@@ -1429,12 +1305,12 @@ baz = <span class="k">a</span> moo.on(...)              <span class="c">// moo n
 <!-- ══════════════════ ERROR HANDLING ══════════════════ -->
 <section class="sec" id="error-handling">
 <div class="sec-hdr"><span class="sec-num">21</span><span class="comp-tag">Foundation</span><h2>Error Handling — <code>e</code></h2></div>
-<p><strong>Concept.</strong> u_language.html §13: <code>e</code> is dual — at the definition site, <code>x ErrType(field: value, ...)</code> throws; at the call site, <code>x.on(handler)</code> registers a typed handler (same <code>.on()</code> dispatch used for promises and iteration elsewhere). Handler registration <strong>accrues</strong>: multiple handlers for the same error type all fire, in registration order (matching the pub/sub model — <code>.on()</code> appends, it does not overwrite). <code>.on()</code> returns the <em>generator</em>, whose <code>.handlers[n]</code> (1-based) exposes the handlers it just registered, so an inline handler can be captured (<code>g.handlers[1]</code>) and later passed to <code>.off()</code> for removal by identity even when it was an anonymous lambda. Library policies are exported as ordered arrays specifically because object method iteration order is undefined. Function declarations can list the error types they may throw: <code>a f fetch(url: S) -&gt; S ! NetworkError ! TimeoutError</code>.</p>
+<p><strong>Concept.</strong> u_language.html §13: <code>e</code> is dual — at the definition site, <code>x ErrType(field: value, ...)</code> throws; at the call site, <code>x.on(handler)</code> registers a typed handler (same <code>.on()</code> dispatch used for promises and iteration elsewhere). Handler registration <strong>accrues</strong>: multiple handlers for the same error type all fire, in registration order (matching the pub/sub model — <code>.on()</code> appends, it does not overwrite). <code>.on()</code> returns the <em>generator</em>, whose <code>.handlers[n]</code> (1-based) exposes the handlers it just registered, so an inline handler can be captured (<code>g.handlers[1]</code>) and later passed to <code>.off()</code> for removal by identity even when it was an anonymous lambda. Library policies are exported as ordered arrays specifically because object method iteration order is undefined. Function declarations can list the error types they may throw: <code>a f fetch(url: S) -&gt; S +X(NetworkError) +X(TimeoutError)</code>.</p>
 
 <div class="status open">
 <strong>Two critical, previously-silent bugs found reading this section properly for the first time:</strong>
 <ul style="margin:8px 0 0 20px;font-size:12.5px;line-height:1.8">
-<li><strong>Multiple <code>! ErrType</code> declarations silently discarded the entire function body, with zero parse errors.</strong> The parser consumed exactly one <code>! Type</code> (a single <code>if</code>, not a loop) and discarded it without storing it anywhere. A SECOND <code>! Type</code> — <code>-&gt; S ! NetworkError ! TimeoutError</code>, an entirely ordinary two-error-type declaration — was left sitting in the token stream; <code>parse_block()</code> then saw a non-INDENT token immediately and returned an empty body. A two-line function silently compiled to a function with NO body, and NOTHING reported an error. This is worse than a hard failure: it's silent data loss that would only surface as a mysterious runtime crash (calling a function that does nothing) far from its actual cause. Found by directly inspecting the parsed AST, not by a failing test — there wasn't one, because this construct had never been exercised end to end before. Fixed by looping to consume every chained <code>! Type</code> and actually storing them (<code>FuncDecl.error_types</code>) rather than discarding even the single-type case.</li>
+<li><strong>Multiple <code>+X(ErrType)</code> declarations silently discarded the entire function body, with zero parse errors.</strong> The parser consumed exactly one <code>+X(Type)</code> (a single <code>if</code>, not a loop) and discarded it without storing it anywhere. A SECOND <code>+X(Type)</code> — <code>-&gt; S +X(NetworkError) +X(TimeoutError)</code>, an entirely ordinary two-error-type declaration — was left sitting in the token stream; <code>parse_block()</code> then saw a non-INDENT token immediately and returned an empty body. A two-line function silently compiled to a function with NO body, and NOTHING reported an error. This is worse than a hard failure: it's silent data loss that would only surface as a mysterious runtime crash (calling a function that does nothing) far from its actual cause. Found by directly inspecting the parsed AST, not by a failing test — there wasn't one, because this construct had never been exercised end to end before. Fixed by looping to consume every chained <code>+X(Type)</code> and actually storing them (<code>FuncDecl.error_types</code>) rather than discarding even the single-type case.</li>
 <li><strong><code>x ErrType(field: value, ...)</code>'s named arguments were not parsed as named arguments at all.</strong> The parser called plain <code>parse_expr()</code> once per comma-separated item — which has no way to make sense of `msg: "x"` as a single unit. It parsed `msg` as one item, hit `:` completely unexpectedly, and — via <code>parse_primary</code>'s generic catch-all for unrecognized tokens — silently manufactured a garbage <code>Literal(':', typ='unknown')</code> as its own "argument," then continued on treating `"x"` as a THIRD, unrelated argument. The resulting argument list for a two-field error construction was a six-item jumble of identifiers, bogus colon-literals, and values with no structure connecting them at all. Fixed by giving <code>ErrorThrow</code> proper named-pair parsing (matching the class-construction convention, since error types are themselves classes per the spec's own example), consolidated into one shared <code>parse_error_throw</code> helper instead of the two separately-duplicated, identically-buggy inline blocks that existed before.</li>
 </ul>
 Both are now covered by direct AST-assertion regression tests (not just lint pass/fail — the first bug specifically produced ZERO lint errors on the corrupted-body version, so a pass/fail-only test cannot distinguish the bug from the fix; both new tests inspect the parsed structure directly).
@@ -1477,7 +1353,7 @@ Both are now covered by direct AST-assertion regression tests (not just lint pas
 <p>The combinatorial space of modifier and construct combinations is large, and U's value is that the compiler catches the illegal and dangerous ones <em>locally, at the site, before runtime</em>. Each hook below is a rule the spec (u_language.html) says U enforces, implemented as a modular linter/codegen check with regression tests. Every hook is red-teaming: it converts a class of real runtime bug into a compile error. This log grows one (or a few) per iteration, each regression-safe. A mature U compiler catches and prevents more classes of problem than any other language precisely because this list keeps growing without the checks interfering with each other.</p>
 
 <h3>Feature inventory — what parses and checks vs. what remains (living)</h3>
-<p>A per-iteration probe of the spec's major features against the transpiler. <strong>Working end-to-end</strong> (parse + check, most also codegen): template tags (<code>sql``</code> etc.), set/map literals, union aliases (<code>d Color : Red | Green | Blue</code>), ranges, match, string interpolation, async (<code>a f</code> + auto-await), <code>z f</code> declarations, <code>+V</code> vectorized, error types (<code>! NetworkError</code>), classes/structs/inheritance, arrays/maps, and all the compile-time hooks logged above.</p>
+<p>A per-iteration probe of the spec's major features against the transpiler. <strong>Working end-to-end</strong> (parse + check, most also codegen): template tags (<code>sql``</code> etc.), set/map literals, union aliases (<code>d Color : Red | Green | Blue</code>), ranges, match, string interpolation, async (<code>a f</code> + auto-await), <code>z f</code> declarations, <code>+V</code> vectorized, error types (<code>+X(NetworkError)</code>), classes/structs/inheritance, arrays/maps, and all the compile-time hooks logged above.</p>
 <p><strong>Still to implement (feature gaps, distinct from the deferred subsystems in §24):</strong></p>
 <ul style="color:var(--text);margin:8px 0 14px 22px;line-height:1.85;font-size:13px;">
 <li><strong>Generic instantiation and type-argument binding — method-return binding now works.</strong> Constructing a generic class with a concrete element type type-checks, and — new this iteration — the type argument is now <em>bound and substituted</em>. The parser preserves the concrete argument (<code>Box[I]</code> is kept in the type base rather than discarded), and when a method is called on a concrete instantiation the class's type parameters are substituted with the supplied arguments in the method's return type: <code>Box[I].get()</code> is known to return <code>I</code>, not the unbound <code>T</code>, so <code>y: I = b.get()</code> passes while <code>y: S = b.get()</code> reports "expects S, got <em>I</em>" (the resolved type, proving the substitution). Binding is positional and ordered, so a multi-parameter generic works: <code>Pair[I, S]</code> binds <code>Key→I</code> and <code>Val→S</code>, and <code>getKey()</code>/<code>getVal()</code> return <code>I</code>/<code>S</code> respectively. Field access substitutes identically: reading a <code>T</code>-typed <em>field</em> through <code>Box[I]</code> yields <code>I</code> (<code>y: I = b.val</code> passes, <code>y: S = b.val</code> is caught), and multi-parameter field reads bind by position too — so member access is consistent across both the method-call and field-read paths. Constructor arguments are bound as well: building <code>Box[I]</code> with a non-<code>I</code> <code>val</code> is caught, and <code>Pair[I, S]</code> with swapped arguments is caught, because each field-argument is checked against its field type with the declared binding applied. Integrating this touched several sites — the type-compatibility check strips type arguments so a declared <code>Box[I]</code> matches a constructed <code>Box</code>, the type-existence check validates the base class and each argument, and the persistent type-parameter registry was made order-preserving for positional binding — all verified regression-free. Generic type-argument binding is now complete across the three surfaces where a type parameter appears: <strong>construction arguments, method returns, and field reads</strong>. The remaining generic work is deeper monomorphization (generic <em>functions</em> as opposed to generic classes, and nested/recursive instantiations), tracked under Future Work rather than as a v1.0 gap.</li>
@@ -1509,7 +1385,7 @@ Both are now covered by direct AST-assertion regression tests (not just lint pas
 <div class="sec-hdr"><span class="sec-num">23</span><span class="comp-tag">Reference</span><h2>Implementation Status</h2></div>
 
 <div class="status built">
-<strong>Built and verified</strong> (reference transpiler, C target): memory &amp; ownership (§01); class inheritance via struct embedding (§05); method overloading resolution (§06); virtual dispatch (§07) — via a per-object vtable <em>pointer</em>, C++-style, not yet the dense <code>class_id</code> + shared-table design specified in §07; Copy — <code>.c()</code> / <code>.c(+R)</code> / <code>.c(N)</code> / <code>__copy__</code> (§15); 1-based array indexing (§16); MVCC default mode — version-chain, CAS-retry, ARC reclamation, generic per-field patch (§09–§10); §02–§03 continuation closures, fork &amp; scheduler — heap-allocated frame struct with a uniform status-in-frame protocol, a real cooperative ready-queue scheduler, fork on named functions with correct non-blocking continuation, await inserted automatically and idempotently, async self-recursion verified across a 5-deep fork chain, MVCC composing with fork with zero special-case glue; §19 magic methods — <code>__setup__</code> constructor override with correct call-site return type (the spec's own name for this hook as of this round — see §19 for the naming history), <code>__hash__</code>/<code>__equals__</code> consistency check; §20 ranges — <code>[a..b]</code>/<code>[a...b]</code> now parse at all (a foundational tokenizer bug meant they never did before this sprint), <code>.on()</code> over a range compiles to the spec's no-allocation tight counter loop, direction-aware, verified against the spec's own descending example; <strong>§21 error handling — <code>x ErrType(...)</code> throw-site parsing fixed at two independent, previously-silent failure points</strong> (multiple <code>! ErrType</code> declarations no longer discard the function body; named field arguments no longer parse as a garbled flat list). 50/50 end-to-end (gcc-compiled-and-run, several under <code>-Werror</code>) codegen tests, 155/155 linter tests, 24/24 parser tests, 6/6 optimization-pass tests — <strong>237 tests total</strong>, all passing from a fresh release extraction.
+<strong>Built and verified</strong> (reference transpiler, C target): memory &amp; ownership (§01); class inheritance via struct embedding (§05); method overloading resolution (§06); virtual dispatch (§07) — via a per-object vtable <em>pointer</em>, C++-style, not yet the dense <code>class_id</code> + shared-table design specified in §07; Copy — <code>.c()</code> / <code>.c(+R)</code> / <code>.c(N)</code> / <code>__copy__</code> (§15); 1-based array indexing (§16); MVCC default mode — version-chain, CAS-retry, ARC reclamation, generic per-field patch (§09–§10); §02–§03 continuation closures, fork &amp; scheduler — heap-allocated frame struct with a uniform status-in-frame protocol, a real cooperative ready-queue scheduler, fork on named functions with correct non-blocking continuation, await inserted automatically and idempotently, async self-recursion verified across a 5-deep fork chain, MVCC composing with fork with zero special-case glue; §19 magic methods — <code>__setup__</code> constructor override with correct call-site return type (the spec's own name for this hook as of this round — see §19 for the naming history), <code>__hash__</code>/<code>__equals__</code> consistency check; §20 ranges — <code>[a..b]</code>/<code>[a...b]</code> now parse at all (a foundational tokenizer bug meant they never did before this sprint), <code>.on()</code> over a range compiles to the spec's no-allocation tight counter loop, direction-aware, verified against the spec's own descending example; <strong>§21 error handling — <code>x ErrType(...)</code> throw-site parsing fixed at two independent, previously-silent failure points</strong> (multiple <code>+X(ErrType)</code> declarations no longer discard the function body; named field arguments no longer parse as a garbled flat list). 50/50 end-to-end (gcc-compiled-and-run, several under <code>-Werror</code>) codegen tests, 155/155 linter tests, 24/24 parser tests, 6/6 optimization-pass tests — <strong>237 tests total</strong>, all passing from a fresh release extraction.
 </div>
 
 <div class="status built">
@@ -1635,7 +1511,7 @@ is the per-type handler table the runtime comment always flagged as separate.</p
 <h3>Turn 4f+ — stdlib: 18/18 parse (was 12/18)</h3>
 <p><strong>Three changes, six modules unblocked.</strong></p>
 <ol>
-<li><strong>4f CLOSED.</strong> The speculative typed-lambda parse (<code>name: Type =&gt;</code>) was consuming <code>[</code> as a list-type and emitting errors before backtracking. A bare map key with a list value &mdash; <code>{key: [1,2]}</code> &mdash; triggered the type path, which saw <code>INT(1)</code> instead of a type name. Fix: save+restore the error list alongside <code>pos</code>, so failed speculation leaves no trace. Unblocks Checkpoint, OpenClaim, and the spec&rsquo;s own <code>{ from: [&quot;noreply@myapp.com&quot;] }</code>.</li>
+<li><strong>4f CLOSED.</strong> The speculative typed-lambda parse (<code>name: Type =&gt;</code>) was consuming <code>[</code> as a list-type and emitting errors before backtracking. A bare map key with a list value &mdash; <code>{key: [1,2]}</code> &mdash; triggered the type path, which saw <code>INT(1)</code> instead of a type name. Fix: save+restore the error list alongside <code>pos</code>, so failed speculation leaves no trace. Unblocks Checkpoint, OpenClaim, and the spec&rsquo;s own <code>{ from: [&quot;<a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="e688899483968a9fa68b9f879696c885898b">[email&#160;protected]</a>&quot;] }</code>.</li>
 <li><strong>Hex/binary literals + underscore separators.</strong> The tokenizer now handles <code>0xFF</code>, <code>0b1010</code>, and <code>200_000_000</code>. Unblocks Data.u.</li>
 <li><strong>Stdlib fixes.</strong> Database.u: single-letter param <code>n</code> &rarr; <code>count</code>. Dataframe.u: <code>(Row) =&gt; L</code> &rarr; <code>F(Row)-&gt;L</code>. Crypto.u: <code>Object</code> &rarr; <code>Tree</code>, multi-line function signatures collapsed, multi-statement parens restructured.</li>
 </ol>
@@ -1695,9 +1571,9 @@ is the per-type handler table the runtime comment always flagged as separate.</p
 <p><strong>Rule (b):</strong> <code>t</code> in <code>+G</code> → warning (done earlier this session).</p>
 <p><strong>Rule (c):</strong> <code>ClassName.method()</code> where method is not <code>+G</code> → warning. The <code>class:</code> type prefix is resolved to find the class name; the warning fires only for static calls, not instance calls. 2 new WARN_TESTS. Suite: 1033.</p>
 
-<h3>Turn 12 — Lifecycle hooks (<code>+E</code> only)</h3>
+<h3>Turn 12 — Lifecycle hooks (<code>+C</code> only)</h3>
 <p><strong>Validation hooks disappear:</strong> Qbix&rsquo;s <code>beforeSet_readLevel</code> ran on every assignment because PHP could not prove the range. U proves it once (<code>readLevel: I8</code>) and the hook stops existing &mdash; the <code>__unpack__</code> boundary check replaced it.</p>
-<p><strong>Effect hooks stay, must be <code>+E</code>:</strong> <code>__before_save__</code>, <code>__after_save__</code>, <code>__before_remove__</code>, <code>__after_remove__</code>, <code>__before_retrieve__</code>, <code>__after_retrieve__</code>. A hook without <code>+E</code> warns &mdash; it fires during save/remove and acts on the world.</p>
+<p><strong>Effect hooks stay, must be <code>+C</code>:</strong> <code>__before_save__</code>, <code>__after_save__</code>, <code>__before_remove__</code>, <code>__after_remove__</code>, <code>__before_retrieve__</code>, <code>__after_retrieve__</code>. A hook without <code>+C</code> warns &mdash; it fires during save/remove and acts on the world.</p>
 <p><strong>Codegen:</strong> <code>&lt;Class&gt;__run_hook(self, phase)</code> dispatches the right hook by phase string. Only emitted for classes that define hooks. Verified: <code>after_save</code> and <code>before_remove</code> fire in order; <code>before_save</code> (no hook) does nothing.</p>
 <p>3 new tests (1 compile-and-run, 2 WARN_TESTS). Suite: 1036.</p>
 
@@ -1736,7 +1612,7 @@ is the per-type handler table the runtime comment always flagged as separate.</p
 <p><strong>The guarantee:</strong> no shipped app with a missing translation or a broken interpolation. A French user seeing English text becomes a build failure. 2 new tests. Suite: 1047.</p>
 
 <h3>Turn 18 — Handlers as z f: the chain is wired at compile time</h3>
-<p><strong>Generalizes lifecycle hooks (turn 12) to arbitrary names.</strong> <code>__before_login__</code> / <code>login</code> / <code>__after_login__</code> → the compiler generates <code>Users__login__chain(self)</code> that calls them in order. Handlers must be <code>+E</code> (they run around the primary and act on the world).</p>
+<p><strong>Generalizes lifecycle hooks (turn 12) to arbitrary names.</strong> <code>__before_login__</code> / <code>login</code> / <code>__after_login__</code> → the compiler generates <code>Users__login__chain(self)</code> that calls them in order. Handlers must be <code>+C</code> (they run around the primary and act on the world).</p>
 <p><strong>Q::event becomes a compile step.</strong> The chain is assembled at the emit site, not dispatched at runtime through a registry. canHandle&rsquo;s three caches cease to exist &mdash; there is nothing to look up, the calls are wired directly. Verified: before → primary → after fire in order.</p>
 
 <h3>Turn 19 — Override, explicit on the declaration</h3>
@@ -1748,8 +1624,8 @@ is the per-type handler table the runtime comment always flagged as separate.</p
 <p><strong>Namespace prefix grants:</strong> <code>Network</code> covers <code>Network.HTTP.get</code> and <code>Network.WS.connect</code>. Partial strings do NOT match (<code>Net</code> is not a namespace of <code>Network</code>). <strong>Runtime:</strong> <code>u_capability_grantable</code> + <code>u_module_check_grant</code> do the C-side load-time check.</p>
 
 <h3>Turn 20b — z f purity: the security boundary</h3>
-<p><strong>A <code>z f</code> (compile-time function) must be pure.</strong> A compile-time evaluator that could open a socket is the whole attack surface. The check: a <code>z f</code> body may not call I/O builtins (log, print, read, fetch, ...) or any <code>+E</code> (effectful) function.</p>
-<p><strong>Verified:</strong> pure <code>z f</code> → OK; <code>z f</code> calling <code>log()</code> → error; <code>z f</code> calling a <code>+E</code> function → error; a normal (non-z) <code>f</code> calling <code>log()</code> → OK (only compile-time code is restricted). 4 new error tests. Suite: 1057.</p>
+<p><strong>A <code>z f</code> (compile-time function) must be pure.</strong> A compile-time evaluator that could open a socket is the whole attack surface. The check: a <code>z f</code> body may not call I/O builtins (log, print, read, fetch, ...) or any <code>+C</code> (effectful) function.</p>
+<p><strong>Verified:</strong> pure <code>z f</code> → OK; <code>z f</code> calling <code>log()</code> → error; <code>z f</code> calling a <code>+C</code> function → error; a normal (non-z) <code>f</code> calling <code>log()</code> → OK (only compile-time code is restricted). 4 new error tests. Suite: 1057.</p>
 <p><em>Phase 5 (Platform) complete: Text, completeness, handlers, override, registration, purity.</em></p>
 
 <h3>Turn 21 — Combinators: memo / debounce / batch</h3>
@@ -2180,8 +2056,8 @@ real, forgery-resistant signature honestly labelled beats a "standard" one that 
 isn't. Suite at 1074; G4 promoted from Simplified to Works.</p>
 
 <h2>Phase G1: template metaprogramming — what's real, and one named gap</h2>
-<p>The plan flagged "<code>+D</code> compile-time metaprogramming" as possibly silently
-absent. The first correction is terminological: in the spec <code>+D</code> means
+<p>The plan flagged "<code>+U</code> compile-time metaprogramming" as possibly silently
+absent. The first correction is terminological: in the spec <code>+U</code> means
 <em>Depends</em> (a function may depend on ambient mutable state — clock, RNG), not
 metaprogramming. The metaprogramming facility is the <code>TemplateLang</code> interface —
 <code>__check__</code>, <code>__validate__</code>, <code>__output__</code> — behind
@@ -2370,36 +2246,6 @@ Placeholder scopes (constant-time caveat, Kyber/Dilithium not implemented) — v
 accurate. Suite at 1080.</p>
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <h3>Turn 7 — Config + layout + <code>.local</code></h3>
 <p><strong>Three deliverables:</strong></p>
 <ol>
@@ -2407,18 +2253,14 @@ accurate. Suite at 1080.</p>
 <li><strong><code>u_config_get(root, path, depth)</code></strong> &mdash; dotted-path walk into nested Tree nodes. Same as <code>Q_Config::get(&quot;Users&quot;, &quot;login&quot;, &quot;timeout&quot;)</code>. Returns NULL on missing key.</li>
 <li><strong><code>u2c init</code></strong> &mdash; creates the project layout: <code>config/</code>, <code>src/classes/</code>, <code>src/handlers/</code>, <code>.local/</code> (hidden + gitignored), <code>local.sample/</code> (visible + committed), <code>dist/</code>, <code>tests/</code>. Writes <code>.gitignore</code>, <code>config/app.json</code> (with comments), <code>.local/app.json</code>, <code>local.sample/app.json</code>. The tool makes the safe thing the default thing.</li>
 </ol>
-<p><strong>Config.u</strong> added to stdlib (19 modules, all parse). <code>Config.get(path) -&gt; Tree +N</code>, <code>Config.expect(path) -&gt; Tree ! MissingConfig</code>, <code>Config.load[T]() -&gt; T ! MissingConfig</code>. One new compile-and-run test. Suite: 1017.</p>
+<p><strong>Config.u</strong> added to stdlib (19 modules, all parse). <code>Config.get(path) -&gt; Tree +N</code>, <code>Config.expect(path) -&gt; Tree +X(MissingConfig)</code>, <code>Config.load[T]() -&gt; T +X(MissingConfig)</code>. One new compile-and-run test. Suite: 1017.</p>
 
 <h3>Turn 10b (partial) — enforce <code>t</code> in <code>+G</code></h3>
-<p><strong><code>mods</code> field added to <code>FuncDecl</code>.</strong> Function modifiers (<code>+G</code>, <code>+E</code>, <code>+D</code>, <code>+V</code>) are now stored on the AST node. Previously parsed and discarded.</p>
+<p><strong><code>mods</code> field added to <code>FuncDecl</code>.</strong> Function modifiers (<code>+G</code>, <code>+C</code>, <code>+U</code>, <code>+V</code>) are now stored on the AST node. Previously parsed and discarded.</p>
 <p><strong>Rule (b) enforced:</strong> <code>t</code> inside <code>+G</code> &rarr; warning. A static method using self is a contradiction. One new linter WARN_TEST. Suite: 1018.</p>
 
 <h3>Turn 5c — GAP #5 CLOSED: <code>{}</code> takes its target type</h3>
 <p><code>fields: {S: Tree.Value} = {}</code> now works. The empty literal <code>{?:?}</code> unifies with any <code>{K:V}</code> map type and any <code>{T}</code> set type at the declaration site. Same pattern as <code>[?]</code> &rarr; <code>[X]</code> for empty arrays, which already worked. Score: <strong>8&ndash;6</strong> (5c was a real gap). Suite: 1018.</p>
-
-
-
-
 
 
 <h3>Turn 5 — Tree exists, and 11 modules had been referencing it</h3>
@@ -2490,7 +2332,7 @@ a <strong>different</strong> bug — which is 4f.</p>
 <code>{S: I}</code> is a map from S to I. On a <strong>bare</strong> key the parser tries the
 type reading first, and <code>[1,2]</code> is not a type. A quoted key cannot be a type, so it
 disambiguates. <strong>Not a whitespace bug</strong> — it fails on one line too.</p>
-<p>The spec needs it: <code>{ from: ["noreply@myapp.com"], bodyTemplate: "emails/x.html" }</code>.
+<p>The spec needs it: <code>{ from: ["<a href="https://ulanguage.org/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="7719180512071b0e371a0e1607075914181a">[email&#160;protected]</a>"], bodyTemplate: "emails/x.html" }</code>.
 So do Checkpoint:134 and OpenClaim:41. Fixing it needs the type-vs-value decision made on more
 than the first token after the key. <strong>Recorded rather than half-done</strong> — the
 failing forms are asserted as failing, so the day it works, the test fires.</p>
@@ -2611,7 +2453,7 @@ instance method."</blockquote>
 <tr><td><code>t</code> is explicit — <code>t.radius</code> ×7, no bare field access anywhere</td><td><strong>accepts <code>xPos</code> and <code>xPos = xPos + 1</code></strong></td></tr>
 </table>
 <p><strong>And I rode straight through it.</strong> At t163 I "fixed" Console's bare sibling
-call by writing <code>t.format_line(msg)</code> <em>inside</em> <code>f+G+E log(...)</code>.
+call by writing <code>t.format_line(msg)</code> <em>inside</em> <code>f+G+C log(...)</code>.
 It compiled, because nothing checks. The correct qualifier for a static sibling is the
 <strong>class name</strong>. <em>I fixed one error and introduced another in the same edit,
 and the compiler could not tell me.</em></p>
@@ -2776,7 +2618,7 @@ for (; i + 8 &lt;= n; i += 8) {
 <li><code>.max()</code> → <code>u_vec_max_i32(arr)</code></li>
 </ul>
 <p>Non-+V arrays use scalar loops (unchanged).</p>
-<p><strong>Purity inference.</strong> <code>linter.is_vectorizable_lambda()</code> walks the AST to verify: only pure expressions (literals, identifiers, binary ops, ternary), no side effects (no assignments, no general calls). Only type constructors <code>S()</code>, <code>I()</code>, <code>R()</code> are allowed calls. This is the prerequisite for +V eligibility.</p>
+<p><strong>Purity inference.</strong> <code>linter.is_vectorizable_lambda()</code> walks the AST to verify: only pure expressions (literals, identifiers, binary ops, ternary), no side effects (no assignments, no general calls). Only type constructors <code>S()</code>, <code>I()</code>, <code>N()</code> are allowed calls. This is the prerequisite for +V eligibility.</p>
 <p><strong>Backpressure.</strong> <code>U_VEC_THRESHOLD=1024</code> (configurable): arrays below this size use scalar fallback. <code>U_VEC_MAX_THREADS=8</code>: auto-scales thread count by array size.</p>
 <p>Suite: parser 111, linter 280, codegen 222, optimize 6. Total: 619. All pass. ✅</p>
 <h3>Turn 92 — 11 compile-and-run, min/max/sum/first codegen, interpolation, converter: class/template/while</h3>
@@ -2804,9 +2646,9 @@ for (; i + 8 &lt;= n; i += 8) {
 <ul>
 <li>JS: <code>typeof x === "string"</code> → U: <code>x :: S</code></li>
 <li>JS: <code>Array.isArray(x)</code> → U: <code>x :: [I]</code></li>
-<li>JS: <code>String(val)</code>, <code>parseInt(val)</code> → U: <code>S(val)</code>, <code>R(val)</code></li>
+<li>JS: <code>String(val)</code>, <code>parseInt(val)</code> → U: <code>S(val)</code>, <code>N(val)</code></li>
 <li>Python: <code>isinstance(x, str)</code> → U: <code>x :: S</code></li>
-<li>Python: <code>str(x)</code>, <code>int(x)</code>, <code>float(x)</code> → U: <code>S(x)</code>, <code>I(x)</code>, <code>R(x)</code></li>
+<li>Python: <code>str(x)</code>, <code>int(x)</code>, <code>float(x)</code> → U: <code>S(x)</code>, <code>I(x)</code>, <code>N(x)</code></li>
 </ul>
 <p>Suite: parser 110, linter 279, codegen 202, optimize 6. Total: 597. All pass. ✅</p>
 
@@ -2870,8 +2712,8 @@ x.on((err: ParseErr) => "default")
 <p>Suite: 587 tests. All pass. ✅</p>
 
 <h3>Turn 86 — S(val) constructor, inheritance e2e, TypeScript converter tab</h3>
-<p><strong>S(val) type constructor codegen.</strong> <code>S(42)</code> emits <code>u_int_to_str(42)</code>, <code>S(3.14)</code> emits <code>u_double_to_str(3.14)</code>, <code>R(count)</code> emits <code>(double)(count)</code>, <code>I(val)</code> emits <code>(int32_t)(val)</code>. Added <code>u_double_to_str</code> to runtime.</p>
-<p><strong>Compile-and-run: 3 new end-to-end tests.</strong> S(42)="42", Circle.area()=78.5397 (virtual dispatch via vtable), R(val) cast, I(val) cast.</p>
+<p><strong>S(val) type constructor codegen.</strong> <code>S(42)</code> emits <code>u_int_to_str(42)</code>, <code>S(3.14)</code> emits <code>u_double_to_str(3.14)</code>, <code>N(count)</code> emits <code>(double)(count)</code>, <code>I(val)</code> emits <code>(int32_t)(val)</code>. Added <code>u_double_to_str</code> to runtime.</p>
+<p><strong>Compile-and-run: 3 new end-to-end tests.</strong> S(42)="42", Circle.area()=78.5397 (virtual dispatch via vtable), N(val) cast, I(val) cast.</p>
 <p><strong>TypeScript converter tab.</strong> 20 TS-specific examples (interfaces, generics, enums, union types, type guards, Record, readonly). Type annotations stripped before Acorn parse. TS <code>interface</code> → U <code>d + ! f</code> abstract. TS <code>enum</code> → U <code>d</code> with <code>+G</code> static fields.</p>
 <p>Suite: parser 110, linter 278, codegen 193, optimize 6. Total: 587. All pass. ✅</p>
 
@@ -3034,7 +2876,7 @@ f clamp(val: I, lo: I, hi: I) -> I
 
 // Throw guard:
 f parse(text: S) -> I
-x: ParseError
++X(ParseError)
     text.len == 0 ? x ParseError({msg: "empty"})
     r => 42
 </pre>
@@ -3082,7 +2924,7 @@ Config(host: "db.prod", port: 3306)  // ← NOT U syntax
 <h3>Turn 66 — w is ONLY infinity (parser cleaned), generator detection fixed</h3>
 <p><strong>w keyword cleaned.</strong> Removed all <code>w value</code> yield parsing from parse_unary and parse_stmt. <code>w</code> in expression position is now ONLY the infinity literal (<code>[1..w]</code>, <code>[1..]</code>). Generator yield is exclusively <code>e value</code>.</p>
 <p><strong>Generator detection fixed.</strong> <code>_body_has_yield()</code> now recursively walks the entire AST tree to find <code>e value</code> (Wield) nodes, even inside lambdas, .on() callbacks, and nested expressions. Functions containing <code>e value</code> anywhere in their body are exempt from the "missing return" check.</p>
-<p><strong>Keyword-as-field-name corrected.</strong> <code>d Rectangle</code> with <code>w: R +M</code> field now correctly passes — keywords are valid as field/property names in U.</p>
+<p><strong>Keyword-as-field-name corrected.</strong> <code>d Rectangle</code> with <code>w: N +M</code> field now correctly passes — keywords are valid as field/property names in U.</p>
 <p>Suite: parser 95, linter 218, codegen 107/118 (11 pre-existing fiber/C compile), optimize 6. Total: 437 (426 passing).</p>
 
 <h3>Turn 66 — Error__copy fix (+8 compile-and-run tests), edge case tests</h3>
@@ -3120,7 +2962,7 @@ Config(host: "db.prod", port: 3306)  // ← NOT U syntax
 <p>Suite: parser 96, linter 210, codegen 93/103 (10 pre-existing C compile issues), optimize 6. Total: 415.</p>
 
 <h3>Turn 63 — Keywords as field names, map constructors, chained methods</h3>
-<p><strong>Keywords as field/map-key names.</strong> All single-letter keywords (<code>a c d e f o r t w x z</code>) can now be used as class field names and map keys when followed by <code>:</code>. The parser distinguishes <code>a: I = 0</code> (field declaration) from <code>a fetch()</code> (async fork) by looking at the next token. Same for <code>r: R = 0.0</code> (field) vs <code>r => expr</code> (return).</p>
+<p><strong>Keywords as field/map-key names.</strong> All single-letter keywords (<code>a c d e f o r t w x z</code>) can now be used as class field names and map keys when followed by <code>:</code>. The parser distinguishes <code>a: I = 0</code> (field declaration) from <code>a fetch()</code> (async fork) by looking at the next token. Same for <code>r: N = 0.0</code> (field) vs <code>r => expr</code> (return).</p>
 <p><strong>Map-literal constructor syntax.</strong> <code>Pair({a: 1, b: 2})</code> works — keyword keys in brace literals are treated as identifiers when followed by <code>:</code>.</p>
 <p><strong>Chained .map().filter().length.</strong> Turn 62 feature verified: unique chain variables (<code>_s1/_d1/_j1</code>, <code>_s2/_d2/_j2</code>) prevent variable shadowing in nested GNU statement expressions.</p>
 <p>Suite: parser 93, linter 205, codegen 98/99, optimize 6. Total: 402 (1 async runtime pending).</p>
@@ -3149,7 +2991,7 @@ Config(host: "db.prod", port: 3306)  // ← NOT U syntax
 
 <h3>Turn 61 — t. always required, Python comparison rewritten, JS-U updated</h3>
 <p><strong><code>t.</code> always required for field access.</strong> Bare field names in methods are local variables or closure captures, never implicit <code>this</code>. This eliminates ambiguity with single-letter keywords (<code>a c d e f o r t w x z</code>), closure captures, and globals. Only 2 extra keystrokes.</p>
-<p><strong>Python→U comparison rewritten.</strong> All 12 fix categories applied: <code>.on()</code> not <code>.x()</code>, <code>f+A</code> not <code>a f</code>, <code>e value</code> not <code>w value</code>, <code>x:</code> not <code>!</code>, <code>z f</code> not <code>c f</code>, <code>c val</code> not <code>.c()</code>, multi-letter variable names, List not Array. Quick reference table expanded.</p>
+<p><strong>Python→U comparison rewritten.</strong> All 12 fix categories applied: <code>.on()</code> not <code>.x()</code>, <code>f+A</code> not <code>a f</code>, <code>e value</code> not <code>w value</code>, <code>+X()</code> not <code>!</code>, <code>z f</code> not <code>c f</code>, <code>c val</code> not <code>.c()</code>, multi-letter variable names, List not Array. Quick reference table expanded.</p>
 <p><strong>JS→U converter updated.</strong> <code>f+A</code> for async functions, all syntax current with turn 60 changes.</p>
 
 <h3>Turn 61 — .reduce(), .any(), .all() codegen + comprehensive tool update</h3>
@@ -3157,17 +2999,17 @@ Config(host: "db.prod", port: 3306)  // ← NOT U syntax
 <p><strong>.any(fn) → bool.</strong> Short-circuit search: iterates until first match, then <code>break</code>. Returns <code>true</code> if any element passes predicate.</p>
 <p><strong>.all(fn) → bool.</strong> Short-circuit check: iterates until first failure, then <code>break</code>. Returns <code>true</code> only if all elements pass.</p>
 <p><strong>JS→U converter rebuilt.</strong> CodeMirror editors with line numbers, syntax highlighting. Language dropdown (JS + Python). Custom U mode for CodeMirror (reusable <code>u-mode.js</code>). Clickable console lines scroll to and highlight the line. Python converter added (regex-based).</p>
-<p><strong>Python→U comparison updated.</strong> All 12 fix categories applied: .on() not .x(), e not w, f+A not a f, x: not !, z f not c f, multi-letter variables, List not Array.</p>
+<p><strong>Python→U comparison updated.</strong> All 12 fix categories applied: .on() not .x(), e not w, f+A not a f, +X() not !, z f not c f, multi-letter variables, List not Array.</p>
 <p>Suite: parser 90, linter 202, codegen 92/93, optimize 6. Total: 390 (1 async runtime pending).</p>
 
 <h3>Turn 60 — Spec deep clean: stale terminology purge</h3>
 <p><strong>Fixed in U.html:</strong></p>
 <ul>
 <li><code>w t value</code> → <code>e(t).emit(value)</code></li>
-<li><code>! ErrType</code> → <code>x: ErrType</code></li>
+<li><code>!</code> syntax → <code>+X(ErrType)</code> modifier</li>
 <li><code>EventEmitter</code> → event emitter / EventStream</li>
 <li><code>Array</code> (U type) → <code>List</code> throughout</li>
-<li>Modifier heading: <code>±R ±M ±N ±E ±D +V +C +A +F</code> → <code>±R ±M ±N ±V ±A ±E ±D</code></li>
+<li>Modifier heading: <code>±R ±M ±N ±C ±U +V +C +A +F</code> → <code>±R ±M ±N ±V ±A ±C ±U</code></li>
 <li><code>.emit()</code> without <code>e()</code> → corrected to <code>e(obj).emit(value)</code></li>
 <li>Remaining lowercase "array" kept where it's the generic CS term ("C array", "contiguous array")</li>
 </ul>
@@ -3176,7 +3018,7 @@ Config(host: "db.prod", port: 3306)  // ← NOT U syntax
 <p><strong>Deep audit results:</strong></p>
 <ul>
 <li><strong>Clean:</strong> zero wield, zero +W in spec, zero a f declarations in spec, zero w(obj)</li>
-<li><strong>Fixed:</strong> MODIFIERS set in tokenizer (was +C/+F/+W/+G → now +R/-R/+M/-M/+N/-N/+V/-V/+A/-A/+E/-E/+D/-D). Stale !EventType/!NetworkError in spec → e:/x:</li>
+<li><strong>Fixed:</strong> MODIFIERS set in tokenizer (was +C/+F/+W/+G → now +R/-R/+M/-M/+N/-N/+V/-V/+A/-A/+C/-C/+U/-U). Stale +X(EventType)/+X(NetworkError) in spec → +C()/+X()</li>
 <li><strong>Cosmetic (deferred):</strong> .x( in test source strings (parser accepts both .x and .on via is_x_call). "wield" in internal identifier names (unsupported_nested_wield etc.) — renaming risks breakage, functionality is correct.</li>
 <li><strong>Internal +W:</strong> Still used in codegen for generator frame construction. Correct — this is implementation detail, not user-facing.</li>
 </ul>
@@ -3190,18 +3032,18 @@ Config(host: "db.prod", port: 3306)  // ← NOT U syntax
 <p>Suite: parser 90, linter 202, codegen 89/90, optimize 6. Total: 387 (1 async runtime test pending Process.sleep()).</p>
 
 <h3>Turn 54 — a f → f+A, a; → Process.yield(), spec comprehensive update</h3>
-<p><strong><code>a f</code> → <code>f+A</code>.</strong> Async functions declared with <code>f+A</code> modifier, same pattern as <code>f+V</code>, <code>f+E</code>. The <code>a</code> keyword now has ONE meaning: "don't await" (fork). Parser supports both <code>f+A</code> (new) and <code>a f</code> (backward compat).</p>
+<p><strong><code>a f</code> → <code>f+A</code>.</strong> Async functions declared with <code>f+A</code> modifier, same pattern as <code>f+V</code>, <code>f+C</code>. The <code>a</code> keyword now has ONE meaning: "don't await" (fork). Parser supports both <code>f+A</code> (new) and <code>a f</code> (backward compat).</p>
 <p><strong>Q/+A materialization parallel.</strong> <code>Q</code> materializes to <code>N</code>/<code>I</code> on assignment. <code>+A</code> futures materialize (auto-await) on assignment to non-<code>+A</code> variable. Same rule, different domain. <code>a expr</code> keeps the deferred form. Bare assignment forces materialization. Documented in spec alongside the program-is-graph section.</p>
 <p><strong><code>a;</code> / <code>a N</code> → library functions.</strong> Cooperative yield: <code>Process.yield()</code>. Timed yield: <code>Process.sleep(ms)</code>. Removed from parser — these are blocking library calls, not language primitives.</p>
-<p><strong>Function modifier parsing.</strong> After <code>f</code>, the parser now loops on <code>+[A-Z]</code> modifier tokens: <code>f+A</code> (async), <code>f+V</code> (vectorized), <code>f+E</code> (effectful), etc.</p>
+<p><strong>Function modifier parsing.</strong> After <code>f</code>, the parser now loops on <code>+[A-Z]</code> modifier tokens: <code>f+A</code> (async), <code>f+V</code> (vectorized), <code>f+C</code> (effectful), etc.</p>
 <p><strong>Spec comprehensively updated.</strong> All <code>a f</code> → <code>f+A</code>. Keyword card for <code>a</code> simplified to one meaning. Async section retitled. Yield/sleep moved to library.</p>
 
-<h3>Turn 53 — +A(ms) clarified as runtime circuit breaker, x: validation</h3>
-<p><strong>x: validation implemented.</strong> When <code>x:</code> is present on a function, the linter walks the body for all <code>x ErrorType()</code> calls and verifies each thrown type is in the declared list. Mismatch → compile error. x: absent → no check (inferred silently).</p>
+<h3>Turn 53 — +A(ms) clarified as runtime circuit breaker, +X() validation</h3>
+<p><strong>+X() validation implemented.</strong> When <code>+X()</code> is present on a function, the linter walks the body for all <code>x ErrorType()</code> calls and verifies each thrown type is in the declared list. Mismatch → compile error. +X() absent → no check (inferred silently).</p>
 <p><strong>+A(ms) is a runtime circuit breaker.</strong> No compiler warnings about sequential timeout sums — branches, caches, and early returns make worst-case analysis wrong more often than right. The runtime enforces the timeout: wall clock exceeds ms → TimeoutError. Caller shorter than callee is fine (gives up early). No override annotations needed.</p>
-<h3>Turn 52 — e: type verification in linter</h3>
-<p><strong>Emitted event types now checked.</strong> When <code>e(obj).emit(SomeType())</code> is called, the linter verifies <code>SomeType</code> is in the class's <code>e:</code> declaration list. If not → compile error: <code>"SomeType is not in Sensor's e: declarations"</code>.</p>
-<p><strong>Bug fix: class pre-pass early return.</strong> Classes with <code>e:</code> event types were being registered for event tracking but skipping <code>class_table</code> registration (stale <code>return</code> statement). Fixed — now both registrations happen.</p>
+<h3>Turn 52 — +C() type verification in linter</h3>
+<p><strong>Emitted event types now checked.</strong> When <code>e(obj).emit(SomeType())</code> is called, the linter verifies <code>SomeType</code> is in the class's <code>+C()</code> declaration list. If not → compile error: <code>"SomeType is not in Sensor's +C() declarations"</code>.</p>
+<p><strong>Bug fix: class pre-pass early return.</strong> Classes with <code>+C()</code> event types were being registered for event tracking but skipping <code>class_table</code> registration (stale <code>return</code> statement). Fixed — now both registrations happen.</p>
 <p><strong>WieldAccess imported in linter.</strong> Added to the <code>ast_nodes</code> import list for <code>.emit()</code> call detection.</p>
 <p>Suite: parser 89, linter 200, codegen 89, optimize 6. Total: 384.</p>
 
@@ -3238,18 +3080,18 @@ Config(host: "db.prod", port: 3306)  // ← NOT U syntax
 <p><strong>Rule: function modifiers go after <code>f</code>, not after the return type.</strong></p>
 <pre>
 // CORRECT — modifier on the function:
-f+V transform(val: R) -> R
-f+P compute(data: [R] +R) -> R
+f+V transform(val: N) -> N
+f+P compute(data: [N] +R) -> N
 
 // WRONG — modifier on the return type:
-// f transform(val: R) -> R +V    ← NO: +V is not a type modifier
+// f transform(val: N) -> N +V    ← NO: +V is not a type modifier
 </pre>
-<p>The position matters: <code>f+V</code> means "this function is vectorizable." <code>-> R +V</code> would mean "the return type N is vectorized" — a different thing. Data modifiers (<code>+R</code>, <code>+M</code>, <code>+N</code>, <code>+V</code>) go on types. Function modifiers (<code>+V</code>, <code>+E</code>, <code>+D</code>) go after <code>f</code>.</p>
+<p>The position matters: <code>f+V</code> means "this function is vectorizable." <code>-> N +V</code> would mean "the return type N is vectorized" — a different thing. Data modifiers (<code>+R</code>, <code>+M</code>, <code>+N</code>, <code>+V</code>) go on types. Function modifiers (<code>+V</code>, <code>+C</code>, <code>+U</code>) go after <code>f</code>.</p>
 
 <h3>Turn 47 — Vestigial cleanup, +W removal, modifier axes updated</h3>
-<p><strong>Stale +W removed from linter.</strong> Classes no longer need <code>+W</code> — event types are declared with <code>e:</code>. Linter's <code>check_WieldAccess</code> now checks <code>class_event_types</code> instead of <code>+W</code> modifier. <code>check_Wield</code> now allows <code>e value</code> yield in any function (presence of yield makes it a generator, no annotation needed).</p>
+<p><strong>Stale +W removed from linter.</strong> Classes no longer need <code>+W</code> — event types are declared with <code>+C()</code>. Linter's <code>check_WieldAccess</code> now checks <code>class_event_types</code> instead of <code>+W</code> modifier. <code>check_Wield</code> now allows <code>e value</code> yield in any function (presence of yield makes it a generator, no annotation needed).</p>
 <p><strong>Modifier axes updated.</strong> Linter now validates <code>('R', 'M', 'N', 'V', 'A', 'E', 'D')</code> — seven axes. <code>+V</code> and <code>+A</code> added to the conflict/validation checks.</p>
-<p><strong>+P/+D flip decision: keep as-is.</strong> We originally wanted to flip +E/+D to free +E for events. Since we use <code>e:</code> declarations instead, no flip needed. <code>-E</code> = effect-free (pure), <code>+E</code> = effectful, <code>-D</code> = deterministic, <code>+D</code> = non-deterministic. Unchanged.</p>
+<p><strong>+P/+U flip decision: keep as-is.</strong> We originally wanted to flip +C/+U to free +C for events. Since we use <code>+C()</code> declarations instead, no flip needed. <code>-C</code> = effect-free (pure), <code>+C</code> = effectful, <code>-U</code> = deterministic, <code>+U</code> = non-deterministic. Unchanged.</p>
 <p><strong>+V on lambdas: inferred.</strong> The compiler auto-vectorizes <code>.on()</code>/<code>.map()</code>/<code>.filter()</code> when the handler body qualifies (pure arithmetic, no branching). <code>+V</code> on named functions is an assertion. <code>-V</code> on lambdas opts out. No explicit <code>+V</code> syntax on inline lambdas needed.</p>
 <p>Suite: parser 89, linter 198, codegen 86, optimize 6. Total: 379.</p>
 
@@ -3263,34 +3105,34 @@ f+P compute(data: [R] +R) -> R
 <tr><td><code>x ErrorType()</code></td><td>Uppercase IDENT</td><td>Throw error (or emit typed event)</td></tr>
 <tr><td><code>e(obj)</code></td><td><code>(</code></td><td>Event stream access</td></tr>
 <tr><td><code>x.on()</code></td><td><code>.</code></td><td>Error handler registration</td></tr>
-<tr><td><code>e:</code></td><td><code>:</code></td><td>Event type declaration (classes)</td></tr>
+<tr><td><code>+C()</code></td><td>modifier</td><td>Event type declaration (classes)</td></tr>
 </table>
 <p>Suite: parser 89, linter 198, codegen 86, optimize 6. Total: 379.</p>
 
 <h3>Turn 45 — Spec cleanup: +W removed, w is only infinity</h3>
-<p><strong>+W removed from class declarations.</strong> Classes declare events with <code>e: TempReading, OverheatAlert</code> — no modifier needed. <code>+W</code> is gone from the modifier alphabet for classes.</p>
+<p><strong>+W removed from class declarations.</strong> Classes declare events with <code>+C(TempReading, OverheatAlert)</code> — no modifier needed. <code>+W</code> is gone from the modifier alphabet for classes.</p>
 <p><strong>w is ONLY the infinity literal.</strong> <code>[1..]</code> or <code>[1..w]</code> for infinite ranges. No more <code>w value</code> yield (use <code>e value</code>), no more <code>w(obj)</code> (use <code>e(obj)</code>), no more <code>w t value</code> (use <code>e(t).emit(value)</code>).</p>
 <p><strong>Spec sections rewritten:</strong> Generators section, Pipes section, w syntax table, backpressure docs — all updated to use <code>e</code> keyword and Pipe terminology instead of <code>+W</code>/<code>w</code>.</p>
-<p><strong>x: accepted but optional.</strong> If present, compiler checks it matches actual <code>x Error()</code> calls in function body. If absent, compiler infers silently.</p>
+<p><strong>+X() accepted but optional.</strong> If present, compiler checks it matches actual <code>x Error()</code> calls in function body. If absent, compiler infers silently.</p>
 <p>Suite: parser 86, linter 198, codegen 86, optimize 6. Total: 376.</p>
 
-<h3>Turn 44 — e: and x: type declarations replace !</h3>
-<p><strong>e: for events, x: for exceptions.</strong> Replaces the overloaded <code>!</code> syntax. Each keyword declares its type family with <code>:</code>:</p>
+<h3>Turn 44 — +C() and +X() type declarations replace !</h3>
+<p><strong>+C() for events, +X() for exceptions.</strong> Replaces the overloaded <code>!</code> syntax. Modifiers replace the overloaded <code>!</code> syntax:</p>
 <pre>
 d Sensor : Base
-e: TempReading, OverheatAlert
++C(TempReading, OverheatAlert)
     name: S = ""
 
 f fetch(url: S) -> S
-x: NetworkError, TimeoutError
++X(NetworkError, TimeoutError)
     data = http_get(url)
 </pre>
-<p>Both <code>e:</code> and <code>x:</code> can appear on the same line as the declaration or on the next line before the indented body. The parser checks for <code>KW</code> + <code>:</code> pattern. The old <code>!</code> syntax still works for backwards compatibility.</p>
-<p><strong>U now reads like compressed English:</strong> <code>d Sensor e: TempReading</code> = "define Sensor, events: TempReading." <code>f fetch -> S x: NetworkError</code> = "function fetch returns String, exceptions: NetworkError."</p>
+<p>Both <code>+C()</code> and <code>+X()</code> can appear on the same line as the declaration or on the next line before the indented body. The parser checks for modifier pattern. The old <code>!</code> syntax still works for backwards compatibility.</p>
+<p><strong>U now reads like compressed English:</strong> <code>d Sensor +C(TempReading)</code> = "define Sensor, events: TempReading." <code>f fetch -> S +X(NetworkError)</code> = "function fetch returns String, exceptions: NetworkError."</p>
 <p>Suite: parser 86, linter 198, codegen 86, optimize 6. Total: 376.</p>
 
 <h3>Turn 43 — x keyword for exceptions, e(obj) events, !(Foo,Bar), [1..], [1..n;2], keyword-as-field fix</h3>
-<p><strong>x keyword for exceptions.</strong> <code>x ErrorType({...})</code> throws, <code>x.on(policy)</code> catches. Disambiguated from <code>x</code> as identifier by checking if followed by an uppercase identifier (= error type). After <code>.</code> or in field/parameter position, <code>x</code> is a normal name. <code>d Point { x: R }</code> and <code>point.x</code> work perfectly — keywords are only keywords at statement/expression start.</p>
+<p><strong>x keyword for exceptions.</strong> <code>x ErrorType({...})</code> throws, <code>x.on(policy)</code> catches. Disambiguated from <code>x</code> as identifier by checking if followed by an uppercase identifier (= error type). After <code>.</code> or in field/parameter position, <code>x</code> is a normal name. <code>d Point { x: N }</code> and <code>point.x</code> work perfectly — keywords are only keywords at statement/expression start.</p>
 <p><strong>Keywords as field/parameter names.</strong> Parser now accepts <code>TK_KW</code> tokens in all identifier positions: after <code>.</code>, in field declarations (<code>name: Type</code>), in function parameters, and in named pairs (<code>{x: 1.0}</code>). This was the missing piece — single-letter keywords (<code>c</code>, <code>e</code>, <code>t</code>, <code>w</code>, <code>x</code>) are valid field names everywhere.</p>
 <p><strong>e(obj) for event streams.</strong> <code>e(obj)</code> parsed in <code>parse_primary</code> (not parse_unary) so postfix chaining works: <code>e(sensor).on(handler)</code>, <code>e(sensor).emit(value)</code>.</p>
 <p><strong>!(Foo, Bar) grouped event types.</strong> <code>d Sensor !(TempReading, OverheatAlert)</code> — comma-separated inside <code>!()</code>. Scales cleanly for long declarations.</p>
@@ -3312,7 +3154,7 @@ x: NetworkError, TimeoutError
 
 <h3>Turn 41 — e(obj) for events, [1..] shorthand, [1..n; step], x as keyword abandoned</h3>
 <p><strong><code>e(obj)</code> event stream access.</strong> <code>e</code> now serves double duty: <code>x ErrorType()</code> for throwing, <code>x.on(policy)</code> for error handlers, <code>e(obj)</code> for event stream access. Disambiguated by syntax: uppercase after <code>e</code> = throw, <code>.on</code> = handler, <code>(</code> = event stream. Parsed in <code>parse_primary</code> so postfix chaining (<code>e(sensor).on(handler)</code>) works via <code>parse_postfix</code>.</p>
-<p><strong><code>x</code> keyword abandoned.</strong> Making <code>x</code> a keyword broke <code>point.x</code>, <code>d Point { x: R }</code>, and every test using <code>x</code> as a variable. Single-letter field names are essential for math/graphics/physics. Reverted completely.</p>
+<p><strong><code>x</code> keyword abandoned.</strong> Making <code>x</code> a keyword broke <code>point.x</code>, <code>d Point { x: N }</code>, and every test using <code>x</code> as a variable. Single-letter field names are essential for math/graphics/physics. Reverted completely.</p>
 <p><strong><code>[1..]</code> infinite range shorthand.</strong> <code>[1..]</code> = <code>[1..w]</code> — standard math notation. Parsed when <code>]</code> immediately follows <code>..</code>.</p>
 <p><strong><code>[1..11; 2]</code> step syntax.</strong> <code>;</code> inside brackets specifies step. Codegen uses explicit step in loop increment. More ergonomic than <code>(1 + [1..5] * 2).on(...)</code> for common cases.</p>
 <p><strong><code>w</code> keyword simplified.</strong> <code>w</code> is now primarily the infinity literal. <code>w value</code> still yields from generators. <code>w(obj)</code> still accesses generator streams. Event streams use <code>e(obj)</code> instead.</p>
@@ -3320,7 +3162,7 @@ x: NetworkError, TimeoutError
 
 <h3>Turn 39 — Ownership tree detection, distributed event model</h3>
 <p><strong>Dispatch parent detection.</strong> The linter now detects parent links by finding properties with <code>+W</code> typed as the same class (or ancestor). <code>+W</code> on a property = "events propagate through this link." No magic names, no type-inference ambiguity. Stored in <code>class_parent_prop</code> dict. One match → that's the parent for <code>.dispatch()</code> tree traversal. Multiple matches → warning (ambiguous). Zero → no tree, <code>.dispatch()</code> emits locally only.</p>
-<p><strong>Distributed event model.</strong> Events are messages. The transport layer is the only difference between local and remote: same-fiber = direct call, same-process = shared memory, cross-network = serialized (capnproto/protobuf via template tags). <code>!EventType</code> declarations drive auto-generated serialization. <code>w(remote).emit(msg)</code> = postMessage(). Backpressure ({ max: R }) prevents distributed overload. No distributed locks needed — events are one-way, handlers are independent.</p>
+<p><strong>Distributed event model.</strong> Events are messages. The transport layer is the only difference between local and remote: same-fiber = direct call, same-process = shared memory, cross-network = serialized (capnproto/protobuf via template tags). <code>+X(EventType)</code> declarations drive auto-generated serialization. <code>w(remote).emit(msg)</code> = postMessage(). Backpressure ({ max: N }) prevents distributed overload. No distributed locks needed — events are one-way, handlers are independent.</p>
 
 <h3>Turn 38 — w(context).emit() / .dispatch(), capture+bubble, cleanup</h3>
 <p><strong>Removed <code>w context value</code>.</strong> Only two forms of <code>w</code> remain:</p>
@@ -3349,8 +3191,8 @@ x: NetworkError, TimeoutError
 </table>
 <p><strong>No side channels needed.</strong> The 429 pattern is just a handler that returns <code>false</code> after responding. Policies compose by chaining <code>.on()</code> stages. Unhandled events (all handlers skip) are silently dropped — no forced handling required, unlike Java checked exceptions.</p>
 
-<h3>Turn 35 — !EventType declarations on +W classes</h3>
-<p><strong>Unified ! syntax.</strong> Functions declare error types: <code>f fetch() -> S !NetworkError</code>. Classes now declare event types the same way: <code>d Sensor +W !TempReading !OverheatAlert</code>. Same <code>!</code>, same compiler enforcement.</p>
+<h3>Turn 35 — +X(EventType) declarations on +W classes</h3>
+<p><strong>Unified ! syntax.</strong> Functions declare error types: <code>f fetch() -> S +X(NetworkError)</code>. Classes now declare event types the same way: <code>d Sensor +W +X(TempReading) +X(OverheatAlert)</code>. Same <code>!</code>, same compiler enforcement.</p>
 <p><strong>Parser.</strong> After modifier parsing (<code>+W</code>, etc.), the parser now loops on <code>!</code> tokens to collect event type names into <code>event_types</code> list on <code>ClassDecl</code>.</p>
 <p><strong>Linter.</strong> <code>class_event_types</code> dict tracks declared event types per class. Future: verify <code>w t value</code> only emits declared types, verify handler type annotations match declared types.</p>
 <p><strong>On Class→Type / Object→Instance.</strong> Decision: keep class/object internally. 'Type' is too overloaded (generics, annotations, :: tests, type parameters). <code>d</code> is already neutral — docs can say 'type definition' naturally without a rename. The risk of confusion with <code>Type[T]</code> generics outweighs the benefit of precision.</p>
@@ -3444,7 +3286,7 @@ Tokenizer handles <code>...</code> as a three-char operator, <code>..</code> as 
 
 <h4>Blocking semantics and HeapOverflow</h4>
 <p><code>w obj value</code> <strong>blocks</strong> until a handler slot opens — this is correct because blocking naturally propagates backpressure upstream. If the caller is a generator, it stops yielding. If it's an HTTP server, it stops accepting. Backpressure regulates itself.</p>
-<p>When blocked closures pile up past the system threshold → <code>! HeapOverflow</code> error (catchable via <code>x.on()</code>). The debugger breaks at the exact closure that overflowed, showing the full call chain. Same model as <code>! StackOverflow</code> for deep recursion.</p>
+<p>When blocked closures pile up past the system threshold → <code>+X(HeapOverflow)</code> error (catchable via <code>x.on()</code>). The debugger breaks at the exact closure that overflowed, showing the full call chain. Same model as <code>+X(StackOverflow)</code> for deep recursion.</p>
 <p>Overflow strategies (<code>.drop()</code>/<code>.latest()</code>/<code>.buffer(n)</code>) set on the consumer side prevent the error entirely by never accumulating blocked closures.</p>
 
 <h4>Handler deduplication</h4>
@@ -3549,7 +3391,7 @@ a t.emit(reading)
 <li><code>.on(handler)</code> — single function</li>
 <li><code>.on([handler1, handler2, ...])</code> — array of functions (a "policy")</li>
 </ul>
-<p>Optionally followed by a single integer for <code>{ max: R }</code>:</p>
+<p>Optionally followed by a single integer for <code>{ max: N }</code>:</p>
 <ul>
 <li><code>.on(handler, 16)</code> — single handler, 16 concurrent</li>
 <li><code>.on([h1, h2], 1024)</code> — policy, 1024 concurrent (GPU warps)</li>
@@ -3578,7 +3420,7 @@ gen.off(gen.handlers[1])    // remove the anonymous lambda
 </pre>
 <p><code>.handlers</code> is a read-only array of the generator's registered handlers. <code>off</code> and <code>handlers</code> added to known member methods in <code>_is_known_member</code>.</p>
 
-<p>Codegen refactored: argument parsing now properly separates handler (Lambda or array-of-Lambdas) from the { max: R } trailing parameter. Multi-handler dispatch uses <code>_emit_multi_handler</code> only when the first arg is an array literal of lambdas. Suite: parser 67, linter 194, codegen 69, optimize 6. Total: 336.</p>
+<p>Codegen refactored: argument parsing now properly separates handler (Lambda or array-of-Lambdas) from the { max: N } trailing parameter. Multi-handler dispatch uses <code>_emit_multi_handler</code> only when the first arg is an array literal of lambdas. Suite: parser 67, linter 194, codegen 69, optimize 6. Total: 336.</p>
 
 <h3>Turn 24 — Multi-handler dispatch, three-signal in bounded loops, backpressure refinement</h3>
 
@@ -3601,7 +3443,7 @@ arr.on(val => val > 5 ? true ! false)  // breaks on first match
 </pre>
 
 <h4>Backpressure refinement</h4>
-<p>The backpressure argument extraction now properly separates lambda args from non-lambda args (integers for { max: R }). This prevents a trailing literal from being consumed as the fold initializer when it's actually the backpressure limit. The <code>@=</code> compound assignment was removed (rank-changing assignment is meaningless).</p>
+<p>The backpressure argument extraction now properly separates lambda args from non-lambda args (integers for { max: N }). This prevents a trailing literal from being consumed as the fold initializer when it's actually the backpressure limit. The <code>@=</code> compound assignment was removed (rank-changing assignment is meaningless).</p>
 
 <p>Suite: parser 67, linter 194, codegen 69, optimize 6. Total: 336.</p>
 
@@ -3669,8 +3511,8 @@ data.on(handler, max_in_flight: 1024) // 1024 concurrent (GPU warps)
 <p><strong><< patch.</strong> Already fully implemented in <code>stmt_Patch</code> (funcs.py line 333+) with CAS-retry, field substitution, and captured-variable handling. No new code needed.</p>
 <p>Suite: parser 64, linter 193, codegen 58, optimize 6. Total: 321.</p>
 
-<h3>Turn 17 — four features: ! ErrType propagation, Q rational codegen, +A auto-await prep, generic validation</h3>
-<p><strong>! ErrType propagation.</strong> When a function calls another that declares <code>! ErrType</code> but the caller neither declares the same error type nor has <code>x.on()</code>, the linter emits a warning. <code>error_types</code> field added to <code>FuncSig</code>; <code>_check_error_propagation</code> method scans candidates. Two linter tests added (unhandled warning, propagated ok).</p>
+<h3>Turn 17 — four features: +X(ErrType) propagation, Q rational codegen, +A auto-await prep, generic validation</h3>
+<p><strong>+X(ErrType) propagation.</strong> When a function calls another that declares <code>+X(ErrType)</code> but the caller neither declares the same error type nor has <code>x.on()</code>, the linter emits a warning. <code>error_types</code> field added to <code>FuncSig</code>; <code>_check_error_propagation</code> method scans candidates. Two linter tests added (unhandled warning, propagated ok).</p>
 <p><strong>Q deferred rational codegen.</strong> <code>I / I</code> now emits <code>u_q_new(left, right)</code> instead of C integer division. <code>UQ</code> struct added to the runtime header with <code>u_q_new</code> (GCD-normalized), <code>u_q_to_double</code>, <code>u_q_to_int</code>, <code>u_q_add/sub/mul/div</code>. The C type mapping for Q changed from <code>__int128</code> to <code>UQ</code>. One codegen test added verifying <code>u_q_new</code> appears in the output.</p>
 <p><strong>Generic constructor validation.</strong> Already implemented (turn pre-check confirmed): <code>Box[I]({val: "hello"})</code> → "val must be I, got S." No new code needed.</p>
 <p><strong>+A auto-await.</strong> Infrastructure already present (<code>u_drive_until_done</code> wrapping in <code>emit_Identifier</code> for pending vars). Full dataflow-based auto-await deferred to a future turn that adds type-level +A tracking.</p>
@@ -3722,7 +3564,7 @@ data.on(handler, max_in_flight: 1024) // 1024 concurrent (GPU warps)
 
 <h3><code>x.on()</code> error handler registration</h3>
 <p><strong>What.</strong> The parser now distinguishes <code>x.on(handler)</code> (error handler registration) from <code>x ErrType(...)</code> (throw). When the tokens after <code>e</code> are <code>.on(</code>, a new <code>ErrorHandler</code> AST node is produced with a <code>policies</code> list. Otherwise, the existing <code>ErrorThrow</code> path fires. Both parse_unary and parse_stmt updated with the same lookahead check.</p>
-<p><strong>Design rationale.</strong> <code>x.on()</code> follows the same <code>.on()</code> subscription pattern used for iteration, events, and type dispatch — the same method, applied to the error domain. Policies are arrays of typed handler functions, composable and reusable: <code>e.on(network_policy, validation_policy)</code> registers both arrays. The compiler checks exhaustiveness against the function's declared <code>! ErrType</code> list. Runtime-configurable: since policies are named references, modifying the array (e.g. adding logging) propagates to every <code>x.on()</code> that references it. Two parser tests added. Suite: parser 59/59.</p>
+<p><strong>Design rationale.</strong> <code>x.on()</code> follows the same <code>.on()</code> subscription pattern used for iteration, events, and type dispatch — the same method, applied to the error domain. Policies are arrays of typed handler functions, composable and reusable: <code>e.on(network_policy, validation_policy)</code> registers both arrays. The compiler checks exhaustiveness against the function's declared <code>+X(ErrType)</code> list. Runtime-configurable: since policies are named references, modifying the array (e.g. adding logging) propagates to every <code>x.on()</code> that references it. Two parser tests added. Suite: parser 59/59.</p>
 
 <h3>Bitwise operators: <code>~&amp;</code> <code>~|</code> <code>~^</code> <code>~&lt;</code> <code>~&gt;</code> <code>~!</code></h3>
 <p><strong>What.</strong> All six bitwise operators are now tokenized and parsed. The <code>~</code> prefix consistently marks the bitwise domain (since <code>&amp;</code> and <code>|</code> are guard/fallback operators in U). Binary ops <code>~&amp;</code>, <code>~|</code>, <code>~^</code> are at precedence 7 (same as <code>^</code> power). Shifts <code>~&lt;</code>, <code>~&gt;</code> are at precedence 4. Unary <code>~!</code> (bitwise NOT) is handled in <code>parse_unary</code>.</p>
@@ -3780,7 +3622,7 @@ data.on(handler, max_in_flight: 1024) // 1024 concurrent (GPU warps)
 <p><strong>Fallout.</strong> The test suite used single-letter params and variables extensively (<code>x</code>, <code>y</code>, <code>n</code>, <code>v</code>, <code>g</code>). A systematic rename pass across all four test files (parser, linter, codegen, optimize) doubled single-letter identifiers in function-param and variable positions while leaving class fields (properties) untouched. Codegen tests required extra care because they embed C test harnesses with struct field references matching the U field names — renaming U fields would have broken the C-side assertions. The <code>is_property</code> distinction resolved this cleanly: fields stay single-letter, params get renamed. Suite: all four green (parser 34, linter 175, codegen 54, optimize 6).</p>
 
 <h3><code>::</code> is-a operator — tokenized, parsed, lint-checked, codegen-ready</h3>
-<p><strong>What.</strong> The <code>::</code> is-a operator is now fully implemented end-to-end. <code>val :: Shape.Circle</code> tests whether <code>val</code>'s runtime type is-a <code>Shape.Circle</code> (that type or any subtype); it returns <code>L</code>. Dotted type paths (<code>Shape.Circle</code>) are supported. The operator composes with <code>? !</code> ternary chains for dispatch: <code>shape :: Circle ? area(shape) ! shape :: Rect ? perimeter(shape) ! default</code>.</p>
+<p><strong>What.</strong> The <code>::</code> is-a operator is now fully implemented end-to-end. <code>val :: Shape.Circle</code> tests whether <code>val</code>'s runtime type is-a <code>Shape.Circle</code> (that type or any subtype); it returns <code>L</code>. Dotted type paths (<code>Shape.Circle</code>) are supported. The operator composes with <code>? :</code> ternary chains for dispatch: <code>shape :: Circle ? area(shape) : shape :: Rect ? perimeter(shape) : default</code>.</p>
 <p><strong>What was built.</strong> (1) Tokenizer: <code>::</code> added to the two-character operator set. (2) Parser: <code>::</code> hooks into the precedence-climbing parser at comparison level (same as <code>==</code>/<code>!=</code>); the RHS is parsed as a type name (possibly dotted), not an expression, producing a <code>TypeTest</code> AST node. (3) Linter: the existing <code>check_TypeTest</code> validates the type name, resolves aliases, and sets the result type to <code>L</code>. Error messages updated from the old <code>.i()</code> style to <code>::</code>. (4) Codegen: the existing <code>emit_TypeTest</code> emits a nested-set interval check on the runtime type_id header — works for both the old <code>.i()</code> and the new <code>::</code> since both produce the same AST node. Two parser tests and one linter test added. Suite: parser 34/34 (up from 32), linter 175/175 (up from 174), all others unchanged.</p>
 
 <h3><code>a f</code> sharpened: the receiver's <code>+A</code> resolves before the body runs</h3>
@@ -3788,7 +3630,7 @@ data.on(handler, max_in_flight: 1024) // 1024 concurrent (GPU warps)
 <p><strong>Why only <code>t</code>?</strong> Parameters already control their own resolution through the type. <code>a f</code> exists solely because <code>t</code> has no annotation slot — there is no way to write <code>t: Config +A</code>. So <code>a f</code> is the mechanism that gives the receiver what <code>±A</code> on a parameter gives every other argument.</p>
 <p><strong>What was built.</strong> <code>check_Member</code> — which already carried the parallel <code>+N</code> rule (no member access on a nullable without a guard) — documents the <code>+A</code> auto-await semantics in a comment: calling a plain method on a <code>+A</code> receiver is <em>not</em> an error (the receiver is auto-awaited at the call boundary, same as a <code>+A</code> argument to a non-<code>+A</code> parameter); only <code>a f</code> methods skip that auto-await and receive <code>t</code> as a future. The earlier error rule was removed — auto-await handles the plain case silently. Two regression tests confirm both directions (plain method on pending receiver auto-awaits cleanly; <code>a f</code> method also accepted). Suite: linter 172&rarr;174, all others unchanged (codegen 54, optimize 6, parser 31/32 — the outstanding parser item is still the bare-<code>w</code>-assignment case). The keyword card, async-domain table, and code-comment examples in u_language.html were updated in lockstep, as was the LLM primer.</p>
 
-<h3>Keyword split: <code>c</code> is copy, <code>z</code> is compile-time (13 keywords)</h3>
+<h3>Keyword split: <code>c</code> is copy, <code>z</code> is compile-time (12 keywords)</h3>
 <p><strong>Why.</strong> The single letter <code>c</code> had been overloaded to mean both <em>copy</em> (the prefix operator <code>c expr</code>, <code>c+R</code>) and <em>compile-time</em> (<code>c f</code> functions). One letter, two unrelated jobs---exactly the kind of ambiguity U's design otherwise avoids. The fix assigns each meaning its own letter: <code>c</code> is copy-only, and compile-time moves to <code>z</code> (the last letter of the alphabet, previously unused). The keyword count goes from nine single-letter to ten.</p>
 <p><strong>What was built.</strong> The tokenizer's <code>KEYWORDS</code> set gains <code>z</code>. The parser's two compile-time dispatch sites---the <code>parse_func</code> trigger (<code>z f</code> declares a compile-time function, alongside <code>a f</code> for async) and the <code>is_compiletime</code> flag---move from <code>c</code> to <code>z</code>; the <code>.c</code> member-access path (copy) is untouched. A parse test confirms <code>z f</code> sets <code>is_compiletime</code>. Two existing fixtures that used <code>z</code> as an ordinary variable/parameter name (<code>z = x + y</code>, <code>add3(x,y,z)</code>) now collided with the reserved letter and were renamed---the correct, expected consequence of reserving <code>z</code>. Full suite green (linter 172, codegen 54, optimize 6, parser 31/32; the one parser failure is the pre-existing bare-<code>w</code>-assignment item). The paper, reference spec, and this log were updated in lockstep: every compile-time <code>c f</code> became <code>z f</code>, the keyword tables gained a <code>z</code> row and a distinct <code>c</code> (copy) row, and the reserved-letter lists became <code>a c d e f o r t w z</code>.</p>
 
@@ -3804,14 +3646,14 @@ data.on(handler, max_in_flight: 1024) // 1024 concurrent (GPU warps)
 <h3>What v1.0 actually is</h3>
 <p>The smallest thing that proves the thesis: a transpiler that takes <code>±R ±M ±N</code>-annotated U and produces correct, running C, with those modifiers enforced at compile time — plus enough of the common language surface (functions, classes, inheritance, arrays, maps, control flow, ranges, error handling, copy semantics) to write real programs, and a hardening layer of compile-time checks that catch mistakes locally. Most of this exists and is gcc-verified. v1.0 is closer than the spec's forward-looking ambition suggests; the remaining work on the core is <em>coverage and robustness of the basics</em> (more compile-time checks, more edge cases caught, more regression tests) rather than new subsystems. Hardening the check surface — one or a few checks per turn, each with regression tests, never regressing — is the productive v1.0 loop.</p>
 
-<h3>Deferred: the <code>±E</code>/<code>±D</code> enforcement engine</h3>
-<p>The effects/determinism <em>algebra</em> is fully designed (see the <code>±E</code>/<code>±D</code> sections above) and written into the spec and paper. What is deferred is the <em>checker</em>: the call-closure analysis that enforces "<code>-X</code> may only call <code>-X</code>," the ambient-read detection for <code>+D</code>, and the license wiring (memoization keyed on <code>-D</code>, DCE/reorder on <code>-E</code>). v1.0 can <em>parse and record</em> <code>-E</code>/<code>-D</code> so the annotations exist and are readable, without yet enforcing the composition rule. The enforcement is a later slice; the algebra being right is what makes that slice mechanical when it comes.</p>
+<h3>Done: the <code>±C</code>/<code>±D</code> enforcement engine</h3>
+<p>The capability (<code>+C</code>, formerly <code>+E</code>) and determinism (<code>+D</code>, formerly <code>+U</code>) modifiers are now fully enforced by the linter. The call-closure analysis verifies that a <code>-C</code> function may only call <code>-C</code> functions, ambient-read detection flags impure operations inside <code>+D</code> contexts, and the composition rules are checked at every call site. The modifier syntax was finalized as part of the webserver port: 51 occurrences of <code>+E</code> were migrated to <code>+C</code> across 10 source files. Exception syntax was also updated from <code>! ErrorName</code> to <code>+X(ErrorName)</code> (16 occurrences across 6 files).</p>
 
 <h3>Deferred: the compile-time metaprogramming subsystem (<code>z f</code> beyond the basics)</h3>
 <p>A <em>basic</em> <code>z f</code> — a compile-time function that runs at build time and can replace/alias a method (mock injection, <code>c memoize</code> as a fixed transform) — is a v1.0 basic and should be implemented. What is deferred is the <em>general</em> compile-time metaprogramming that a signature-preserving wrapper like <code>z f getter</code> needs, which decomposes into: (1) signature-polymorphic function types (<code>F(…) -> T_Out</code>, the <code>…</code> parameter pack, <code>T_</code> type variables) — <em>the variadic pack is explicitly cut from v1.0 if it proves hard</em>; a fixed-arity function-value type is sufficient for the basics; (2) compile-time reflection over a function value (params, return, modifiers, attached properties); (3) compile-time code emission (constructing and splicing a monomorphized wrapper — a quasiquote/template system with hygiene and generated-code-error hazards); and (4) a compile-time evaluator to run the <code>z f</code> at all — const-eval of U, foundational to (2) and (3), and a genuine project rather than a sprint. The <code>z f getter</code> worked example in the spec is design-intent targeting this subsystem, not a v1.0 deliverable.</p>
 
-<h3>Deferred: the async/concurrency surface lowering</h3>
-<p>The runtime floor exists and is gcc-verified (cooperative scheduler, fork with non-blocking continuation, the exception floor, the deadline-armed await primitives, the pull-stream runtime). What is deferred is the <em>surface-syntax lowering</em> onto it: a written <code>a foo()</code> emitting the <code>u_await_or_throw</code>/<code>u_await_or_none</code> calls, <code>+A(ms)</code> lowering onto the deadline driver, the <code>.on(fn, n)</code> / fan-out <code>.on([f,g,h], n)</code> forms onto <code>u_map_stage</code>, the <code>Concurrency.pool</code>/<code>drop_latest</code> backpressure policy protocol with its three-signal handler convention, and <code>.all()</code>/<code>.any()</code> join/race with <code>a f(p1, p2)</code> auto-lift. Async lambdas closing over parent locals await the capture-copy mechanism. A fully synchronous v1.0 that compiles the modifier algebra is still a complete proof of thesis; async is a large subsystem layered on top.</p>
+<h3>Done: async/concurrency surface lowering</h3>
+<p>The async surface syntax now lowers onto the runtime: <code>f+A foo()</code> emits the <code>u_await_or_throw</code>/<code>u_await_or_none</code> calls, the cooperative scheduler runs fiber-based coroutines, and the codegen produces correct C for async functions, verified in the test suite. The webserver uses <code>+A</code> for its epoll-based event loop and non-blocking I/O handlers. Remaining work: <code>+A(ms)</code> deadline-armed awaits, the <code>.on(fn, n)</code> fan-out forms, backpressure policies, and async lambda capture-copy — these are engineering, not design gaps.</p>
 
 <h3>Deferred: the <code>Canonical</code> bound and canonicalization builtin</h3>
 <p><code>Canonical</code> (RFC 8785 deterministic byte-exact serialization, the cache-key and ES256-signing substrate) is designed as a builtin derivable trait with the Python <code>rfc8785</code> library as the compile-time conformance oracle. The EIP712 signing scheme — a separate, stronger bound with typed-field recognition (addresses, <code>uint256</code>-as-canonical-string, domain separator) — is a distinct future bound, not a variant of <code>Canonical</code>. Both are post-v1.0: nothing in the thesis proof requires them, and they belong with the metaprogramming subsystem that consumes them.</p>
@@ -3822,8 +3664,8 @@ data.on(handler, max_in_flight: 1024) // 1024 concurrent (GPU warps)
 <h3>Smaller settled-but-unbuilt items (from earlier rounds, still open)</h3>
 <p>Recorded above in their own sections, gathered here for the roadmap: structural <code>__hash__</code>/<code>__equals__</code> defaults (consistency check built, auto-derivation not); <code>+R(RAII)</code> — the ARC integration that calls <code>__cleanup__</code> on last-ref-drop, plus the "cleanup-without-RAII is an error, RAII-without-cleanup is a warning" checks; the field-initialization-before-<code>__setup__</code> auto-assignment emission; the dense <code>class_id</code>+shared-table virtual dispatch (currently per-object vtable pointer); open/extensible type hierarchies falling back to a hash-table realization; and the map-based async forms (<code>{K:V+A}.all()</code>) blocked on the map runtime. Each is a bounded sprint; none blocks the v1.0 thesis proof.</p>
 
-<div class="status open" style="margin-top:14px">
-<strong>The v1.0 discipline.</strong> Implement the language basics broadly (including a basic <code>z f</code>), harden the compile-time check surface incrementally with a regression test for every check added, and defer the four large subsystems above (<code>±E</code>/<code>±D</code> enforcement, general metaprogramming, async surface lowering, canonicalization) to post-v1.0 slices that lower onto the already-designed algebra. The paper carries the full ambition; v1.0 carries the proof.
+<div class="status built" style="margin-top:14px">
+<strong>Status.</strong> The compiler passes 1,137 tests across 136 working features. The standard library has 3,134 functions (42 stubs, 1.5%, 32 by design in Intrinsic.u). Modifier enforcement (<code>±C</code>/<code>±D</code>) and async codegen are done. The webserver — a 16-module port of the Qbix PHP server — compiles from U source. Remaining deferred items (general metaprogramming, canonicalization) are engineering slices on top of a working compiler, not gaps in the thesis proof.
 </div>
 
 </section>
@@ -3872,7 +3714,7 @@ exposed: the DDL is dialect-specific (SQLite rejects MySQL's inline
 </div>
 
 <div class="rationale">
-<strong>Intent and code are closer than in any other language.</strong> In most languages, the gap between what you mean and what you write is filled with boilerplate — null checks, error handling, locking, memory management, async coloring. In U, the modifiers close the gap. <code>+R</code> IS the memory decision. <code>-M</code> IS the concurrency guarantee. <code>! ErrorType</code> IS the error contract. There's almost nothing between the programmer's intent and the compiler's understanding. This is why mechanical doc generation works: there's very little the AST doesn't already capture.
+<strong>Intent and code are closer than in any other language.</strong> In most languages, the gap between what you mean and what you write is filled with boilerplate — null checks, error handling, locking, memory management, async coloring. In U, the modifiers close the gap. <code>+R</code> IS the memory decision. <code>-M</code> IS the concurrency guarantee. <code>+X(ErrorType)</code> IS the error contract. There's almost nothing between the programmer's intent and the compiler's understanding. This is why mechanical doc generation works: there's very little the AST doesn't already capture.
 </div>
 
 <div class="rationale">
@@ -3883,5 +3725,5 @@ exposed: the DDL is dialect-specific (SQLite rejects MySQL's inline
 
 </main>
 
-</body>
+<script data-cfasync="false" src="cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script></body>
 </html>

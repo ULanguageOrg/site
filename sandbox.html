@@ -41,23 +41,36 @@ a{color:var(--accent)}
 <body>
 <nav class="nav" id="topnav">
   <div class="wrap nav-in">
-    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
-
-    <!-- Desktop: horizontal links -->
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
     <div class="nav-desk">
-      <a href="index.html" class="nl">Overview</a>
       <div class="nav-dd">
         <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
         <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
           <a href="learn.html">Tutorial</a>
-          <a href="playground.html">Playground</a>
           <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
         </div>
       </div>
       <div class="nav-dd">
         <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
           <a href="u-keyword.html">u keyword</a>
           <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
@@ -67,14 +80,20 @@ a{color:var(--accent)}
         <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="server.html">Server</a>
-          <a href="transpile.html">Transpile</a>
+          <a href="transpile.html">About Transpilation</a>
           <a href="web.html">Web</a>
-          <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
         </div>
       </div>
     </div>
-
     <!-- Mobile: icon bar + slide-out -->
     <div class="nav-mob">
       <a href="playground.html" class="mob-icon" title="Playground">
@@ -94,166 +113,71 @@ a{color:var(--accent)}
           <path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
     </div>
-
-    <!-- Mobile slide-out panel -->
-    <div class="mob-panel" id="mobPanel">
-      <div class="mob-panel-head">
-        <span>Menu</span>
-        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Learn</div>
-        <a href="learn.html">Tutorial</a>
-        <a href="playground.html">Playground</a>
-        <a href="snippets.html">Snippets</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Docs</div>
-        <a href="u_language.html">Language Spec</a>
-        <a href="u-keyword.html">u keyword</a>
-          <a href="u-command.html">u command</a>
-        <a href="FEATURE_MATRIX.html">Feature Status</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Platform</div>
-        <a href="server.html">Server</a>
-        <a href="transpile.html">Transpile</a>
-        <a href="web.html">Web & Templates</a>
-        <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
-      </div>
-      <div class="mob-section">
-        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
-      </div>
-    </div>
   </div>
 </nav>
-
-<style>
-/* ── Mobile nav: icon bar + slide-out panel ── */
-.nav-mob { display: none; }
-
-@media (max-width: 860px) {
-  .nav-desk { display: none !important; }
-  .nav-mob {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: auto;
-  }
-  .mob-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px; height: 40px;
-    border-radius: 8px;
-    color: #8899aa;
-    text-decoration: none;
-    transition: background .15s, color .15s;
-  }
-  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
-  .mob-menu-btn { background: none; border: none; cursor: pointer; }
-  
-  /* Slide-out panel */
-  .mob-panel {
-    position: fixed;
-    top: 0; right: -280px;
-    width: 280px; height: 100vh;
-    background: #12141c;
-    border-left: 1px solid #1e2230;
-    z-index: 1000;
-    transition: right .25s ease;
-    overflow-y: auto;
-    padding: 0 0 40px;
-  }
-  .mob-panel.open { right: 0; }
-  .mob-panel-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid #1e2230;
-    font-weight: 600;
-    color: #e0e0e0;
-  }
-  .mob-close {
-    background: none; border: none; color: #8899aa;
-    font-size: 20px; cursor: pointer; padding: 4px 8px;
-  }
-  .mob-section {
-    padding: 12px 20px 4px;
-    border-bottom: 1px solid #1a1d28;
-  }
-  .mob-section-title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: #4e5a6a;
-    margin: 0 0 8px;
-    font-weight: 600;
-  }
-  .mob-section a {
-    display: block;
-    padding: 10px 0;
-    color: #b0b8c4;
-    text-decoration: none;
-    font-size: 15px;
-  }
-  .mob-section a:active { color: #fff; }
-  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
-  
-  /* Backdrop */
-  .mob-backdrop {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,.5);
-    z-index: 999;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .25s;
-  }
-  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
-}
-
-@media (min-width: 861px) {
-  .mob-panel, .mob-backdrop { display: none !important; }
-}
-
-/* Fix: desktop nav display */
-.nav-dd { position: relative; }
-.nav-desk { display: flex; align-items: center; gap: 26px; }
-.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
-  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
-  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
-.nav-desk .nav-dd:hover .dd-menu { display: block; }
-.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
-.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
-.nav-in { display: flex; align-items: center; justify-content: space-between; }
-</style>
-
+<div class="mob-panel" id="mobPanel">
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
 <div class="mob-backdrop" id="mobBackdrop"></div>
-
 <script>
 (function() {
   var btn = document.getElementById('mobMenuBtn');
   var panel = document.getElementById('mobPanel');
   var close = document.getElementById('mobClose');
   var backdrop = document.getElementById('mobBackdrop');
-  
   function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
   function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
-  
   if (btn) btn.addEventListener('click', openMenu);
   if (close) close.addEventListener('click', closeMenu);
   if (backdrop) backdrop.addEventListener('click', closeMenu);
-  
-  // Close on link click
-  panel.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', closeMenu);
-  });
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
 })();
 </script>
-
 <header style="padding:60px 0 30px;text-align:center">
   <div class="wrap" style="max-width:700px">
     <h1 style="font-family:'Space Grotesk',sans-serif;font-size:34px;margin:0 0 16px">Capabilities as Typed Middleware</h1>
@@ -270,7 +194,7 @@ a{color:var(--accent)}
 <h2 style="font-family:'Space Grotesk',sans-serif;font-size:22px">The three tiers of effects</h2>
 <div class="tier">
   <div class="tier-card">
-    <h4 style="color:var(--pos)">-E</h4>
+    <h4 style="color:var(--pos)">-C</h4>
     <p>Pure. No I/O at all. Memoizable, parallelizable, replayable. The default for every function.</p>
   </div>
   <div class="tier-card">
@@ -279,7 +203,7 @@ a{color:var(--accent)}
     the declared capabilities. Each capability has a policy.</p>
   </div>
   <div class="tier-card">
-    <h4 style="color:var(--neg)">+E</h4>
+    <h4 style="color:var(--neg)">+C</h4>
     <p>Unrestricted I/O. Reserved for the executor — runs only after M-of-N policy approval.
     Never given to untrusted code.</p>
   </div>
@@ -300,7 +224,7 @@ a{color:var(--accent)}
     <span class="k">r</span> => [<span class="t">Action</span>({ type: <span class="s">"charge"</span>, amount: order.total })]</div>
 
 <p style="font-size:15px;line-height:1.65;color:var(--muted)">The <code>+C(users, email)</code> annotation
-tells the compiler: every <code>+E</code> call in this body must trace back to <code>users</code> or
+tells the compiler: every <code>+C</code> call in this body must trace back to <code>users</code> or
 <code>email</code>. No ambient File, Network, or Process access. The function reads and processes
 data freely through its capabilities — it can await reads, think, read more — but it cannot
 reach outside the declared aperture.</p>
@@ -314,8 +238,8 @@ add logging, rate limiting, or validation by wrapping:</p>
     governance: <span class="t">Governance</span> <span class="m">-M</span>
 
 <span class="k">d</span> <span class="t">StreamRead</span> : <span class="t">Capability</span>
-    <span class="k">f</span><span class="m">+E</span> get(key: <span class="t">S</span>) -> <span class="t">Tree</span> <span class="m">+N</span> ! <span class="t">PolicyDenied</span>
-    <span class="k">f</span><span class="m">+E</span> list(prefix: <span class="t">S</span>) -> [<span class="t">S</span>] ! <span class="t">PolicyDenied</span>
+    <span class="k">f</span><span class="m">+C</span> get(key: <span class="t">S</span>) -> <span class="t">Tree</span> <span class="m">+N</span> ! <span class="t">PolicyDenied</span>
+    <span class="k">f</span><span class="m">+C</span> list(prefix: <span class="t">S</span>) -> [<span class="t">S</span>] ! <span class="t">PolicyDenied</span>
     <span class="c">// No put(). No delete(). The whitelist IS the type.</span>
 
 <span class="c">// Hooks attach via .on() with options:</span>
@@ -333,7 +257,7 @@ cryptographic signatures from authorized auditors.</p>
     signers: [<span class="t">PublicKey</span>] <span class="m">-M</span>
 
     <span class="c">/// Update requires M-of-N signatures</span>
-    <span class="k">f</span><span class="m">+E</span> update(new_rules: [<span class="t">Rule</span>], sigs: [<span class="t">Signature</span>]) -> <span class="n">none</span> ! <span class="t">InsufficientSignatures</span>
+    <span class="k">f</span><span class="m">+C</span> update(new_rules: [<span class="t">Rule</span>], sigs: [<span class="t">Signature</span>]) -> <span class="n">none</span> ! <span class="t">InsufficientSignatures</span>
         valid = sigs.filter(sig => <span class="k">t</span>.signers.contains(sig.key))
         valid.len < <span class="k">t</span>.required_signatures ? <span class="k">x</span> <span class="t">InsufficientSignatures</span>()
         <span class="k">t</span>.rules = new_rules
@@ -346,12 +270,12 @@ cryptographic signatures from authorized auditors.</p>
     <span class="k">r</span> => [<span class="t">Action</span>({ type: <span class="s">"charge"</span>, amount: customer.balance })]
 
 <span class="c">// 2. POLICY — pure, checks M-of-N signatures</span>
-<span class="k">f</span><span class="m">-E</span> approve(actions: [<span class="t">Action</span>], sigs: [<span class="t">Signature</span>], policy: <span class="t">Policy</span>) -> <span class="t">L</span>
+<span class="k">f</span><span class="m">-C</span> approve(actions: [<span class="t">Action</span>], sigs: [<span class="t">Signature</span>], policy: <span class="t">Policy</span>) -> <span class="t">L</span>
     valid = sigs.filter(sig => policy.signers.contains(sig.key))
     <span class="k">r</span> => valid.len >= policy.required_signatures
 
 <span class="c">// 3. EXECUTOR — unrestricted, runs only after approval</span>
-<span class="k">f</span><span class="m">+E</span> execute(actions: [<span class="t">Action</span>]) -> <span class="n">none</span>
+<span class="k">f</span><span class="m">+C</span> execute(actions: [<span class="t">Action</span>]) -> <span class="n">none</span>
     actions.on(action => Payments.charge(action.data))
     <span class="n">none</span></div>
 

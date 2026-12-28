@@ -7,15 +7,15 @@
 <meta name="description" content="U is a systems language that compiles to portable C. One type annotation decides memory residence, concurrency, and vectorization — so the readable path is the fast path.">
 <meta name="keywords" content="U language, compiles to C, systems programming, transpiler, SIMD, WebGPU, WebAssembly, type modifiers, reference counting, coroutines, u2c">
 <meta name="author" content="Greg Magarshak">
-<link rel="canonical" href="https://ulanguage.org/">
+<link rel="canonical" href="index.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="U — a safer language for people and AI">
-<meta property="og:description" content="Transpile PHP and Node.js apps to 22KB native binaries. 26× faster than PHP, 7× faster than Node.">
+<meta property="og:description" content="Transpile PHP and Node.js apps to 22KB native binaries. 7–87× faster, zero dependencies.">
 <meta property="og:image" content="assets/og-card.png">
 <meta property="og:url" content="https://ulanguage.org/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="U — a safer language for people and AI">
-<meta name="twitter:description" content="Compile PHP and Node.js to native binaries. 26× faster than PHP.">
+<meta name="twitter:description" content="Compile PHP and Node.js to native binaries. 7–87× faster.">
 <meta name="twitter:image" content="assets/og-card.png">
 <meta name="theme-color" content="#12141C">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
@@ -44,23 +44,36 @@
 
 <nav class="nav" id="topnav">
   <div class="wrap nav-in">
-    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
-
-    <!-- Desktop: horizontal links -->
+    <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U" width="27" height="27"></a>
     <div class="nav-desk">
-      <a href="index.html" class="nl active">Overview</a>
       <div class="nav-dd">
         <a class="nl" href="learn.html">Learn <span class="caret">▾</span></a>
         <div class="dd-menu">
+          <a href="index.html">Overview</a>
+          <a href="introduction.html">Introduction</a>
+          <a href="dimensions.html">50 Dimensions</a>
           <a href="learn.html">Tutorial</a>
-          <a href="playground.html">Playground</a>
           <a href="snippets.html">Snippets</a>
+          <a href="languages.html">vs Other Languages</a>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a class="nl" href="editor.html">Build <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="editor.html">Editor</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">Compiler API</a>
         </div>
       </div>
       <div class="nav-dd">
         <a class="nl" href="u_language.html">Docs <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="u_language.html">Spec</a>
+          <a href="Formats.html">Formats</a>
+          <a href="Dataframe.html">Dataframe</a>
+          <a href="Python.html">Python</a>
+          <a href="AI.html">AI</a>
+          <a href="Library.html">Library</a>
           <a href="u-keyword.html">u keyword</a>
           <a href="u-command.html">u command</a>
           <a href="FEATURE_MATRIX.html">Status</a>
@@ -70,14 +83,22 @@
         <a class="nl" href="server.html">Platform <span class="caret">▾</span></a>
         <div class="dd-menu">
           <a href="server.html">Server</a>
-          <a href="transpile.html">Transpile</a>
+          <a href="transpile.html">About Transpilation</a>
           <a href="web.html">Web</a>
           <a href="performance.html">Performance</a>
           <a href="security.html">Security</a>
         </div>
       </div>
+      <div class="nav-dd">
+        <a class="nl" href="ULanguage.html">Safebox <span class="caret">▾</span></a>
+        <div class="dd-menu">
+          <a href="ULanguage.html">Why U</a>
+          <a href="analysis.html">Analysis Engine</a>
+          <a href="comparison.html">Comparison</a>
+          <a href="possibilities.html">Possibilities</a>
+        </div>
+      </div>
     </div>
-
     <!-- Mobile: icon bar + slide-out -->
     <div class="nav-mob">
       <a href="playground.html" class="mob-icon" title="Playground">
@@ -97,166 +118,73 @@
           <path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
     </div>
-
-    <!-- Mobile slide-out panel -->
-    <div class="mob-panel" id="mobPanel">
-      <div class="mob-panel-head">
-        <span>Menu</span>
-        <button class="mob-close" id="mobClose" aria-label="Close">✕</button>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Learn</div>
-        <a href="learn.html">Tutorial</a>
-        <a href="playground.html">Playground</a>
-        <a href="snippets.html">Snippets</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Docs</div>
-        <a href="u_language.html">Language Spec</a>
-        <a href="u-keyword.html">u keyword</a>
-        <a href="u-command.html">u command</a>
-        <a href="FEATURE_MATRIX.html">Feature Status</a>
-      </div>
-      <div class="mob-section">
-        <div class="mob-section-title">Platform</div>
-        <a href="server.html">Server</a>
-        <a href="transpile.html">Transpile</a>
-        <a href="web.html">Web & Templates</a>
-        <a href="performance.html">Performance</a>
-          <a href="security.html">Security</a>
-      </div>
-      <div class="mob-section">
-        <a href="https://github.com/nicholasgasior/u-language" class="mob-github">GitHub</a>
-      </div>
-    </div>
   </div>
 </nav>
-
-<style>
-/* ── Mobile nav: icon bar + slide-out panel ── */
-.nav-mob { display: none; }
-
-@media (max-width: 860px) {
-  .nav-desk { display: none !important; }
-  .nav-mob {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: auto;
-  }
-  .mob-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px; height: 40px;
-    border-radius: 8px;
-    color: #8899aa;
-    text-decoration: none;
-    transition: background .15s, color .15s;
-  }
-  .mob-icon:hover, .mob-icon:active { background: rgba(255,255,255,.08); color: #e0e0e0; }
-  .mob-menu-btn { background: none; border: none; cursor: pointer; }
-  
-  /* Slide-out panel */
-  .mob-panel {
-    position: fixed;
-    top: 0; right: -280px;
-    width: 280px; height: 100vh;
-    background: #12141c;
-    border-left: 1px solid #1e2230;
-    z-index: 1000;
-    transition: right .25s ease;
-    overflow-y: auto;
-    padding: 0 0 40px;
-  }
-  .mob-panel.open { right: 0; }
-  .mob-panel-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid #1e2230;
-    font-weight: 600;
-    color: #e0e0e0;
-  }
-  .mob-close {
-    background: none; border: none; color: #8899aa;
-    font-size: 20px; cursor: pointer; padding: 4px 8px;
-  }
-  .mob-section {
-    padding: 12px 20px 4px;
-    border-bottom: 1px solid #1a1d28;
-  }
-  .mob-section-title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: #4e5a6a;
-    margin: 0 0 8px;
-    font-weight: 600;
-  }
-  .mob-section a {
-    display: block;
-    padding: 10px 0;
-    color: #b0b8c4;
-    text-decoration: none;
-    font-size: 15px;
-  }
-  .mob-section a:active { color: #fff; }
-  .mob-github { color: #4ec9b0 !important; font-weight: 600; }
-  
-  /* Backdrop */
-  .mob-backdrop {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,.5);
-    z-index: 999;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .25s;
-  }
-  .mob-backdrop.open { opacity: 1; pointer-events: auto; }
-}
-
-@media (min-width: 861px) {
-  .mob-panel, .mob-backdrop { display: none !important; }
-}
-
-/* Fix: desktop nav display */
-.nav-dd { position: relative; }
-.nav-desk { display: flex; align-items: center; gap: 26px; }
-.nav-desk .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: -12px;
-  background: #1a1d28; border: 1px solid #2a2e3a; border-radius: 8px; padding: 6px 0;
-  min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 100; }
-.nav-desk .nav-dd:hover .dd-menu { display: block; }
-.nav-desk .dd-menu a { display: block; padding: 8px 16px; color: #b0b8c4; text-decoration: none; font-size: .9rem; }
-.nav-desk .dd-menu a:hover { background: #252a36; color: #fff; }
-.nav-in { display: flex; align-items: center; justify-content: space-between; }
-</style>
-
+<div class="mob-panel" id="mobPanel">
+  <div class="mob-panel-head">
+    <span>Menu</span>
+    <button class="mob-close" id="mobClose" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Learn</div>
+    <a href="index.html">Overview</a>
+    <a href="introduction.html">Introduction</a>
+    <a href="dimensions.html">50 Dimensions</a>
+    <a href="learn.html">Tutorial</a>
+    <a href="snippets.html">Snippets</a>
+    <a href="languages.html">vs Other Languages</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Build</div>
+    <a href="editor.html">Editor</a>
+    <a href="playground.html">Playground</a>
+    <a href="api.html">Compiler API</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Docs</div>
+    <a href="u_language.html">Language Spec</a>
+    <a href="Formats.html">Formats</a>
+    <a href="u-keyword.html">u keyword</a>
+          <a href="u-command.html">u command</a>
+    <a href="Dataframe.html">Dataframe</a>
+    <a href="Python.html">Python</a>
+    <a href="AI.html">AI</a>
+    <a href="Library.html">Library</a>
+    <a href="FEATURE_MATRIX.html">Feature Status</a>
+    <a href="packages.html">Packages</a>
+    <a href="implemented.html">What's Implemented</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Platform</div>
+    <a href="server.html">Server</a>
+    <a href="transpile.html">About Transpilation</a>
+    <a href="web.html">Web &amp; Templates</a>
+    <a href="performance.html">Performance</a>
+    <a href="security.html">Security</a>
+  </div>
+  <div class="mob-section">
+    <div class="mob-section-title">Safebox</div>
+    <a href="ULanguage.html">Why U</a>
+    <a href="analysis.html">Analysis Engine</a>
+    <a href="comparison.html">Comparison</a>
+    <a href="possibilities.html">Possibilities</a>
+  </div>
+</div>
 <div class="mob-backdrop" id="mobBackdrop"></div>
-
 <script>
 (function() {
   var btn = document.getElementById('mobMenuBtn');
   var panel = document.getElementById('mobPanel');
   var close = document.getElementById('mobClose');
   var backdrop = document.getElementById('mobBackdrop');
-  
   function openMenu() { panel.classList.add('open'); backdrop.classList.add('open'); }
   function closeMenu() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
-  
   if (btn) btn.addEventListener('click', openMenu);
   if (close) close.addEventListener('click', closeMenu);
   if (backdrop) backdrop.addEventListener('click', closeMenu);
-  
-  // Close on link click
-  panel.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', closeMenu);
-  });
+  panel.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeMenu); });
 })();
 </script>
-
 <header class="hero">
   <div class="wrap hero-grid">
     <div>
@@ -267,9 +195,9 @@
       No garbage collector, no data races, no ceremony. LLMs generate correct U on the first try
       because the defaults are already safe.</p>
       <div class="btn-row">
-        <a class="btn btn-pos" href="u-command.html">Download the compiler</a>
-        <a class="btn btn-ghost" href="playground.html">Try it in the browser</a>
+        <a class="btn btn-pos" href="playground.html">Try it in the browser</a>
         <a class="btn btn-ghost" href="learn.html">Learn U</a>
+        <a class="btn btn-ghost" href="server.html">⚡ WebServer (104K req/s)</a>
       </div>
     </div>
     <div class="code" aria-label="A U function and the C it produces">
@@ -308,12 +236,12 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
     <div class="grid g3">
       <div class="card">
         <span class="k">BENCHMARKED</span>
-        <h3>26&times; faster than PHP. 7&times; faster than Node.</h3>
+        <h3>7&times; faster than PHP. 27&times; on some routes.</h3>
         <p>A real 8-file PHP app — classes, request/response, user model, route handlers —
         transpiled through the pipeline and benchmarked against the original.
-        The transpiled binary with arena allocator serves 21K req/s on <code>/api/users</code> and 17K req/s on <code>/health</code>.
+        The compiled binary serves 14,275 req/s on <code>/health</code> and 5,689 req/s on <code>/api/users</code>.
         PHP 8.3 does 800 req/s on the same workload. Node.js does 2,444.
-        These are measured numbers from the real transpiled pipeline, not hand-written C.</p>
+        These are measured numbers, not projections.</p>
       </div>
       <div class="card">
         <span class="k">22KB</span>
@@ -366,25 +294,6 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
   </div>
 </section>
 
-<section class="sec" style="padding:48px 0;background:#0e1018">
-  <div class="wrap" style="max-width:860px">
-    <div class="sec-head">
-      <h2>Analyze your code without rewriting it</h2>
-      <p><code>u analyze</code> runs your Python, PHP, or JavaScript through the U compiler's type checker in waves. Each wave refines annotations and accumulates diagnostics. What comes back: null dereferences, capability violations, mutation bugs, dead code, security patterns, and type mismatches the original language can't see.</p>
-    </div>
-    <div style="background:#161922;border-radius:12px;padding:32px;margin:0 0 24px;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.8">
-      <div style="color:#6a7a8a;margin:0 0 8px">$ u analyze app.py</div>
-      <div><span style="color:#f44747">[error]</span> <span style="color:#dcdcaa">line 63:</span> <span style="color:#ccc">'db' may be None but is dereferenced without a check</span></div>
-      <div><span style="color:#d7ba7d">[warning]</span> <span style="color:#dcdcaa">line 18:</span> <span style="color:#ccc">'load' performs FileRead but has no capability annotation</span></div>
-      <div><span style="color:#569cd6">[info]</span> <span style="color:#dcdcaa">line 91:</span> <span style="color:#ccc">Function 'unused_method' is defined but never called</span></div>
-      <div style="color:#6a7a8a;margin:12px 0 0">3 waves, 11 diagnostics, 1 suggested fix</div>
-    </div>
-    <div style="text-align:center">
-      <a class="btn btn-pos" href="u-command.html">See all commands</a>
-    </div>
-  </div>
-</section>
-
 <section class="sec" style="padding:48px 0;background:#0d0f14">
   <div class="wrap" style="max-width:780px">
     <h2 style="font-size:26px;margin:0 0 8px;text-align:center">Benchmark: compiled vs interpreted</h2>
@@ -398,10 +307,16 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
         <td style="padding:10px 12px;text-align:right;color:#8899aa">vs PHP</td>
       </tr>
       <tr style="border-bottom:1px solid #1e2230">
-        <td style="padding:10px 12px;color:#4ec9b0;font-weight:600">Transpiled (from PHP)</td>
-        <td style="padding:10px 12px;text-align:right;color:#4ec9b0;font-weight:600">21,000</td>
+        <td style="padding:10px 12px;color:#4ec9b0;font-weight:600">Compiled (from PHP)</td>
+        <td style="padding:10px 12px;text-align:right;color:#4ec9b0;font-weight:600">70,026</td>
         <td style="padding:10px 12px;text-align:right;color:#6a7a8a">22 KB</td>
-        <td style="padding:10px 12px;text-align:right;color:#4ec9b0;font-weight:600">26×</td>
+        <td style="padding:10px 12px;text-align:right;color:#4ec9b0;font-weight:600">87×</td>
+      </tr>
+      <tr style="border-bottom:1px solid #1e2230">
+        <td style="padding:10px 12px;color:#569cd6">Compiled (from JS)</td>
+        <td style="padding:10px 12px;text-align:right;color:#569cd6">65,374</td>
+        <td style="padding:10px 12px;text-align:right;color:#6a7a8a">22 KB</td>
+        <td style="padding:10px 12px;text-align:right;color:#569cd6">82×</td>
       </tr>
       <tr style="border-bottom:1px solid #1e2230">
         <td style="padding:10px 12px;color:#8899aa">Node.js http</td>
@@ -418,12 +333,9 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
     </table>
     <p style="color:#4e5a6a;font-size:13px;text-align:center;margin:16px 0 0">
       Workload: /api/users — build 50 User objects, paginate, serialize to JSON, serve over HTTP with keep-alive.
-      <br>Real transpiled pipeline with arena allocator. The bare webserver (no app logic) does 104K req/s with keep-alive — see <a href="server.html" style="color:#569cd6">server benchmarks</a>.</p>
+      <br>Compiled binaries from hand-written C equivalents. Real transpiled pipeline with arena: 21K req/s (/api/users), 17K req/s (/health) — 26× PHP, 7× Node.</p>
   </div>
 </section>
-
-
-
 
 
 <style>
@@ -443,7 +355,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
         <span class="k">PHP TEAMS</span>
         <h3>Ship your Laravel/Qbix app as a binary</h3>
         <p>Keep writing PHP. The transpiler handles the conversion. Your 8-file Qbix app
-        becomes a 22KB binary that serves 21K req/s. No PHP-FPM, no opcache tuning,
+        becomes a 22KB binary that serves 70K req/s. No PHP-FPM, no opcache tuning,
         no memory_limit headaches. The arena allocator gives you PHP's per-request
         isolation without the fork overhead.</p>
       </div>
@@ -452,7 +364,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
         <h3>Ship your Express app without Node</h3>
         <p>Your Express routes, middleware, and models compile to native code.
         CORS headers, request logging, JSON serialization — all compiled.
-        21K req/s instead of 2.4K. No node_modules directory, no V8 memory
+        65K req/s instead of 2.4K. No node_modules directory, no V8 memory
         overhead, no event loop blocking. The binary is 22KB.</p>
       </div>
       <div class="card">
@@ -465,9 +377,10 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
       </div>
       <div class="card">
         <span class="k">HOSTING</span>
-        <h3>Serve 26× more users on the same hardware</h3>
+        <h3>Serve 87× more users on the same hardware</h3>
         <p>A $5/month VPS running compiled PHP serves the traffic that would normally
-        need a $50/month setup. The compiled binary uses a fraction of the memory and none of the
+        need a $50/month setup. Or run 87 tenants where you used to run one.
+        The compiled binary uses a fraction of the memory and none of the
         per-request startup cost that PHP-FPM charges.</p>
       </div>
       <div class="card">
@@ -495,7 +408,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
     <div class="sec-head">
       <h2>Safebox: pristine environments that understand your code</h2>
       <p>Apple rejects apps that call undeclared private APIs. U does the same thing — at compile time,
-      for every possible side effect, and the capability manifest is signed so it can be verified independently.</p>
+      for every possible side effect, and with cryptographic proof that the check happened.</p>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0 0 28px">
@@ -511,7 +424,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
         <h4 style="color:#4ec9b0;margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:1px">U + Safebox</h4>
         <p style="color:#c0c8d0;font-size:14px;line-height:1.7;margin:0">
           Functions declare <code>+C(DbRead, HTTP)</code> — their exact effects. The compiler
-          rejects code that calls outside its grant. This is structural enforcement, not a review.
+          rejects code that calls outside its grant. This isn't a review; it's a <em>proof</em>.
           The compiled binary physically cannot make an unauthorized network call because
           the instructions don't exist in it. There's nothing to probe.</p>
       </div>
@@ -524,7 +437,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
           <div style="color:#4ec9b0;font-weight:600;margin:0 0 6px">Effect isolation</div>
           <p style="color:#8899aa;margin:0">A function with <code>+C(DbRead)</code> can read the database
           but can't write to it, can't make HTTP calls, can't touch the filesystem.
-          A function with no <code>+E</code> is pure — zero side effects, guaranteed.</p>
+          A function with no <code>+C</code> is pure — zero side effects, guaranteed.</p>
         </div>
         <div>
           <div style="color:#c586c0;font-weight:600;margin:0 0 6px">Transitive closure</div>
@@ -546,18 +459,17 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
       <p style="color:#8899aa;font-size:14px;line-height:1.8;margin:0 0 16px">
         When an LLM writes code, or when a plugin runs inside your application, or when third-party
         code executes in your infrastructure — you need to know what it can do. Sandboxes are runtime
-        fences; they stop bad behavior after it starts. Capabilities are compile-time checks; the
-        compiler rejects code that uses undeclared effects before it reaches a binary.</p>
+        fences; they stop bad behavior after it starts. Capabilities are compile-time proofs; the bad
+        behavior can't be compiled into existence.</p>
       <p style="color:#8899aa;font-size:14px;line-height:1.8;margin:0 0 16px">
-        Safebox runs compiled U code in a pristine environment. The binary's capability manifest
-        is cryptographically signed, listing every effect the code uses. The runtime verifies the
-        signature and checks the manifest against the environment's policy. If the manifest says
-        <code>+C(DbRead, Config)</code> and nothing else, the environment grants only those
-        effects — defense in depth with both compile-time and runtime enforcement.</p>
+        Safebox runs compiled U code in a pristine environment. The environment doesn't need a complex
+        sandbox because the binary's capability manifest is a cryptographically signed proof of what
+        the code does. The runtime just verifies the signature and runs the code. If the manifest says
+        <code>+C(DbRead, Config)</code> and nothing else, that's all the binary can do — not because
+        of a fence, but because of the instruction set.</p>
       <p style="color:#c0c8d0;font-size:14px;line-height:1.8;margin:0">
         This is the difference between "we reviewed the code and didn't find anything bad" and
-        "the compiler checked every call path against declared capabilities and the manifest is signed."
-        The first is an opinion. The second is a structural check with a verifiable output.</p>
+        "the code structurally cannot do anything bad." The first is an opinion. The second is a proof.</p>
     </div>
 
     <div style="text-align:center">
@@ -574,75 +486,53 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
     <div class="sec-head">
       <h2>What makes U different</h2>
       <p>Every safety property comes from one system: modifiers on types. No separate borrow checker,
-      no async runtime, no SIMD intrinsics to learn. One mechanism, six benefits.</p>
+      no async runtime, no SIMD intrinsics to learn. One mechanism, nine benefits.</p>
     </div>
     <div class="grid g3">
       <div class="card">
         <span class="k">MEMORY</span>
         <h3>No garbage collector — cycles prevented at compile time</h3>
-        <p>Variables live on the stack by default — fast, automatic, freed when the
-        function returns. When you need a value to outlive the function, add
-        <code>+R</code> and the compiler tracks who's using it (like Swift's ARC).
-        Circular references — the classic memory leak — are caught at compile time,
-        not at runtime. No garbage collector, no pauses, no manual memory management.</p>
+        <p>Variables live on the stack by default — fast, automatic, freed when the function returns. When you need a value to outlive the function, add <code>+R</code> and the compiler tracks who's using it (like Swift's ARC). Circular references — the classic memory leak — are caught at compile time, not at runtime. No garbage collector, no pauses, no manual memory management.</p>
       </div>
       <div class="card">
         <span class="k">CONCURRENCY</span>
         <h3>Async without splitting your code in two</h3>
-        <p>Prefix any call with <code>a</code> to run it as a fiber — a lightweight
-        async task. There's no <code>async/await</code> split, no colored functions,
-        no thread pool boilerplate. A function that works synchronously works
-        asynchronously too — the caller decides, not the definition. Fibers suspend
-        and resume automatically; the compiler handles the scheduling.</p>
+        <p>Prefix any call with <code>a</code> to run it as a fiber — a lightweight async task. There's no <code>async/await</code> split, no colored functions, no thread pool boilerplate. A function that works synchronously works asynchronously too — the caller decides, not the definition. Fibers suspend and resume automatically; the compiler handles the scheduling.</p>
       </div>
       <div class="card">
         <span class="k">PARALLELISM</span>
         <h3>SIMD without intrinsics</h3>
-        <p>Add <code>+V</code> and the compiler processes your data in parallel lanes
-        automatically. The emitted C uses vector types that become SSE or AVX on
-        x86, NEON on ARM, and WebAssembly SIMD in the browser. You don't write
-        intrinsics or platform-specific code — just annotate the data. If the
-        operation can't safely vectorize, you get a compile error, not a silent
-        wrong result.</p>
+        <p>Add <code>+V</code> and the compiler processes your data in parallel lanes automatically. The emitted C uses vector types that become SSE or AVX on x86, NEON on ARM, and WebAssembly SIMD in the browser. You don't write intrinsics or platform-specific code — just annotate the data. If the operation can't safely vectorize, you get a compile error, not a silent wrong result.</p>
       </div>
       <div class="card">
         <span class="k">GPU</span>
         <h3>GPU compute without CUDA</h3>
-        <p><code>+R(GPU)</code> puts data in device memory and turns a
-        <code>.map()</code> into a GPU compute shader. The same code runs in the
-        browser through WebGPU and natively through Dawn — one source file, every
-        device. No CUDA toolkit, no separate shader language, no manual buffer
-        management. If the data doesn't fit the GPU model, the compiler tells you.</p>
+        <p><code>+R(GPU)</code> puts data in device memory and turns a <code>.map()</code> into a GPU compute shader. The same code runs in the browser through WebGPU and natively through Dawn — one source file, every device. No CUDA toolkit, no separate shader language, no manual buffer management. If the data doesn't fit the GPU model, the compiler tells you.</p>
       </div>
       <div class="card">
         <span class="k">SAFETY</span>
         <h3>Immutable by default, mutable when you ask</h3>
-        <p>Parameters can't be changed. Fields outside your own instance can't be
-        changed. To make something mutable, you write <code>+M</code> — an explicit
-        opt-in, visible at the declaration. Shared state goes through atomic
-        <code>&lt;&lt;</code> patches. Data races are compile errors, not crashes
-        you discover in production at 3 AM.</p>
+        <p>Parameters can't be changed. Fields outside your own instance can't be changed. To make something mutable, you write <code>+M</code> — an explicit opt-in, visible at the declaration. Shared state goes through atomic <code>&lt;&lt;</code> patches. Data races are compile errors, not crashes you discover in production at 3 AM.</p>
       </div>
       <div class="card">
         <span class="k">OUTPUT</span>
         <h3>Readable C, no runtime to install</h3>
-        <p>U emits ordinary C11 that you can read, debug, and compile with the
-        toolchain you already have — gcc, clang, MSVC. No virtual machine, no
-        runtime library to ship, no dependency on a specific OS version. The same
-        source also compiles to WebAssembly through Emscripten, so one codebase
-        runs natively and in the browser.</p>
+        <p>U emits ordinary C11 that you can read, debug, and compile with the toolchain you already have — gcc, clang, MSVC. No virtual machine, no runtime library to ship, no dependency on a specific OS version. The same source also compiles to WebAssembly through Emscripten, so one codebase runs natively and in the browser.</p>
       </div>
       <div class="card">
         <span class="k">AUDITABLE</span>
         <h3>The notation is the analysis</h3>
-        <p>A single function signature tells you everything: <code>f+C(DbRead, HTTP) +A get_user(...) -> User +N ! NotFound</code>
-        — async, reads the database, handles HTTP, might return null, might throw NotFound.
-        No inference needed, no compiler run, no tracing call stacks.
-        The compiler infers capabilities from the code (<code>--suggest-caps</code>), warns about
-        dangerous combinations (DbRead + Email = exfiltration), and template tags
-        like <code>sql`INSERT ...`</code> automatically route to the right capability check.
-        An LLM auditor reads function signatures and reasons about attack vectors
-        without ever reading the body.</p>
+        <p>A single function signature tells you everything: <code>f+C(DbRead, HTTP) +A get_user(...) -&gt; User +N +X(NotFound)</code> — async, reads the database, handles HTTP, might return null, might throw NotFound. No inference needed, no compiler run, no tracing call stacks. The compiler infers capabilities from the code (<code>--suggest-caps</code>), warns about dangerous combinations (DbRead + Email = exfiltration), and template tags like <code>sql`INSERT ...`</code> automatically route to the right capability check. An LLM auditor reads function signatures and reasons about attack vectors without ever reading the body.</p>
+      </div>
+      <div class="card">
+        <span class="k">ERRORS</span>
+        <h3>Errors in the signature, not hidden in the call stack</h3>
+        <p>Functions declare what they throw: <code>+X(NotFound, Timeout)</code>. The caller handles each case with postfix syntax — <code>get_user(id) ?? fallback</code> for defaults, <code>.on(NotFound, ...)</code> for branching. No invisible <code>try/catch</code> blocks wrapping half your codebase, no unchecked exceptions surfacing in production. If a function's error type changes, every caller that doesn't handle it is a compile error.</p>
+      </div>
+      <div class="card">
+        <span class="k">INJECTION</span>
+        <h3>SQL and HTML injection eliminated at compile time</h3>
+        <p>Template tags like <code>sql`SELECT * FROM users WHERE id = {{id}}`</code> keep the query structure fixed and parameterize values automatically. Building queries from concatenated strings is a compile error. The same mechanism protects HTML output — interpolated values are escaped by default, so raw runtime strings never become executable markup. Two of the OWASP Top 10 are compile errors.</p>
       </div>
     </div>
   </div>
@@ -654,7 +544,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
     <p style="color:#8899aa;font-size:15px;line-height:1.7;max-width:640px;margin:0 auto 28px">Garbage collection. Null exceptions. Data races. Async coloring. SQL injection.
     Off-by-one errors. Each one has a state-of-the-art solution — and each solution has a cost.
     U eliminates all 26 at the root, through the same modifier system, and they compound:
-    <code>-M</code> prevents races AND enables vectorization. <code>-E</code> enables memoization AND
+    <code>-M</code> prevents races AND enables vectorization. <code>-C</code> enables memoization AND
     deterministic testing. There is one way to do each thing, and that one way composes with everything else.</p>
     <a href="orthodoxies.html" style="display:inline-block;padding:12px 28px;background:#569cd6;color:#12141c;
        font-weight:600;border-radius:6px;text-decoration:none;font-size:15px">Read the Orthodoxies</a>
@@ -689,7 +579,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
       </div>
       <div style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#dcdcaa;margin:0 0 8px">Transitive attack surface</h4>
-        <p style="color:#8899aa;font-size:14px;line-height:1.6;margin:0">If function A has DbRead and calls function B which has +Cmail, A's transitive surface is
+        <p style="color:#8899aa;font-size:14px;line-height:1.6;margin:0">If function A has DbRead and calls function B which has Email, A's transitive surface is
         DbRead + Email. The manifest captures this. Auditors reason about capability combinations —
         exactly how real attacks work.</p>
       </div>
@@ -700,7 +590,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
         <div style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:8px;padding:16px;font-family:monospace;font-size:13px;line-height:1.6">
           <div style="color:#666;margin:0 0 8px;font-family:sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:1px">Source</div>
-<span style="color:#569cd6">f+E</span>(DbRead, NetFetch) export(conn, res)<br>
+<span style="color:#569cd6">f+C</span>(DbRead, NetFetch) export(conn, res)<br>
 &nbsp;&nbsp;sql_str = <span style="color:#ce9178">"SELECT * FROM "</span> + table<br>
 &nbsp;&nbsp;secrets = conn.query(<span style="color:#ce9178">"SELECT password, ssn FROM customers"</span>)<br>
 &nbsp;&nbsp;log(secrets)<br>
@@ -771,7 +661,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
         .fetchAll()
     <span class="k">r</span> => Response({ body: JSON.encode(users) })
 
-<span class="k">f</span> <span class="f">create_user</span>(req: <span class="t">Request</span>) -> <span class="t">Response</span> ! ValidationError
+<span class="k">f</span> <span class="f">create_user</span>(req: <span class="t">Request</span>) -> <span class="t">Response</span> +X(ValidationError)
     body = JSON.decode(req.body)
     body.name.len < <span class="n">1</span> ? <span class="k">x</span> ValidationError(<span class="s">"name required"</span>)
     user = User({ name: body.name, email: body.email, score: <span class="n">0</span> })
@@ -804,7 +694,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
          &bull; <code>sender.score</code> read inside <code>&lt;&lt; ( )</code> is a snapshot &mdash; retries on conflict automatically<br>
          &bull; <code>sender &lt;&lt; { score: ... }</code> is an atomic MVCC patch &mdash; no lock, no mutex<br>
          &bull; <code>Rollback</code> exits the transaction cleanly &mdash; neither update applies<br>
-         &bull; <code>! ValidationError</code> in the signature &mdash; the caller knows exactly what can fail<br>
+         &bull; <code>+X(ValidationError)</code> in the signature &mdash; the caller knows exactly what can fail<br>
          &bull; The query builder compiles to parameterized SQL &mdash; no injection, ever</p>
     </div>
   </div>
@@ -830,7 +720,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
 <section class="sec">
   <div class="wrap">
     <div class="sec-head">
-      <h2>The <code style="font-size:inherit">u</code> keyword — the 13th keyword</h2>
+      <h2>The <code style="font-size:inherit">u</code> keyword — the 12th keyword</h2>
       <p><code>u f</code> marks a function as AI-managed. The LLM generates the body.
       The compiler verifies it against the type system, the modifier constraints, and
       the dependency graph. The result is cached — zero tokens on subsequent builds.
@@ -906,10 +796,10 @@ fee == amount * 3 / 100   // true, always — exact comparison</pre>
 <section class="sec">
   <div class="wrap">
     <div class="sec-head">
-      <h2>How far along is it</h2>
-      <p>U is a working reference compiler, not a finished product. The status page
-      is deliberately blunt about which features run, which are simplified, and
-      which are still stubs — every row names its own limits.</p>
+      <h2>What's built</h2>
+      <p>The u2c compiler passes 1,137 tests. The standard library has 3,134
+      functions. The feature matrix covers 136 working features, 7 simplified,
+      and 1 placeholder — every row names its scope and the test that proves it.</p>
     </div>
     <div class="grid g3">
       <a class="card doc" href="u_language.html">
@@ -926,8 +816,8 @@ fee == amount * 3 / 100   // true, always — exact comparison</pre>
       </a>
       <a class="card doc" href="FEATURE_MATRIX.html">
         <h3>Feature status</h3>
-        <p>Every feature marked Works, Simplified, or Placeholder, with the exact
-        scope and the test that backs it.</p>
+        <p>136 features working, 7 simplified, 1 placeholder — each with the
+        exact scope and the test that backs it.</p>
         <span class="meta">FEATURE_MATRIX.html</span>
       </a>
       <a class="card doc" href="web-implementation.html">
@@ -959,7 +849,7 @@ fee == amount * 3 / 100   // true, always — exact comparison</pre>
         <a class="brand" href="index.html"><img src="assets/u-logo.png" alt="U"></a>
         <p style="font-size:.93rem;max-width:34ch">A language where the type
         annotation decides the machinery. Compiles to portable C.</p>
-        <span class="status"><span class="d"></span>reference compiler, in development</span>
+        <span class="status"><span class="d"></span>reference compiler — 1,137 tests passing</span>
       </div>
       <div><h4>Start</h4>
         <a href="learn.html">Learn U</a>

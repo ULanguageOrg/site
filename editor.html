@@ -606,10 +606,32 @@ function markErrors(errors){
       return 'expected \'' + (exp?exp[1]:'?') + '\', got \'' + (got?got[1]:'?') + '\'';
     });
     var w=document.createElement('div');
-    w.style.cssText='color:#f87171;font-size:11px;padding:2px 0 2px 24px;font-family:var(--mono);opacity:0.85';
-    w.textContent='\u26a0 '+msg;
+    var isWarn=e.indexOf('warning:')>=0;
+    var isNotice=e.indexOf('notice:')>=0;
+    var color=isWarn?'#eab308':isNotice?'#60a5fa':'#f87171';
+    var icon=isWarn?'\u26a0':isNotice?'\u2139':'\u2717';
+    w.style.cssText='color:'+color+';font-size:11px;padding:2px 0 2px 24px;font-family:var(--mono);opacity:0.9;line-height:1.5';
+    w.innerHTML=icon+' '+msg.replace(/</g,'&lt;');
+    var sug=inferErrorSuggestion(msg);
+    if(sug){
+      var s=document.createElement('div');
+      s.style.cssText='color:#4ade80;font-size:10px;padding:1px 0 1px 24px;font-family:var(--mono);opacity:0.8';
+      s.textContent='\uD83D\uDCA1 '+sug;
+      w.appendChild(s);
+    }
     ed._widgets.push(ed.addLineWidget(ln,w,{coverGutter:false,above:false}));
   });
+}
+function inferErrorSuggestion(msg){
+  if(msg.match(/return type.*expects (\w+), got (\w+)/)){
+    var p=msg.match(/expects (\w+), got (\w+)/);return 'Change return type to -> '+p[2]+', or convert the value';}
+  if(msg.match(/has no return type but returns a value of type (\w+)/)){
+    var t=msg.match(/of type (\w+)/);return 'Add -> '+t[1]+' to the function signature';}
+  if(msg.match(/is not defined/)){return 'Check spelling, or define it before this line';}
+  if(msg.match(/single letter/)){return 'Rename to at least two characters';}
+  if(msg.match(/functions are defined with f/)){return 'Replace def/function with f';}
+  if(msg.match(/cannot assign none to non-nullable/)){return 'Add a return value, or make the variable nullable with ?';}
+  return '';
 }
 
 // ── File System Access API ──
