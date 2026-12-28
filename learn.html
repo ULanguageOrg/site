@@ -5,18 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Learn U — a ten minute tour</title>
 <meta name="description" content="A short tour of U: functions, types, collections, classes, and the modifiers (+R, -M, +V, +A, +R(GPU)) that decide memory, mutation, vectorization, and concurrency.">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
 <meta name="keywords" content="learn U, U tutorial, U language guide, type modifiers, +R, +V, +A, -M, U syntax, getting started">
 <meta name="author" content="Greg Magarshak">
 <link rel="canonical" href="learn.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Learn U in ten minutes">
 <meta property="og:description" content="Functions, types, collections, and the modifiers that decide how your code actually runs.">
-<meta property="og:image" content="assets/og-card.png">
+<meta property="og:image" content="assets/og/learn.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:url" content="https://ulanguage.org/learn.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Learn U in ten minutes">
 <meta name="twitter:description" content="Functions, types, collections, and the modifiers that decide how your code actually runs.">
-<meta name="twitter:image" content="assets/og-card.png">
+<meta name="twitter:image" content="assets/og/learn.jpg">
 <meta name="theme-color" content="#12141C">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
@@ -231,7 +235,7 @@ f is_even(num: I) -&gt; L
 Pipelines chain, and the compiler fuses them into one pass.</p>
 <div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U</span></div>
 <pre data-lang="u">f even_squares(nums: [I]) -&gt; [I]
-	r =&gt; nums.filter(num =&gt; num % 2 == 0).map(num =&gt; num * nn)
+	r =&gt; nums.filter(num =&gt; num % 2 == 0).map(num =&gt; num * num)
 
 // Accumulator needs +M — locals are immutable by default
 f total(prices: [N]) -&gt; N
@@ -284,9 +288,9 @@ subtype is a variant.</p>
 <div class="code"><div class="code-bar"><span class="dot"></span><span class="lbl">U — dispatch with .on()</span></div>
 <pre data-lang="u">f area(shape: Shape) -&gt; N
 	shape.on(
-		(sh: Circle) =&gt; r =&gt; 3.14159 * sh.radius * sh.radius,
-		(sh: Rect) =&gt; r =&gt; sh.width * sh.height,
-		(sh: Triangle) =&gt; r =&gt; sh.base * sh.height / 2
+		(sh: Circle) =&gt; 3.14159 * sh.radius * sh.radius,
+		(sh: Rect) =&gt; sh.width * sh.height,
+		(sh: Triangle) =&gt; sh.base * sh.height / 2
 	)</pre></div>
 
 <p>The compiler checks <strong>exhaustiveness</strong>. If you add <code>d Pentagon : Shape</code>
@@ -306,8 +310,8 @@ every handler site is flagged. No runtime surprise.</p>
 <pre data-lang="u">// forgot Triangle — compile error:
 // "Triangle not handled in .on() dispatch on Shape"
 shape.on(
-	(sh: Circle) =&gt; r =&gt; 3.14159 * sh.radius * sh.radius,
-	(sh: Rect) =&gt; r =&gt; sh.width * sh.height
+	(sh: Circle) =&gt; 3.14159 * sh.radius * sh.radius,
+	(sh: Rect) =&gt; sh.width * sh.height
 )  // ✗ error</pre></div>
 
 <p><strong>Why arity, not keywords.</strong> The handler's parameter type IS the

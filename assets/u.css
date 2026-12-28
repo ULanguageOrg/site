@@ -29,6 +29,7 @@ h1{font-size:clamp(1.6rem,3.2vw,2.4rem);font-weight:700;letter-spacing:-.025em}
 h2{font-size:clamp(1.7rem,3.4vw,2.5rem);font-weight:600}
 h3{font-size:1.2rem;font-weight:600}
 p{margin:0 0 1.1em;max-width:68ch}
+code,kbd,pre,.code pre,.editor,textarea{font-variant-ligatures:none;-webkit-font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 code,kbd{font-family:var(--mono);font-size:.92em}
 :focus-visible{outline:3px solid var(--neg);outline-offset:3px;border-radius:4px}
 
@@ -342,4 +343,17 @@ code,kbd{font-family:var(--mono);font-size:.92em}
   .perf-table th { color: var(--muted); }
   .perf-table td, .perf-table th { border-color: var(--line); }
   .hl { color: #6ECB63; }
+  .strip-note { background: var(--ink-2); border-color: var(--line); color: var(--graphite); }
+  .strip-note strong { color: #E8EAEF; }
+  .notice { background: var(--ink-2); border-color: var(--line); color: var(--graphite); }
+  .notice strong { color: #E8EAEF; }
+  .ex { background: var(--ink-2); border-color: var(--line); color: var(--graphite); }
+  .ex:hover { border-color: var(--pos); color: #E8EAEF; }
+  .card h3 { color: #E8EAEF; }
+  .card p { color: var(--graphite); }
+  .card code { color: #6ECB63; }
+  .card.doc { color: var(--graphite); }
+  .card.doc:hover { border-color: var(--pos); }
+  h1, h2, h3, h4 { color: #E8EAEF; }
+  .foot { background: var(--ink-2); border-color: var(--line); }
 }
