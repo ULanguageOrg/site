@@ -28,6 +28,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/u.css">
+<style>
+footer.ft, footer.ft div, footer.ft a { color: var(--muted) !important }
+</style>
 </head>
 <body>
 <nav class="nav" id="topnav">
@@ -186,19 +189,19 @@
 <section class="sec" style="padding:0 0 40px">
   <div class="wrap" style="max-width:900px">
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center">
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <div style="font-size:32px;font-weight:700;color:#4ec9b0">98.7%</div>
         <div style="color:#889;font-size:13px">PHP files transpile<br>cleanly (943 tested)</div>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <div style="font-size:32px;font-weight:700;color:#569cd6">335</div>
         <div style="color:#889;font-size:13px">JS/TS/Python patterns<br>tested (7 rounds)</div>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <div style="font-size:32px;font-weight:700;color:#c586c0">2–6x</div>
         <div style="color:#889;font-size:13px">faster request<br>handling</div>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <div style="font-size:32px;font-weight:700;color:#f44">3,000x</div>
         <div style="color:#889;font-size:13px">faster array ops<br>(auto-vectorized)</div>
       </div>
@@ -210,26 +213,26 @@
 <section class="sec" style="padding:40px 0">
   <div class="wrap" style="max-width:860px">
     <h2 style="text-align:center;margin:0 0 24px">The pipeline</h2>
-    <div style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:12px;padding:32px;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:2.2;color:#889">
+    <div class="on-dark" style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:12px;padding:32px;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:2.2;color:#889">
       <span style="color:#4ec9b0">PHP / JS / Python source</span><br>
-      &nbsp;&nbsp;&nbsp;&nbsp;↓ <span style="color:#569cd6">transpile</span> <span style="color:#556">(98%+ automatic)</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;↓ <span style="color:#569cd6">transpile</span> <span style="color:#8e8ea0">(98%+ automatic)</span><br>
       <span style="color:#dcdcaa">U source</span><br>
       &nbsp;&nbsp;&nbsp;&nbsp;↓ <span style="color:#569cd6">u2c --suggest-caps</span><br>
-      &nbsp;&nbsp;&nbsp;&nbsp;├── <span style="color:#f44">20 security analyses</span> <span style="color:#556">(SQL injection, data flow, credentials)</span><br>
-      &nbsp;&nbsp;&nbsp;&nbsp;├── <span style="color:#c586c0">DB GRANT generation</span> <span style="color:#556">(minimum privilege per handler)</span><br>
-      &nbsp;&nbsp;&nbsp;&nbsp;├── <span style="color:#dcdcaa">boundary tests</span> <span style="color:#556">(auto-generated, 23 from 6 files)</span><br>
-      &nbsp;&nbsp;&nbsp;&nbsp;└── <span style="color:#4ec9b0">GDPR data lineage</span> <span style="color:#556">(where PII enters, flows, exits)</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;├── <span style="color:#f44">20 security analyses</span> <span style="color:#8e8ea0">(SQL injection, data flow, credentials)</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;├── <span style="color:#c586c0">DB GRANT generation</span> <span style="color:#8e8ea0">(minimum privilege per handler)</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;├── <span style="color:#dcdcaa">boundary tests</span> <span style="color:#8e8ea0">(auto-generated, 23 from 6 files)</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;└── <span style="color:#4ec9b0">GDPR data lineage</span> <span style="color:#8e8ea0">(where PII enters, flows, exits)</span><br>
       &nbsp;&nbsp;&nbsp;&nbsp;↓ <span style="color:#569cd6">compile</span><br>
-      <span style="color:#4ec9b0">native C binary</span> <span style="color:#556">(gcc -O3 -mavx2)</span>
+      <span style="color:#4ec9b0">native C binary</span> <span style="color:#8e8ea0">(gcc -O3 -mavx2)</span>
     </div>
   </div>
 </section>
 
 <!-- Benchmark results -->
-<section class="sec" style="padding:40px 0;background:#0d0f14">
+<section class="on-dark sec" style="padding:40px 0;background:#0d0f14">
   <div class="wrap" style="max-width:860px">
     <h2 style="text-align:center;margin:0 0 8px">Benchmarks</h2>
-    <p style="text-align:center;color:#556;margin:0 0 24px">Dynamic JSON API: 50 users × MD5 + sin() + filter → JSON. 1000 concurrent requests.</p>
+    <p style="text-align:center;color:#8e8ea0;margin:0 0 24px">Dynamic JSON API: 50 users × MD5 + sin() + filter → JSON. 1000 concurrent requests.</p>
 
     <h3 style="font-size:16px;color:#889;margin:0 0 12px">Request handling (throughput + latency)</h3>
     <table style="width:100%;border-collapse:collapse;font-size:14px;margin:0 0 32px">
@@ -273,7 +276,7 @@
         </tr>
       </tbody>
     </table>
-    <p style="color:#445;font-size:12px;margin:-24px 0 32px">*Python P99 looks OK but has a 1,019ms max outlier from GC pauses</p>
+    <p style="color:#8e8ea0;font-size:12px;margin:-24px 0 32px">*Python P99 looks OK but has a 1,019ms max outlier from GC pauses</p>
 
     <h3 style="font-size:16px;color:#889;margin:0 0 12px">Array operations (auto-vectorized)</h3>
     <table style="width:100%;border-collapse:collapse;font-size:14px">
@@ -317,7 +320,7 @@
         </tr>
       </tbody>
     </table>
-    <p style="color:#556;font-size:13px;text-align:center;margin:12px 0 0">1M float32 elements, 100 iterations. gcc -O3 -mavx2 auto-vectorizes the C that U emits.</p>
+    <p style="color:#8e8ea0;font-size:13px;text-align:center;margin:12px 0 0">1M float32 elements, 100 iterations. gcc -O3 -mavx2 auto-vectorizes the C that U emits.</p>
   </div>
 </section>
 
@@ -325,60 +328,60 @@
 <section class="sec" style="padding:40px 0">
   <div class="wrap" style="max-width:860px">
     <h2 style="text-align:center;margin:0 0 8px">Security analysis finds bugs in your original code</h2>
-    <p style="text-align:center;color:#556;margin:0 0 24px">Warnings point to the original PHP/JS/Python line numbers. No U knowledge needed.</p>
+    <p style="text-align:center;color:var(--muted);margin:0 0 24px">Warnings point to the original PHP/JS/Python line numbers. No U knowledge needed.</p>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-      <div style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:8px;padding:16px">
-        <div style="color:#666;font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px">admin_panel.php (original)</div>
-        <pre style="margin:0;font-size:12px;line-height:1.7;overflow-x:auto"><span style="color:#556">3</span>  <span style="color:#dce1ec">$setting = $request->body("setting");</span>
-<span style="color:#556">4</span>  <span style="color:#dce1ec">$value = $request->body("value");</span>
+      <div class="on-dark" style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:8px;padding:16px">
+        <div style="color:#949494;font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px">admin_panel.php (original)</div>
+        <pre style="margin:0;font-size:12px;line-height:1.7;overflow-x:auto"><span style="color:#8e8ea0">3</span>  <span style="color:#dce1ec">$setting = $request->body("setting");</span>
+<span style="color:#8e8ea0">4</span>  <span style="color:#dce1ec">$value = $request->body("value");</span>
 <span style="color:#f44">5</span>  <span style="color:#f44">$conn->execute("UPDATE ... '" . $value . "' ...");</span>
-<span style="color:#556">6</span>  <span style="color:#dce1ec">$conn->execute("INSERT INTO audit_log ...");</span>
+<span style="color:#8e8ea0">6</span>  <span style="color:#dce1ec">$conn->execute("INSERT INTO audit_log ...");</span>
 <span style="color:#fa3">7</span>  <span style="color:#fa3">$password = Q_Config::get("db.password");</span>
 <span style="color:#f44">8</span>  <span style="color:#f44">$result = file_get_contents("...?pw=" . $password);</span>
 <span style="color:#fa3">9</span>  <span style="color:#fa3">Cache::$lastAdmin = Users::loggedInUser();</span></pre>
       </div>
-      <div style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:8px;padding:16px">
-        <div style="color:#666;font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px">Compiler output</div>
-        <pre style="margin:0;font-size:12px;line-height:1.7;overflow-x:auto"><span style="color:#f44">CRITICAL</span> <span style="color:#dce1ec">SQL Injection</span> <span style="color:#556">(line 5)</span>
+      <div class="on-dark" style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:8px;padding:16px">
+        <div style="color:#949494;font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px">Compiler output</div>
+        <pre style="margin:0;font-size:12px;line-height:1.7;overflow-x:auto"><span style="color:#f44">CRITICAL</span> <span style="color:#dce1ec">SQL Injection</span> <span style="color:#8e8ea0">(line 5)</span>
   <span style="color:#889">SQL via string concat — use parameterized query</span>
 
-<span style="color:#f44">CRITICAL</span> <span style="color:#dce1ec">Injection</span> <span style="color:#556">(line 5)</span>
+<span style="color:#f44">CRITICAL</span> <span style="color:#dce1ec">Injection</span> <span style="color:#8e8ea0">(line 5)</span>
   <span style="color:#889">untrusted req.body → SQL execute</span>
 
-<span style="color:#fa3">HIGH</span> <span style="color:#dce1ec">Credential exfiltration</span> <span style="color:#556">(line 7→8)</span>
+<span style="color:#fa3">HIGH</span> <span style="color:#dce1ec">Credential exfiltration</span> <span style="color:#8e8ea0">(line 7→8)</span>
   <span style="color:#889">reads db.password, sends to external URL</span>
 
-<span style="color:#fa3">MEDIUM</span> <span style="color:#dce1ec">Global state</span> <span style="color:#556">(line 9)</span>
+<span style="color:#fa3">MEDIUM</span> <span style="color:#dce1ec">Global state</span> <span style="color:#8e8ea0">(line 9)</span>
   <span style="color:#889">Cache.lastAdmin leaks between requests</span>
 
 <span style="color:#569cd6">MISSING</span> <span style="color:#889">No auth check on write handler</span>
 <span style="color:#569cd6">MISSING</span> <span style="color:#889">No input validation</span></pre>
       </div>
     </div>
-    <p style="color:#556;font-size:13px;text-align:center;margin:12px 0 0">20 mechanical analyses. No LLM. Every warning names the line, the variable, and the risk.</p>
+    <p style="color:var(--muted);font-size:13px;text-align:center;margin:12px 0 0">20 mechanical analyses. No LLM. Every warning names the line, the variable, and the risk.</p>
   </div>
 </section>
 
 <!-- How to use -->
-<section class="sec" style="padding:40px 0;background:#0d0f14">
+<section class="on-dark sec" style="padding:40px 0;background:#0d0f14">
   <div class="wrap" style="max-width:860px">
     <h2 style="text-align:center;margin:0 0 24px">Three ways to use it</h2>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
-      <div style="background:#161922;padding:24px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:24px;border-radius:8px">
         <h3 style="color:#4ec9b0;font-size:16px;margin:0 0 8px">1. Browser</h3>
         <p style="color:#889;font-size:14px;line-height:1.6;margin:0">
         Paste code in the <a href="playground.html" style="color:#569cd6">Playground</a>.
         See U instantly. No install, no server. Upload a .zip and get a security report.</p>
       </div>
-      <div style="background:#161922;padding:24px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:24px;border-radius:8px">
         <h3 style="color:#dcdcaa;font-size:16px;margin:0 0 8px">2. Watch mode</h3>
         <p style="color:#889;font-size:14px;line-height:1.6;margin:0">
         <code>node u-watch.js ./web</code><br>
         Watches your source files, transpiles on change, tracks a manifest.
         Drop-in for existing projects.</p>
       </div>
-      <div style="background:#161922;padding:24px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:24px;border-radius:8px">
         <h3 style="color:#c586c0;font-size:16px;margin:0 0 8px">3. Full compile</h3>
         <p style="color:#889;font-size:14px;line-height:1.6;margin:0">
         <code>u2c compile src/ -o server</code><br>
@@ -394,27 +397,27 @@
   <div class="wrap" style="max-width:860px">
     <h2 style="text-align:center;margin:0 0 24px">What the compiler generates</h2>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#f44;margin:0 0 8px">20 Security Analyses</h4>
         <p style="color:#889;font-size:13px;line-height:1.6;margin:0">SQL injection, credential exfiltration, data flow taint tracking, sensitive column classification, unbounded queries, TOCTOU, N+1 detection, hardcoded secrets, global state leaks, response over-exposure, missing auth checks, unused queries, unhandled errors.</p>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#4ec9b0;margin:0 0 8px">Risk Scores (0–100)</h4>
         <p style="color:#889;font-size:13px;line-height:1.6;margin:0">Every function gets a numeric score. Pure functions score 0. A function that reads SSN + sends to external HTTP scores 87. Prioritize review by score — the LLM auditor only looks at functions above threshold.</p>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#569cd6;margin:0 0 8px">DB GRANT Generation</h4>
         <p style="color:#889;font-size:13px;line-height:1.6;margin:0"><code>GRANT SELECT(email, display_name) ON users TO role_get_user;</code> — exact minimum-privilege SQL, generated from the queries in your code. No manual role configuration.</p>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#dcdcaa;margin:0 0 8px">Boundary Tests</h4>
         <p style="color:#889;font-size:13px;line-height:1.6;margin:0">Auto-generated tests that verify capability boundaries: "get_user does not write to database", "export never calls delete()", "handler only accesses expected tables." 23 tests from 6 files.</p>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#c586c0;margin:0 0 8px">GDPR Data Lineage</h4>
         <p style="color:#889;font-size:13px;line-height:1.6;margin:0">Machine-generated Article 30 report: which PII columns are read, where they flow, where they exit (email, logs, response). Compliance documentation from code analysis.</p>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#4ec9b0;margin:0 0 8px">Container Hardening</h4>
         <p style="color:#889;font-size:13px;line-height:1.6;margin:0">"No outbound HTTP → drop CAP_NET_RAW. No file writes → mount root read-only. No email → remove sendmail." Minimum-privilege container spec generated from capability analysis.</p>
       </div>
@@ -426,44 +429,44 @@
 <section class="sec" style="padding:40px 0">
   <div class="wrap" style="max-width:860px">
     <h2 style="text-align:center;margin:0 0 8px">What compiled U unlocks</h2>
-    <p style="text-align:center;color:#556;margin:0 0 24px">Things that are impossible with interpreted languages, free with compiled U.</p>
+    <p style="text-align:center;color:var(--muted);margin:0 0 24px">Things that are impossible with interpreted languages, free with compiled U.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#4ec9b0;margin:0 0 8px">Runs on a phone</h4>
         <p style="color:#889;font-size:13px;line-height:1.6;margin:0">A 200KB binary with a webview replaces
         Electron (300MB) or React Native. Your web app becomes a native app on iOS, Android,
         Mac, Windows — same code, no framework. The HTTP server runs on localhost;
         the webview is the UI.</p>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#569cd6;margin:0 0 8px">On-device AI inference</h4>
         <p style="color:#889;font-size:13px;line-height:1.6;margin:0">Link ggml and run quantized LLMs
         at native speed — Metal on Apple, Vulkan on Android, CUDA on Nvidia.
         The same binary that serves your UI runs 7B models at 30 tokens/sec.
         No TensorFlow.js, no WASM overhead.</p>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#dcdcaa;margin:0 0 8px">Auto-vectorized math</h4>
         <p style="color:#889;font-size:13px;line-height:1.6;margin:0">Array operations compile to AVX2/NEON/WASM SIMD
         automatically. A loop that takes 69ms in Python takes 0.02ms in compiled U.
         Data science, signal processing, game logic — anything with arrays gets
         3,000x faster without changing a line.</p>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#c586c0;margin:0 0 8px">Zero-dependency deployment</h4>
         <p style="color:#889;font-size:13px;line-height:1.6;margin:0">Copy one binary. No apt install, no pip install,
         no node_modules, no Docker image layers. The binary IS the deployment.
         A serverless function that cold-starts in 1ms instead of 500ms.
         An embedded system with 4MB of flash.</p>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#f44;margin:0 0 8px">Compliance from code</h4>
         <p style="color:#889;font-size:13px;line-height:1.6;margin:0">The compiler traces where PII enters, flows, and exits your program.
         It generates Article 30 GDPR reports, minimum-privilege DB grants, and
         boundary tests — all mechanically, from the code itself. Your compliance
         documentation is always in sync because it's derived, not written.</p>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#4ec9b0;margin:0 0 8px">LLM-ready documentation</h4>
         <p style="color:#889;font-size:13px;line-height:1.6;margin:0">UDoc generates docs in 20 languages from the type signatures.
         Not comments — the types ARE the docs. An LLM auditor reads function signatures
@@ -475,7 +478,7 @@
 </section>
 
 <!-- Upload -->
-<section class="sec" style="padding:40px 0;background:#0d0f14">
+<section class="on-dark sec" style="padding:40px 0;background:#0d0f14">
   <div class="wrap" style="max-width:860px;text-align:center">
     <h2 style="margin:0 0 12px">Try it with your codebase</h2>
     <p style="color:#889;margin:0 0 24px;font-size:15px">Upload a .zip of PHP, JS, TS, or Python files.
@@ -485,7 +488,7 @@
 </section>
 
 <!-- CTA -->
-<section class="sec" style="padding:40px 0 60px;text-align:center;background:#0d0f14">
+<section class="on-dark sec" style="padding:40px 0 60px;text-align:center;background:#0d0f14">
   <div class="wrap">
     <h2 style="margin:0 0 16px">Try it now</h2>
     <p style="color:#889;margin:0 0 24px;font-size:15px">Paste your code in the playground, or download the CLI tools.</p>
@@ -495,7 +498,7 @@
 </section>
 
 <footer class="ft">
-  <div class="wrap" style="text-align:center;padding:24px;color:#556;font-size:13px">
+  <div class="wrap" style="text-align:center;padding:24px;color:#8e8ea0;font-size:13px">
     U Language — by Greg Magarshak
   </div>
 </footer>

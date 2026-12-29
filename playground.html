@@ -57,14 +57,14 @@
   color: #c0c8d0 !important;
 }
 .pl-btn.pl-primary {
-  background: #22c55e !important;
+  background: #15803d !important;
   color: #fff !important;
-  border-color: #22c55e !important;
+  border-color: #15803d !important;
 }
 .pl-tabs button {
   background: #0d0f14 !important;
   border-color: #252a36 !important;
-  color: #6a7a8a !important;
+  color: #8a9aaa !important;
 }
 .pl-tabs button[aria-pressed="true"] {
   background: #4ec9b0 !important;
@@ -148,14 +148,14 @@
   border:1px solid #2a2e3a;background:#161922;color:#8899aa;cursor:pointer;
   white-space:nowrap}
 
-  .pl-btn.pl-primary{background:#22c55e;color:#fff;border-color:#22c55e}
+  .pl-btn.pl-primary{background:#15803d;color:#fff;border-color:#15803d}
   .pl-seg{background:#f0f1f3;border-color:#ccd0d8}
   .pl-seg button[aria-pressed="true"]{background:#e0e4ea;color:#12141c;box-shadow:inset 0 -3px 0 #4ec9b0}
   .pl-tabs button{border-color:#ccd0d8;background:#f4f5f7;color:#777}
   .pl-tabs button[aria-pressed="true"]{background:#4ec9b0;color:#fff}
 }
 .pl-btn:hover{border-color:#4e5a6a;color:#c0c8d0}
-.pl-btn.pl-primary{background:#22c55e;color:#fff;border-color:#22c55e;font-weight:700;font-size:1rem}
+.pl-btn.pl-primary{background:#15803d;color:#fff;border-color:#15803d;font-weight:700;font-size:1rem}
 .pl-btn:disabled{opacity:.5;cursor:default}
 .pl-pg-bar .pl-spacer{flex:1 1 24px}
 
@@ -214,7 +214,7 @@
 .diag-error .diag-badge{background:#2a1215;color:#f87171}
 .diag-warn .diag-badge{background:#1e1a0e;color:#eab308}
 .diag-note .diag-badge{background:#0e1a2e;color:#60a5fa}
-.diag-loc{color:#6b7280;font-size:.85em}
+.diag-loc{color:#8b93a3;font-size:.85em}
 .diag-msg{color:#e2e8f0}
 .diag-code{margin:4px 0 2px;padding:4px 8px;background:#080a0e;border-radius:4px;font-size:.82em;color:#9ca3af;overflow-x:auto}
 .diag-suggestion{margin-top:4px;color:#4ade80;font-size:.85em}
@@ -228,7 +228,7 @@
 
 .pl-tabs{display:none;gap:8px;margin:0 0 12px}
 .pl-tabs button{flex:1;font:600 .92rem/1 var(--disp);padding:12px;border-radius:10px;
-  border:1px solid #252a36;background:#0d0f14;color:#6a7a8a;cursor:pointer;transition:all .15s}
+  border:1px solid #252a36;background:#0d0f14;color:#8a9aaa;cursor:pointer;transition:all .15s}
 .pl-tabs button[aria-pressed="true"]{background:#4ec9b0;color:#0d0f14;border-color:#4ec9b0;font-weight:700}
 
 
@@ -296,7 +296,7 @@
     display: block;
     text-align: center;
     font-size: 12px;
-    color: #4e5a6a;
+    color: #8593a3;
     margin: -4px 0 8px;
   }
 }
@@ -357,6 +357,12 @@ button[data-p="3"] { display: none !important; }
 <style>html,body{overflow-x:hidden;max-width:100vw}</style>
 <style>@media(max-width:860px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}pre{max-width:calc(100vw - 2rem);overflow-x:auto}}</style>
 <style>/* OVERFLOW_FIX */ html,body{overflow-x:hidden!important;max-width:100vw!important;width:100%!important}</style>
+<style>
+.pl-btn.pl-primary{background:#15803d;border-color:#15803d;color:#fff}
+</style>
+<style>
+.pl-auto-hint{color:var(--muted)!important}
+</style>
 </head>
 <body>
 <nav class="nav" id="topnav">
@@ -516,23 +522,23 @@ button[data-p="3"] { display: none !important; }
   </div>
 </section>
 
-<section class="sec" style="padding:24px 0;background:#0d0f14">
+<section class="on-dark sec" style="padding:24px 0;background:#0d0f14">
   <div class="wrap" style="max-width:860px">
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center">
-      <div style="background:#161922;padding:16px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:16px;border-radius:8px">
         <div style="font-size:28px;font-weight:700;color:#4ec9b0">98.7%</div>
         <div style="color:#889;font-size:13px">PHP files transpiled cleanly<br>(943 real Qbix Platform files)</div>
       </div>
-      <div style="background:#161922;padding:16px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:16px;border-radius:8px">
         <div style="font-size:28px;font-weight:700;color:#569cd6">87.5%</div>
         <div style="color:#889;font-size:13px">Python files transpiled cleanly<br>(Flask 3.1, 24 real files)</div>
       </div>
-      <div style="background:#161922;padding:16px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:16px;border-radius:8px">
         <div style="font-size:28px;font-weight:700;color:#f44">20</div>
         <div style="color:#889;font-size:13px">mechanical security analyses<br>run on every function</div>
       </div>
     </div>
-    <p style="color:#556;font-size:13px;text-align:center;margin:12px 0 0">
+    <p style="color:#8e8ea0;font-size:13px;text-align:center;margin:12px 0 0">
       Your existing code, compiled to a native binary.
       Not interpreted — compiled. The transpiler handles PHP, JavaScript, TypeScript, and Python.
       The compiler runs 20 security analyses, generates docs in 20 languages, and produces
@@ -644,7 +650,7 @@ button[data-p="3"] { display: none !important; }
       <div id="replWrap" style="display:flex;flex-direction:column;flex:1;min-height:0">
         <div id="replOut" style="flex:1;overflow:auto;padding:12px 14px;font:400 .88rem/1.6 'JetBrains Mono',monospace;
           white-space:pre-wrap;background:#080a0e;color:#c9d1d9"></div>
-        <div style="display:flex;border-top:1px solid #1e2230;background:#0d1117">
+        <div class="on-dark" style="display:flex;border-top:1px solid #1e2230;background:#0d1117">
           <span style="padding:8px 0 8px 12px;color:#4ec9b0;font:700 .9rem/1 'JetBrains Mono',monospace">❯</span>
           <input id="replIn" type="text" placeholder="Type U expression..."
             style="flex:1;padding:8px 12px;background:transparent;border:none;outline:none;
@@ -1524,7 +1530,7 @@ button[data-p="3"] { display: none !important; }
     replPrevOutput = '';
     replLineHistory = [];
     replHistIdx = -1;
-    if (replOut) replOut.innerHTML = '<span style="color:#556">U REPL \u2014 type expressions, declarations, or assignments.\nEach entry recompiles the full history.\n\n</span>';
+    if (replOut) replOut.innerHTML = '<span style="color:#8e8ea0">U REPL \u2014 type expressions, declarations, or assignments.\nEach entry recompiles the full history.\n\n</span>';
   }
   // Initialize REPL
   if (replOut) replClear();

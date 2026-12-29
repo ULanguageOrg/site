@@ -43,6 +43,12 @@
   .strip-body .code{height:clamp(260px,34vh,360px)}
 }
 </style>
+<style>
+@media (prefers-color-scheme:light){ .sec.alt p a, .sec.alt a:not(.btn){color:#b02f22} }
+</style>
+<style>
+@media (prefers-color-scheme:light){ a[href*="quotient" i]{color:#b02f22!important} }
+</style>
 </head>
 <body>
 
@@ -218,7 +224,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
     </div>
   </div>
 </header>
-<section class="sec" style="padding:48px 0;background:#0a0c12">
+<section class="on-dark sec" style="padding:48px 0;background:#0a0c12">
   <div class="wrap" style="max-width:860px">
     <div class="sec-head">
       <h2>Your existing code. Native speed. No rewrite.</h2>
@@ -227,12 +233,12 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
       What you get back is a compiled program that serves HTTP, not an interpreter running your code.</p>
     </div>
 
-    <div style="background:#161922;border-radius:12px;padding:32px;margin:0 0 32px;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.8">
-      <div style="color:#6a7a8a;margin:0 0 8px">$ # Real pipeline — tested, benchmarked</div>
+    <div class="on-dark" style="background:#161922;border-radius:12px;padding:32px;margin:0 0 32px;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.8">
+      <div style="color:#8a9aaa;margin:0 0 8px">$ # Real pipeline — tested, benchmarked</div>
       <div><span style="color:#569cd6">php-to-u.js</span> <span style="color:#8899aa">classes/*.php handlers/*.php</span> <span style="color:#4e4e4e">→</span> <span style="color:#4ec9b0">app.u</span></div>
-      <div><span style="color:#569cd6">u2c</span> <span style="color:#4ec9b0">app.u</span> <span style="color:#4e4e4e">→</span> <span style="color:#dcdcaa">app.c</span> <span style="color:#6a7a8a">(59KB)</span></div>
-      <div><span style="color:#569cd6">gcc -O2</span> <span style="color:#dcdcaa">app.c</span> <span style="color:#4e4e4e">→</span> <span style="color:#c586c0">app</span> <span style="color:#6a7a8a">(22KB binary)</span></div>
-      <div style="color:#6a7a8a;margin:12px 0 0">$ ./app</div>
+      <div><span style="color:#569cd6">u2c</span> <span style="color:#4ec9b0">app.u</span> <span style="color:#4e4e4e">→</span> <span style="color:#dcdcaa">app.c</span> <span style="color:#8a9aaa">(59KB)</span></div>
+      <div><span style="color:#569cd6">gcc -O2</span> <span style="color:#dcdcaa">app.c</span> <span style="color:#4e4e4e">→</span> <span style="color:#c586c0">app</span> <span style="color:#8a9aaa">(22KB binary)</span></div>
+      <div style="color:#8a9aaa;margin:12px 0 0">$ ./app</div>
       <div style="color:#4ec9b0">Qbix Demo on http://0.0.0.0:8080</div>
       <div style="color:#4ec9b0">Routes: / /api/users /health</div>
     </div>
@@ -298,7 +304,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
   </div>
 </section>
 
-<section class="sec" style="padding:48px 0;background:#0d0f14">
+<section class="on-dark sec" style="padding:48px 0;background:#0d0f14">
   <div class="wrap" style="max-width:780px">
     <h2 style="font-size:26px;margin:0 0 8px;text-align:center">Benchmark: compiled vs interpreted</h2>
     <p style="color:#8899aa;font-size:15px;text-align:center;margin:0 0 28px">
@@ -313,29 +319,29 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
       <tr style="border-bottom:1px solid #1e2230">
         <td style="padding:10px 12px;color:#4ec9b0;font-weight:600">Compiled (from PHP)</td>
         <td style="padding:10px 12px;text-align:right;color:#4ec9b0;font-weight:600">70,026</td>
-        <td style="padding:10px 12px;text-align:right;color:#6a7a8a">22 KB</td>
+        <td style="padding:10px 12px;text-align:right;color:#8a9aaa">22 KB</td>
         <td style="padding:10px 12px;text-align:right;color:#4ec9b0;font-weight:600">87×</td>
       </tr>
       <tr style="border-bottom:1px solid #1e2230">
         <td style="padding:10px 12px;color:#569cd6">Compiled (from JS)</td>
         <td style="padding:10px 12px;text-align:right;color:#569cd6">65,374</td>
-        <td style="padding:10px 12px;text-align:right;color:#6a7a8a">22 KB</td>
+        <td style="padding:10px 12px;text-align:right;color:#8a9aaa">22 KB</td>
         <td style="padding:10px 12px;text-align:right;color:#569cd6">82×</td>
       </tr>
       <tr style="border-bottom:1px solid #1e2230">
         <td style="padding:10px 12px;color:#8899aa">Node.js http</td>
         <td style="padding:10px 12px;text-align:right;color:#8899aa">2,444</td>
-        <td style="padding:10px 12px;text-align:right;color:#6a7a8a">~60 MB</td>
+        <td style="padding:10px 12px;text-align:right;color:#8a9aaa">~60 MB</td>
         <td style="padding:10px 12px;text-align:right;color:#8899aa">3×</td>
       </tr>
       <tr>
         <td style="padding:10px 12px;color:#8899aa">PHP 8.3 -S</td>
         <td style="padding:10px 12px;text-align:right;color:#8899aa">~800</td>
-        <td style="padding:10px 12px;text-align:right;color:#6a7a8a">~30 MB</td>
+        <td style="padding:10px 12px;text-align:right;color:#8a9aaa">~30 MB</td>
         <td style="padding:10px 12px;text-align:right;color:#8899aa">1×</td>
       </tr>
     </table>
-    <p style="color:#4e5a6a;font-size:13px;text-align:center;margin:16px 0 0">
+    <p style="color:#8593a3;font-size:13px;text-align:center;margin:16px 0 0">
       Workload: /api/users — build 50 User objects, paginate, serialize to JSON, serve over HTTP with keep-alive.
       <br>Compiled binaries from hand-written C equivalents. Real transpiled pipeline with arena: 21K req/s (/api/users), 17K req/s (/health) — 26× PHP, 7× Node.</p>
   </div>
@@ -343,7 +349,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
 
 
 <style>
-	.sec.alt code { font-weight: bold; color: #2E7D53; }
+	.sec.alt code { font-weight: bold; color:var(--ok); }
 	@media (prefers-color-scheme: dark) {
 		.sec.alt code { color: #6ECB63; }
 	}
@@ -416,7 +422,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0 0 28px">
-      <div style="background:#161922;padding:24px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:24px;border-radius:8px">
         <h4 style="color:#8899aa;margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:1px">Apple's model</h4>
         <p style="color:#c0c8d0;font-size:14px;line-height:1.7;margin:0">
           You declare entitlements. The App Store reviews your binary.
@@ -424,7 +430,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
           But this is a <em>review</em> — it happens after you build, it can miss things,
           and the sandbox is a runtime fence that sufficiently motivated code can probe.</p>
       </div>
-      <div style="background:#161922;padding:24px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:24px;border-radius:8px">
         <h4 style="color:#4ec9b0;margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:1px">U + Safebox</h4>
         <p style="color:#c0c8d0;font-size:14px;line-height:1.7;margin:0">
           Functions declare <code>+C(DbRead, HTTP)</code> — their exact effects. The compiler
@@ -434,7 +440,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
       </div>
     </div>
 
-    <div style="background:#0a0c12;border:1px solid #1e2230;border-radius:8px;padding:24px;margin:0 0 28px">
+    <div class="on-dark" style="background:#0a0c12;border:1px solid #1e2230;border-radius:8px;padding:24px;margin:0 0 28px">
       <h4 style="color:#dcdcaa;margin:0 0 16px;font-size:15px">What the compiler enforces — before anything runs</h4>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;font-size:13px;line-height:1.6">
         <div>
@@ -458,7 +464,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
       </div>
     </div>
 
-    <div style="background:#161922;border-radius:8px;padding:24px;margin:0 0 28px">
+    <div class="on-dark" style="background:#161922;border-radius:8px;padding:24px;margin:0 0 28px">
       <h4 style="color:#e0e0e0;margin:0 0 12px;font-size:15px">Why this matters for AI and autonomous code</h4>
       <p style="color:#8899aa;font-size:14px;line-height:1.8;margin:0 0 16px">
         When an LLM writes code, or when a plugin runs inside your application, or when third-party
@@ -545,7 +551,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
 <section class="sec" style="padding:48px 0">
   <div class="wrap" style="max-width:780px;text-align:center">
     <h2 style="font-size:26px;margin:0 0 20px">26 things the industry treats as unavoidable</h2>
-    <p style="color:#8899aa;font-size:15px;line-height:1.7;max-width:640px;margin:0 auto 28px">Garbage collection. Null exceptions. Data races. Async coloring. SQL injection.
+    <p style="color:var(--muted);font-size:15px;line-height:1.7;max-width:640px;margin:0 auto 28px">Garbage collection. Null exceptions. Data races. Async coloring. SQL injection.
     Off-by-one errors. Each one has a state-of-the-art solution — and each solution has a cost.
     U eliminates all 26 at the root, through the same modifier system, and they compound:
     <code>-M</code> prevents races AND enables vectorization. <code>-C</code> enables memoization AND
@@ -555,7 +561,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
   </div>
 </section>
 
-<section class="sec" style="padding:48px 0;background:#0d0f14">
+<section class="on-dark sec" style="padding:48px 0;background:#0d0f14">
   <div class="wrap" style="max-width:860px">
     <h2 style="font-size:26px;margin:0 0 20px;text-align:center">Cryptographically auditable code</h2>
     <p style="color:#8899aa;font-size:15px;line-height:1.8;margin:0 0 20px">
@@ -563,25 +569,25 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
     what effects it has, what capabilities it needs, what errors it throws, what it returns. The compiler
     enforces all of it. But the real power is what this enables beyond the compiler:</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0 0 20px">
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#4ec9b0;margin:0 0 8px">Capability-gated effects</h4>
         <p style="color:#8899aa;font-size:14px;line-height:1.6;margin:0">Functions declare <code>+C(DbRead, HTTP)</code> — exactly which I/O they can do.
         Pure functions need no capabilities at all. The compiler rejects any call outside the granted set.
         Capabilities compose: <code>WebHandler = HTTP + Config + Session</code>.</p>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#c586c0;margin:0 0 8px">Signed capability manifests</h4>
         <p style="color:#8899aa;font-size:14px;line-height:1.6;margin:0">The compiler generates a Merkle DAG of the call graph with capability annotations at each node.
         Change one function's capabilities, only that branch re-hashes. M-of-N cryptographic signatures
         from auditors (human or LLM) gate deployment. More restrictive changes auto-approve.</p>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#569cd6;margin:0 0 8px">LLM-auditable by design</h4>
         <p style="color:#8899aa;font-size:14px;line-height:1.6;margin:0">An LLM reads function signatures and the capability call graph —
         no body analysis needed. "This function has DbRead + Email — data exfiltration vector."
         The notation IS the analysis. The LLM signs the manifest with its reasoning.</p>
       </div>
-      <div style="background:#161922;padding:20px;border-radius:8px">
+      <div class="on-dark" style="background:#161922;padding:20px;border-radius:8px">
         <h4 style="color:#dcdcaa;margin:0 0 8px">Transitive attack surface</h4>
         <p style="color:#8899aa;font-size:14px;line-height:1.6;margin:0">If function A has DbRead and calls function B which has Email, A's transitive surface is
         DbRead + Email. The manifest captures this. Auditors reason about capability combinations —
@@ -592,8 +598,8 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
     <div style="margin:32px 0 0">
       <h3 style="font-size:18px;margin:0 0 12px;text-align:center;color:#e0e0e0">What the compiler catches — one function, zero LLM</h3>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
-        <div style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:8px;padding:16px;font-family:monospace;font-size:13px;line-height:1.6">
-          <div style="color:#666;margin:0 0 8px;font-family:sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:1px">Source</div>
+        <div class="on-dark" style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:8px;padding:16px;font-family:monospace;font-size:13px;line-height:1.6">
+          <div style="color:#949494;margin:0 0 8px;font-family:sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:1px">Source</div>
 <span style="color:#569cd6">f+C</span>(DbRead, NetFetch) export(conn, res)<br>
 &nbsp;&nbsp;sql_str = <span style="color:#ce9178">"SELECT * FROM "</span> + table<br>
 &nbsp;&nbsp;secrets = conn.query(<span style="color:#ce9178">"SELECT password, ssn FROM customers"</span>)<br>
@@ -601,8 +607,8 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
 &nbsp;&nbsp;fetch(secrets)<br>
 &nbsp;&nbsp;Cache.leaked = secrets
         </div>
-        <div style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:8px;padding:16px;font-family:monospace;font-size:12px;line-height:1.7">
-          <div style="color:#666;margin:0 0 8px;font-family:sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:1px">Compiler output</div>
+        <div class="on-dark" style="background:#0a0c12;border:1px solid #2a2d3a;border-radius:8px;padding:16px;font-family:monospace;font-size:12px;line-height:1.7">
+          <div style="color:#949494;margin:0 0 8px;font-family:sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:1px">Compiler output</div>
 <span style="color:#f44">COMBO</span> &nbsp;{DbRead, NetFetch} — exfiltration<br>
 <span style="color:#f44">FLOW</span> &nbsp;&nbsp;conn.query → <code>secrets</code> → fetch<br>
 <span style="color:#f44">SQL</span> &nbsp;&nbsp;&nbsp;password (CRITICAL), ssn (CRITICAL)<br>
@@ -613,7 +619,7 @@ f scaleAll(arr: [I +V] +R) -> [I +V] +R
 <span style="color:#4ec9b0">SUGGEST</span> f+C(DbRead, NetFetch) export(...)
         </div>
       </div>
-      <p style="color:#556;font-size:13px;text-align:center;margin:12px 0 0">15 mechanical analyses. No LLM needed. Every warning names the line, the variable, and the risk.</p>
+      <p style="color:#8e8ea0;font-size:13px;text-align:center;margin:12px 0 0">15 mechanical analyses. No LLM needed. Every warning names the line, the variable, and the risk.</p>
     </div>
   </div>
 </section>
@@ -757,7 +763,7 @@ f main()
       <p>U's <code>Q</code> type uses rational numbers — no floating-point rounding,
       no epsilon comparisons, no <code>0.1 + 0.2 ≠ 0.3</code> bugs. Financial calculations,
       fee splits, and voting weights are exact by default. The underlying algorithm is
-      described in <a href="https://arxiv.org/abs/2607.22612" style="color:var(--pos)">Quotient
+      described in <a href="https://arxiv.org/abs/2607.22612" style="color:var(--info)">Quotient
       Tree Arithmetic</a> (arXiv:2607.22612) — deferred division with bounded symbolic
       depth and cross-subtree cancellation.</p>
     </div>

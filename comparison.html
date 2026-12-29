@@ -33,7 +33,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 :root{
   --bg:#060a14;--bg2:#0c1220;--bg3:#111827;
   --line:rgba(255,255,255,0.08);--line2:rgba(255,255,255,0.12);
-  --white:#fff;--gray:#9ca3af;--dimgray:#6b7280;
+  --white:#fff;--gray:#9ca3af;--dimgray:#8b93a3;
   --cyan:#06d4ff;--cyan-soft:rgb(103,232,249);--cyan-bg:rgba(6,212,255,0.1);--cyan-border:rgba(6,212,255,0.2);
   --blue:rgb(96,165,250);--purple:rgb(192,132,252);
   --green:#34d399;--red:#f87171;
@@ -70,7 +70,7 @@ tr:last-child td{border-bottom:none}
 tr:hover td{background:rgba(255,255,255,0.02)}
 td:first-child{font-weight:600;white-space:nowrap;color:var(--white);min-width:120px}
 .win{color:var(--green);font-weight:500}
-.lose{color:var(--red);opacity:.75}
+.lose{color:var(--red)}
 .neutral{color:var(--gray)}
 
 /* Highlight Safebox column */
@@ -109,6 +109,11 @@ blockquote cite{display:block;font:500 .8rem/1.3 var(--mono);color:var(--cyan-so
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1rem 0}
 table{min-width:auto}
 pre{overflow-x:auto;max-width:100%}
+</style>
+<link rel="stylesheet" href="assets/nav.css">
+<style>
+.nav{position:fixed;left:0;right:0;top:0;margin:0}
+body{padding-top:88px!important}
 </style>
 </head>
 

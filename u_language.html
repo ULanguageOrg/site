@@ -35,7 +35,7 @@
   --border:     #3e3e42;
   --border-hi:  #007acc;
   --text:       #d4d4d4;
-  --text-dim:   #858585;
+  --text-dim:   #a6a6a6;
   --text-hi:    #ffffff;
   /* Syntax — VS Code Dark+ exact */
   --kw:    #569cd6;
@@ -43,14 +43,14 @@
   --fn:    #dcdcaa;
   --str:   #ce9178;
   --num:   #b5cea8;
-  --cmt:   #6a9955;
+  --cmt:   #7fb069;
   --var:   #9cdcfe;
   --const: #4fc1ff;
   --mod:   #c586c0;
   --op:    #d4d4d4;
   --good:  #4ec9b0;
   --ok:    #dcdcaa;
-  --bad:   #f44747;
+  --bad:   #ff7373;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 html{scroll-behavior:smooth;}
@@ -125,11 +125,11 @@ body{
 .sec{padding:44px 48px;border-bottom:1px solid var(--border);}
 .sec:last-child{border-bottom:none;}
 .sec-hdr{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-.sec-num{font-size:11px;font-weight:700;color:var(--border-hi);font-family:'Consolas',monospace;letter-spacing:.05em;}
+.sec-num{font-size:11px;font-weight:700;color:#4fb4f0;font-family:'Consolas',monospace;letter-spacing:.05em;}
 .badge{
   font-size:10px;font-weight:700;letter-spacing:.1em;
   text-transform:uppercase;padding:2px 8px;border-radius:3px;
-  background:rgba(0,122,204,.14);color:var(--border-hi);
+  background:rgba(0,122,204,.14);color:#4fb4f0;
 }
 .badge.t{background:rgba(78,201,176,.12);color:var(--type);}
 .badge.y{background:rgba(220,220,170,.12);color:var(--fn);}
@@ -177,7 +177,7 @@ code{
 }
 /* tokens */
 .k{color:#569cd6;}.t{color:#4ec9b0;}.f{color:#dcdcaa;}
-.s{color:#ce9178;}.n{color:#b5cea8;}.c{color:#6a9955;font-style:italic;}
+.s{color:#ce9178;}.n{color:#b5cea8;}.c{color:#7fb069;font-style:italic;}
 .v{color:#9cdcfe;}.m{color:#c586c0;}.kv{color:#4fc1ff;}
 .o{color:#d4d4d4;}.tl{color:#ce9178;}
 /* TABLES */
@@ -255,6 +255,18 @@ table{min-width:0;}
   .kw-grid{grid-template-columns:1fr 1fr;}
   .cb pre{font-size:11px;}
 }</style>
+<link rel="stylesheet" href="assets/nav.css">
+<style>.sb{top:66px}</style>
+<style>
+a{color:#6ab7ff}
+</style>
+<style>
+.cb-hdr .lang[style]{color:#000!important}
+</style>
+<style>
+.kw-l{color:#6fb3e8}
+.badge.r{color:#ff8080}
+</style>
 </head>
 <body>
 
@@ -629,26 +641,26 @@ See the <a href="implementation.html" style="color:#4ec9b0">Implementation Notes
 <div class="two">
 <div>
 <h4 style="color:var(--bad)">Existing language — inference every time</h4>
-<div class="cb"><pre style="font-size:12.5px"><span style="color:#6a9955">// Defined somewhere in the codebase:</span>
+<div class="cb"><pre style="font-size:12.5px"><span style="color:#7fb069">// Defined somewhere in the codebase:</span>
 <span style="color:#d4d4d4">function load_config() { ... }</span>
-<span style="color:#6a9955">// Tool must infer on every call:</span>
-<span style="color:#6a9955">// — is the return shared or local?</span>
-<span style="color:#6a9955">// — can it be null?</span>
-<span style="color:#6a9955">// — what write policy applies?</span>
-<span style="color:#6a9955">// — what errors can it throw?</span>
-<span style="color:#6a9955">// — does it escape its scope?</span>
+<span style="color:#7fb069">// Tool must infer on every call:</span>
+<span style="color:#7fb069">// — is the return shared or local?</span>
+<span style="color:#7fb069">// — can it be null?</span>
+<span style="color:#7fb069">// — what write policy applies?</span>
+<span style="color:#7fb069">// — what errors can it throw?</span>
+<span style="color:#7fb069">// — does it escape its scope?</span>
 <span style="color:#d4d4d4">let config = load_config();</span>
 <span style="color:#d4d4d4">config.host = new_host;</span>
-<span style="color:#6a9955">// Expensive. Approximate. Repeated on every query.</span></pre></div>
+<span style="color:#7fb069">// Expensive. Approximate. Repeated on every query.</span></pre></div>
 </div>
 <div>
 <h4 style="color:var(--good)">U — structure declared once, read forever</h4>
-<div class="cb"><pre style="font-size:12.5px"><span style="color:#6a9955">// Declared ONCE on the function:</span>
+<div class="cb"><pre style="font-size:12.5px"><span style="color:#7fb069">// Declared ONCE on the function:</span>
 <span style="color:#569cd6">f</span><span style="color:#c586c0">+X(NetworkError)</span><span style="color:#d4d4d4"> load_config(): </span><span style="color:#4ec9b0">Config</span><span style="color:#c586c0">+R+M(MVCC)</span><span style="color:#d4d4d4"> ...</span>
-<span style="color:#6a9955">// Call site is clean — type inferred:</span>
-<span style="color:#9cdcfe">config</span><span style="color:#d4d4d4"> = load_config()        </span><span style="color:#6a9955">// Config+R+M(MVCC) — inferred</span>
-<span style="color:#d4d4d4">config </span><span style="color:#d4d4d4">&lt;&lt; { host: new_host }  </span><span style="color:#6a9955">// MVCC policy known from type</span>
-<span style="color:#6a9955">// O(1). Declared once, read everywhere.</span></pre></div>
+<span style="color:#7fb069">// Call site is clean — type inferred:</span>
+<span style="color:#9cdcfe">config</span><span style="color:#d4d4d4"> = load_config()        </span><span style="color:#7fb069">// Config+R+M(MVCC) — inferred</span>
+<span style="color:#d4d4d4">config </span><span style="color:#d4d4d4">&lt;&lt; { host: new_host }  </span><span style="color:#7fb069">// MVCC policy known from type</span>
+<span style="color:#7fb069">// O(1). Declared once, read everywhere.</span></pre></div>
 </div>
 </div>
 
@@ -741,7 +753,7 @@ See the <a href="implementation.html" style="color:#4ec9b0">Implementation Notes
 </div>
 
 <div>
-<p style="font-size:20px;margin-top:18px;font-family:'Söhne','Inter',system-ui,sans-serif"><a href="https://magarshak.com/languages.html" style="color:green;border-bottom-color:rgba(95,208,123,.5);font-weight:600">How U compares to other languages: magarshak.com/languages.html →</a></p>
+<p style="font-size:20px;margin-top:18px;font-family:'Söhne','Inter',system-ui,sans-serif"><a href="https://magarshak.com/languages.html" style="color:#5fd07b;border-bottom-color:rgba(95,208,123,.5);font-weight:600">How U compares to other languages: magarshak.com/languages.html →</a></p>
 <p style="font-size:20px;margin-top:10px;font-family:'Söhne','Inter',system-ui,sans-serif"><a href="https://magarshak.com/python.html" style="color:#5ca8d4;border-bottom:1px solid rgba(92,168,212,.5);font-weight:600">Coming from Python? magarshak.com/python.html →</a></p>
 </div>
 </section>
@@ -753,7 +765,7 @@ See the <a href="implementation.html" style="color:#4ec9b0">Implementation Notes
 .toc-row{display:flex;flex-direction:column;padding:7px 10px 7px 12px;border-left:2px solid var(--border);text-decoration:none;border-radius:0 3px 3px 0;transition:border-color .1s,background .1s;margin-bottom:1px;}
 .toc-row:hover{border-left-color:var(--border-hi);background:var(--bg-hover);}
 .toc-head{display:flex;align-items:baseline;gap:9px;margin-bottom:2px;}
-.toc-rn{font-family:Consolas,monospace;font-size:11px;color:var(--border-hi);font-weight:700;flex-shrink:0;}
+.toc-rn{font-family:Consolas,monospace;font-size:11px;color:#4fb4f0;font-weight:700;flex-shrink:0;}
 .toc-rt{font-size:13px;font-weight:600;color:var(--text-hi);}
 .toc-rd{font-size:12px;color:var(--text-dim);line-height:1.4;padding-left:1px;}
 .toc-rd code{font-size:11px;color:var(--mod);background:none;padding:0;}
@@ -994,13 +1006,13 @@ account.balance = 500  // ✗ error</pre></td>
 
 <svg viewBox="0 0 640 180" width="100%" style="max-width:640px;display:block;margin:14px 0;background:var(--bg-panel);border:1px solid var(--border);border-radius:4px">
   <!-- C column -->
-  <text x="20" y="28" font-family="Consolas,monospace" font-size="14" fill="#f44747" font-weight="700">C / C++</text>
+  <text x="20" y="28" font-family="Consolas,monospace" font-size="14" fill="#ff7373" font-weight="700">C / C++</text>
   <text x="20" y="52" font-family="Consolas,monospace" font-size="13" fill="#c586c0">/*</text>
-  <text x="20" y="72" font-family="Consolas,monospace" font-size="13" fill="#6a9955">    f()  /* deprecated */</text>
+  <text x="20" y="72" font-family="Consolas,monospace" font-size="13" fill="#7fb069">    f()  /* deprecated */</text>
   <text x="20" y="92" font-family="Consolas,monospace" font-size="13" fill="#d4d4d4">    g()  ← LIVE! outer ended</text>
   <text x="20" y="112" font-family="Consolas,monospace" font-size="13" fill="#c586c0">*/</text>
-  <text x="20" y="138" font-family="Consolas,monospace" font-size="12" fill="#f44747">inner */ ends outer comment</text>
-  <text x="20" y="157" font-family="Consolas,monospace" font-size="12" fill="#f44747">g() compiles as live code</text>
+  <text x="20" y="138" font-family="Consolas,monospace" font-size="12" fill="#ff7373">inner */ ends outer comment</text>
+  <text x="20" y="157" font-family="Consolas,monospace" font-size="12" fill="#ff7373">g() compiles as live code</text>
 
   <!-- divider -->
   <line x1="320" y1="14" x2="320" y2="168" stroke="#3e3e42" stroke-width="1"></line>
@@ -1008,8 +1020,8 @@ account.balance = 500  // ✗ error</pre></td>
   <!-- U column -->
   <text x="340" y="28" font-family="Consolas,monospace" font-size="14" fill="#4ec9b0" font-weight="700">U</text>
   <text x="340" y="52" font-family="Consolas,monospace" font-size="13" fill="#c586c0">/*  ← depth 1</text>
-  <text x="340" y="72" font-family="Consolas,monospace" font-size="13" fill="#6a9955">    f()  /* deprecated */  ← depth 2, then 1</text>
-  <text x="340" y="92" font-family="Consolas,monospace" font-size="13" fill="#6a9955">    g()  ← still commented out</text>
+  <text x="340" y="72" font-family="Consolas,monospace" font-size="13" fill="#7fb069">    f()  /* deprecated */  ← depth 2, then 1</text>
+  <text x="340" y="92" font-family="Consolas,monospace" font-size="13" fill="#7fb069">    g()  ← still commented out</text>
   <text x="340" y="112" font-family="Consolas,monospace" font-size="13" fill="#c586c0">*/  ← depth 0, done</text>
   <text x="340" y="138" font-family="Consolas,monospace" font-size="12" fill="#4ec9b0">inner */ just decrements depth</text>
   <text x="340" y="157" font-family="Consolas,monospace" font-size="12" fill="#4ec9b0">g() stays inside the comment</text>
@@ -1786,7 +1798,7 @@ The restriction is end-to-end: if a <code>+C(db)</code> function forwards <code>
 <p style="margin:6px 0"><code>u2c --suggest-caps</code> infers the minimum capability set from the function body and suggests it. The compiler already walks every call — one extra pass collects the +C methods, maps them to named capabilities, and reports:</p>
 <pre class="ln" style="margin:8px 0"><span class="l">SUGGEST  `get_user` makes effectful calls — suggested: f+C(DbRead) get_user(...)</span>
 <span class="l">SUGGEST  `admin_page` declares capabilities it doesn't use — can remove: Push</span>
-<span class="l"><span style="color:#f44">WARNING</span>  `export_data` has capabilities {DbRead, Email} — data exfiltration vector</span></pre>
+<span class="l"><span style="color:#ff8080">WARNING</span>  `export_data` has capabilities {DbRead, Email} — data exfiltration vector</span></pre>
 <p style="margin:6px 0"><strong>Dangerous combination warnings</strong> are always on. The compiler maintains a table of capability pairs that create attack vectors: <code>DbRead + NetFetch</code> (exfiltration via HTTP), <code>DbRead + Email</code> (exfiltration via email), <code>DbDDL</code> (schema destruction), <code>CryptoSign + NetFetch</code> (key theft). When a function's transitive capability set hits a flagged pair, the compiler warns. The warning is precise: it names the vector, not just the pair.</p>
 <p style="margin:6px 0"><strong>Template tags route to typed methods.</strong> <code>sql`INSERT INTO users ...`</code> doesn't emit a generic <code>execute()</code> — the tag's compile-time <code>z f __output__</code> parses the SQL, determines the statement type, and emits <code>conn.insert()</code>. The capability system then checks whether <code>DbWrite</code> is granted. A function with only <code>+C(DbRead)</code> that writes <code>sql`INSERT ...`</code> gets a compile error — not because the SQL is invalid, but because the tag emitted <code>conn.insert()</code> and <code>DbRead</code> doesn't grant it. Capability checking on SQL is automatic.</p>
 <p style="margin:12px 0 6px"><strong>15 mechanical analyses, zero LLM.</strong> The compiler performs all of these on every <code>+C</code> function:</p>
@@ -4053,22 +4065,22 @@ When <code>network_policies</code> is a statically-known typed list, the compile
 
 <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0">
 <div class="cb"><div class="cb-hdr"><span class="lang" style="background:#f0db4f;color:#333">JS</span>lost stack</div>
-<pre style="padding:10px 14px;font-size:12px;font-family:Consolas,monospace;overflow-x:auto"><span style="color:#608b4e">// Stack frames lost across await</span>
+<pre style="padding:10px 14px;font-size:12px;font-family:Consolas,monospace;overflow-x:auto"><span style="color:#7fb069">// Stack frames lost across await</span>
 async function run(id) {
-  const order = await fetch(id);  <span style="color:#608b4e">// frame LOST</span>
-  await save(order);              <span style="color:#608b4e">// new stack</span>
+  const order = await fetch(id);  <span style="color:#7fb069">// frame LOST</span>
+  await save(order);              <span style="color:#7fb069">// new stack</span>
 }
-<span style="color:#608b4e">// Error in save(): trace shows</span>
-<span style="color:#608b4e">// save() internals only — run() gone</span>
+<span style="color:#7fb069">// Error in save(): trace shows</span>
+<span style="color:#7fb069">// save() internals only — run() gone</span>
 </pre></div>
 <div class="cb"><div class="cb-hdr"><span class="lang">U</span>preserved stack</div>
-<pre style="padding:10px 14px;font-size:12px;font-family:Consolas,monospace;overflow-x:auto"><span style="color:#6a9955">// Full stack preserved across suspension</span>
+<pre style="padding:10px 14px;font-size:12px;font-family:Consolas,monospace;overflow-x:auto"><span style="color:#7fb069">// Full stack preserved across suspension</span>
 <span style="color:#569cd6">a</span> <span style="color:#569cd6">f</span> run(id: I)
-    order = <span style="color:#569cd6">a</span> fetch(id)   <span style="color:#6a9955">// stack preserved</span>
-    <span style="color:#569cd6">a</span> save(order)          <span style="color:#6a9955">// stack preserved</span>
+    order = <span style="color:#569cd6">a</span> fetch(id)   <span style="color:#7fb069">// stack preserved</span>
+    <span style="color:#569cd6">a</span> save(order)          <span style="color:#7fb069">// stack preserved</span>
 
-<span style="color:#6a9955">// Error in save(): trace shows</span>
-<span style="color:#6a9955">// save → run → main — all intact</span>
+<span style="color:#7fb069">// Error in save(): trace shows</span>
+<span style="color:#7fb069">// save → run → main — all intact</span>
 </pre></div>
 </div>
 
@@ -5133,8 +5145,8 @@ All are <strong>typed arrival dispatch</strong>. Types are events. The type name
   <text x="271" y="108" font-family="Consolas,monospace" font-size="13" fill="#4ec9b0" text-anchor="middle" font-weight="700">cost</text>
   <text x="271" y="125" font-family="Consolas,monospace" font-size="13" fill="#4ec9b0" text-anchor="middle" font-weight="700">paid</text>
   <!-- Bottom labels -->
-  <text x="152" y="210" font-family="Consolas,monospace" font-size="11" fill="#6a9955" text-anchor="middle">absent → zero cost</text>
-  <text x="390" y="210" font-family="Consolas,monospace" font-size="11" fill="#6a9955" text-anchor="middle">absent → zero cost</text>
+  <text x="152" y="210" font-family="Consolas,monospace" font-size="11" fill="#7fb069" text-anchor="middle">absent → zero cost</text>
+  <text x="390" y="210" font-family="Consolas,monospace" font-size="11" fill="#7fb069" text-anchor="middle">absent → zero cost</text>
 </svg>
 
 

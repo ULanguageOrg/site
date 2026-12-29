@@ -34,13 +34,16 @@
 .cmp th{font-family:var(--disp);color:var(--ink);font-size:.78rem;text-transform:uppercase;letter-spacing:.07em}
 .cmp td:first-child{width:22%;font-weight:600;color:var(--ink)}
 .cmp code{white-space:nowrap;font-size:.86em}
-.yes{color:#2E7D53;font-weight:700}
+.yes{color:var(--ok);font-weight:700}
 .no{color:var(--pos);font-weight:700}
-.part{color:#9A6A18;font-weight:700}
+.part{color:var(--warn);font-weight:700}
 .when{display:inline-block;font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;
   text-transform:uppercase;padding:1px 7px;border-radius:999px;border:1px solid}
 .w-compile{color:var(--neg);border-color:var(--neg);background:var(--neg-soft)}
-.w-run{color:#6C748A;border-color:#C9CEDA;background:#F2F3F5}
+.w-run{color:#565d70;border-color:#C9CEDA;background:#F2F3F5}
+</style>
+<style>
+@media (prefers-color-scheme:light){ .w-run{color:#565d70} }
 </style>
 </head>
 <body>

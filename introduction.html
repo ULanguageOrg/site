@@ -53,6 +53,13 @@
   .num-grid{gap:24px}
 }
 </style>
+<style>
+.try-btn{background:var(--btn)}
+.cmp .code-label{color:#9aa2b4}
+</style>
+<style>
+body > .wrap > p:last-child, footer p, .wrap p.foot-note{color:#9aa2b4}
+</style>
 </head>
 <body>
 <nav class="nav" id="topnav">
@@ -386,14 +393,14 @@
   <p>The fastest path is the <a href="playground.html">playground</a>. Paste your code, see U, hit Run. Nothing to install, nothing to configure.</p>
   <p>To compile on your own machine, the compiler is a Python service behind an HTTP API. <code>POST /compile</code> with U source, get C back. <code>POST /wasm</code> for WebAssembly.</p>
   <a href="playground.html" class="try-btn">Open the playground →</a>
-  <a href="learn.html" class="try-btn" style="background:var(--neg);margin-left:12px">Read the tutorial →</a>
+  <a href="learn.html" class="try-btn" style="background:#2f5fb0;margin-left:12px">Read the tutorial →</a>
 </section>
 
 </div>
 
 <footer class="foot">
   <div class="wrap">
-    <p style="color:var(--muted);font-size:.85rem">&copy; 2024 Greg Magarshak. U is open source. The compiler is a research prototype — production use at your own assessment.</p>
+    <p style="color:#9aa2b4;font-size:.85rem">&copy; 2024 Greg Magarshak. U is open source. The compiler is a research prototype — production use at your own assessment.</p>
   </div>
 </footer>
 

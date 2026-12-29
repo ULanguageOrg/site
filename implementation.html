@@ -11,7 +11,7 @@
   --panel2:  #2d2d30;
   --border:  #3e3e42;
   --text:    #d4d4d4;
-  --dim:     #858585;
+  --dim:     #a6a6a6;
   --hi:      #ffffff;
   --kw:      #569cd6;
   --type:    #4ec9b0;
@@ -98,6 +98,16 @@ tr:last-child td{border-bottom:none;}
 .mode-card.default .mh{color:var(--good);}
 .mode-card.alt .mh{color:var(--warn);}
 .mode-card p{font-size:12.5px;margin:0;}
+</style>
+<link rel="stylesheet" href="assets/nav.css">
+<style>body{display:block}.main{margin:0 auto;overflow:visible}</style>
+<style>
+a{color:#6ab7ff}
+</style>
+<style>
+.main{min-width:0;overflow-wrap:anywhere}
+.main ul,.main ol{padding-left:20px}
+@media(max-width:700px){.main .sec,.main .hero{padding-left:16px;padding-right:16px} .main table{display:block;overflow-x:auto;overflow-wrap:normal} .main pre{overflow-x:auto} .mode-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1652,13 +1662,13 @@ is the per-type handler table the runtime comment always flagged as separate.</p
 <p><strong>SHA-256 (FIPS 180-4), real and verified:</strong> a complete standard implementation, checked against the published test vectors &mdash; empty string, &ldquo;abc&rdquo;, and the 56-byte message all produce the exact standard digests. No external crypto library.</p>
 <p><strong>The OCP pipeline:</strong> canonicalize(payload) → SHA-256 → sign → {payload, signature}. Because the canonical bytes are deterministic (turn 23b), the digest is stable, the signature is stable, and verification is reproducible. An issuer and a verifier who never communicated agree on the bytes because JCS is deterministic.</p>
 <p><strong>Verified end-to-end:</strong> digest determinism across insertion order; sign/verify round-trip; signature determinism (reordered payload → same signature); and all four failure modes rejected &mdash; wrong key, tampered payload, tampered signature.</p>
-<p style="background:#fff8e0;padding:8px;border-left:3px solid #d90"><strong>Honest scope note:</strong> the HASH is real SHA-256. The SIGNATURE primitive (<code>u_ocp_sign</code>) is a deterministic reference construction (<code>sha256(key || digest)</code>), NOT production ES256/ECDSA-P-256, which needs elliptic-curve arithmetic not available in this build. The pipeline SHAPE is real and correct &mdash; sign produces a tag, verify recomputes and compares; swapping that one function for real ECDSA makes it production. This is marked at the call site and in the runtime comment. Stdlib: <code>OpenClaim</code> (26 modules). Suite: 1062.</p>
+<p style="background:#3a3320;padding:8px;border-left:3px solid #d90"><strong>Honest scope note:</strong> the HASH is real SHA-256. The SIGNATURE primitive (<code>u_ocp_sign</code>) is a deterministic reference construction (<code>sha256(key || digest)</code>), NOT production ES256/ECDSA-P-256, which needs elliptic-curve arithmetic not available in this build. The pipeline SHAPE is real and correct &mdash; sign produces a tag, verify recomputes and compares; swapping that one function for real ECDSA makes it production. This is marked at the call site and in the runtime comment. Stdlib: <code>OpenClaim</code> (26 modules). Suite: 1062.</p>
 
 <h3>Turn 23d — EIP-712 + keccak256: Canonical is a FAMILY</h3>
 <p><strong>keccak256, real and verified:</strong> complete Keccak-f[1600] with Ethereum&rsquo;s ORIGINAL padding (0x01 ... 0x80, NOT SHA-3&rsquo;s 0x06 &mdash; the one-byte difference that is the classic EIP-712 bug). Checked against Ethereum&rsquo;s canonical vectors: <code>keccak256("")</code> = <code>c5d24601...</code>, <code>keccak256("abc")</code> = <code>4e03657a...</code>. Both exact. And <code>keccak256("abc") &ne; sha256("abc")</code>, confirming the padding is right.</p>
 <p><strong>EIP-712 digest:</strong> <code>keccak256(0x1901 || domainSeparator || hashStruct(message))</code>. Verified: typeHash deterministic, domain separation works (different domain → different digest).</p>
 <p><strong>The payoff of scheme-as-type-parameter:</strong> EIP-712 is a COMPLETELY different <code>Canonical[Scheme]</code> from JCS &mdash; different hash (keccak vs SHA-256), different structure (typeHash + domain separator vs sorted keys) &mdash; yet it plugs into the same slot. <code>Canonical</code> is a family, not a one-off. And because the scheme is a TYPE parameter, the typeHash (a constant per struct type) folds at compile time instead of costing per signature.</p>
-<p style="background:#fff8e0;padding:8px;border-left:3px solid #d90"><strong>Honest scope note (same as OCP):</strong> keccak256 and the EIP-712 digest construction are real. The final ECDSA-secp256k1 signature is NOT implemented (needs EC arithmetic). The hashing pipeline &mdash; the part EIP-712 is actually about &mdash; is complete and correct. Stdlib: <code>EIP712 : Canonical[EIP712Scheme]</code> (27 modules). Suite: 1063.</p>
+<p style="background:#3a3320;padding:8px;border-left:3px solid #d90"><strong>Honest scope note (same as OCP):</strong> keccak256 and the EIP-712 digest construction are real. The final ECDSA-secp256k1 signature is NOT implemented (needs EC arithmetic). The hashing pipeline &mdash; the part EIP-712 is actually about &mdash; is complete and correct. Stdlib: <code>EIP712 : Canonical[EIP712Scheme]</code> (27 modules). Suite: 1063.</p>
 <p><em>Phase 6b (Canonical) complete: JCS, OCP sign/verify, EIP-712. Two schemes prove the family.</em></p>
 
 <h2>Phase 7 — Release</h2>
@@ -1672,7 +1682,7 @@ is the per-type handler table the runtime comment always flagged as separate.</p
 <p><strong>README rewritten for end users.</strong> The old one talked to compiler maintainers (&ldquo;237 tests, DeclChecksMixin, known gaps in generic codegen&rdquo;). The new one talks to someone who has never seen U: what the language is for (bugs become build errors), the index check shown concretely, a quick-start that actually runs, and an honest-status paragraph that names the crypto placeholders rather than hiding them. Stale <code>basics.u</code> (single-letter params, no longer legal) removed.</p>
 
 <h3>Turn 26 — the honest feature matrix</h3>
-<p><strong><code>FEATURE_MATRIX.html</code>:</strong> every major feature with a plain verdict &mdash; <span style="color:#0a7a3a">Works</span> (tested end-to-end), <span style="color:#b8860b">Simplified</span> (real shape, reduced scope), or <span style="color:#b03030">Placeholder</span> (interface real, core marked unimplemented) &mdash; each row pointing to the test that proves it.</p>
+<p><strong><code>FEATURE_MATRIX.html</code>:</strong> every major feature with a plain verdict &mdash; <span style="color:#4ec98a">Works</span> (tested end-to-end), <span style="color:#d9a23f">Simplified</span> (real shape, reduced scope), or <span style="color:#f47171">Placeholder</span> (interface real, core marked unimplemented) &mdash; each row pointing to the test that proves it.</p>
 <p><strong>The claims were checked against reality:</strong> every referenced test was confirmed to exist, and the two Placeholder rows (OCP ES256, EIP-712 secp256k1) were confirmed to match the runtime comment that literally says <code>!! REFERENCE SIGNATURE, NOT PRODUCTION ES256 !!</code>. The matrix does not flatter: a &ldquo;Works&rdquo; row exists only because a test compiles and runs the thing, and the gaps are named rather than hidden.</p>
 <p><strong>This completes the plan.</strong> The same rule that produced the index check produced the matrix: measure, don&rsquo;t assume. Twice a claimed limitation dissolved on inspection (Rx needed no concurrency; the empty-map literal already unified); both were downgraded to &ldquo;done&rdquo; only after a test proved it. The Placeholder rows are the mirror image &mdash; the gap named rather than a keyed hash dressed up as ECDSA.</p>
 
@@ -1698,7 +1708,7 @@ is the per-type handler table the runtime comment always flagged as separate.</p
 <h3>Generic read-back — the round-trip closes</h3>
 <p>The construction fix left one boundary: reading a generic field back (<code>b.value</code> where <code>value: T</code>) failed &mdash; the field was <code>void*</code> and the linter could not bind T to a concrete type. That boundary is now closed for scalar type arguments, in three more coordinated edits:</p>
 <p>(1) <code>infer_type</code> now preserves the type ARGUMENT on the instance type (<code>Box[I]</code>, not bare <code>Box</code>), so the existing <code>_substitute_type_args</code> machinery can bind T→I at the field-access site. (2) <code>emit_Member</code> strips the type argument to recognize the underlying class, so it correctly emits <code>b->value</code> rather than <code>b.value</code>. (3) A type-erased scalar field, boxed at construction, is unboxed on read (<code>((UBox_int32_t*)b->value)->value</code>).</p>
-<p><strong>The round-trip runs:</strong> <code>Box[I]({value: 42}).value</code> yields 42; two independent <code>Box[I]</code> instances read back independently (10 + 32 = 42). No regressions across the other 1065 tests. The feature matrix promotes this row from Simplified to <span style="color:#0a7a3a">Works</span>, with the honest remainder named: full monomorphization (a specialized struct per instantiation, so a generic field of CLASS or COLLECTION type is also concrete) is still not done &mdash; scalar type arguments work end-to-end. Suite: 1066.</p>
+<p><strong>The round-trip runs:</strong> <code>Box[I]({value: 42}).value</code> yields 42; two independent <code>Box[I]</code> instances read back independently (10 + 32 = 42). No regressions across the other 1065 tests. The feature matrix promotes this row from Simplified to <span style="color:#4ec98a">Works</span>, with the honest remainder named: full monomorphization (a specialized struct per instantiation, so a generic field of CLASS or COLLECTION type is also concrete) is still not done &mdash; scalar type arguments work end-to-end. Suite: 1066.</p>
 <p><em>This was the last item in the whole project with a real language-level limitation behind it. What remains is upgrading marked placeholders to production (real EC crypto) &mdash; engineering, not gaps.</em></p>
 
 <h2>Real elliptic-curve crypto — the placeholders close</h2>
